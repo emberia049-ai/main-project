@@ -10,6 +10,7 @@ use App\Models\TicketReply;
 use App\Mail\SupportMailManager;
 use Mail;
 use App\Services\SupportTicketAccess;
+use Inertia\Inertia;
 
 class SupportTicketController extends Controller
 {
@@ -29,7 +30,29 @@ class SupportTicketController extends Controller
     {
         $user = app(SupportTicketAccess::class)->actor(request()->user(), 'customer');
         $tickets = Ticket::where('user_id', $user->getAuthIdentifier())->orderBy('created_at', 'desc')->paginate(10);
-        return view('frontend.user.support_ticket.index', compact('tickets'));
+        return Inertia::render('Customer/SupportTickets/Index', [
+            'pageTitle' => translate('Support Ticket'),
+            'tickets' => $tickets->through(static fn (Ticket $ticket): array => [
+                'id' => $ticket->id,
+                'code' => $ticket->code,
+                'subject' => $ticket->subject,
+                'status' => $ticket->status,
+                'createdAt' => optional($ticket->created_at)->toDateTimeString(),
+                'showUrl' => route('support_ticket.show', encrypt($ticket->id)),
+            ])->values()->all(),
+            'pagination' => [
+                'links' => $tickets->linkCollection()->map(static fn ($link): array => [
+                    'label' => html_entity_decode(strip_tags((string) $link['label']), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    'url' => $link['url'],
+                    'active' => (bool) $link['active'],
+                ])->values()->all(),
+            ],
+            'routes' => [
+                'index' => route('support_ticket.index'),
+                'store' => route('support_ticket.store'),
+            ],
+            'labels' => $this->labels(),
+        ]);
     }
 
     public function admin_index(Request $request)
@@ -144,7 +167,35 @@ class SupportTicketController extends Controller
     {
         $ticket = app(SupportTicketAccess::class)->viewed(request()->user(), 'customer', $id);
         $ticket_replies = $ticket->ticketreplies;
-        return view('frontend.user.support_ticket.show', compact('ticket', 'ticket_replies'));
+        return Inertia::render('Customer/SupportTickets/Show', [
+            'pageTitle' => translate('Support Ticket') . ': ' . $ticket->subject,
+            'ticket' => [
+                'id' => $ticket->id,
+                'code' => $ticket->code,
+                'subject' => $ticket->subject,
+                'status' => $ticket->status,
+                'createdAt' => optional($ticket->created_at)->toDateTimeString(),
+                'details' => $ticket->details,
+                'user' => [
+                    'name' => $ticket->user?->name,
+                ],
+                'attachments' => $this->attachments($ticket),
+            ],
+            'replies' => $ticket_replies->map(fn (TicketReply $reply): array => [
+                'id' => $reply->id,
+                'createdAt' => optional($reply->created_at)->toDateTimeString(),
+                'reply' => $reply->reply,
+                'user' => [
+                    'name' => $reply->user?->name,
+                ],
+                'attachments' => $this->attachments($ticket, $reply->id),
+            ])->values()->all(),
+            'routes' => [
+                'index' => route('support_ticket.index'),
+                'replyStore' => route('support_ticket.seller_store'),
+            ],
+            'labels' => $this->labels(),
+        ]);
     }
 
     public function admin_show($id)
@@ -182,6 +233,34 @@ class SupportTicketController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
+    private function attachments(Ticket $ticket, ?int $replyId = null): array
+    {
+        $service = app(\App\Services\SupportAttachments::class);
+        if (!$service->ready()) {
+            return [];
+        }
+        return $service->forMessage($ticket, $replyId)->map(static fn ($attachment): array => [
+            'id' => $attachment->id,
+            'name' => $attachment->name,
+            'url' => route('support_attachments.download', ['ticket' => $ticket->id, 'attachment' => $attachment->id]),
+        ])->values()->all();
+    }
+
+    private function labels(): array
+    {
+        $keys = [
+            'supportTicket' => 'Support Ticket', 'tickets' => 'Tickets', 'createTicket' => 'Create a Ticket',
+            'ticketId' => 'Ticket ID', 'sendingDate' => 'Sending Date', 'subject' => 'Subject', 'status' => 'Status',
+            'options' => 'Options', 'viewDetails' => 'View Details', 'pending' => 'Pending', 'open' => 'Open', 'solved' => 'Solved',
+            'description' => 'Provide a detailed description', 'typeReply' => 'Type your reply', 'attachments' => 'Private attachments',
+            'attachmentHelp' => 'Up to 5 files, 10 MB each. Images, PDF or text. Files are available to you and authorized support staff.',
+            'cancel' => 'Cancel', 'sendTicket' => 'Send Ticket', 'sendReply' => 'Send Reply', 'reply' => 'Reply',
+            'backToTickets' => 'Back to tickets', 'empty' => 'No support tickets yet.', 'pagination' => 'Support ticket pages',
+            'customerWorkspace' => 'CUSTOMER ACCOUNT / SUPPORT', 'originalTicket' => 'Original description',
+        ];
+        return array_map(static fn (string $value): string => translate($value), $keys);
+    }
+
     public function destroy($id)
     {
         //

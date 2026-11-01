@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Encryption\Encrypter;
+use Illuminate\Events\Dispatcher;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
@@ -23,6 +25,9 @@ use Illuminate\Routing\UrlGenerator;
 use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\View\Engines\EngineResolver;
+use Illuminate\View\Factory as ViewFactory;
+use Illuminate\View\FileViewFinder;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -53,9 +58,19 @@ class SupportTicketAuthorizationTest extends TestCase
         \Illuminate\Support\Facades\Cache::swap(new \Illuminate\Cache\Repository(new \Illuminate\Cache\ArrayStore()));
         $session = new Store('support-fixture', new ArraySessionHandler(120)); $this->app->instance('session', $session);
         $this->app->instance('flash', new \Laracasts\Flash\FlashNotifier(new \Laracasts\Flash\LaravelSessionStore($session)));
-        $this->views = new class {
+        $this->views = new class(new EngineResolver(), new FileViewFinder(new Filesystem(), [resource_path('views')]), new Dispatcher($this->app)) extends ViewFactory {
             public array $calls = [];
-            public function make($view, $data = [], $mergeData = []) { $this->calls[] = compact('view','data'); return new Response('support-view'); }
+            public function make($view, $data = [], $mergeData = [])
+            {
+                $this->calls[] = compact('view', 'data');
+                return new class implements \Illuminate\Contracts\View\View {
+                    public function render(): string { return 'support-view'; }
+                    public function name(): string { return 'mock'; }
+                    public function with($key, $value = null) { return $this; }
+                    public function getData(): array { return []; }
+                    public function getStatusCode(): int { return 200; }
+                };
+            }
         };
         $this->app->instance('view', $this->views);
         $schema = $this->db->getConnection()->getSchemaBuilder();
@@ -215,7 +230,8 @@ class SupportTicketAuthorizationTest extends TestCase
             if ($res instanceof \Inertia\Response) {
                 $ref = new \ReflectionProperty($res, 'props');
                 $props = $ref->getValue($res);
-                self::assertSame([$ticketId], array_column($props['tickets']->items(), 'id'));
+                $items = is_array($props['tickets']) ? $props['tickets'] : $props['tickets']->items();
+                self::assertSame([$ticketId], array_column($items, 'id'));
             } else {
                 self::assertSame([$ticketId],$this->views->calls[0]['data']['tickets']->pluck('id')->all());
             }
@@ -248,19 +264,23 @@ class SupportTicketAuthorizationTest extends TestCase
         $this->request->setUserResolver(fn ()=>$user); $this->request->headers->set('referer','http://localhost/support_ticket'); $this->app->instance('request',$this->request);
         $routes=new RouteCollection();
         foreach ([
-            'support_ticket.index'=>'support_ticket',
-            'seller.support_ticket.index'=>'seller/support_ticket',
-            'seller.support_ticket.show'=>'seller/support_ticket/show/{id}',
-            'seller.support_ticket.store'=>'seller/support_ticket/store',
-            'seller.support_ticket.reply_store'=>'seller/support_ticket/reply',
-            'seller.dashboard'=>'seller/dashboard',
-            'seller.market'=>'seller/market',
-            'seller.products'=>'seller/products',
-            'seller.imported_products'=>'seller/imported-products',
-            'seller.orders.index'=>'seller/orders',
-            'seller.shop.index'=>'seller/shop',
-            'logout'=>'logout',
-        ] as $name=>$uri) { $routes->add(new Route('GET',$uri,['as'=>$name,'uses'=>fn ()=>'unused'])); }
+            'support_ticket.index' => ['GET', 'support_ticket'],
+            'support_ticket.show' => ['GET', 'support_ticket/{id}'],
+            'support_ticket.store' => ['POST', 'support_ticket'],
+            'support_ticket.seller_store' => ['POST', 'support_ticket/reply'],
+            'support_attachments.download' => ['GET', 'support-files/{ticket}/{attachment}'],
+            'seller.support_ticket.index' => ['GET', 'seller/support_ticket'],
+            'seller.support_ticket.show' => ['GET', 'seller/support_ticket/show/{id}'],
+            'seller.support_ticket.store' => ['POST', 'seller/support_ticket/store'],
+            'seller.support_ticket.reply_store' => ['POST', 'seller/support_ticket/reply'],
+            'seller.dashboard' => ['GET', 'seller/dashboard'],
+            'seller.market' => ['GET', 'seller/market'],
+            'seller.products' => ['GET', 'seller/products'],
+            'seller.imported_products' => ['GET', 'seller/imported-products'],
+            'seller.orders.index' => ['GET', 'seller/orders'],
+            'seller.shop.index' => ['GET', 'seller/shop'],
+            'logout' => ['POST', 'logout'],
+        ] as $name => [$verb, $uri]) { $routes->add(new Route($verb, $uri, ['as' => $name, 'uses' => fn () => 'unused'])); }
         $url = new UrlGenerator($routes,$this->request);
         $this->app->instance('url', $url);
         $this->app->instance('routes', $routes);
