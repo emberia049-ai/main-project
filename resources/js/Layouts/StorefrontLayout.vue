@@ -803,25 +803,13 @@ function closeDialogOnBackdrop(event) {
 
 <style scoped>
 /* ========================================================================= */
-/* CSS VARIABLES & DESIGN TOKENS                                             */
+/* UNIVERSAL DESIGN SYSTEM BINDINGS (SINGLE SOURCE OF TRUTH)                 */
+/* All tokens reference canonical public/assets/css/bighouz-design-tokens.css */
 /* ========================================================================= */
-:root {
-    --bh-navy: #13263c;
-    --bh-navy-dark: #0b1726;
-    --bh-berry: #a91560;
-    --bh-berry-bright: #be185d;
-    --bh-berry-deep: #881337;
-    --bh-slate: #1e293b;
-    --bh-muted: #64748b;
-    --bh-border: #e2e8f0;
-    --bh-canvas: #f8fafc;
-}
 
-/* ========================================================================= */
-/* GLOBAL SHELL ALIGNMENT (1320px STRICT CONTRACT)                           */
-/* ========================================================================= */
+/* Global Shell Alignment (1320px Strict Container Contract) */
 .bh-header-shell {
-    width: min(1320px, calc(100% - 64px));
+    width: min(var(--bh-shell), calc(100% - var(--bh-space-8) * 2));
     margin-inline: auto;
 }
 
@@ -830,14 +818,14 @@ function closeDialogOnBackdrop(event) {
     position: fixed;
     inset: 0;
     z-index: 18;
-    background: rgba(11, 23, 38, 0.45);
+    background: rgba(19, 38, 60, 0.45);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
 }
 
 .fade-enter-active,
 .fade-leave-active {
-    transition: opacity 0.25s ease;
+    transition: opacity var(--bh-duration) var(--bh-ease);
 }
 .fade-enter-from,
 .fade-leave-to {
@@ -848,8 +836,9 @@ function closeDialogOnBackdrop(event) {
 /* 1. TIER 1: PRECISION UTILITY BAR                                          */
 /* ========================================================================= */
 .bh-utility-bar {
-    background: #0f1d2e !important;
+    background: var(--bh-ink) !important;
     color: rgba(255, 255, 255, 0.88);
+    font-family: var(--bh-font-interface);
     font-size: 12px;
     letter-spacing: 0.01em;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -858,7 +847,7 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-utility-bar__inner {
-    min-height: 36px;
+    min-height: var(--bh-header-utility);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -868,26 +857,26 @@ function closeDialogOnBackdrop(event) {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: #f1f5f9 !important;
+    color: var(--bh-slate-100) !important;
     text-decoration: none;
     font-weight: 600;
     font-size: 12px;
-    transition: color 0.15s ease;
+    transition: color var(--bh-duration) var(--bh-ease);
 }
 
 .bh-utility-bar__location:hover {
-    color: #ffffff !important;
+    color: var(--bh-surface) !important;
 }
 
 .bh-util-loc-pin {
-    color: #ffffff;
+    color: var(--bh-surface);
     font-size: 12px;
 }
 
 .bh-utility-bar__links {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--bh-space-3);
     white-space: nowrap;
 }
 
@@ -899,24 +888,24 @@ function closeDialogOnBackdrop(event) {
     text-decoration: none;
     font-weight: 500;
     font-size: 12px;
-    transition: color 0.15s ease;
+    transition: color var(--bh-duration) var(--bh-ease);
 }
 
 .bh-utility-bar__link:hover {
-    color: #ffffff !important;
+    color: var(--bh-surface) !important;
 }
 
 .bh-utility-bar__phone {
-    color: #ffffff !important;
+    color: var(--bh-surface) !important;
 }
 
 .bh-utility-bar__phone i {
-    color: #60a5fa;
+    color: var(--bh-slate-300);
     font-size: 12px;
 }
 
 .bh-utility-bar__phone strong {
-    color: #ffffff;
+    color: var(--bh-surface);
     font-weight: 700;
     letter-spacing: 0.02em;
 }
@@ -924,17 +913,17 @@ function closeDialogOnBackdrop(event) {
 .bh-live-dot {
     width: 6px;
     height: 6px;
-    background: #10b981;
-    border-radius: 50%;
-    box-shadow: 0 0 6px #10b981;
+    background: var(--bh-success);
+    border-radius: var(--bh-radius-pill);
+    box-shadow: 0 0 6px var(--bh-success);
     display: inline-block;
     animation: livePulse 2s infinite;
 }
 
 @keyframes livePulse {
-    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-    70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 131, 74, 0.7); }
+    70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(22, 131, 74, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 131, 74, 0); }
 }
 
 .bh-utility-sep {
@@ -952,11 +941,11 @@ function closeDialogOnBackdrop(event) {
     font-weight: 500;
     cursor: pointer;
     user-select: none;
-    transition: color 0.15s ease;
+    transition: color var(--bh-duration) var(--bh-ease);
 }
 
 .bh-utility-dropdown:hover {
-    color: #ffffff;
+    color: var(--bh-surface);
 }
 
 .bh-util-chevron {
@@ -967,32 +956,32 @@ function closeDialogOnBackdrop(event) {
 .bh-utility-currency {
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
+    padding: 2px var(--bh-space-2);
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 4px;
     font-size: 11px;
     font-weight: 600;
-    color: #ffffff;
+    color: var(--bh-surface);
 }
 
 .bh-utility-seller-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 12px;
-    background: linear-gradient(135deg, #a91560 0%, #881337 100%);
-    border-radius: 9999px;
-    color: #ffffff !important;
+    padding: 4px var(--bh-space-3);
+    background: var(--bh-gradient-action);
+    border-radius: var(--bh-radius-pill);
+    color: var(--bh-surface) !important;
     font-size: 11px;
     font-weight: 700;
     text-decoration: none;
     box-shadow: 0 2px 6px rgba(169, 21, 96, 0.35);
-    transition: all 0.2s ease;
+    transition: all var(--bh-duration) var(--bh-ease);
 }
 
 .bh-utility-seller-btn:hover {
-    background: linear-gradient(135deg, #be185d 0%, #a91560 100%);
+    background: var(--bh-gradient-action-hover);
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(169, 21, 96, 0.45);
 }
@@ -1007,8 +996,8 @@ function closeDialogOnBackdrop(event) {
 /* 2. TIER 2: BRAND EXPERIENCE HEADER                                        */
 /* ========================================================================= */
 .bh-site-header {
-    background: #ffffff !important;
-    border-bottom: 1px solid #e5e7eb;
+    background: var(--bh-surface) !important;
+    border-bottom: 1px solid var(--bh-border);
     position: relative;
     z-index: 25;
 }
@@ -1016,8 +1005,8 @@ function closeDialogOnBackdrop(event) {
 .bh-site-header__main {
     display: flex;
     align-items: center;
-    gap: 36px;
-    min-height: 80px;
+    gap: var(--bh-space-8);
+    min-height: var(--bh-header-main);
 }
 
 /* Brand Logo */
@@ -1049,7 +1038,7 @@ function closeDialogOnBackdrop(event) {
 .bh-brand-amp {
     font-size: 30px;
     font-weight: 900;
-    color: #a91560;
+    color: var(--bh-brand);
     line-height: 1;
 }
 
@@ -1060,18 +1049,20 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-brand-text strong {
+    font-family: var(--bh-font-heading);
     font-size: 20px;
     font-weight: 900;
     letter-spacing: -0.02em;
-    color: #0f172a;
+    color: var(--bh-ink);
 }
 
 .bh-brand-text small {
+    font-family: var(--bh-font-interface);
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #64748b;
+    color: var(--bh-text-soft);
 }
 
 /* Interactive Search Bar Wrapper */
@@ -1094,21 +1085,21 @@ function closeDialogOnBackdrop(event) {
     min-height: 44px !important;
     max-height: 44px !important;
     margin: 0 !important;
-    padding: 0 4px 0 16px !important;
-    border: 1.5px solid #d1d5db !important;
-    border-radius: 8px !important;
-    background: #ffffff !important;
+    padding: 0 4px 0 var(--bh-space-4) !important;
+    border: 1.5px solid var(--bh-border) !important;
+    border-radius: var(--bh-radius-sm) !important;
+    background: var(--bh-surface) !important;
     overflow: hidden !important;
     box-shadow: none !important;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    transition: border-color var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
 }
 
 .bh-site-header .bh-header-search--focused,
 .bh-homepage .bh-header-search--focused,
 .bh-header-search--focused {
-    border-color: #a91560 !important;
-    background: #ffffff !important;
-    box-shadow: 0 0 0 3.5px rgba(169, 21, 96, 0.12), 0 4px 16px -2px rgba(15, 23, 42, 0.06) !important;
+    border-color: var(--bh-brand) !important;
+    background: var(--bh-surface) !important;
+    box-shadow: 0 0 0 3.5px rgba(169, 21, 96, 0.12), var(--bh-shadow-sm) !important;
 }
 
 .bh-site-header .bh-header-search > .bh-header-search__lead,
@@ -1116,13 +1107,13 @@ function closeDialogOnBackdrop(event) {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    color: #64748b !important;
+    color: var(--bh-text-soft) !important;
     font-size: 15px !important;
     width: 18px !important;
     min-width: 18px !important;
     max-width: 18px !important;
     height: 100% !important;
-    margin: 0 12px 0 0 !important;
+    margin: 0 var(--bh-space-3) 0 0 !important;
     padding: 0 !important;
     flex: 0 0 18px !important;
     pointer-events: none !important;
@@ -1143,21 +1134,21 @@ function closeDialogOnBackdrop(event) {
     border: none !important;
     outline: none !important;
     background: transparent !important;
-    color: #0f172a !important;
+    color: var(--bh-ink) !important;
     font-size: 13.5px !important;
-    font-family: inherit !important;
+    font-family: var(--bh-font-interface) !important;
     padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
 }
 
 .bh-header-search__input::placeholder {
-    color: #94a3b8 !important;
-    transition: color 0.18s ease;
+    color: var(--bh-slate-500) !important;
+    transition: color var(--bh-duration) var(--bh-ease);
 }
 
 .bh-header-search--focused .bh-header-search__input::placeholder {
-    color: #cbd5e1 !important;
+    color: var(--bh-slate-300) !important;
 }
 
 .bh-header-search__clear {
@@ -1166,20 +1157,20 @@ function closeDialogOnBackdrop(event) {
     justify-content: center !important;
     width: 22px !important;
     height: 22px !important;
-    margin: 0 8px 0 0 !important;
-    border-radius: 50% !important;
+    margin: 0 var(--bh-space-2) 0 0 !important;
+    border-radius: var(--bh-radius-pill) !important;
     border: none !important;
-    background: #e2e8f0 !important;
-    color: #64748b !important;
+    background: var(--bh-slate-200) !important;
+    color: var(--bh-slate-500) !important;
     font-size: 11px !important;
     cursor: pointer !important;
     flex: 0 0 22px !important;
-    transition: all 0.15s ease !important;
+    transition: all var(--bh-duration) var(--bh-ease) !important;
 }
 
 .bh-header-search__clear:hover {
-    background: #cbd5e1 !important;
-    color: #0f172a !important;
+    background: var(--bh-slate-300) !important;
+    color: var(--bh-ink) !important;
 }
 
 .bh-site-header .bh-header-search > .bh-header-search__submit,
@@ -1202,11 +1193,11 @@ function closeDialogOnBackdrop(event) {
     padding: 0 !important;
     border: none !important;
     border-radius: 6px !important;
-    background: linear-gradient(135deg, #a91560 0%, #881337 100%) !important;
-    color: #ffffff !important;
+    background: var(--bh-gradient-action) !important;
+    color: var(--bh-surface) !important;
     font-size: 15px !important;
     cursor: pointer !important;
-    transition: all 0.2s ease !important;
+    transition: all var(--bh-duration) var(--bh-ease) !important;
     box-shadow: 0 2px 6px rgba(169, 21, 96, 0.25) !important;
     transform: none !important;
 }
@@ -1215,7 +1206,7 @@ function closeDialogOnBackdrop(event) {
 .bh-homepage .bh-header-search__submit:hover,
 .bh-header-search .bh-header-search__submit:hover,
 .bh-header-search__submit:hover {
-    background: linear-gradient(135deg, #be185d 0%, #a91560 100%) !important;
+    background: var(--bh-gradient-action-hover) !important;
     box-shadow: 0 3px 10px rgba(169, 21, 96, 0.38) !important;
     transform: none !important;
 }
@@ -1228,44 +1219,45 @@ function closeDialogOnBackdrop(event) {
 .bh-site-header__tools-inner {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: var(--bh-space-6);
 }
 
 .bh-header-tool {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    color: #1e293b !important;
+    gap: var(--bh-space-2);
+    color: var(--bh-ink) !important;
     text-decoration: none;
+    font-family: var(--bh-font-interface);
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
     user-select: none;
-    transition: color 0.15s ease;
+    transition: color var(--bh-duration) var(--bh-ease);
 }
 
 .bh-header-tool:hover {
-    color: #a91560 !important;
+    color: var(--bh-brand) !important;
 }
 
 .bh-tool-ico {
     font-size: 18px;
-    color: #1e293b;
-    transition: color 0.15s ease;
+    color: var(--bh-ink);
+    transition: color var(--bh-duration) var(--bh-ease);
 }
 
 .bh-header-tool:hover .bh-tool-ico {
-    color: #a91560;
+    color: var(--bh-brand);
 }
 
 .bh-tool-lbl {
     font-size: 14px;
     font-weight: 600;
-    color: #1e293b;
+    color: var(--bh-ink);
 }
 
 .bh-header-tool:hover .bh-tool-lbl {
-    color: #a91560;
+    color: var(--bh-brand);
 }
 
 /* Account Details Menu */
@@ -1283,9 +1275,9 @@ function closeDialogOnBackdrop(event) {
 
 .bh-chevron {
     font-size: 9.5px;
-    color: #64748b;
+    color: var(--bh-text-soft);
     margin-left: 2px;
-    transition: transform 0.2s ease;
+    transition: transform var(--bh-duration) var(--bh-ease);
 }
 
 details[open] .bh-chevron {
@@ -1294,40 +1286,42 @@ details[open] .bh-chevron {
 
 .bh-header-account-menu {
     position: absolute;
-    top: calc(100% + 12px);
+    top: calc(100% + var(--bh-space-3));
     right: 0;
     min-width: 220px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
-    padding: 8px 6px;
+    background: var(--bh-surface);
+    border: 1px solid var(--bh-border);
+    border-radius: var(--bh-card-radius);
+    box-shadow: var(--bh-shadow-md);
+    padding: var(--bh-space-2) 6px;
     z-index: 100;
     display: flex;
     flex-direction: column;
     gap: 3px;
-    animation: fadeIn 0.18s ease-out;
+    animation: fadeIn var(--bh-duration) var(--bh-ease);
 }
 
 .bh-account-user-info {
-    padding: 6px 12px 8px;
+    padding: 6px var(--bh-space-3) var(--bh-space-2);
     display: flex;
     flex-direction: column;
 }
 
 .bh-account-user-info strong {
+    font-family: var(--bh-font-heading);
     font-size: 13px;
-    color: #13263c;
+    color: var(--bh-ink);
 }
 
 .bh-account-user-info small {
+    font-family: var(--bh-font-interface);
     font-size: 11px;
-    color: #64748b;
+    color: var(--bh-text-soft);
 }
 
 .bh-account-menu-divider {
     height: 1px;
-    background: #e2e8f0;
+    background: var(--bh-border);
     margin: 4px 6px;
 }
 
@@ -1335,29 +1329,30 @@ details[open] .bh-chevron {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 12px;
+    padding: var(--bh-space-2) var(--bh-space-3);
     border-radius: 6px;
-    color: #334155;
+    color: var(--bh-slate-700);
+    font-family: var(--bh-font-interface);
     font-size: 13px;
     font-weight: 550;
     text-decoration: none;
-    transition: background 0.15s, color 0.15s;
+    transition: background var(--bh-duration) var(--bh-ease), color var(--bh-duration) var(--bh-ease);
 }
 
 .bh-account-menu-item i {
     font-size: 14px;
-    color: #64748b;
+    color: var(--bh-text-soft);
     width: 16px;
     text-align: center;
 }
 
 .bh-account-menu-item:hover {
-    background: #fdf2f8;
-    color: #a91560;
+    background: var(--bh-brand-soft);
+    color: var(--bh-brand);
 }
 
 .bh-account-menu-item:hover i {
-    color: #a91560;
+    color: var(--bh-brand);
 }
 
 .bh-logout-btn {
@@ -1370,12 +1365,12 @@ details[open] .bh-chevron {
 }
 
 .bh-logout-btn:hover {
-    background: #fef2f2;
-    color: #dc2626;
+    background: rgba(163, 38, 54, 0.08);
+    color: var(--bh-error);
 }
 
 .bh-logout-btn:hover i {
-    color: #dc2626;
+    color: var(--bh-error);
 }
 
 /* Cart Badge */
@@ -1395,16 +1390,16 @@ details[open] .bh-chevron {
     min-width: 16px;
     height: 16px;
     padding: 0 3px;
-    background: #a91560;
-    color: #ffffff;
-    border-radius: 9999px;
+    background: var(--bh-brand);
+    color: var(--bh-surface);
+    border-radius: var(--bh-radius-pill);
     font-size: 10px;
     font-weight: 750;
     display: flex;
     align-items: center;
     justify-content: center;
     line-height: 1;
-    border: 1.5px solid #ffffff;
+    border: 1.5px solid var(--bh-surface);
     box-shadow: 0 1px 3px rgba(169, 21, 96, 0.3);
 }
 
@@ -1426,11 +1421,11 @@ details[open] .bh-chevron {
     top: 0;
     z-index: 40;
     width: 100%;
-    background: #ffffff;
-    border-top: 1px solid #f1f5f9;
-    border-bottom: 1px solid #e5e7eb;
-    padding: 12px 0; /* Clear top and bottom breathing room matching reference template */
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    background: var(--bh-surface);
+    border-top: 1px solid var(--bh-slate-100);
+    border-bottom: 1px solid var(--bh-border);
+    padding: var(--bh-space-3) 0; /* Clear top and bottom breathing room matching reference template */
+    box-shadow: var(--bh-shadow-sm);
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -1438,16 +1433,16 @@ details[open] .bh-chevron {
     background: rgba(255, 255, 255, 0.95) !important;
     backdrop-filter: blur(16px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-    border-bottom-color: #cbd5e1 !important;
-    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08) !important;
-    padding: 8px 0;
+    border-bottom-color: var(--bh-border) !important;
+    box-shadow: var(--bh-shadow-md) !important;
+    padding: var(--bh-space-2) 0;
 }
 
 .bh-primary-nav__inner {
     display: flex;
     align-items: center;
     min-height: 42px;
-    gap: 24px;
+    gap: var(--bh-space-6);
 }
 
 /* Sticky Mini Brand */
@@ -1463,20 +1458,21 @@ details[open] .bh-chevron {
     gap: 5px;
     text-decoration: none;
     padding-right: 14px;
-    border-right: 1.5px solid #e2e8f0;
+    border-right: 1.5px solid var(--bh-border);
 }
 
 .bh-sticky-brand__amp {
     font-size: 21px;
     font-weight: 800;
-    color: #a91560;
+    color: var(--bh-brand);
     line-height: 1;
 }
 
 .bh-sticky-brand__name {
+    font-family: var(--bh-font-heading);
     font-size: 15px;
     font-weight: 900;
-    color: #13263c;
+    color: var(--bh-ink);
     letter-spacing: -0.02em;
 }
 
@@ -1499,20 +1495,21 @@ details[open] .bh-chevron {
     align-items: center;
     gap: 10px;
     height: 40px;
-    padding: 0 18px;
+    padding: 0 var(--bh-space-4);
     border: none;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #a91560 0%, #881337 100%);
-    color: #ffffff !important;
+    border-radius: var(--bh-radius-sm);
+    background: var(--bh-gradient-action);
+    color: var(--bh-surface) !important;
+    font-family: var(--bh-font-interface);
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(169, 21, 96, 0.25);
-    transition: all 0.2s ease;
+    transition: all var(--bh-duration) var(--bh-ease);
 }
 
 .bh-nav-categories:hover {
-    background: linear-gradient(135deg, #be185d 0%, #a91560 100%);
+    background: var(--bh-gradient-action-hover);
     transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(169, 21, 96, 0.35);
 }
@@ -1525,7 +1522,7 @@ details[open] .bh-chevron {
 .bh-nav-sep {
     width: 1px;
     height: 24px;
-    background: #e2e8f0;
+    background: var(--bh-border);
     flex-shrink: 0;
 }
 
@@ -1545,7 +1542,7 @@ details[open] .bh-chevron {
 .bh-primary-nav__list {
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: var(--bh-space-5);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1559,32 +1556,33 @@ details[open] .bh-chevron {
 .bh-nav-link {
     display: inline-flex;
     align-items: center;
-    color: #1e293b;
+    color: var(--bh-ink);
+    font-family: var(--bh-font-interface);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
     padding: 4px 2px;
-    transition: color 0.15s ease;
+    transition: color var(--bh-duration) var(--bh-ease);
     letter-spacing: -0.01em;
 }
 
 .bh-nav-link:hover {
-    color: #a91560;
+    color: var(--bh-brand);
 }
 
 .bh-nav-link--brand {
     font-weight: 600;
-    color: #1e293b;
+    color: var(--bh-ink);
 }
 
 .bh-nav-link--deals {
-    color: #a91560 !important;
+    color: var(--bh-brand) !important;
     font-weight: 750;
     letter-spacing: 0.01em;
 }
 
 .bh-nav-link--deals:hover {
-    color: #be185d !important;
+    color: var(--bh-brand-hover) !important;
 }
 
 /* Sticky Quick Actions */
@@ -1592,7 +1590,7 @@ details[open] .bh-chevron {
     flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--bh-space-2);
     margin-left: auto;
 }
 
@@ -1602,21 +1600,21 @@ details[open] .bh-chevron {
     place-items: center;
     width: 36px;
     height: 36px;
-    border-radius: 50%;
-    border: 1px solid #e2e8f0;
-    background: #ffffff;
-    color: #13263c;
+    border-radius: var(--bh-radius-pill);
+    border: 1px solid var(--bh-border);
+    background: var(--bh-surface);
+    color: var(--bh-ink);
     font-size: 14px;
     cursor: pointer;
     text-decoration: none;
-    transition: all 0.18s ease;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+    transition: all var(--bh-duration) var(--bh-ease);
+    box-shadow: var(--bh-shadow-sm);
 }
 
 .bh-sticky-action-btn:hover {
-    border-color: #a91560;
-    color: #a91560;
-    background: #fdf2f8;
+    border-color: var(--bh-brand);
+    color: var(--bh-brand);
+    background: var(--bh-brand-soft);
     transform: translateY(-1px);
 }
 
@@ -1627,15 +1625,15 @@ details[open] .bh-chevron {
     min-width: 17px;
     height: 17px;
     padding: 0 4px;
-    background: #a91560;
-    color: #ffffff;
-    border-radius: 9999px;
+    background: var(--bh-brand);
+    color: var(--bh-surface);
+    border-radius: var(--bh-radius-pill);
     font-size: 9.5px;
     font-weight: 750;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid #ffffff;
+    border: 2px solid var(--bh-surface);
 }
 
 /* ========================================================================= */
@@ -1658,9 +1656,9 @@ details[open] .bh-chevron {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 16px;
-        background: #ffffff;
-        border-bottom: 1px solid #e5e7eb;
+        padding: 10px var(--bh-space-4);
+        background: var(--bh-surface);
+        border-bottom: 1px solid var(--bh-border);
         position: sticky;
         top: 0;
         z-index: 50;
@@ -1669,25 +1667,25 @@ details[open] .bh-chevron {
     .bh-mobile-top-left {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: var(--bh-space-3);
     }
 
     .bh-storefront-shell__menu {
         width: 38px;
         height: 38px;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
-        color: #1e293b;
-        border-radius: 8px;
+        border: 1px solid var(--bh-border);
+        background: var(--bh-slate-50);
+        color: var(--bh-ink);
+        border-radius: var(--bh-radius-sm);
         display: grid;
         place-items: center;
         font-size: 16px;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: all var(--bh-duration) var(--bh-ease);
     }
 
     .bh-storefront-shell__menu:active {
-        background: #e2e8f0;
+        background: var(--bh-slate-200);
     }
 
     .bh-storefront-shell__brand {
@@ -1710,19 +1708,19 @@ details[open] .bh-chevron {
     .bh-mobile-top-icon {
         width: 38px;
         height: 38px;
-        border-radius: 50%;
+        border-radius: var(--bh-radius-pill);
         display: grid;
         place-items: center;
-        color: #1e293b;
+        color: var(--bh-ink);
         font-size: 16px;
         text-decoration: none;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        background: var(--bh-slate-50);
+        border: 1px solid var(--bh-border);
         position: relative;
     }
 
     .bh-mobile-top-icon:active {
-        background: #e2e8f0;
+        background: var(--bh-slate-200);
     }
 
     .bh-mobile-cart-badge {
@@ -1732,22 +1730,22 @@ details[open] .bh-chevron {
         min-width: 17px;
         height: 17px;
         padding: 0 4px;
-        background: #a91560;
-        color: #ffffff;
-        border-radius: 9999px;
+        background: var(--bh-brand);
+        color: var(--bh-surface);
+        border-radius: var(--bh-radius-pill);
         font-size: 9.5px;
         font-weight: 750;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border: 1.5px solid #ffffff;
+        border: 1.5px solid var(--bh-surface);
     }
 
     /* Mobile Dedicated Search Bar Wrapper */
     .bh-storefront-shell__mobile-search-wrap {
         display: block;
-        padding: 8px 16px 6px;
-        background: #ffffff;
+        padding: var(--bh-space-2) var(--bh-space-4) 6px;
+        background: var(--bh-surface);
         position: relative;
     }
 
@@ -1756,23 +1754,23 @@ details[open] .bh-chevron {
         align-items: center;
         position: relative;
         height: 42px;
-        background: #ffffff;
-        border: 1.5px solid #d1d5db;
-        border-radius: 8px;
+        background: var(--bh-surface);
+        border: 1.5px solid var(--bh-border);
+        border-radius: var(--bh-radius-sm);
         padding: 2px 3px 2px 14px;
-        transition: all 0.2s ease;
+        transition: all var(--bh-duration) var(--bh-ease);
     }
 
     .bh-storefront-shell__mobile-search:focus-within {
-        border-color: #a91560;
-        background: #ffffff;
+        border-color: var(--bh-brand);
+        background: var(--bh-surface);
         box-shadow: 0 0 0 3px rgba(169, 21, 96, 0.12);
     }
 
     .bh-mobile-search__icon {
-        color: #64748b;
+        color: var(--bh-text-soft);
         font-size: 14px;
-        margin-right: 8px;
+        margin-right: var(--bh-space-2);
         flex-shrink: 0;
     }
 
@@ -1785,20 +1783,21 @@ details[open] .bh-chevron {
         outline: none;
         padding: 0;
         font-size: 13.5px;
-        color: #1e293b;
+        font-family: var(--bh-font-interface);
+        color: var(--bh-ink);
     }
 
     .bh-storefront-shell__mobile-search input::placeholder {
-        color: #94a3b8;
+        color: var(--bh-slate-500);
     }
 
     .bh-mobile-search__clear {
         width: 22px;
         height: 22px;
-        border-radius: 50%;
+        border-radius: var(--bh-radius-pill);
         border: none;
-        background: #e2e8f0;
-        color: #64748b;
+        background: var(--bh-slate-200);
+        color: var(--bh-slate-500);
         font-size: 11px;
         display: grid;
         place-items: center;
@@ -1810,8 +1809,8 @@ details[open] .bh-chevron {
     .bh-mobile-search__submit {
         width: 44px;
         height: 36px;
-        background: linear-gradient(135deg, #a91560 0%, #881337 100%);
-        color: #ffffff;
+        background: var(--bh-gradient-action);
+        color: var(--bh-surface);
         border: none;
         border-radius: 6px;
         display: grid;
@@ -1824,9 +1823,9 @@ details[open] .bh-chevron {
     /* Swipeable Horizontal Category Chips Strip */
     .bh-mobile-category-strip {
         display: block;
-        background: #ffffff;
-        border-bottom: 1px solid #f1f5f9;
-        padding: 8px 16px;
+        background: var(--bh-surface);
+        border-bottom: 1px solid var(--bh-slate-100);
+        padding: var(--bh-space-2) var(--bh-space-4);
         overflow-x: auto;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
@@ -1839,7 +1838,7 @@ details[open] .bh-chevron {
     .bh-mobile-category-strip__inner {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--bh-space-2);
         white-space: nowrap;
     }
 
@@ -1848,43 +1847,44 @@ details[open] .bh-chevron {
         align-items: center;
         gap: 6px;
         padding: 6px 14px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 9999px;
-        color: #334155;
+        background: var(--bh-slate-50);
+        border: 1px solid var(--bh-border);
+        border-radius: var(--bh-radius-pill);
+        color: var(--bh-slate-700);
+        font-family: var(--bh-font-interface);
         font-size: 12px;
         font-weight: 600;
         text-decoration: none;
         cursor: pointer;
         flex-shrink: 0;
-        transition: all 0.15s ease;
+        transition: all var(--bh-duration) var(--bh-ease);
     }
 
     .bh-mobile-chip:active {
-        background: #e2e8f0;
+        background: var(--bh-slate-200);
     }
 
     .bh-mobile-chip--deal {
-        background: #fff1f2;
-        border-color: #fecdd3;
-        color: #e11d48;
+        background: var(--bh-brand-soft);
+        border-color: var(--bh-brand);
+        color: var(--bh-brand);
         font-weight: 750;
     }
 
     .bh-deal-pulse-fast {
         font-size: 11px;
-        color: #e11d48;
+        color: var(--bh-brand);
     }
 
     .bh-mobile-chip--all {
         font-family: inherit;
-        background: #f1f5f9;
-        border-color: #cbd5e1;
-        color: #0f172a;
+        background: var(--bh-slate-100);
+        border-color: var(--bh-border);
+        color: var(--bh-ink);
     }
 
     .bh-mobile-chip--brands {
-        border-color: #cbd5e1;
+        border-color: var(--bh-border);
     }
 }
 
@@ -1905,10 +1905,10 @@ details[open] .bh-chevron {
     max-height: min(88vh, 780px);
     margin: auto;
     padding: 0;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    background: #ffffff;
-    box-shadow: 0 25px 50px -12px rgba(19, 38, 60, 0.25), 0 10px 20px -5px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--bh-border);
+    border-radius: var(--bh-card-radius);
+    background: var(--bh-surface);
+    box-shadow: var(--bh-shadow-lg);
     overflow: hidden;
 }
 
@@ -1929,27 +1929,27 @@ details[open] .bh-chevron {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 20px;
-    border-bottom: 1px solid #edf2f7;
-    background: #f8fafc;
+    padding: var(--bh-space-4) var(--bh-space-5);
+    border-bottom: 1px solid var(--bh-slate-100);
+    background: var(--bh-slate-50);
 }
 
 .bh-drawer-head__user {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--bh-space-3);
 }
 
 .bh-drawer-avatar {
     width: 42px;
     height: 42px;
-    border-radius: 50%;
+    border-radius: var(--bh-radius-pill);
     overflow: hidden;
-    background: #ffffff;
-    border: 1.5px solid #cbd5e1;
+    background: var(--bh-surface);
+    border: 1.5px solid var(--bh-border);
     display: grid;
     place-items: center;
-    color: #64748b;
+    color: var(--bh-text-soft);
     font-size: 18px;
 }
 
@@ -1966,13 +1966,15 @@ details[open] .bh-chevron {
 }
 
 .bh-drawer-user-info strong {
+    font-family: var(--bh-font-heading);
     font-size: 14.5px;
-    color: #13263c;
+    color: var(--bh-ink);
 }
 
 .bh-drawer-email {
+    font-family: var(--bh-font-interface);
     font-size: 11px;
-    color: #64748b;
+    color: var(--bh-text-soft);
 }
 
 .bh-drawer-guest-links {
@@ -1984,7 +1986,7 @@ details[open] .bh-chevron {
 }
 
 .bh-drawer-guest-links a {
-    color: #a91560;
+    color: var(--bh-brand);
     font-weight: 650;
     text-decoration: none;
 }
@@ -1992,21 +1994,21 @@ details[open] .bh-chevron {
 .bh-drawer-close-btn {
     width: 36px;
     height: 36px;
-    border-radius: 50%;
-    border: 1px solid #e2e8f0;
-    background: #ffffff;
-    color: #64748b;
+    border-radius: var(--bh-radius-pill);
+    border: 1px solid var(--bh-border);
+    background: var(--bh-surface);
+    color: var(--bh-text-soft);
     display: grid;
     place-items: center;
     font-size: 16px;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: all var(--bh-duration) var(--bh-ease);
 }
 
 .bh-drawer-close-btn:hover {
-    background: #f1f5f9;
-    color: #13263c;
-    border-color: #cbd5e1;
+    background: var(--bh-slate-100);
+    color: var(--bh-ink);
+    border-color: var(--bh-border);
     transform: rotate(90deg);
 }
 
@@ -2014,35 +2016,35 @@ details[open] .bh-chevron {
 .bh-drawer-quick-hub {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding: 12px 18px;
-    background: #f1f5f9;
-    border-bottom: 1px solid #e2e8f0;
+    gap: var(--bh-space-2);
+    padding: var(--bh-space-3) var(--bh-space-4);
+    background: var(--bh-slate-100);
+    border-bottom: 1px solid var(--bh-border);
 }
 
 .bh-drawer-hub-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
+    gap: var(--bh-space-2);
+    padding: var(--bh-space-2) 10px;
+    background: var(--bh-surface);
+    border: 1px solid var(--bh-border);
+    border-radius: var(--bh-radius-sm);
     text-decoration: none;
-    transition: all 0.18s ease;
+    transition: all var(--bh-duration) var(--bh-ease);
 }
 
 .bh-drawer-hub-row:hover {
-    border-color: #cbd5e1;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-color: var(--bh-brand);
+    box-shadow: var(--bh-shadow-sm);
 }
 
 .bh-hub-icon {
     width: 30px;
     height: 30px;
     border-radius: 6px;
-    background: #f8fafc;
-    color: #1e293b;
+    background: var(--bh-slate-50);
+    color: var(--bh-ink);
     display: grid;
     place-items: center;
     font-size: 13px;
@@ -2050,13 +2052,13 @@ details[open] .bh-chevron {
 }
 
 .bh-hub-icon--phone {
-    background: rgba(16, 185, 129, 0.12);
-    color: #059669;
+    background: rgba(22, 131, 74, 0.12);
+    color: var(--bh-success);
 }
 
 .bh-hub-icon--seller {
-    background: rgba(169, 21, 96, 0.12);
-    color: #a91560;
+    background: var(--bh-brand-soft);
+    color: var(--bh-brand);
 }
 
 .bh-hub-info {
@@ -2068,20 +2070,20 @@ details[open] .bh-chevron {
 
 .bh-hub-info small {
     font-size: 9.5px;
-    color: #64748b;
+    color: var(--bh-text-soft);
     font-weight: 500;
 }
 
 .bh-hub-info strong {
     font-size: 11.5px;
-    color: #13263c;
+    color: var(--bh-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .bh-drawer-body {
-    padding: 18px 20px;
+    padding: var(--bh-space-4) var(--bh-space-5);
     overflow-y: auto;
     scrollbar-width: thin;
     flex: 1;
@@ -2090,15 +2092,16 @@ details[open] .bh-chevron {
 .bh-drawer-body__title {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
+    gap: var(--bh-space-2);
+    margin-bottom: var(--bh-space-3);
+    font-family: var(--bh-font-heading);
     font-size: 13.5px;
     font-weight: 750;
-    color: #13263c;
+    color: var(--bh-ink);
 }
 
 .bh-drawer-body__title i {
-    color: #a91560;
+    color: var(--bh-brand);
 }
 
 .bh-drawer-grid {
@@ -2108,16 +2111,16 @@ details[open] .bh-chevron {
 }
 
 .bh-drawer-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 12px;
-    background: #ffffff;
-    transition: all 0.2s ease;
+    border: 1px solid var(--bh-border);
+    border-radius: var(--bh-card-radius);
+    padding: var(--bh-space-3);
+    background: var(--bh-surface);
+    transition: all var(--bh-duration) var(--bh-ease);
 }
 
 .bh-drawer-card:hover {
-    border-color: #cbd5e1;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    border-color: var(--bh-brand);
+    box-shadow: var(--bh-shadow-md);
 }
 
 .bh-drawer-card__header {
@@ -2127,34 +2130,35 @@ details[open] .bh-chevron {
     gap: 10px;
     margin-bottom: 6px;
     padding-bottom: 6px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--bh-slate-100);
 }
 
 .bh-drawer-card__title {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    color: #13263c !important;
+    gap: var(--bh-space-2);
+    color: var(--bh-ink) !important;
+    font-family: var(--bh-font-heading);
     font-size: 13.5px;
     font-weight: 700;
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color var(--bh-duration) var(--bh-ease);
 }
 
 .bh-drawer-card__title:hover {
-    color: #a91560 !important;
+    color: var(--bh-brand) !important;
 }
 
 .bh-folder-icon {
     font-size: 13px;
-    color: #a91560;
+    color: var(--bh-brand);
 }
 
 .bh-drawer-count-badge {
     padding: 2px 7px;
-    background: #f1f5f9;
-    color: #64748b;
-    border-radius: 9999px;
+    background: var(--bh-slate-100);
+    color: var(--bh-text-soft);
+    border-radius: var(--bh-radius-pill);
     font-size: 10.5px;
     font-weight: 650;
 }
@@ -2175,62 +2179,64 @@ details[open] .bh-chevron {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #475569 !important;
+    color: var(--bh-slate-600) !important;
+    font-family: var(--bh-font-interface);
     font-size: 12px;
     font-weight: 550;
     text-decoration: none;
     padding: 3px 6px;
     border-radius: 4px;
-    transition: all 0.15s ease;
+    transition: all var(--bh-duration) var(--bh-ease);
 }
 
 .bh-drawer-child-link:hover {
-    background: #fdf2f8;
-    color: #a91560 !important;
+    background: var(--bh-brand-soft);
+    color: var(--bh-brand) !important;
 }
 
 .bh-child-chevron {
     font-size: 8.5px;
-    color: #94a3b8;
+    color: var(--bh-slate-500);
 }
 
 .bh-drawer-grandchild-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    padding-left: 16px;
+    padding-left: var(--bh-space-4);
     margin-top: 2px;
 }
 
 .bh-drawer-grandchild-chip {
-    padding: 2px 8px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    padding: 2px var(--bh-space-2);
+    background: var(--bh-slate-50);
+    border: 1px solid var(--bh-border);
     border-radius: 4px;
-    color: #64748b !important;
+    color: var(--bh-text-soft) !important;
+    font-family: var(--bh-font-interface);
     font-size: 10.5px;
     font-weight: 500;
     text-decoration: none;
-    transition: all 0.15s ease;
+    transition: all var(--bh-duration) var(--bh-ease);
 }
 
 .bh-drawer-grandchild-chip:hover {
-    background: #fdf2f8;
-    border-color: #fbcfe8;
-    color: #a91560 !important;
+    background: var(--bh-brand-soft);
+    border-color: var(--bh-brand);
+    color: var(--bh-brand) !important;
 }
 
 .bh-drawer-footer {
-    padding: 12px 20px;
-    border-top: 1px solid #edf2f7;
-    background: #f8fafc;
+    padding: var(--bh-space-3) var(--bh-space-5);
+    border-top: 1px solid var(--bh-slate-100);
+    background: var(--bh-slate-50);
 }
 
 .bh-drawer-footer__links {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 20px;
+    gap: var(--bh-space-5);
     flex-wrap: wrap;
 }
 
@@ -2238,19 +2244,20 @@ details[open] .bh-chevron {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #475569 !important;
+    color: var(--bh-slate-600) !important;
+    font-family: var(--bh-font-interface);
     font-size: 12.5px;
     font-weight: 600;
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color var(--bh-duration) var(--bh-ease);
 }
 
 .bh-drawer-footer__link:hover {
-    color: #a91560 !important;
+    color: var(--bh-brand) !important;
 }
 
 .bh-drawer-footer__link--deal {
-    color: #e11d48 !important;
+    color: var(--bh-brand) !important;
 }
 
 @media (max-width: 991.98px) {
@@ -2272,7 +2279,7 @@ details[open] .bh-chevron {
         bottom: 0 !important;
         margin: 0 !important;
         border: none !important;
-        border-radius: 0 16px 16px 0 !important;
+        border-radius: 0 var(--bh-radius-lg) var(--bh-radius-lg) 0 !important;
         box-shadow: 6px 0 30px rgba(0, 0, 0, 0.28) !important;
         animation: drawerSlideLeft 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
@@ -2312,9 +2319,9 @@ details[open] .bh-chevron {
     position: absolute;
     top: -40px;
     left: 0;
-    background: #13263c;
-    color: white;
-    padding: 8px;
+    background: var(--bh-ink);
+    color: var(--bh-surface);
+    padding: var(--bh-space-2);
     z-index: 100;
     transition: top 0.2s;
 }
@@ -2335,13 +2342,13 @@ details[open] .bh-chevron {
         left: 0;
         right: 0;
         height: 60px;
-        background: #ffffff;
-        border-top: 1px solid #e5e7eb;
+        background: var(--bh-surface);
+        border-top: 1px solid var(--bh-border);
         z-index: 60;
         justify-content: space-around;
         align-items: center;
         padding: 0 6px;
-        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+        box-shadow: var(--bh-shadow-sm);
     }
 
     .bh-storefront-shell__bottom-nav a,
@@ -2351,7 +2358,8 @@ details[open] .bh-chevron {
         align-items: center;
         justify-content: center;
         gap: 3px;
-        color: #64748b;
+        color: var(--bh-text-soft);
+        font-family: var(--bh-font-interface);
         font-size: 11px;
         font-weight: 550;
         text-decoration: none;
@@ -2359,8 +2367,7 @@ details[open] .bh-chevron {
         background: none;
         border: none;
         cursor: pointer;
-        font-family: inherit;
-        padding: 4px 8px;
+        padding: 4px var(--bh-space-2);
         min-width: 52px;
     }
 
@@ -2370,7 +2377,7 @@ details[open] .bh-chevron {
     }
 
     .bh-storefront-shell__bottom-nav a[aria-current="page"] {
-        color: #a91560;
+        color: var(--bh-brand);
     }
 
     .bh-bottom-cart-wrap {
@@ -2382,9 +2389,9 @@ details[open] .bh-chevron {
         position: absolute;
         top: -6px;
         right: -8px;
-        background: #a91560;
-        color: white;
-        border-radius: 9999px;
+        background: var(--bh-brand);
+        color: var(--bh-surface);
+        border-radius: var(--bh-radius-pill);
         font-size: 9px;
         font-weight: 700;
         min-width: 15px;
@@ -2392,7 +2399,7 @@ details[open] .bh-chevron {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border: 1.5px solid #ffffff;
+        border: 1.5px solid var(--bh-surface);
     }
 }
 
