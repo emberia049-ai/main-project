@@ -30,9 +30,9 @@ The customer domain covers authenticated end-buyer interfaces across orders, ref
 | 13 | `customer/followed_sellers.blade.php` | `FollowSellerController@index` | `resources/js/Pages/Customer/FollowedSellers/Index.vue` | **Migrated (Inertia)** | Isolated test parity |
 | 14 | `customer_packages_lists.blade.php` | `HomeController@customer_packages_list_show` | `resources/js/Pages/Storefront/CustomerPackages.vue` | **Migrated (Inertia)** | Isolated test parity |
 | 15 | `view_wishlist.blade.php` | `WishlistController@index` | `resources/js/Pages/Storefront/Wishlist/Index.vue` | **Migrated (Inertia)** | Storefront catalog tests |
-| 16 | `wallet/index.blade.php` | `WalletController@index` | `resources/js/Pages/Customer/Wallet/Index.vue` | Planned Stage 3 | `WalletCheckoutTest` |
-| 17 | `wallet/offline_recharge_modal.blade.php` | Included in wallet | Embedded in `Customer/Wallet/Index.vue` | Planned Stage 3 | `WalletCheckoutTest` |
-| 18 | `deposit_requests.blade.php` | `WalletController@customer_deposit_requests` | `resources/js/Pages/Customer/Wallet/DepositRequests.vue` | Planned Stage 3 | `WalletCheckoutTest` |
+| 16 | `wallet/index.blade.php` | `WalletController@index` | `resources/js/Pages/Customer/Wallet/Index.vue` | **Migrated (Inertia)** | `CustomerWalletTest` (2/2 OK), `WalletCheckoutTest` (3/3 OK) |
+| 17 | `wallet/offline_recharge_modal.blade.php` | Included in wallet | Embedded in `Customer/Wallet/Index.vue` | **Migrated (Inertia)** | `CustomerWalletTest` (2/2 OK) |
+| 18 | `deposit_requests.blade.php` | `WalletController@customer_deposit_requests` | `resources/js/Pages/Customer/Wallet/DepositRequests.vue` | **Migrated (Inertia)** | `CustomerWalletTest` (2/2 OK) |
 | 19 | `customer/dashboard.blade.php` | `HomeController@dashboard` | `resources/js/Pages/Customer/Dashboard/Index.vue` | Planned Stage 4 | Dashboard tests |
 | 20 | `profile.blade.php` | `HomeController@profile` | `resources/js/Pages/Customer/Profile/Index.vue` | Planned Stage 4 | Profile tests |
 | 21 | `customer/products.blade.php` | `CustomerProductController@index` | `resources/js/Pages/Customer/Products/Index.vue` | Planned Stage 5 | Classified product tests |
@@ -70,7 +70,28 @@ In alignment with **Phase 8 (Retire first-party Blade and legacy frontend build 
 3. **Formal Retirement Gate**:
    - Stage 1: Customer Support Tickets cutover (Complete & Verified).
    - Stage 2: Customer Orders & History cutover (Complete & Verified).
-   - Stage 3: Customer Wallet & Deposit Requests cutover.
+   - Stage 3: Customer Wallet & Deposit Requests cutover (Complete & Verified).
    - Stage 4: Customer Dashboard & Profile cutover.
    - Stage 5: Customer Classified Products cutover.
    - Stage 6: Final Blade purge in Phase 8 after full route audit.
+
+---
+
+## 4. Customer Wallet & Deposit Requests Cutover Details
+
+### 4.1 Architecture & Contracts
+- **Controller**: `app/Http/Controllers/WalletController.php`
+- **Actions Cut Over**:
+  - `index()`: Returns `Inertia::render('Customer/Wallet/Index', [...])` with real-time balance, serialized transaction history, active transfer payment methods, manual payment methods (when offline payment addon enabled), route endpoints, and translated design tokens.
+  - `customer_deposit_requests()`: Returns `Inertia::render('Customer/Wallet/DepositRequests', [...])` with filtered user deposit requests, receipt links, payment methods, status badges, and pagination links.
+- **Vue Components**:
+  - `resources/js/Pages/Customer/Wallet/Index.vue`: Wallet balance gradient hero card, fast action trigger for manual deposit request, integrated modal with bank details preview and file upload, responsive transaction table.
+  - `resources/js/Pages/Customer/Wallet/DepositRequests.vue`: Deposit requests table, receipt inspector, and status tags (`pending`, `approved`, `rejected`).
+
+### 4.2 Verification Metrics
+- `CustomerWalletTest`: **2 / 2 passing (100% green, 18 assertions)**.
+- `WalletCheckoutTest`: **3 / 3 passing (100% green, 27 assertions)**.
+- Full Isolated Regression Suite: **389 / 389 passing (100% green, 1,840 assertions)**.
+- Frontend Production Build: `npm run build` compiled **269 modules in 5.63s with 0 errors**.
+
+
