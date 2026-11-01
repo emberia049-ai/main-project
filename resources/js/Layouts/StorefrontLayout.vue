@@ -284,10 +284,10 @@ function closeDialogOnBackdrop(event) {
                     </div>
                 </div>
 
-                <!-- Primary Navigation -->
+                <!-- 3. Primary Navigation Bar -->
                 <nav class="bh-primary-nav bh-storefront-shell__primary" aria-label="Primary navigation">
                     <div class="bh-primary-nav__inner bh-storefront-shell__primary-inner">
-                        <button type="button" class="bh-nav-categories" @click="openCategoryDialog">
+                        <button type="button" class="bh-nav-categories" :aria-label="labels.allCategories || 'Open all categories'" @click="openCategoryDialog">
                             <i class="fa-solid fa-bars" aria-hidden="true"></i>
                             <span>{{ labels.allCategories || 'All Categories' }}</span>
                         </button>
@@ -296,7 +296,12 @@ function closeDialogOnBackdrop(event) {
                                 <a :href="category.href">{{ category.name }}</a>
                             </li>
                             <li class="bh-primary-nav__utility"><a :href="routes.brands">{{ labels.brands || 'Brands' }}</a></li>
-                            <li class="bh-primary-nav__deal"><a :href="routes.deals">{{ labels.deals || 'Deals' }}</a></li>
+                            <li class="bh-primary-nav__deal">
+                                <a :href="routes.deals">
+                                    <i class="fa-solid fa-bolt bh-deal-icon" aria-hidden="true"></i>
+                                    <span>{{ labels.deals || 'Deals' }}</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </nav>
@@ -321,26 +326,106 @@ function closeDialogOnBackdrop(event) {
                 <button type="submit" :aria-label="labels.searchButton || 'Search'"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
                 <SearchSuggestions id="bh-mobile-search-suggestions" :open="searchSuggestionsOpen" :loading="searchSuggestionsLoading" :failed="searchSuggestionsFailed" :results="searchSuggestions" :labels="labels" @navigate="closeSearchSuggestions" />
             </form>
-            <dialog ref="categoryDialog" class="bh-storefront-shell__category-dialog" aria-labelledby="bh-storefront-category-dialog-title" @click="closeDialogOnBackdrop">
-                <div class="bh-storefront-shell__dialog-head">
-                    <h2 id="bh-storefront-category-dialog-title">{{ labels.allCategories || 'All Categories' }}</h2>
-                    <button type="button" :aria-label="labels.close || 'Close'" @click="closeCategoryDialog">×</button>
+
+            <!-- All Categories Drawer Modal -->
+            <dialog
+                ref="categoryDialog"
+                class="bh-category-drawer bh-storefront-shell__category-dialog"
+                aria-labelledby="bh-storefront-category-dialog-title"
+                @click="closeDialogOnBackdrop"
+            >
+                <div class="bh-drawer-container">
+                    <!-- Drawer Header -->
+                    <div class="bh-drawer-head">
+                        <div class="bh-drawer-head__title">
+                            <span class="bh-drawer-head__icon">
+                                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h2 id="bh-storefront-category-dialog-title">{{ labels.allCategories || 'All Categories' }}</h2>
+                                <span class="bh-drawer-head__subtitle">{{ ($page.props.navigationCategoryTree || []).length }} Main Departments</span>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            class="bh-drawer-close-btn"
+                            :aria-label="labels.close || 'Close'"
+                            @click="closeCategoryDialog"
+                        >
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <!-- Drawer Content Grid -->
+                    <div class="bh-drawer-body">
+                        <div class="bh-drawer-grid">
+                            <div
+                                v-for="category in $page.props.navigationCategoryTree || []"
+                                :key="category.id"
+                                class="bh-drawer-card"
+                            >
+                                <div class="bh-drawer-card__header">
+                                    <a :href="category.href" class="bh-drawer-card__title" @click="closeCategoryDialog">
+                                        <i class="fa-solid fa-folder-open bh-folder-icon" aria-hidden="true"></i>
+                                        <span>{{ category.name }}</span>
+                                    </a>
+                                    <span v-if="category.children?.length" class="bh-drawer-count-badge">
+                                        {{ category.children.length }}
+                                    </span>
+                                </div>
+
+                                <!-- Child Categories -->
+                                <div v-if="category.children?.length" class="bh-drawer-card__children">
+                                    <div
+                                        v-for="child in category.children"
+                                        :key="child.id"
+                                        class="bh-drawer-child-item"
+                                    >
+                                        <a :href="child.href" class="bh-drawer-child-link" @click="closeCategoryDialog">
+                                            <i class="fa-solid fa-chevron-right bh-child-chevron" aria-hidden="true"></i>
+                                            <span>{{ child.name }}</span>
+                                        </a>
+
+                                        <!-- Grandchildren (if any) -->
+                                        <div v-if="child.children?.length" class="bh-drawer-grandchild-chips">
+                                            <a
+                                                v-for="grandchild in child.children"
+                                                :key="grandchild.id"
+                                                :href="grandchild.href"
+                                                class="bh-drawer-grandchild-chip"
+                                                @click="closeCategoryDialog"
+                                            >
+                                                {{ grandchild.name }}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Drawer Footer with Quick Portals -->
+                    <div class="bh-drawer-footer">
+                        <div class="bh-drawer-footer__links">
+                            <a :href="routes.brands" class="bh-drawer-footer__link" @click="closeCategoryDialog">
+                                <i class="fa-solid fa-certificate" aria-hidden="true"></i>
+                                <span>{{ labels.brands || 'All Brands' }}</span>
+                            </a>
+                            <a :href="routes.deals" class="bh-drawer-footer__link bh-drawer-footer__link--deal" @click="closeCategoryDialog">
+                                <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                                <span>{{ labels.deals || 'Flash Deals' }}</span>
+                            </a>
+                            <a :href="routes.trackOrder" class="bh-drawer-footer__link" @click="closeCategoryDialog">
+                                <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
+                                <span>{{ labels.trackOrder || 'Track Order' }}</span>
+                            </a>
+                            <a :href="routes.support" class="bh-drawer-footer__link" @click="closeCategoryDialog">
+                                <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+                                <span>{{ labels.support || 'Support' }}</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
-                <ul>
-                    <li v-for="category in $page.props.navigationCategoryTree || []" :key="category.id">
-                        <a :href="category.href" @click="closeCategoryDialog">{{ category.name }}</a>
-                        <ul v-if="category.children?.length">
-                            <li v-for="child in category.children" :key="child.id">
-                                <a :href="child.href" @click="closeCategoryDialog">{{ child.name }}</a>
-                                <ul v-if="child.children?.length">
-                                    <li v-for="grandchild in child.children" :key="grandchild.id">
-                                        <a :href="grandchild.href" @click="closeCategoryDialog">{{ grandchild.name }}</a>
-                                    </li>
-                                </ul>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
             </dialog>
         </header>
 
@@ -773,40 +858,49 @@ details[open] .bh-chevron {
     box-shadow: 0 2px 4px rgba(169, 21, 96, 0.25);
 }
 
-/* Primary Navigation in Header */
+/* 3. Primary Navigation Bar in Header */
 .bh-primary-nav {
     border-top: 1px solid #edf2f7;
+    background: #ffffff;
 }
 .bh-primary-nav__inner {
     display: flex;
     align-items: center;
-    gap: 20px;
-    min-height: 52px;
+    gap: 24px;
+    min-height: 50px;
 }
 .bh-nav-categories {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    min-height: 40px;
+    min-height: 38px;
     padding: 0 18px;
     border: none;
     border-radius: 6px;
     background: linear-gradient(135deg, #a91560 0%, #8c104f 100%);
     color: #ffffff !important;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 12px rgba(169, 21, 96, 0.2);
-    transition: background 0.2s;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 3px 10px rgba(169, 21, 96, 0.22);
+    transition: all 0.18s ease;
 }
 .bh-nav-categories:hover {
     background: linear-gradient(135deg, #bd186c 0%, #a91560 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 5px 14px rgba(169, 21, 96, 0.3);
+    transform: translateY(-1px);
+}
+.bh-nav-categories:active {
+    transform: translateY(0);
+}
+.bh-nav-categories i {
+    font-size: 13px;
 }
 .bh-primary-nav__list {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 22px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -818,22 +912,260 @@ details[open] .bh-chevron {
     flex: 0 0 auto;
 }
 .bh-primary-nav__list a {
+    position: relative;
     display: flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 44px;
     color: #13263c;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
     transition: color 0.15s ease;
 }
-.bh-primary-nav__list a:hover,
-.bh-primary-nav__deal a {
+.bh-primary-nav__list a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #a91560;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.2s ease;
+}
+.bh-primary-nav__list a:hover {
     color: #a91560;
 }
+.bh-primary-nav__list a:hover::after {
+    transform: scaleX(1);
+}
 .bh-primary-nav__deal a {
+    color: #a91560 !important;
     font-weight: 700;
+}
+.bh-deal-icon {
+    font-size: 12px;
+    color: #e11d48;
+    margin-right: 5px;
+}
+
+/* Category Drawer Modal */
+.bh-category-drawer {
+    width: min(780px, calc(100vw - 32px));
+    max-width: 780px;
+    max-height: min(85vh, 760px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 25px 50px -12px rgba(19, 38, 60, 0.25), 0 10px 20px -5px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+.bh-category-drawer::backdrop {
+    background: rgba(19, 38, 60, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+.bh-drawer-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: min(85vh, 760px);
+}
+.bh-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid #edf2f7;
+    background: #f8fafc;
+}
+.bh-drawer-head__title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.bh-drawer-head__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: rgba(169, 21, 96, 0.1);
+    color: #a91560;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+}
+.bh-drawer-head__title h2 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 750;
+    color: #13263c;
+    letter-spacing: -0.01em;
+}
+.bh-drawer-head__subtitle {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    letter-spacing: 0.01em;
+}
+.bh-drawer-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #64748b;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+.bh-drawer-close-btn:hover {
+    background: #f1f5f9;
+    color: #13263c;
+    border-color: #cbd5e1;
+    transform: rotate(90deg);
+}
+.bh-drawer-body {
+    padding: 20px 24px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    flex: 1;
+}
+.bh-drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+.bh-drawer-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    background: #ffffff;
+    transition: all 0.2s ease;
+}
+.bh-drawer-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+.bh-drawer-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+}
+.bh-drawer-card__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #13263c !important;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.bh-drawer-card__title:hover {
+    color: #a91560 !important;
+}
+.bh-folder-icon {
+    font-size: 14px;
+    color: #a91560;
+}
+.bh-drawer-count-badge {
+    padding: 2px 7px;
+    background: #f1f5f9;
+    color: #64748b;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 650;
+}
+.bh-drawer-card__children {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.bh-drawer-child-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.bh-drawer-child-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #475569 !important;
+    font-size: 12.5px;
+    font-weight: 550;
+    text-decoration: none;
+    padding: 3px 6px;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+.bh-drawer-child-link:hover {
+    background: #fdf2f8;
+    color: #a91560 !important;
+}
+.bh-child-chevron {
+    font-size: 9px;
+    color: #94a3b8;
+}
+.bh-drawer-grandchild-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-left: 18px;
+    margin-top: 2px;
+}
+.bh-drawer-grandchild-chip {
+    padding: 2px 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    color: #64748b !important;
+    font-size: 11px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.bh-drawer-grandchild-chip:hover {
+    background: #fdf2f8;
+    border-color: #fbcfe8;
+    color: #a91560 !important;
+}
+.bh-drawer-footer {
+    padding: 12px 24px;
+    border-top: 1px solid #edf2f7;
+    background: #f8fafc;
+}
+.bh-drawer-footer__links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.bh-drawer-footer__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #475569 !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.bh-drawer-footer__link:hover {
+    color: #a91560 !important;
+}
+.bh-drawer-footer__link--deal {
+    color: #a91560 !important;
 }
 
 /* Mobile & Responsive Rules */
@@ -841,6 +1173,20 @@ details[open] .bh-chevron {
     .bh-site-header__main,
     .bh-primary-nav {
         display: none !important;
+    }
+    .bh-drawer-grid {
+        grid-template-columns: 1fr;
+    }
+    .bh-category-drawer {
+        width: 100vw;
+        max-width: 100vw;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        margin: 0;
+    }
+    .bh-drawer-container {
+        max-height: 100vh;
     }
 }
 @media (min-width: 992px) {
