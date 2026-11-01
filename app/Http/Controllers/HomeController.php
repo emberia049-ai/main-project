@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\URL;
 use ZipArchive;
 use App\Models\ProductSellerMap;
+use App\Models\DeliveryBoy;
 use App\Models\SellerCategoryPreference;
 use Inertia\Inertia;
 
@@ -385,7 +386,62 @@ class HomeController extends Controller
                 'labels' => $this->customerDashboardLabels(),
             ]);
         } elseif (Auth::user()->user_type == 'delivery_boy') {
-            return view('delivery_boys.dashboard');
+            $user = Auth::user();
+            $deliveryBoy = DeliveryBoy::where('user_id', $user->id)->first();
+            $assignedQuery = Order::query()->where('assign_delivery_boy', $user->id);
+
+            $stats = [
+                'completedDeliveries' => (clone $assignedQuery)->where('delivery_status', 'delivered')->count(),
+                'pendingDeliveries' => (clone $assignedQuery)->where('delivery_status', '!=', 'delivered')->where('delivery_status', '!=', 'cancelled')->where('cancel_request', '0')->count(),
+                'onTheWayDeliveries' => (clone $assignedQuery)->where('delivery_status', 'on_the_way')->where('cancel_request', '0')->count(),
+                'pickedUpDeliveries' => (clone $assignedQuery)->where('delivery_status', 'picked_up')->where('cancel_request', '0')->count(),
+                'cancelledDeliveries' => (clone $assignedQuery)->where('delivery_status', 'cancelled')->count(),
+                'totalEarnings' => (float) ($deliveryBoy->total_earning ?? 0),
+                'totalEarningsFormatted' => function_exists('format_price') ? format_price($deliveryBoy->total_earning ?? 0) : '$' . number_format((float) ($deliveryBoy->total_earning ?? 0), 2),
+                'totalCollections' => (float) ($deliveryBoy->total_collection ?? 0),
+                'totalCollectionsFormatted' => function_exists('format_price') ? format_price($deliveryBoy->total_collection ?? 0) : '$' . number_format((float) ($deliveryBoy->total_collection ?? 0), 2),
+            ];
+
+            $assignedDeliveries = (clone $assignedQuery)
+                ->where('delivery_status', '!=', 'delivered')
+                ->where('delivery_status', '!=', 'cancelled')
+                ->latest()
+                ->take(10)
+                ->get()
+                ->map(static fn ($order): array => [
+                    'id' => $order->id,
+                    'code' => $order->code,
+                    'customer_name' => optional($order->user)->name ?? (json_decode($order->shipping_address ?? '{}', true)['name'] ?? 'Customer'),
+                    'customer_phone' => optional($order->user)->phone ?? (json_decode($order->shipping_address ?? '{}', true)['phone'] ?? 'N/A'),
+                    'shipping_address' => json_decode($order->shipping_address ?? '{}', true)['address'] ?? ($order->shipping_address ?? 'N/A'),
+                    'payment_type' => ucfirst(str_replace('_', ' ', $order->payment_type ?? 'cod')),
+                    'payment_status' => $order->payment_status ?? 'unpaid',
+                    'delivery_status' => $order->delivery_status ?? 'pending',
+                    'grand_total' => function_exists('format_price') ? format_price($order->grand_total) : '$' . number_format((float) $order->grand_total, 2),
+                    'date' => optional($order->created_at)->format('d M Y') ?? date('d M Y'),
+                    'view_url' => Route::has('delivery-boy.order-detail') ? route('delivery-boy.order-detail', $order->id) : null,
+                ])->values()->all();
+
+            return Inertia::render('Delivery/Dashboard', [
+                'pageTitle' => translate('Delivery Partner Dashboard'),
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                ],
+                'stats' => $stats,
+                'assignedDeliveries' => $assignedDeliveries,
+                'routes' => [
+                    'dashboard' => Route::has('dashboard') ? route('dashboard') : '/dashboard',
+                    'assignedDeliveries' => Route::has('assigned-deliveries') ? route('assigned-deliveries') : '/assigned-deliveries',
+                    'completedDeliveries' => Route::has('completed-deliveries') ? route('completed-deliveries') : '/completed-deliveries',
+                    'earnings' => Route::has('total-earnings') ? route('total-earnings') : '/total-earnings',
+                    'profile' => Route::has('profile') ? route('profile') : '/profile',
+                    'updateStatus' => Route::has('delivery-boy.orders.update_delivery_status') ? route('delivery-boy.orders.update_delivery_status') : null,
+                    'logout' => Route::has('logout') ? route('logout') : '/logout',
+                ],
+            ]);
         } else {
             abort(404);
         }
@@ -396,7 +452,32 @@ class HomeController extends Controller
         if (Auth::user()->user_type == 'seller') {
             return redirect()->route('seller.profile.index');
         } elseif (Auth::user()->user_type == 'delivery_boy') {
-            return view('delivery_boys.profile');
+            $user = Auth::user();
+            $deliveryBoy = DeliveryBoy::where('user_id', $user->id)->first();
+
+            return Inertia::render('Delivery/Profile', [
+                'pageTitle' => translate('Delivery Partner Profile'),
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'avatar' => $user->avatar_original && function_exists('uploaded_asset') ? uploaded_asset($user->avatar_original) : null,
+                ],
+                'deliveryBoy' => [
+                    'id' => optional($deliveryBoy)->id,
+                    'total_collection' => function_exists('format_price') ? format_price(optional($deliveryBoy)->total_collection ?? 0) : '$' . number_format((float) (optional($deliveryBoy)->total_collection ?? 0), 2),
+                    'total_earning' => function_exists('format_price') ? format_price(optional($deliveryBoy)->total_earning ?? 0) : '$' . number_format((float) (optional($deliveryBoy)->total_earning ?? 0), 2),
+                    'vehicle_type' => 'Standard Carrier',
+                    'vehicle_plate' => 'Active',
+                    'working_area' => 'City Core',
+                ],
+                'routes' => [
+                    'dashboard' => Route::has('dashboard') ? route('dashboard') : '/dashboard',
+                    'updateProfile' => Route::has('user.profile.update') ? route('user.profile.update') : '/user/profile/update',
+                    'logout' => Route::has('logout') ? route('logout') : '/logout',
+                ],
+            ]);
         } else {
             $user = Auth::user();
             $addresses = $user->addresses ? $user->addresses->map(static fn ($a): array => [
