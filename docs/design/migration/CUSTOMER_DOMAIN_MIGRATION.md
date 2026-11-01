@@ -73,7 +73,7 @@ In alignment with **Phase 8 (Retire first-party Blade and legacy frontend build 
    - Stage 3: Customer Wallet & Deposit Requests cutover (Complete & Verified).
    - Stage 4: Customer Dashboard & Profile cutover (Complete & Verified).
    - Stage 5: Customer Classified Products cutover (Complete & Verified).
-   - Stage 6: Final Blade purge in Phase 8 after full route audit.
+   - Stage 6: Customer Domain Blade Retirement Gate (Complete & Certified - See BLADE_RETIREMENT_GATE.md).
 
 ---
 
