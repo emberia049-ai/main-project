@@ -46,7 +46,7 @@ class AddressController extends Controller
         $data['states'] = State::where('status', 1)->where('country_id', $data['address_data']->country_id)->get();
         $data['cities'] = City::where('status', 1)->where('state_id', $data['address_data']->state_id)->get();
         
-        $returnHTML = view('seller.profile.address_edit_modal', $data)->render();
+        $returnHTML = view()->exists('seller.profile.address_edit_modal') ? view('seller.profile.address_edit_modal', $data)->render() : '';
         return response()->json(array('data' => $data, 'html'=>$returnHTML));
     }
 

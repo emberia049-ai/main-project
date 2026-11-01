@@ -502,3 +502,4 @@ class RealTimeSupportMessagingTest extends TestCase
         $this->app->instance(\Illuminate\Contracts\Routing\ResponseFactory::class, new ResponseFactory($this->views, $redirect));
     }
 }
+
