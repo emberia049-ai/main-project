@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bighouz design system — equipment-family component</title>
+  <link rel="stylesheet" href="../../public/assets/css/bighouz-design-tokens.css">
+  <link rel="stylesheet" href="../../public/assets/css/bighouz-design-components.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bh-canvas); color: var(--bh-ink); font: 400 16px/1.5 var(--bh-font-interface); }
+    .specimen-bar { padding: 12px max(24px, calc((100vw - 1140px) / 2)); background: var(--bh-ink); color: white; font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+    .specimen-main { width: min(100% - 48px, 1140px); margin: 56px auto; }
+    .specimen-note { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 32px; padding: 8px 12px; border: 1px solid #dbe2e8; border-radius: 999px; background: white; color: #526276; font-size: 12px; }
+    .specimen-note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--bh-brand); }
+    @media (max-width: 600px) { .specimen-main { width: min(100% - 32px, 1140px); margin-block: 32px; } .specimen-bar { padding-inline: 16px; } }
+  </style>
+</head>
+<body>
+  <div class="specimen-bar">Bighouz <span aria-hidden="true">/</span> Design system 1.2</div>
+  <main class="specimen-main">
+    <p class="specimen-note">Visual specimen · sample family labels only · no live catalog data</p>
+    <section class="bh-equipment-families" aria-labelledby="equipment-families-title">
+      <header class="bh-equipment-families__header">
+        <div>
+          <p class="bh-equipment-families__eyebrow">DISCOVER BY FAMILY</p>
+          <h2 id="equipment-families-title">Explore equipment families</h2>
+          <p class="bh-equipment-families__description">Start with the equipment category that fits your project.</p>
+        </div>
+        <a class="bh-btn bh-btn--secondary bh-equipment-families__all" href="#category-grid">View all categories
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
+      </header>
+      <ul id="category-grid" class="bh-equipment-families__grid">
+        <li><a class="bh-card bh-card--interactive bh-family-card" href="#category-grid"><span class="bh-family-card__art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M8 18.5 24 10l16 8.5v18a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 38V25h14v13M18 18h.01M24 18h.01M30 18h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="bh-family-card__label">Solar panels</span><svg class="bh-family-card__arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li><a class="bh-card bh-card--interactive bh-family-card" href="#category-grid"><span class="bh-family-card__art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M8 18.5 24 10l16 8.5v18a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 38V25h14v13M18 18h.01M24 18h.01M30 18h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="bh-family-card__label">Inverters &amp; conversion</span><svg class="bh-family-card__arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li><a class="bh-card bh-card--interactive bh-family-card" href="#category-grid"><span class="bh-family-card__art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M8 18.5 24 10l16 8.5v18a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 38V25h14v13M18 18h.01M24 18h.01M30 18h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="bh-family-card__label">Battery storage</span><svg class="bh-family-card__arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        <li><a class="bh-card bh-card--interactive bh-family-card" href="#category-grid"><span class="bh-family-card__art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M8 18.5 24 10l16 8.5v18a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-18Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 38V25h14v13M18 18h.01M24 18h.01M30 18h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="bh-family-card__label">Electrical protection</span><svg class="bh-family-card__arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

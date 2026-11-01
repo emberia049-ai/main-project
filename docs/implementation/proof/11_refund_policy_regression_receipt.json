@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "finished_at_utc": "2026-10-26T07:27:00+00:00",
+  "scope": "Refund policy v1, deterministic immutable allocation, partial quantity reservation, independent staff authority, and disabled-by-default Safepay adapter",
+  "isolated_phpunit": {
+    "runtime": "PHP 8.2.26",
+    "phpunit": "10.5.53",
+    "tests": 352,
+    "assertions": 1572,
+    "network_functions_disabled": true,
+    "real_provider_calls": false
+  },
+  "focused_refund_checks": {
+    "tests": 6,
+    "assertions": 29
+  },
+  "innodb": {
+    "receipt": "08_innodb_refund_allowance_receipt.json",
+    "status": "PASS",
+    "cases": 14,
+    "synchronized_independent_pairs": 12,
+    "snapshot_replay_workers": 2,
+    "snapshot_count": 2,
+    "conserved_net_minor": "21800",
+    "fixture_cleanup": true
+  },
+  "production_changes": {
+    "migration_run": false,
+    "provider_enabled": false,
+    "historical_backfill": false,
+    "deployment": false
+  },
+  "source_sha256": {
+    "app/Services/RefundPolicy.php": "9364822cb4e0f300d2df8cd397a2e8f8f8b06b4c3abbc170d6e8d66e678a183d",
+    "app/Services/RefundEntitlementIssuer.php": "19051bec0a989346ef3622372bd1d4e3ef184a0e43ec4a8eefea2f05fea1627a",
+    "app/Services/RefundAuthority.php": "8f02ae803e94daf137105ecc4c3176489d12ed20f46e4029be34df90a7532cab",
+    "app/Services/SafepayRefundProvider.php": "f9380ee01e4f90f1eeb102afd40512b245ba3bfc0e2a2baa42efeb968af2eca3",
+    "app/Services/RefundAllowance.php": "2fb332889e1d8a0d42f1e403ba772cdee29479272aa4f131151476a3be68941d",
+    "app/Services/RefundIntake.php": "0e2c8f4c63c39300f23c83114c760e8a954d564d2293225e3b0df8b997ceed53",
+    "database/migrations/2026_10_26_100000_create_refund_policy_and_authority_tables.php": "75f435da47477b54ffb5457dd2cf75ea56768cae7fe3ece6271a62684706daa4",
+    "tests/Isolated/RefundPolicyIntegrationTest.php": "be16ce982e70d9d71ffee02498c1b35971cf09edfe1a195dce5eac6285ad6c9e"
+  }
+}

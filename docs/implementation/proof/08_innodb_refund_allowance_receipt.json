@@ -1,0 +1,533 @@
+﻿{
+    "status":  "PASS",
+    "scope":  "Exact saved-net refund/dispute allowance, immutable allocation/payment binding production and evidence-gated lifecycle; synthetic verified inputs, no provider calls",
+    "server":  {
+                   "datadir":  "G:\\.web-projects\\naveed-bhi\\main-project\\.runtime\\address-innodb-20261025\\",
+                   "port":  13317,
+                   "version":  "9.1.0"
+               },
+    "cases":  {
+                  "competing_partial_refunds":  {
+                                                    "connection_ids":  [
+                                                                           11,
+                                                                           12
+                                                                       ],
+                                                    "simultaneous_innodb_waiters":  2,
+                                                    "results":  [
+                                                                    {
+                                                                        "result":  "ok",
+                                                                        "id":  1,
+                                                                        "amount_minor":  "700",
+                                                                        "state":  "reserved"
+                                                                    },
+                                                                    {
+                                                                        "result":  "denied",
+                                                                        "status":  409
+                                                                    }
+                                                                ],
+                                                    "balances":  [
+                                                                     {
+                                                                         "order_detail_id":  5001,
+                                                                         "net_minor":  1000,
+                                                                         "consumed":  "700"
+                                                                     },
+                                                                     {
+                                                                         "order_detail_id":  5002,
+                                                                         "net_minor":  1000,
+                                                                         "consumed":  "0"
+                                                                     },
+                                                                     {
+                                                                         "order_detail_id":  6001,
+                                                                         "net_minor":  1000,
+                                                                         "consumed":  "0"
+                                                                     }
+                                                                 ],
+                                                    "status":  "PASS"
+                                                },
+                  "refund_chargeback_overlap":  {
+                                                    "connection_ids":  [
+                                                                           13,
+                                                                           14
+                                                                       ],
+                                                    "simultaneous_innodb_waiters":  2,
+                                                    "results":  [
+                                                                    {
+                                                                        "result":  "ok",
+                                                                        "id":  2,
+                                                                        "amount_minor":  "700",
+                                                                        "state":  "reserved"
+                                                                    },
+                                                                    {
+                                                                        "result":  "denied",
+                                                                        "status":  409
+                                                                    }
+                                                                ],
+                                                    "balances":  [
+                                                                     {
+                                                                         "order_detail_id":  5001,
+                                                                         "net_minor":  1000,
+                                                                         "consumed":  "700"
+                                                                     },
+                                                                     {
+                                                                         "order_detail_id":  5002,
+                                                                         "net_minor":  1000,
+                                                                         "consumed":  "0"
+                                                                     },
+                                                                     {
+                                                                         "order_detail_id":  6001,
+                                                                         "net_minor":  1000,
+                                                                         "consumed":  "0"
+                                                                     }
+                                                                 ],
+                                                    "status":  "PASS"
+                                                },
+                  "exact_partial_partition":  {
+                                                  "connection_ids":  [
+                                                                         15,
+                                                                         16
+                                                                     ],
+                                                  "simultaneous_innodb_waiters":  2,
+                                                  "results":  [
+                                                                  {
+                                                                      "result":  "ok",
+                                                                      "id":  4,
+                                                                      "amount_minor":  "300",
+                                                                      "state":  "reserved"
+                                                                  },
+                                                                  {
+                                                                      "result":  "ok",
+                                                                      "id":  3,
+                                                                      "amount_minor":  "700",
+                                                                      "state":  "reserved"
+                                                                  }
+                                                              ],
+                                                  "balances":  [
+                                                                   {
+                                                                       "order_detail_id":  5001,
+                                                                       "net_minor":  1000,
+                                                                       "consumed":  "1000"
+                                                                   },
+                                                                   {
+                                                                       "order_detail_id":  5002,
+                                                                       "net_minor":  1000,
+                                                                       "consumed":  "0"
+                                                                   },
+                                                                   {
+                                                                       "order_detail_id":  6001,
+                                                                       "net_minor":  1000,
+                                                                       "consumed":  "0"
+                                                                   }
+                                                               ],
+                                                  "status":  "PASS"
+                                              },
+                  "idempotent_replay":  {
+                                            "connection_ids":  [
+                                                                   17,
+                                                                   18
+                                                               ],
+                                            "simultaneous_innodb_waiters":  2,
+                                            "results":  [
+                                                            {
+                                                                "result":  "ok",
+                                                                "id":  5,
+                                                                "amount_minor":  "700",
+                                                                "state":  "reserved"
+                                                            },
+                                                            {
+                                                                "result":  "ok",
+                                                                "id":  5,
+                                                                "amount_minor":  "700",
+                                                                "state":  "reserved"
+                                                            }
+                                                        ],
+                                            "balances":  [
+                                                             {
+                                                                 "order_detail_id":  5001,
+                                                                 "net_minor":  1000,
+                                                                 "consumed":  "700"
+                                                             },
+                                                             {
+                                                                 "order_detail_id":  5002,
+                                                                 "net_minor":  1000,
+                                                                 "consumed":  "0"
+                                                             },
+                                                             {
+                                                                 "order_detail_id":  6001,
+                                                                 "net_minor":  1000,
+                                                                 "consumed":  "0"
+                                                             }
+                                                         ],
+                                            "status":  "PASS"
+                                        },
+                  "different_sellers_same_order":  {
+                                                       "connection_ids":  [
+                                                                              19,
+                                                                              20
+                                                                          ],
+                                                       "simultaneous_innodb_waiters":  2,
+                                                       "results":  [
+                                                                       {
+                                                                           "result":  "ok",
+                                                                           "id":  6,
+                                                                           "amount_minor":  "1000",
+                                                                           "state":  "reserved"
+                                                                       },
+                                                                       {
+                                                                           "result":  "ok",
+                                                                           "id":  7,
+                                                                           "amount_minor":  "1000",
+                                                                           "state":  "reserved"
+                                                                       }
+                                                                   ],
+                                                       "balances":  [
+                                                                        {
+                                                                            "order_detail_id":  5001,
+                                                                            "net_minor":  1000,
+                                                                            "consumed":  "1000"
+                                                                        },
+                                                                        {
+                                                                            "order_detail_id":  5002,
+                                                                            "net_minor":  1000,
+                                                                            "consumed":  "1000"
+                                                                        },
+                                                                        {
+                                                                            "order_detail_id":  6001,
+                                                                            "net_minor":  1000,
+                                                                            "consumed":  "0"
+                                                                        }
+                                                                    ],
+                                                       "status":  "PASS"
+                                                   },
+                  "independent_buyers":  {
+                                             "connection_ids":  [
+                                                                    21,
+                                                                    22
+                                                                ],
+                                             "simultaneous_innodb_waiters":  2,
+                                             "results":  [
+                                                             {
+                                                                 "result":  "ok",
+                                                                 "id":  9,
+                                                                 "amount_minor":  "1000",
+                                                                 "state":  "reserved"
+                                                             },
+                                                             {
+                                                                 "result":  "ok",
+                                                                 "id":  10,
+                                                                 "amount_minor":  "1000",
+                                                                 "state":  "reserved"
+                                                             }
+                                                         ],
+                                             "balances":  [
+                                                              {
+                                                                  "order_detail_id":  5001,
+                                                                  "net_minor":  1000,
+                                                                  "consumed":  "1000"
+                                                              },
+                                                              {
+                                                                  "order_detail_id":  5002,
+                                                                  "net_minor":  1000,
+                                                                  "consumed":  "0"
+                                                              },
+                                                              {
+                                                                  "order_detail_id":  6001,
+                                                                  "net_minor":  1000,
+                                                                  "consumed":  "1000"
+                                                              }
+                                                          ],
+                                             "status":  "PASS"
+                                         },
+                  "buyer_intake_vs_dispute":  {
+                                                  "connection_ids":  [
+                                                                         23,
+                                                                         24
+                                                                     ],
+                                                  "simultaneous_innodb_waiters":  2,
+                                                  "results":  [
+                                                                  {
+                                                                      "result":  "ok",
+                                                                      "id":  12,
+                                                                      "amount_minor":  "300",
+                                                                      "state":  "reserved"
+                                                                  },
+                                                                  {
+                                                                      "result":  "ok",
+                                                                      "id":  11,
+                                                                      "amount_minor":  "700",
+                                                                      "state":  "reserved"
+                                                                  }
+                                                              ],
+                                                  "balances":  [
+                                                                   {
+                                                                       "order_detail_id":  5001,
+                                                                       "net_minor":  1000,
+                                                                       "consumed":  "1000"
+                                                                   },
+                                                                   {
+                                                                       "order_detail_id":  5002,
+                                                                       "net_minor":  1000,
+                                                                       "consumed":  "0"
+                                                                   },
+                                                                   {
+                                                                       "order_detail_id":  6001,
+                                                                       "net_minor":  1000,
+                                                                       "consumed":  "0"
+                                                                   }
+                                                               ],
+                                                  "status":  "PASS"
+                                              },
+                  "unknown_result_vs_new_refund":  {
+                                                       "connection_ids":  [
+                                                                              25,
+                                                                              26
+                                                                          ],
+                                                       "simultaneous_innodb_waiters":  2,
+                                                       "results":  [
+                                                                       {
+                                                                           "result":  "ok",
+                                                                           "id":  13,
+                                                                           "amount_minor":  "700",
+                                                                           "state":  "outcome_unknown"
+                                                                       },
+                                                                       {
+                                                                           "result":  "denied",
+                                                                           "status":  409
+                                                                       }
+                                                                   ],
+                                                       "balances":  [
+                                                                        {
+                                                                            "order_detail_id":  5001,
+                                                                            "net_minor":  1000,
+                                                                            "consumed":  "700"
+                                                                        },
+                                                                        {
+                                                                            "order_detail_id":  5002,
+                                                                            "net_minor":  1000,
+                                                                            "consumed":  "0"
+                                                                        },
+                                                                        {
+                                                                            "order_detail_id":  6001,
+                                                                            "net_minor":  1000,
+                                                                            "consumed":  "0"
+                                                                        }
+                                                                    ],
+                                                       "status":  "PASS"
+                                                   },
+                  "release_vs_new_refund":  {
+                                                "connection_ids":  [
+                                                                       27,
+                                                                       28
+                                                                   ],
+                                                "simultaneous_innodb_waiters":  2,
+                                                "results":  [
+                                                                {
+                                                                    "result":  "ok",
+                                                                    "id":  14,
+                                                                    "amount_minor":  "700",
+                                                                    "state":  "released"
+                                                                },
+                                                                {
+                                                                    "result":  "ok",
+                                                                    "id":  15,
+                                                                    "amount_minor":  "700",
+                                                                    "state":  "reserved"
+                                                                }
+                                                            ],
+                                                "balances":  [
+                                                                 {
+                                                                     "order_detail_id":  5001,
+                                                                     "net_minor":  1000,
+                                                                     "consumed":  "700"
+                                                                 },
+                                                                 {
+                                                                     "order_detail_id":  5002,
+                                                                     "net_minor":  1000,
+                                                                     "consumed":  "0"
+                                                                 },
+                                                                 {
+                                                                     "order_detail_id":  6001,
+                                                                     "net_minor":  1000,
+                                                                     "consumed":  "0"
+                                                                 }
+                                                             ],
+                                                "status":  "PASS"
+                                            },
+                  "funding_vs_new_refund":  {
+                                                "connection_ids":  [
+                                                                       29,
+                                                                       30
+                                                                   ],
+                                                "simultaneous_innodb_waiters":  2,
+                                                "results":  [
+                                                                {
+                                                                    "result":  "ok",
+                                                                    "id":  16,
+                                                                    "amount_minor":  "700",
+                                                                    "state":  "funded"
+                                                                },
+                                                                {
+                                                                    "result":  "denied",
+                                                                    "status":  409
+                                                                }
+                                                            ],
+                                                "balances":  [
+                                                                 {
+                                                                     "order_detail_id":  5001,
+                                                                     "net_minor":  1000,
+                                                                     "consumed":  "700"
+                                                                 },
+                                                                 {
+                                                                     "order_detail_id":  5002,
+                                                                     "net_minor":  1000,
+                                                                     "consumed":  "0"
+                                                                 },
+                                                                 {
+                                                                     "order_detail_id":  6001,
+                                                                     "net_minor":  1000,
+                                                                     "consumed":  "0"
+                                                                 }
+                                                             ],
+                                                "status":  "PASS"
+                                            },
+                  "confirmation_vs_new_refund":  {
+                                                     "connection_ids":  [
+                                                                            31,
+                                                                            32
+                                                                        ],
+                                                     "simultaneous_innodb_waiters":  2,
+                                                     "results":  [
+                                                                     {
+                                                                         "result":  "ok",
+                                                                         "id":  17,
+                                                                         "amount_minor":  "700",
+                                                                         "state":  "confirmed"
+                                                                     },
+                                                                     {
+                                                                         "result":  "denied",
+                                                                         "status":  409
+                                                                     }
+                                                                 ],
+                                                     "balances":  [
+                                                                      {
+                                                                          "order_detail_id":  5001,
+                                                                          "net_minor":  1000,
+                                                                          "consumed":  "700"
+                                                                      },
+                                                                      {
+                                                                          "order_detail_id":  5002,
+                                                                          "net_minor":  1000,
+                                                                          "consumed":  "0"
+                                                                      },
+                                                                      {
+                                                                          "order_detail_id":  6001,
+                                                                          "net_minor":  1000,
+                                                                          "consumed":  "0"
+                                                                      }
+                                                                  ],
+                                                     "status":  "PASS"
+                                                 },
+                  "claim_operation_event_rollback":  {
+                                                         "status":  "PASS"
+                                                     },
+                  "unreconciled_legacy_history_denial":  {
+                                                             "status":  "PASS"
+                                                         },
+                  "concurrent_entitlement_snapshot_replay":  {
+                                                                 "connection_ids":  [
+                                                                                        33,
+                                                                                        34
+                                                                                    ],
+                                                                 "simultaneous_innodb_waiters":  2,
+                                                                 "results":  [
+                                                                                 {
+                                                                                     "result":  "ok",
+                                                                                     "ids":  [
+                                                                                                 1,
+                                                                                                 2
+                                                                                             ]
+                                                                                 },
+                                                                                 {
+                                                                                     "result":  "ok",
+                                                                                     "ids":  [
+                                                                                                 1,
+                                                                                                 2
+                                                                                             ]
+                                                                                 }
+                                                                             ],
+                                                                 "status":  "PASS",
+                                                                 "snapshot_count":  2,
+                                                                 "net_minor":  "21800"
+                                                             },
+                  "concurrent_payment_binding_replay":  {
+                                                            "connection_ids":  [
+                                                                                   35,
+                                                                                   36
+                                                                               ],
+                                                            "simultaneous_innodb_waiters":  2,
+                                                            "results":  [
+                                                                            {
+                                                                                "result":  "ok",
+                                                                                "id":  1
+                                                                            },
+                                                                            {
+                                                                                "result":  "ok",
+                                                                                "id":  1
+                                                                            }
+                                                                        ],
+                                                            "status":  "PASS",
+                                                            "binding_count":  1
+                                                        }
+              },
+    "source_sha256":  {
+                          "app/Services/RefundPolicy.php":  "9364822cb4e0f300d2df8cd397a2e8f8f8b06b4c3abbc170d6e8d66e678a183d",
+                          "app/Services/RefundEntitlementIssuer.php":  "19051bec0a989346ef3622372bd1d4e3ef184a0e43ec4a8eefea2f05fea1627a",
+                          "app/Services/RefundAllowance.php":  "2fb332889e1d8a0d42f1e403ba772cdee29479272aa4f131151476a3be68941d",
+                          "app/Services/RefundIntake.php":  "0e2c8f4c63c39300f23c83114c760e8a954d564d2293225e3b0df8b997ceed53",
+                          "app/Services/RefundTrustedEvidence.php":  "7ecedf851dcdfc37e016e1d8f378fe7c59abd1bbb8352804ed9db21131e8a75b",
+                          "app/Services/RefundProviderExecution.php":  "a4ec800cebae32feff39311325c7fbc178b29cf013aee538dc20b1c89b737962",
+                          "app/Services/SafepayWebhookVerifier.php":  "33c293ffe213bdce97f0385b8045b2d91b790ed8cebbde967f69cd0b4025f191",
+                          "app/Services/SafepayWebhookInbox.php":  "9d9aff2799f0804177bb6347fce48075c4f61d05a158bcca55d1fb115f6fdac7",
+                          "app/Services/SellerRefundReview.php":  "242c722b4464d9d545a27b505860c782e4f3331706b4bcca16c1c69e614b03b1",
+                          "app/Models/RefundAllocationSnapshot.php":  "d12c0cf672f3d73e5279ef195e6d60fd46b41a3338e233879152b0ff80af5e6e",
+                          "app/Models/RefundEntitlement.php":  "c97393d002fa05b1490f5baa93c3b214a91607433067059cdb166747dfad3cac",
+                          "app/Models/RefundOperation.php":  "87c957db5c8b6bb1d304b0195588b336d30f9bd89196090bfaf44a0b101a25e2",
+                          "app/Http/Controllers/SellerRefundRequestController.php":  "d18b6b0a2b15935a2bf664e72c8f7a320e1ebbf04dace006a79ff35a4579308e",
+                          "routes/refund_request.php":  "22643dda222bda605871304890e97ac3a7a925ac156eec3cbc80dc76c933cb3d",
+                          "resources/views/seller/refunds/index.blade.php":  "c52bc1bff7ecfde5836b9b71e7ca90230e23ce178b062c99c29c4ef51f37e98b",
+                          "resources/views/seller/refunds/show.blade.php":  "591ad748474ef61278300dcc16d6969dbc5506f4714589087dc95a5698127337",
+                          "app/Http/Controllers/Api/V2/Seller/RefundController.php":  "132288355ed2ac4238e80a3b0ac5890c903ed03fbf1484b24d7403e0fff362f6",
+                          "app/Http/Controllers/Api/V2/RefundRequestController.php":  "141df0887e615b54162adfad3e49da56b7442410bbe0b557a847fa43840a6b96",
+                          "app/Http/Resources/V2/RefundRequestCollection.php":  "6448200a48a7ad2ce7be81b3244cdb14887b656e18e9529be76967a3b20cfffb",
+                          "resources/views/frontend/user/refunds/index.blade.php":  "a3df5f66ca7b57f235815fdf0f3238574c375058b2e8b7b221b7c1e49b84f1aa",
+                          "database/migrations/2026_10_25_140000_create_refund_allowance_ledger.php":  "9b63dba37e74a397014573c14bb41914a4e2fd308374db2a5e917cf094bbd814",
+                          "database/migrations/2026_10_26_100000_create_refund_policy_and_authority_tables.php":  "75f435da47477b54ffb5457dd2cf75ea56768cae7fe3ece6271a62684706daa4",
+                          "database/migrations/2026_10_26_120000_create_refund_provider_activation_tables.php":  "bda932f4c4136d30aa69eda4eed6439cf0d08905e5c5ee11973a4985942a9ba4",
+                          "tests/Concurrency/lock_barrier.php":  "f6a8230827c033d263f088e8aaf79f64edeb43457cf4031bcd67a208f7b64e5d",
+                          "tests/Concurrency/refund_allowance_worker.php":  "8385a3085148d2ea8dbae6dd1b53be70f314f8760d6855aad67631557e406293",
+                          "tests/Concurrency/refund_allowance_innodb.php":  "6a20919f34e31d483e9d1bc7e2915004f6233483fabf90e52e785d82214bf479"
+                      },
+    "engines":  {
+                    "combined_orders":  "InnoDB",
+                    "order_details":  "InnoDB",
+                    "orders":  "InnoDB",
+                    "refund_allocation_snapshots":  "InnoDB",
+                    "refund_authorizations":  "InnoDB",
+                    "refund_delivery_evidence":  "InnoDB",
+                    "refund_entitlements":  "InnoDB",
+                    "refund_execution_evidence":  "InnoDB",
+                    "refund_funding_evidence":  "InnoDB",
+                    "refund_operation_events":  "InnoDB",
+                    "refund_operations":  "InnoDB",
+                    "refund_payment_bindings":  "InnoDB",
+                    "refund_payment_captures":  "InnoDB",
+                    "refund_requests":  "InnoDB",
+                    "refund_submission_evidence":  "InnoDB",
+                    "safepay_webhook_events":  "InnoDB"
+                },
+    "fixture_database_and_user_removed":  true,
+    "finished_at_utc":  "2026-10-26T08:02:07+00:00",
+    "cleanup":  {
+                    "server_stopped":  true,
+                    "data_directory_removed":  true
+                }
+}

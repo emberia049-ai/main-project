@@ -1,0 +1,9 @@
+﻿source,line,tag,attributes
+resources/views/backend/inc/admin_nav.blade.php,156,x-unread_notification,"{"":notifications"": ""auth()->user()->unreadNotifications()->where('type', 'App\\Notifications\\OrderNotification')->take(20)->get()""}"
+resources/views/backend/inc/admin_nav.blade.php,159,x-unread_notification,"{"":notifications"": ""auth()->user()->unreadNotifications()->where('type', 'like', '%shop%')->take(20)->get()""}"
+resources/views/backend/inc/admin_nav.blade.php,162,x-unread_notification,"{"":notifications"": ""auth()->user()->unreadNotifications()->where('type', 'App\\Notifications\\PayoutNotification')->take(20)->get()""}"
+resources/views/backend/notification/index.blade.php,30,x-notification,"{"":notifications"": ""$notifications""}"
+resources/views/seller/inc/seller_nav.blade.php,81,x-unread_notification,"{"":notifications"": ""auth()->user()->unreadNotifications()->where('type', 'App\\Notifications\\OrderNotification')->take(20)->get()""}"
+resources/views/seller/inc/seller_nav.blade.php,84,x-unread_notification,"{"":notifications"": ""auth()->user()->unreadNotifications()->where('type', 'like', '%shop%')->take(20)->get()""}"
+resources/views/seller/inc/seller_nav.blade.php,87,x-unread_notification,"{"":notifications"": ""auth()->user()->unreadNotifications()->where('type', 'App\\Notifications\\PayoutNotification')->take(20)->get()""}"
+resources/views/seller/notification/index.blade.php,23,x-notification,"{"":notifications"": ""$notifications"", ""is_linkable"": """", ""is_deletable"": """"}"

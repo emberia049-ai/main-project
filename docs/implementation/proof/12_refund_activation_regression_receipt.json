@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "finished_at_utc": "2026-10-26T08:02:07Z",
+  "scope": "Synthetic local refund provider activation wiring; no real provider call, credential, production migration or legal approval",
+  "isolated": {
+    "tests": 356,
+    "assertions": 1602,
+    "network_functions_disabled": true,
+    "database": "SQLite in-memory"
+  },
+  "focused_refund": {
+    "tests": 9,
+    "assertions": 56
+  },
+  "innodb": {
+    "status": "PASS",
+    "server": "MySQL 9.1.0 disposable loopback fixture",
+    "tables": 16,
+    "concurrent_payment_binding_replay": "two independent waiters converged on one row",
+    "cleanup": true,
+    "receipt": "docs/implementation/proof/08_innodb_refund_allowance_receipt.json"
+  },
+  "activation": {
+    "adapter_enabled": false,
+    "webhook_enabled": false,
+    "real_sandbox_certification": false,
+    "production_migration_run": false,
+    "legal_approval_obtained": false
+  },
+  "source_sha256": {
+    "app/Services/SafepayWebhookVerifier.php": "33c293ffe213bdce97f0385b8045b2d91b790ed8cebbde967f69cd0b4025f191",
+    "app/Services/SafepayWebhookInbox.php": "9d9aff2799f0804177bb6347fce48075c4f61d05a158bcca55d1fb115f6fdac7",
+    "app/Services/RefundTrustedEvidence.php": "7ecedf851dcdfc37e016e1d8f378fe7c59abd1bbb8352804ed9db21131e8a75b",
+    "app/Services/RefundProviderExecution.php": "a4ec800cebae32feff39311325c7fbc178b29cf013aee538dc20b1c89b737962",
+    "app/Http/Controllers/SafepayWebhookController.php": "91e5d37b21e08422332ed50119ba4a6c475ae7d7f6eb4c6e7a3bfabac202afd3",
+    "app/Console/Commands/ProcessSafepayRefundWebhooks.php": "5207aaaa79e2694874b9f01f22101ca4bb8273fd55ea656706094e5bdbac6050",
+    "database/migrations/2026_10_26_120000_create_refund_provider_activation_tables.php": "bda932f4c4136d30aa69eda4eed6439cf0d08905e5c5ee11973a4985942a9ba4",
+    "tests/Isolated/RefundPolicyIntegrationTest.php": "20299cf8748211ccb12ff403c10f989236b1e19dee154eba02c3962ae7c9778a"
+  }
+}

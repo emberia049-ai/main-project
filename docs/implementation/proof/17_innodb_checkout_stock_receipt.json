@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "scope": "Synthetic checkout last-unit reservation concurrency; no provider calls or production data",
+  "server": {
+    "datadir": "G:\\.web-projects\\naveed-bhi\\main-project\\.runtime\\address-innodb-20261025\\",
+    "port": 13317,
+    "version": "9.1.0"
+  },
+  "cases": {
+    "concurrent_last_unit": {
+      "connection_ids": [
+        11,
+        12
+      ],
+      "simultaneous_innodb_waiters": 2,
+      "results": [
+        {
+          "result": "ok",
+          "marker": 1001
+        },
+        {
+          "result": "denied",
+          "message": "The requested quantity is not available for Last unit"
+        }
+      ],
+      "status": "PASS",
+      "remaining_qty": 0
+    }
+  },
+  "source_sha256": {
+    "app/Services/CheckoutStock.php": "192661160ab8cc97b2b2aea305684134796c9ad180f50ae6e19cfa62da85cd74",
+    "app/Http/Controllers/OrderController.php": "6fec088bc2d44b87e165a90b28f15c73bb2e7104e69d2cf1b0a8854489d952ab",
+    "app/Http/Controllers/Api/V2/OrderController.php": "4d816eb91880194c3d6f891cf93b24a4526ddf7fc36859a9f17c4f20de0bf3ff",
+    "app/Http/Controllers/CheckoutController.php": "249433f0dd14eedf829588b56a42c561f076a1c80552272a45f1f3da8a05a0fd",
+    "tests/Concurrency/stock_worker.php": "3bad9561566e5791d6cda81f34b47bade79e6cb9989ed4a74f77a33cc1e77b50",
+    "tests/Concurrency/stock_innodb.php": "b07d683a57f754bcc84d25512ee48509d610101479ee324cc2438f71f61e25ae",
+    "tests/Concurrency/lock_barrier.php": "f8d79d780934c39756e7704b46468ea02274a75a6ca7c9ed76fc1077d42d1190"
+  },
+  "engines": {
+    "order_markers": "InnoDB",
+    "product_stocks": "InnoDB",
+    "products": "InnoDB"
+  },
+  "fixture_database_and_user_removed": true,
+  "finished_at_utc": "2026-10-27T19:20:12+05:00",
+  "cleanup": {
+    "server_stopped": true,
+    "data_directory_removed": true
+  }
+}

@@ -1,0 +1,72 @@
+﻿{
+    "status":  "PASS",
+    "scope":  "Synthetic exact wallet payment debit/idempotency concurrency; no provider calls or production data",
+    "server":  {
+                   "datadir":  "G:\\.web-projects\\naveed-bhi\\main-project\\.runtime\\address-innodb-20261025\\",
+                   "port":  13317,
+                   "version":  "9.1.0"
+               },
+    "cases":  {
+                  "concurrent_overspend_denial":  {
+                                                      "connection_ids":  [
+                                                                             11,
+                                                                             12
+                                                                         ],
+                                                      "simultaneous_innodb_waiters":  2,
+                                                      "results":  [
+                                                                      {
+                                                                          "result":  "ok",
+                                                                          "combined_order_id":  1001,
+                                                                          "replayed":  false
+                                                                      },
+                                                                      {
+                                                                          "result":  "denied",
+                                                                          "status":  409
+                                                                      }
+                                                                  ],
+                                                      "status":  "PASS",
+                                                      "balance_minor":  "3000"
+                                                  },
+                  "concurrent_idempotent_replay":  {
+                                                       "connection_ids":  [
+                                                                              14,
+                                                                              13
+                                                                          ],
+                                                       "simultaneous_innodb_waiters":  2,
+                                                       "results":  [
+                                                                       {
+                                                                           "result":  "ok",
+                                                                           "combined_order_id":  2001,
+                                                                           "replayed":  true
+                                                                       },
+                                                                       {
+                                                                           "result":  "ok",
+                                                                           "combined_order_id":  2001,
+                                                                           "replayed":  false
+                                                                       }
+                                                                   ],
+                                                       "status":  "PASS",
+                                                       "balance_minor":  "4000"
+                                                   }
+              },
+    "source_sha256":  {
+                          "app/Services/WalletCheckout.php":  "6304bbcaf7a52a0c912dbdec25a6b2d75fc37e3ad52330a2e0d3c4a8e7cd2293",
+                          "app/Http/Controllers/Api/V2/WalletController.php":  "0dbf76258151c0e5e4aec3910d8ec01c7756e9db95daa55509016add90f325ef",
+                          "database/migrations/2026_10_27_100000_create_wallet_payment_attempts.php":  "e004dec0e9b908178394907ecd2b85a590cff630f6848e48312e9c247beccd4b",
+                          "tests/Concurrency/wallet_worker.php":  "1f2b7d66ef7e3e15f35581745a1c7961111c5d8deb91e85597167f394e214097",
+                          "tests/Concurrency/wallet_innodb.php":  "bc1f5ee27eddea2357516546163af537cfd73da34e4f37f930728f8c9571c2b5",
+                          "tests/Concurrency/lock_barrier.php":  "129c4885d855087644d1cc001c9ae6d596034a60ae9d3600b157ccc0b1877d58"
+                      },
+    "engines":  {
+                    "combined_orders":  "InnoDB",
+                    "wallet_payment_attempts":  "InnoDB",
+                    "wallet_transactions":  "InnoDB",
+                    "wallets":  "InnoDB"
+                },
+    "fixture_database_and_user_removed":  true,
+    "finished_at_utc":  "2026-10-27T14:07:13+00:00",
+    "cleanup":  {
+                    "server_stopped":  true,
+                    "data_directory_removed":  true
+                }
+}

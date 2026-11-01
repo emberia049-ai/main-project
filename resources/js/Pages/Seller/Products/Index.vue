@@ -1,0 +1,157 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { Head, router } from '@inertiajs/vue3'
+import SellerLayout from '../../../Layouts/SellerLayout.vue'
+
+defineOptions({ layout: SellerLayout })
+
+const props = defineProps({
+    pageTitle: { type: String, required: true }, mode: { type: String, required: true },
+    products: { type: Array, default: () => [] }, pagination: { type: Object, default: () => ({ links: [] }) },
+    search: { type: String, default: '' }, approvalEnabled: { type: Boolean, default: false },
+    createUrl: { type: String, default: '' }, searchUrl: { type: String, required: true }, routes: { type: Object, required: true },
+    labels: { type: Object, required: true }, sourceProduct: { type: Object, default: null },
+})
+const selected = ref([])
+const busyIds = ref([])
+const feedback = ref('')
+const allSelected = computed(() => props.products.length > 0 && selected.value.length === props.products.length)
+const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+
+function toggleAll(event) {
+    selected.value = event.target.checked ? props.products.map((product) => product.id) : []
+}
+
+async function updateFlag(product, flag, event) {
+    const checked = event.target.checked
+    const endpoint = flag === 'published' ? props.routes.published : props.routes.featured
+    busyIds.value = [...busyIds.value, product.id]
+    feedback.value = ''
+    try {
+        const body = new FormData()
+        body.append('_token', csrf)
+        body.append('id', product.id)
+        body.append('status', checked ? '1' : '0')
+        const response = await fetch(endpoint, { method: 'POST', body, credentials: 'same-origin', headers: { Accept: 'text/plain' } })
+        const result = (await response.text()).trim()
+        if (!response.ok || result !== '1') throw new Error()
+    } catch {
+        event.target.checked = !checked
+        feedback.value = 'Could not save this status. The displayed value has been restored.'
+    } finally {
+        busyIds.value = busyIds.value.filter((id) => id !== product.id)
+    }
+}
+
+function bulkDelete() {
+    if (!selected.value.length || !window.confirm(props.labels.deleteSelection + '?')) return
+    if (props.mode === 'imported') {
+        router.post(props.routes.bulkImportedDelete, { id: selected.value }, { preserveScroll: true, onSuccess: () => { selected.value = [] } })
+        return
+    }
+    const payload = new FormData()
+    payload.append('_token', csrf)
+    selected.value.forEach((id) => payload.append('id[]', id))
+    fetch(props.routes.bulkDelete, { method: 'POST', body: payload, credentials: 'same-origin' })
+        .then((response) => { if (!response.ok) throw new Error(); return response.text() })
+        .then(() => router.reload({ only: ['products', 'pagination'], preserveScroll: true }))
+        .catch(() => { feedback.value = 'Could not delete the selected products. Please retry.' })
+}
+
+function removeImport(url) {
+    if (window.confirm(`${props.labels.delete}?`)) window.location.assign(url)
+}
+</script>
+
+<template>
+    <Head :title="pageTitle" />
+    <section class="bh-seller-products" aria-labelledby="bh-seller-products-title">
+        <header class="bh-seller-products__heading">
+            <div><p class="bh-kicker">SELLER WORKSPACE / CATALOG</p><h1 id="bh-seller-products-title">{{ pageTitle }}</h1></div>
+            <a v-if="mode === 'products'" class="bh-btn bh-btn--primary" :href="createUrl">＋ {{ labels.addProduct }}</a>
+        </header>
+
+        <aside v-if="sourceProduct" class="bh-seller-products__source">
+            <img :src="sourceProduct.thumbnail" alt="">
+            <div><span>Original listing</span><a :href="sourceProduct.url" target="_blank" rel="noopener">{{ sourceProduct.name }}</a><small>SKU identity · {{ sourceProduct.skinHash || '—' }}</small></div>
+        </aside>
+
+        <div v-if="mode === 'bulk-upload'" class="bh-seller-products__bulk">
+            <article class="bh-seller-products__bulk-card">
+                <p class="bh-kicker">01 / PREPARE YOUR FILE</p>
+                <h2>{{ labels.bulkUpload }}</h2>
+                <ol><li v-for="(step, index) in labels.uploadSteps" :key="index"><span>{{ String(index + 1).padStart(2, '0') }}</span>{{ step }}</li></ol>
+                <a class="bh-btn bh-btn--primary" :href="routes.demoFile" download>{{ labels.downloadSkeleton }}</a>
+            </article>
+            <article class="bh-seller-products__bulk-card">
+                <p class="bh-kicker">02 / REFERENCE IDS</p>
+                <h2>{{ labels.category }} &amp; {{ labels.brand }}</h2>
+                <ol><li v-for="(step, index) in labels.referenceSteps" :key="index"><span>{{ String(index + 1).padStart(2, '0') }}</span>{{ step }}</li></ol>
+                <div class="bh-seller-products__tools"><a class="bh-btn bh-btn--secondary" :href="routes.categoriesPdf">{{ labels.downloadCategories }}</a><a class="bh-btn bh-btn--secondary" :href="routes.brandsPdf">{{ labels.downloadBrands }}</a></div>
+            </article>
+            <article class="bh-seller-products__bulk-card bh-seller-products__bulk-card--upload">
+                <p class="bh-kicker">03 / IMPORT</p><h2>{{ labels.csv }}</h2>
+                <form :action="routes.upload" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_token" :value="csrf">
+                    <label for="bulk-product-file">{{ labels.csv }}<input id="bulk-product-file" name="bulk_file" type="file" required></label>
+                    <button class="bh-btn bh-btn--primary" type="submit">{{ labels.uploadCsv }}</button>
+                </form>
+            </article>
+        </div>
+
+        <p v-if="feedback" class="bh-seller-products__feedback" role="alert">{{ feedback }}</p>
+        <article v-if="mode !== 'bulk-upload'" class="bh-seller-products__panel">
+            <div class="bh-seller-products__toolbar">
+                <div><p class="bh-kicker">{{ mode === 'history' ? 'DISTRIBUTION RECORD' : 'CATALOG REGISTER' }}</p><h2>{{ mode === 'history' ? labels.allImports : labels.allProducts }}</h2></div>
+                <div class="bh-seller-products__tools">
+                    <form class="bh-seller-products__search" :action="searchUrl" method="GET" role="search">
+                        <input v-if="mode === 'history'" type="hidden" name="id" :value="sourceProduct.id">
+                        <label class="bh-visually-hidden" for="seller-products-search">{{ labels.search }}</label>
+                        <input id="seller-products-search" type="search" name="search" :value="search" :placeholder="labels.search">
+                        <button class="bh-btn bh-btn--secondary" type="submit">{{ labels.searchSubmit }}</button>
+                    </form>
+                    <button v-if="mode !== 'history'" class="bh-btn bh-btn--secondary" type="button" :disabled="!selected.length" @click="bulkDelete">{{ labels.deleteSelection }}<span v-if="selected.length"> · {{ selected.length }}</span></button>
+                </div>
+            </div>
+
+            <div class="bh-seller-products__table-wrap">
+                <table class="bh-seller-products__table">
+                    <caption class="bh-visually-hidden">{{ pageTitle }}</caption>
+                    <thead v-if="mode === 'products'"><tr>
+                        <th scope="col"><input type="checkbox" :checked="allSelected" :aria-label="labels.selectAll" @change="toggleAll"></th>
+                        <th scope="col">{{ labels.name }}</th><th scope="col">{{ labels.quantity }}</th><th scope="col">{{ labels.price }}</th><th scope="col">{{ labels.platformFee }}</th><th scope="col">{{ labels.yourSale }}</th>
+                        <th v-if="approvalEnabled" scope="col">{{ labels.approval }}</th><th scope="col">{{ labels.published }}</th><th scope="col">{{ labels.featured }}</th><th scope="col">{{ labels.options }}</th>
+                    </tr></thead>
+                    <thead v-else><tr><th scope="col"><input type="checkbox" :checked="allSelected" :aria-label="labels.selectAll" @change="toggleAll"></th><th scope="col">{{ labels.name }}</th><th scope="col">{{ labels.category }}</th><th scope="col">{{ mode === 'history' ? labels.importer : labels.profit }}</th><th scope="col">{{ labels.options }}</th></tr></thead>
+                    <tbody>
+                        <tr v-for="product in products" :key="product.id">
+                            <td><input v-model="selected" type="checkbox" :value="product.id" :aria-label="`${labels.selectRow}: ${product.name}`"></td>
+                            <template v-if="mode === 'products'">
+                                <td><a class="bh-seller-products__product-link" :href="product.url" target="_blank" rel="noopener">{{ product.name }}</a><small class="bh-seller-products__identity">SKU identity · {{ product.skuHash || '—' }}</small></td>
+                                <td>{{ product.quantity }}</td><td>{{ product.price }}</td><td>{{ product.platformFee || '—' }}</td><td>{{ product.sellerSale || '—' }}</td>
+                                <td v-if="approvalEnabled"><span class="bh-seller-products__status" :class="product.approved ? 'is-approved' : 'is-pending'">{{ product.approved ? labels.approved : labels.pending }}</span></td>
+                                <td><label class="bh-seller-products__toggle"><span class="bh-visually-hidden">{{ labels.published }} · {{ product.name }}</span><input type="checkbox" :checked="product.published" :disabled="busyIds.includes(product.id)" @change="updateFlag(product, 'published', $event)"><span aria-hidden="true"></span></label></td>
+                                <td><label class="bh-seller-products__toggle"><span class="bh-visually-hidden">{{ labels.featured }} · {{ product.name }}</span><input type="checkbox" :checked="product.featured" :disabled="busyIds.includes(product.id)" @change="updateFlag(product, 'featured', $event)"><span aria-hidden="true"></span></label></td>
+                                <td><div class="bh-seller-products__row-actions"><a class="bh-btn bh-btn--secondary" :href="product.importHistoryUrl">{{ labels.trackImports }}</a><a class="bh-btn bh-btn--secondary" :href="product.editUrl">{{ labels.edit }}</a><a class="bh-btn bh-btn--secondary" :href="product.duplicateUrl">{{ labels.duplicate }}</a><button class="bh-btn bh-btn--danger" type="button" @click="removeImport(product.deleteUrl)">{{ labels.delete }}</button></div></td>
+                            </template>
+                            <template v-else-if="mode === 'imported'">
+                                <td><a class="bh-seller-products__product-link" :href="product.url" target="_blank" rel="noopener">{{ product.name }}</a></td><td>{{ product.category || '—' }}</td><td>{{ product.sellerProfit }}</td><td><button class="bh-btn bh-btn--danger" type="button" @click="removeImport(product.deleteUrl)">{{ labels.delete }}</button></td>
+                            </template>
+                            <template v-else>
+                                <td><a class="bh-seller-products__product-link" :href="product.url" target="_blank" rel="noopener">{{ product.name }}</a><small class="bh-seller-products__identity">SKU identity · {{ product.skinHash || '—' }}</small></td><td>{{ product.category || '—' }}</td>
+                                <td><span class="bh-seller-products__importer"><img :src="product.sellerAvatar" alt=""><span>{{ product.sellerName }}</span></span></td><td>—</td>
+                            </template>
+                        </tr>
+                        <tr v-if="!products.length"><td class="bh-seller-products__empty" :colspan="mode === 'products' ? (approvalEnabled ? 10 : 9) : 5">{{ labels.empty }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <footer class="bh-seller-products__pagination">
+                <span>{{ labels.showing }} {{ pagination.from || 0 }}–{{ pagination.to || 0 }} {{ labels.of }} {{ pagination.total || 0 }}</span>
+                <nav :aria-label="labels.products">
+                    <a v-for="(link, index) in pagination.links" :key="`${index}-${link.label}`" :href="link.url || undefined" :aria-current="link.active ? 'page' : undefined" :aria-disabled="!link.url ? 'true' : undefined" v-html="link.label"></a>
+                </nav>
+            </footer>
+        </article>
+    </section>
+</template>

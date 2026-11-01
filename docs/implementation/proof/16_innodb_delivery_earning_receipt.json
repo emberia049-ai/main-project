@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "scope": "Synthetic paid delivery earning idempotency concurrency; no provider calls or production data",
+  "server": {
+    "datadir": "G:\\.web-projects\\naveed-bhi\\main-project\\.runtime\\address-innodb-20261025\\",
+    "port": 13317,
+    "version": "9.1.0"
+  },
+  "cases": {
+    "concurrent_delivery_replay": {
+      "connection_ids": [
+        11,
+        12
+      ],
+      "simultaneous_innodb_waiters": 2,
+      "results": [
+        {
+          "result": "ok",
+          "order_id": 100,
+          "status": "delivered"
+        },
+        {
+          "result": "ok",
+          "order_id": 100,
+          "status": "delivered"
+        }
+      ],
+      "status": "PASS",
+      "balances_minor": {
+        "1": "103",
+        "10": "1001",
+        "20": "202"
+      }
+    }
+  },
+  "source_sha256": {
+    "app/Services/DeliveryEarning.php": "d27f34869ed570dbb80e5decaca41f974ac5877deafc7223d5633e83f3264446",
+    "app/Http/Controllers/Seller/OrderController.php": "a3644b71d5ebc4a24a803335c0d6c29eea3780ffac2d2d8268da618785462f1c",
+    "database/migrations/2026_10_27_110000_create_delivery_earning_operations.php": "305fe715ab006608550ad325a05672fe62d01e40325244aac604aed3a4f4a5ed",
+    "tests/Concurrency/earning_worker.php": "c71ff60322436aa05ca742a0ee50bf2177e3eaa7fc2281f56e8a5daf61a0392e",
+    "tests/Concurrency/earning_innodb.php": "ae653969762943928e1dc42293e89ee43f923ca03c9e352fea1e1dcb97c949d4",
+    "tests/Concurrency/lock_barrier.php": "e50b46ebc56d67ee8cfeafb061ba61fa84cd54dd027d468046498be7cf465bea"
+  },
+  "engines": {
+    "delivery_earning_operations": "InnoDB",
+    "order_details": "InnoDB",
+    "orders": "InnoDB",
+    "users": "InnoDB",
+    "wallet_transactions": "InnoDB",
+    "wallets": "InnoDB"
+  },
+  "fixture_database_and_user_removed": true,
+  "finished_at_utc": "2026-10-27T19:13:17+05:00",
+  "cleanup": {
+    "server_stopped": true,
+    "data_directory_removed": true
+  }
+}

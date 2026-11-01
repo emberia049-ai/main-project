@@ -1,0 +1,217 @@
+path,kind,sha256,imports,props_signature_excerpt,emits_signature_excerpt,script_setup,inventory_status
+resources/js/components/catalog/CouponOfferCard.vue,component,f25c0001ee8184999c9ef9f9872fc56f9dba0ccd8d8c72269b13d484f264e481,,"{ coupon: { type: Object, required: true }, labels: { type: Object, required: true } }",['notice'],True,source-recorded; runtime-consumer-map-pending
+resources/js/components/catalog/EquipmentFamilyGrid.vue,component,e3c5cc9db3a4126654fc25fb8b79cd1dff7b325c39d5a8381e7537381dc5084b,import { computed } from 'vue',"{
+    title: { type: String, default: 'Explore equipment families' },
+    description: { type: String, default: 'Start with the equipment category that fits your project.' },
+    viewAllHref: { type: String, default: '' },
+    items: { type: Array, default: () => [] },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/components/catalog/ProductCard.vue,component,26676c12b912b0930230dd837a0d3023655e56da93dec65b6d395a3b12d1504e,import { ref } from 'vue',"{
+    product: { type: Object, required: true },
+    routes: { type: Object, required: true },
+    labels: { type: Object, required: true },
+    user: { type: Object, default: null },
+    csrfToken: { type: String, default: '' },
+    listMode: { type: Boolean, default: false },
+}","['notice', 'quick-view']",True,source-recorded; runtime-consumer-map-pending
+resources/js/components/catalog/QuickViewDialog.vue,component,3f2c03f45a96609364959def713e5e3752b64f5f5f78c87ab1141c4831bbba26,"import { computed, nextTick, ref, watch } from 'vue'","{
+    productId: { type: [Number, String], default: null },
+    routes: { type: Object, required: true },
+    labels: { type: Object, required: true },
+}","['close', 'cart-added']",True,source-recorded; runtime-consumer-map-pending
+resources/js/components/catalog/SearchSuggestions.vue,component,5cb871e56377274989939ebd859b0dbc418b55bec63503af89ac23168717bb9e,,"{
+    id: { type: String, required: true },
+    open: { type: Boolean, default: false },
+    loading: { type: Boolean, default: false },
+    failed: { type: Boolean, default: false },
+    results: { type: Object, default: () => ({}) },
+    labels: { type: Object, default: () => ({}) },
+}",['navigate'],True,source-recorded; runtime-consumer-map-pending
+resources/js/components/catalog/SellerStoreProfile.vue,component,6b6ea2c942ff40d0f5ddd85b0e722c9d5ceefbc41606da637bf84561af5b843a,,"{
+    shop: { type: Object, required: true },
+    labels: { type: Object, default: () => ({}) },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/components/ExampleComponent.vue,component,048db17d6922ddc42d4cc969c3963eea65d15ace62e02573870757d6346b61d2,,,,False,source-recorded; runtime-consumer-map-pending
+resources/js/components/identity/AttributeGovernancePanel.vue,component,47a9216b48ae8b0a0d942eeab1f35a3cc27d32b56be253c8cb61868b4ae5d1d0,,"{
+    id: { type: String, required: true },
+    title: { type: String, default: 'Product attributes' },
+    canonical: { type: Array, default: () => [] },
+    variable: { type: Array, default: () => [] },
+    canonicalModeLabel: { type: String, default: 'Governance state unavailable' },
+    variableModeLabel: { type: String, default: 'Permission state unavailable' },
+    emptyLabel: { type: String, default: 'Attribute details are not available.' },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/components/identity/LineageIdentityRail.vue,component,f659ae53cc74e608560c65232cefb41e9a3ee4e6736441a5480efebfb1be3de6,import { computed } from 'vue',"{
+    id: { type: String, required: true },
+    title: { type: String, default: 'Identity lineage' },
+    description: { type: String, default: 'The selected identity path and its recorded relationships.' },
+    nodes: { type: Array, default: () => [] },
+    state: { type: String, default: 'unavailable' },
+    stateLabel: { type: String, default: '' },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/components/Seller/CategoryTreeNode.vue,component,36f91627dd9f358f3bd80be2535432190ef73bc8d0b0a9ce315015c4fb9a8a81,,"{
+    item: { type: Object, required: true }, selectedIds: { type: Array, required: true },
+    mainCategoryId: { type: [Number, String, null], default: null }, labels: { type: Object, required: true },
+}","['toggle', 'select-main']",True,source-recorded; runtime-consumer-map-pending
+resources/js/components/Seller/DigitalAssetPicker.vue,component,d96da540b20e49abfce19718ea12cd0ccfca264b8e1311cfce90a9b591fa5c13,"import { computed, ref, watch } from 'vue'","{
+    modelValue: { type: [String, Number, Array], default: '' }, name: { type: String, required: true },
+    multiple: { type: Boolean, default: false }, accept: { type: String, default: '*/*' },
+    mediaUrl: { type: String, required: true }, initialUrls: { type: Object, default: () => ({}) },
+    labels: { type: Object, required: true }, csrfToken: { type: String, default: '' },
+}",['update:modelValue'],True,source-recorded; runtime-consumer-map-pending
+resources/js/components/Seller/ImageAssetPicker.vue,component,611aa71f8f5a8c39b0a6b1b4de31ef9cd7478e65fccadf0b599e7ad280dc38e0,"import { computed, ref } from 'vue'","{
+    modelValue: { type: [Number, String], default: '' },
+    initialUrl: { type: String, default: '' },
+    mediaUrl: { type: String, required: true },
+    name: { type: String, required: true },
+    labels: { type: Object, required: true },
+    csrfToken: { type: String, default: '' },
+}",['update:modelValue'],True,source-recorded; runtime-consumer-map-pending
+resources/js/components/shared/EmptyState.vue,component,3829f5a9d23b81a7215b9b3733d6ddf9a9bfbe173fd4cfc86fb04c31b7a815d5,,"{
+    title: { type: String, default: '' },
+    message: { type: String, required: true },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Layouts/SellerLayout.vue,component,f23273b410e03525ed5f90ee369e035a4d780540529a5cd462a3776cba28c151,"import { computed, ref } from 'vue' | import { Head, usePage } from '@inertiajs/vue3'",,,True,source-recorded; runtime-consumer-map-pending
+resources/js/Layouts/StorefrontLayout.vue,component,9c3a528b88ac2b51c2f5c72cec9e9e410ea3eab369630463c9d3a2628788f9e6,"import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue' | import { Link, usePage } from '@inertiajs/vue3' | import SearchSuggestions from '../components/catalog/SearchSuggestions.vue'",,,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Catalog/Brands/Index.vue,page,92af3e0e079be5b9adf98bf63ab80f3e181840709e9be0c488956556f0ff086b,"import { Head, usePage } from '@inertiajs/vue3' | import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue' | import EmptyState from '../../../components/shared/EmptyState.vue'","{
+    pageTitle: { type: String, default: 'All Brands' },
+    pageDescription: { type: String, default: '' },
+    emptyMessage: { type: String, default: 'No brands are available right now.' },
+    homeLabel: { type: String, default: 'Home' },
+    currentLabel: { type: String, default: 'All Brands' },
+    brands: { type: Array, default: () => [] },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Catalog/Categories/Index.vue,page,e0af4b3282f9adddd5b2a739d1951cf582d140a082e6c085f2540f3d48ee3fb0,"import { Head, usePage } from '@inertiajs/vue3' | import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue' | import EmptyState from '../../../components/shared/EmptyState.vue'","{
+    pageTitle: { type: String, default: 'All Categories' },
+    pageDescription: { type: String, default: '' },
+    emptyMessage: { type: String, default: 'No product categories are available right now.' },
+    homeLabel: { type: String, default: 'Home' },
+    currentLabel: { type: String, default: 'All Categories' },
+    moreLabel: { type: String, default: 'More subcategories' },
+    categories: { type: Array, default: () => [] },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Catalog/Product/Show.vue,page,780399450051eda0f4d20a60e4e122c35caf944785a3b49bf6b158d7ff8cb590,"import { computed, ref } from 'vue' | import { Head, useForm, usePage } from '@inertiajs/vue3' | import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue' | import ProductCard from '../../../components/catalog/ProductCard.vue' | import QuickViewDialog from '../../../components/catalog/QuickViewDialog.vue'","{
+    product: { type: Object, required: true },
+    meta: { type: Object, default: () => ({}) },
+    labels: { type: Object, default: () => ({}) },
+    sellerActions: { type: Object, default: null },
+    topSellingProducts: { type: Array, default: () => [] },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Catalog/ShopListing/Index.vue,page,7986522807c616cb0132f1a883da4f19e65b47c97ef30fa3049ff2d11606acd1,"import { computed, ref } from 'vue' | import { Head, usePage } from '@inertiajs/vue3' | import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue' | import EmptyState from '../../../components/shared/EmptyState.vue' | import ProductCard from '../../../components/catalog/ProductCard.vue' | import QuickViewDialog from '../../../components/catalog/QuickViewDialog.vue'","{
+    pageTitle: { type: String, default: 'All Products' },
+    metaTitle: { type: String, default: '' },
+    pageDescription: { type: String, default: '' },
+    heroTitle: { type: String, default: 'All Products' },
+    heroImageUrl: { type: String, default: null },
+    homeLabel: { type: String, default: 'Home' },
+    shopLabel: { type: String, default: 'Shop' },
+    allCategoriesLabel: { type: String, default: 'All Categories' },
+    filterLabels: { type: Object, default: () => ({}) },
+    categoryId: { type: [Number, String], default: null },
+    categoryTrail: { type: Array, default: () => [] },
+    categoryChildren: { type: Array, default: () => [] },
+    rootCategories: { type: Array, default: () => [] },
+    brandName: { type: String, default: null },
+    brands: { type: Array, default: () => [] },
+    selectedBrandIds: { type: Array, default: () => [] },
+    filters: { type: Object, default: () => ({}) },
+    products: { type: Array, default: () => [] },
+    pagination: { type: Object, default: () => ({}) },
+    preservedQuery: { type: Array, default: () => [] },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Seller/BusinessDirectory/Form.vue,page,5a59b6784f2141f51f5a139c881def66a9bc3d841386a04e4f16044386213a7a,"import { computed } from 'vue' | import { Head, Link, usePage } from '@inertiajs/vue3' | import SellerLayout from '../../../Layouts/SellerLayout.vue'","{
+    pageTitle: { type: String, default: '' }, mode: { type: String, required: true },
+    record: { type: Object, default: null }, cities: { type: Array, default: () => [] },
+    categories: { type: Array, default: () => [] }, brands: { type: Array, default: () => [] },
+    businessTypes: { type: Array, default: () => [] }, ownershipTypes: { type: Array, default: () => [] },
+    sellerContext: { type: Object, default: () => ({}) }, routes: { type: Object, default: () => ({}) },
+    labels: { type: Object, default: () => ({}) },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Seller/BusinessDirectory/Index.vue,page,a3b08bd78d1cac55b56764ded1411f8574831825d1d3f342a6867ae4d8f8d8a9,"import { computed, ref } from 'vue' | import { Head, Link, router, usePage } from '@inertiajs/vue3' | import SellerLayout from '../../../Layouts/SellerLayout.vue'","{
+    pageTitle: { type: String, default: '' }, items: { type: Array, default: () => [] },
+    filters: { type: Object, default: () => ({}) }, options: { type: Object, default: () => ({}) },
+    pagination: { type: Object, default: () => ({ lastPage: 1, links: [] }) },
+    routes: { type: Object, default: () => ({}) }, labels: { type: Object, default: () => ({}) },
+    sellerContext: { type: Object, default: () => ({}) },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Seller/DigitalProducts/Form.vue,page,7b63abc0878e669dd899535b295a871b41064d4900c1968596b0019fee80a8a5,"import { computed, reactive, ref } from 'vue' | import { Head, usePage } from '@inertiajs/vue3' | import SellerLayout from '../../../Layouts/SellerLayout.vue' | import DigitalAssetPicker from '../../../Components/Seller/DigitalAssetPicker.vue' | import CategoryTreeNode from '../../../Components/Seller/CategoryTreeNode.vue'","{
+    pageTitle: { type: String, default: '' }, sellerContext: { type: Object, default: () => ({}) },
+    routes: { type: Object, required: true }, mode: { type: String, required: true },
+    categories: { type: Array, default: () => [] }, taxes: { type: Array, default: () => [] },
+    record: { type: Object, default: null }, imageUrls: { type: Object, default: () => ({}) },
+    relatedProducts: { type: Array, default: () => [] }, features: { type: Object, default: () => ({}) },
+    labels: { type: Object, default: () => ({}) }, lang: { type: String, default: '' }, languages: { type: Array, default: () => [] },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Seller/DigitalProducts/Index.vue,page,6ecff471ecc272ee4cb2b07cb04e2952d4009046536273fbe6df659722e60208,"import { ref } from 'vue' | import { Head, Link, router } from '@inertiajs/vue3' | import SellerLayout from '../../../Layouts/SellerLayout.vue'","{
+    pageTitle: { type: String, default: '' }, sellerContext: { type: Object, default: () => ({}) },
+    routes: { type: Object, required: true }, features: { type: Object, default: () => ({}) },
+    items: { type: Array, default: () => [] }, pagination: { type: Object, default: () => ({ lastPage: 1, links: [] }) },
+    labels: { type: Object, default: () => ({}) },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Seller/Products/Index.vue,page,56a732867c95ed4d20c58820eb229d106dbfeba09b1b8bf120c6b382fc84e79e,"import { computed, ref } from 'vue' | import { Head, router } from '@inertiajs/vue3' | import SellerLayout from '../../../Layouts/SellerLayout.vue'","{
+    pageTitle: { type: String, required: true }, mode: { type: String, required: true },
+    products: { type: Array, default: () => [] }, pagination: { type: Object, default: () => ({ links: [] }) },
+    search: { type: String, default: '' }, approvalEnabled: { type: Boolean, default: false },
+    createUrl: { type: String, default: '' }, routes: { type: Object, required: true },
+    labels: { type: Object, required: true }, sourceProduct: { type: Object, default: null },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Seller/Shop/Settings.vue,page,0b112830201fbc180f5d4769c81e8fe5de580ee7a81740a7b916065d046fa672,"import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue' | import { Head, usePage } from '@inertiajs/vue3' | import SellerLayout from '../../../Layouts/SellerLayout.vue' | import ImageAssetPicker from '../../../Components/Seller/ImageAssetPicker.vue'","{
+    pageTitle: { type: String, default: '' }, sellerContext: { type: Object, default: () => ({}) },
+    routes: { type: Object, required: true }, shop: { type: Object, required: true },
+    imageUrls: { type: Object, default: () => ({}) }, features: { type: Object, default: () => ({}) },
+    mapApiKey: { type: String, default: '' }, mapDefaults: { type: Object, default: () => ({ latitude: -33.8688, longitude: 151.2195 }) },
+    labels: { type: Object, default: () => ({}) },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Storefront/Home/Index.vue,page,c812f4df6cdcc094fd4ef76661bc02c378cc51a22b39d528111685ac76b5d1b3,"import { computed, onBeforeUnmount, onMounted, ref } from 'vue' | import { Head, usePage } from '@inertiajs/vue3' | import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue' | import ProductCard from '../../../components/catalog/ProductCard.vue' | import QuickViewDialog from '../../../components/catalog/QuickViewDialog.vue'","{
+    pageTitle: { type: String, default: 'Bighouz marketplace' },
+    pageDescription: { type: String, default: '' },
+    homeLabels: { type: Object, default: () => ({}) },
+    heroSlides: { type: Array, default: () => [] },
+    featuredCategories: { type: Array, default: () => [] },
+    flashDeal: { type: Object, default: null },
+    featuredProducts: { type: Array, default: () => [] },
+    todayProducts: { type: Array, default: () => [] },
+    bestSellingProducts: { type: Array, default: () => [] },
+    categoryCollections: { type: Array, default: () => [] },
+    brands: { type: Array, default: () => [] },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Storefront/Sellers/Index.vue,page,f33ef27caa2b8a570370913a2ec4d2fe96ae32de036f4eb2abacc75dd1517c9b,"import { computed } from 'vue' | import { Head, usePage } from '@inertiajs/vue3' | import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue' | import EmptyState from '../../../components/shared/EmptyState.vue'","{
+    pageTitle: { type: String, default: 'All Sellers' },
+    pageDescription: { type: String, default: '' },
+    labels: { type: Object, default: () => ({}) },
+    sellers: { type: Array, default: () => [] },
+    pagination: { type: Object, default: () => ({ currentPage: 1, lastPage: 1, links: [] }) },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Storefront/Shop/Home.vue,page,2eb83881057a618b1ad251e226ce83e6d30d3e3d090479e21b625ddc78e3c025,"import { computed, ref } from 'vue' | import { Head, usePage } from '@inertiajs/vue3' | import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue' | import ProductCard from '../../../components/catalog/ProductCard.vue' | import QuickViewDialog from '../../../components/catalog/QuickViewDialog.vue' | import SellerStoreProfile from '../../../components/catalog/SellerStoreProfile.vue' | import CouponOfferCard from '../../../components/catalog/CouponOfferCard.vue'","{
+    pageTitle: { type: String, default: '' }, pageDescription: { type: String, default: '' },
+    shop: { type: Object, required: true }, sliderBanners: { type: Array, default: () => [] },
+    fullBannersBefore: { type: Array, default: () => [] }, fullBannersAfter: { type: Array, default: () => [] },
+    halfBanners: { type: Array, default: () => [] }, featuredProducts: { type: Array, default: () => [] },
+    coupons: { type: Array, default: () => [] }, products: { type: Array, default: () => [] },
+    categoryTree: { type: Array, default: () => [] }, brands: { type: Array, default: () => [] },
+    priceRange: { type: Object, default: () => ({ min: 0, max: 0 }) },
+    labels: { type: Object, default: () => ({}) },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Storefront/Shop/Listing.vue,page,faf3bdaba264d6d2ebf9c89508d281a571dd5092f86ced75ca563b0f885c3eaf,"import { computed, ref } from 'vue' | import { Head, Link, router, usePage } from '@inertiajs/vue3' | import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue' | import ProductCard from '../../../components/catalog/ProductCard.vue' | import QuickViewDialog from '../../../components/catalog/QuickViewDialog.vue' | import SellerStoreProfile from '../../../components/catalog/SellerStoreProfile.vue' | import CouponOfferCard from '../../../components/catalog/CouponOfferCard.vue' | import EmptyState from '../../../components/shared/EmptyState.vue'","{
+    pageTitle: { type: String, default: '' }, pageDescription: { type: String, default: '' },
+    type: { type: String, required: true }, shop: { type: Object, required: true },
+    products: { type: Array, default: () => [] }, coupons: { type: Array, default: () => [] },
+    categories: { type: Array, default: () => [] }, brands: { type: Array, default: () => [] },
+    filters: { type: Object, default: () => ({}) }, pagination: { type: Object, default: () => ({ lastPage: 1, links: [] }) },
+    labels: { type: Object, default: () => ({}) },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Storefront/Shop/TopSelling.vue,page,4944650bb94160c604d817ea10195a2add3bdf3cd682ea6dbbd5c37517608c89,"import { computed, ref } from 'vue' | import { Head, usePage } from '@inertiajs/vue3' | import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue' | import ProductCard from '../../../components/catalog/ProductCard.vue' | import QuickViewDialog from '../../../components/catalog/QuickViewDialog.vue' | import EmptyState from '../../../components/shared/EmptyState.vue' | import SellerStoreProfile from '../../../components/catalog/SellerStoreProfile.vue'","{
+    pageTitle: { type: String, default: '' },
+    pageDescription: { type: String, default: '' },
+    shop: { type: Object, required: true },
+    products: { type: Array, default: () => [] },
+    pagination: { type: Object, default: () => ({ lastPage: 1, links: [] }) },
+    labels: { type: Object, default: () => ({}) },
+}",,True,source-recorded; runtime-consumer-map-pending
+resources/js/Pages/Seller/Products/Form.vue,page,16e137f4e110b830dbc9f1eceb91c28e411bacf720e7dff6cafa036c9973f6ed,"SellerLayout, DigitalAssetPicker, CategoryTreeNode","mode, record, lang, languages, pageTitle, categories, brands, attributes, colors, taxes, warranties, features, routes, labels, imageUrls",none,True,source-recorded; create and edit controls crosswalked; runtime consumer and rendered parity pending
+resources/js/Pages/Seller/Products/CategoryDiscount.vue,page,e6a11ef9f905f5cd91a48b29876e37c500d5823257e5bc823f8303a9fc374740,SellerLayout,"pageTitle, search, categories, pagination, routes, labels",none,True,source-mapped; rendered/runtime parity pending
+resources/js/Pages/Seller/Notes/Index.vue,page,5660511323d77be50cd55a89883037ebd40ebc49c816e0c700431d04acf021c0,SellerLayout,"pageTitle, search, canAdd, notes, pagination, routes, labels",none,True,source-mapped; runtime and rendered parity pending
+resources/js/Pages/Seller/Notes/Form.vue,page,33daee85ad4b8248255d63c8412d1d1802cada44b6140d2df54aa57913aaec7a,SellerLayout,"mode, pageTitle, types, lang, languages, record, routes, labels",none,True,source-mapped; runtime and rendered parity pending
+resources/js/Pages/Seller/CommissionHistory/Index.vue,page,cec270ddce226562cfddf5f94da702354e48b9ac659ae67b39a151fd044230fa,SellerLayout,"pageTitle, dateRange, transactions, pagination, routes, labels",none,True,source-mapped; financial display and runtime parity pending
+resources/js/Pages/Seller/Coupons/Index.vue,page,a3d7fb74e7ef89753c29fb8d55590d0a93148054f6c03f78ad37a5c98010d6cf,SellerLayout,"pageTitle, coupons, routes, labels",none,True,source-mapped; route and rendered parity pending
+resources/js/Pages/Seller/Coupons/Form.vue,page,8ed64b4d0869bee6f9a79cb7509a221761b81eec63cc5fb48d2dd33a6de499fc,SellerLayout,"mode, pageTitle, record, products, routes, labels",none,True,source-mapped; route and rendered parity pending

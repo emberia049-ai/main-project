@@ -1,0 +1,182 @@
+{
+  "status": "PASS",
+  "scope": "Buyer intake ownership and one review claim per line; no net allowance or payout proof",
+  "server": {
+    "datadir": "G:\\.web-projects\\naveed-bhi\\main-project\\.runtime\\address-innodb-20261025\\",
+    "port": 13317,
+    "version": "9.1.0"
+  },
+  "cases": {
+    "same_line_unique": {
+      "connection_ids": [
+        11,
+        12
+      ],
+      "simultaneous_innodb_waiters": 2,
+      "results": [
+        {
+          "result": "ok",
+          "claim_id": 1,
+          "created": false,
+          "amount": "100.30"
+        },
+        {
+          "result": "ok",
+          "claim_id": 1,
+          "created": true,
+          "amount": "100.30"
+        }
+      ],
+      "status": "PASS",
+      "unique_key_present": true
+    },
+    "different_lines_same_order_unique": {
+      "connection_ids": [
+        13,
+        14
+      ],
+      "simultaneous_innodb_waiters": 2,
+      "results": [
+        {
+          "result": "ok",
+          "claim_id": 2,
+          "created": true,
+          "amount": "100.30"
+        },
+        {
+          "result": "ok",
+          "claim_id": 3,
+          "created": true,
+          "amount": "75.30"
+        }
+      ],
+      "status": "PASS",
+      "unique_key_present": true
+    },
+    "independent_buyers_unique": {
+      "connection_ids": [
+        15,
+        16
+      ],
+      "simultaneous_innodb_waiters": 2,
+      "results": [
+        {
+          "result": "ok",
+          "claim_id": 5,
+          "created": true,
+          "amount": "100.30"
+        },
+        {
+          "result": "ok",
+          "claim_id": 4,
+          "created": true,
+          "amount": "100.30"
+        }
+      ],
+      "status": "PASS",
+      "unique_key_present": true
+    },
+    "same_line_legacy_no_unique": {
+      "connection_ids": [
+        17,
+        18
+      ],
+      "simultaneous_innodb_waiters": 2,
+      "results": [
+        {
+          "result": "ok",
+          "claim_id": 6,
+          "created": true,
+          "amount": "100.30"
+        },
+        {
+          "result": "ok",
+          "claim_id": 6,
+          "created": false,
+          "amount": "100.30"
+        }
+      ],
+      "status": "PASS",
+      "unique_key_present": false
+    },
+    "different_lines_same_order_legacy_no_unique": {
+      "connection_ids": [
+        19,
+        20
+      ],
+      "simultaneous_innodb_waiters": 2,
+      "results": [
+        {
+          "result": "ok",
+          "claim_id": 8,
+          "created": true,
+          "amount": "100.30"
+        },
+        {
+          "result": "ok",
+          "claim_id": 7,
+          "created": true,
+          "amount": "75.30"
+        }
+      ],
+      "status": "PASS",
+      "unique_key_present": false
+    },
+    "independent_buyers_legacy_no_unique": {
+      "connection_ids": [
+        21,
+        22
+      ],
+      "simultaneous_innodb_waiters": 2,
+      "results": [
+        {
+          "result": "ok",
+          "claim_id": 9,
+          "created": true,
+          "amount": "100.30"
+        },
+        {
+          "result": "ok",
+          "claim_id": 10,
+          "created": true,
+          "amount": "100.30"
+        }
+      ],
+      "status": "PASS",
+      "unique_key_present": false
+    },
+    "foreign_line_denial": {
+      "status": "PASS"
+    },
+    "insert_failure_rollback_and_retry": {
+      "status": "PASS"
+    },
+    "rejected_claim_replay": {
+      "status": "PASS"
+    },
+    "inconsistent_history_denial": {
+      "status": "PASS"
+    }
+  },
+  "source_sha256": {
+    "app/Services/RefundIntake.php": "7d4270a43ede2401f6993522406f3c9fd4fee97e9d915ddcb5711d8101d96d72",
+    "app/Http/Controllers/Api/V2/RefundRequestController.php": "e01e658d6853319a54c8ce49bd899ad8725f9af4c7adb2681de0bb0340e9047c",
+    "app/Http/Controllers/BuyerRefundRequestController.php": "ce0a2bf9663d63ff8300eed31e62a0c8df30911e99d8a2775d97b393863251b7",
+    "routes/refund_request.php": "80de1fc5e561ae959d4770be5e99135240d1ecdd2ad876ca160e283610cad51c",
+    "database/migrations/2026_10_25_130000_create_refund_requests_if_missing.php": "2b0068fa49ee123c4ed4cad6da876592f4c3c594b398e1224143fbcd8428070f",
+    "tests/Concurrency/lock_barrier.php": "0e69df8c60d7628fb9e4e584e6d03b40d8113db5539a309843e25b1b63c3aae7",
+    "tests/Concurrency/refund_worker.php": "f52a18fd815d60963a8908a79e03115816c987aee6cdb9f31a5effefe3370f5d",
+    "tests/Concurrency/refund_innodb.php": "2c4aa00e273ff68c984c215b4a7a963646cd01db2de158587338e922ae4e31e4"
+  },
+  "engines": {
+    "order_details": "InnoDB",
+    "orders": "InnoDB",
+    "refund_requests": "InnoDB"
+  },
+  "fixture_database_and_user_removed": true,
+  "finished_at_utc": "2026-10-25T18:22:59+05:00",
+  "cleanup": {
+    "data_directory_removed": true,
+    "server_stopped": true
+  }
+}

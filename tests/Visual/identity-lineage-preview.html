@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bighouz identity lineage UI specimen</title>
+  <link rel="stylesheet" href="../../public/assets/css/bighouz-design-tokens.css">
+  <link rel="stylesheet" href="../../public/assets/css/bighouz-design-components.css">
+  <style>
+    body { margin:0; background:var(--bh-canvas); color:var(--bh-ink); font-family:var(--bh-font-interface); }
+    main { width:min(1120px,calc(100% - 40px)); margin:56px auto; }
+    .specimen-banner { margin:0 0 24px; padding:12px 16px; border:1px solid var(--bh-border); border-radius:var(--bh-radius-sm); background:var(--bh-surface); color:var(--bh-text-soft); font-size:13px; }
+    .specimen-banner strong { color:var(--bh-ink); }
+    @media(max-width:575px) { main { width:calc(100% - 28px); margin:24px auto; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="specimen-banner"><strong>Illustrative UI fixture.</strong> All entities and identity tokens below are sample values; this is not live lineage data or proof of verification.</p>
+    <section class="bh-lineage" aria-labelledby="bh-lineage-title">
+      <header class="bh-lineage__header">
+        <div>
+          <p class="bh-lineage__eyebrow">PRODUCT IDENTITY</p>
+          <h2 id="bh-lineage-title">Selected identity path</h2>
+          <p class="bh-lineage__description">See which sample record this product identity descends from.</p>
+        </div>
+        <span class="bh-lineage__state" data-state="partial">Illustrative path · partial</span>
+      </header>
+      <ol class="bh-lineage__path" aria-label="Selected identity lineage path">
+        <li class="bh-lineage__step">
+          <article class="bh-lineage__node">
+            <div class="bh-lineage__node-top"><span class="bh-lineage__kind">Upstream identity</span></div>
+            <h3>Example source record</h3>
+            <dl class="bh-lineage__facts"><div><dt>Identity token</dt><dd><code>sample-skin-0001</code></dd></div><div><dt>Propagation depth</dt><dd>0</dd></div></dl>
+          </article>
+        </li>
+        <li class="bh-lineage__step">
+          <span class="bh-lineage__edge" aria-hidden="true"><span>Propagated from · example</span><svg viewBox="0 0 20 20" fill="none"><path d="M10 3.5v12m-4.5-4.5L10 15.5l4.5-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+          <article class="bh-lineage__node bh-lineage__node--current" aria-current="step">
+            <div class="bh-lineage__node-top"><span class="bh-lineage__kind">Sample derivative identity</span><span class="bh-lineage__node-state">Current example</span></div>
+            <h3>Example partner record</h3>
+            <dl class="bh-lineage__facts"><div><dt>Identity token</dt><dd><code>sample-d-skin-0002</code></dd></div><div><dt>Propagation depth</dt><dd>1</dd></div><div><dt>Recorded</dt><dd>Sample timestamp</dd></div></dl>
+          </article>
+        </li>
+      </ol>
+      <p class="bh-lineage__note" role="note">This sample shows one path only. A real page must use the authorized record and disclose incomplete lineage.</p>
+    </section>
+    <section class="bh-governance" aria-labelledby="bh-governance-title" style="margin-block-start:32px">
+      <header class="bh-governance__header">
+        <div><p class="bh-governance__eyebrow">ATTRIBUTE GOVERNANCE</p><h2 id="bh-governance-title">Sample attribute ownership</h2><p class="bh-governance__description">Keep inherited facts separate from partner-level values and their permissions.</p></div>
+        <span class="bh-governance__read-only">Illustrative record</span>
+      </header>
+      <div class="bh-governance__groups">
+        <section class="bh-governance__group" aria-labelledby="bh-governance-canonical">
+          <div class="bh-governance__group-head"><div><span class="bh-governance__marker" aria-hidden="true">C</span><div><h3 id="bh-governance-canonical">Canonical attributes</h3><p>Inherited product facts</p></div></div><span class="bh-governance__mode">Sample status only</span></div>
+          <dl class="bh-governance__list"><div class="bh-governance__item"><dt>Example attribute</dt><dd>Sample value</dd><p class="bh-governance__provenance">Sample source · sample revision</p></div><div class="bh-governance__item"><dt>Unit</dt><dd>Not supplied</dd><p class="bh-governance__provenance">Source not supplied</p></div></dl>
+        </section>
+        <section class="bh-governance__group" aria-labelledby="bh-governance-variable">
+          <div class="bh-governance__group-head"><div><span class="bh-governance__marker bh-governance__marker--variable" aria-hidden="true">V</span><div><h3 id="bh-governance-variable">Variable attributes</h3><p>Partner-level values</p></div></div><span class="bh-governance__mode">Sample status only</span></div>
+          <dl class="bh-governance__list"><div class="bh-governance__item"><dt>Example partner field</dt><dd>Sample value</dd><p class="bh-governance__provenance">Permission not supplied · rule not supplied</p></div></dl>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

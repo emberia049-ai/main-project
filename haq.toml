@@ -1,0 +1,15 @@
+[project]
+exempt = [".haq/**", "**/bin/**", "**/obj/**", "TestResults/**"]
+protected = ["haq.toml", ".github/**", ".env*"]
+test_globs = ["**/*Test*.vb", "**/*Test*.cs", "**/*Tests.vb", "**/*Tests.cs"]
+
+[limits]
+max_files = 10
+max_same_failure = 3
+command_timeout_s = 600
+
+[checks]
+required = ["build"]
+
+[commands]
+build = ["msbuild", "/p:Configuration=Debug", "/t:ValidateSolutionConfiguration"]
