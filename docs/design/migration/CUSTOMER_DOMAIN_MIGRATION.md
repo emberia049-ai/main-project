@@ -35,9 +35,9 @@ The customer domain covers authenticated end-buyer interfaces across orders, ref
 | 18 | `deposit_requests.blade.php` | `WalletController@customer_deposit_requests` | `resources/js/Pages/Customer/Wallet/DepositRequests.vue` | **Migrated (Inertia)** | `CustomerWalletTest` (2/2 OK) |
 | 19 | `customer/dashboard.blade.php` | `HomeController@dashboard` | `resources/js/Pages/Customer/Dashboard/Index.vue` | **Migrated (Inertia)** | `CustomerDashboardTest` (4/4 OK) |
 | 20 | `profile.blade.php` | `HomeController@profile` | `resources/js/Pages/Customer/Profile/Index.vue` | **Migrated (Inertia)** | `CustomerDashboardTest` (4/4 OK) |
-| 21 | `customer/products.blade.php` | `CustomerProductController@index` | `resources/js/Pages/Customer/Products/Index.vue` | Planned Stage 5 | Classified product tests |
-| 22 | `customer/product_upload.blade.php` | `CustomerProductController@create` | `resources/js/Pages/Customer/Products/Create.vue` | Planned Stage 5 | Classified product tests |
-| 23 | `customer/product_edit.blade.php` | `CustomerProductController@edit` | `resources/js/Pages/Customer/Products/Edit.vue` | Planned Stage 5 | Classified product tests |
+| 21 | `customer/products.blade.php` | `CustomerProductController@index` | `resources/js/Pages/Customer/Products/Index.vue` | **Migrated (Inertia)** | `CustomerProductTest` (6/6 OK) |
+| 22 | `customer/product_upload.blade.php` | `CustomerProductController@create` | `resources/js/Pages/Customer/Products/Form.vue` | **Migrated (Inertia)** | `CustomerProductTest` (6/6 OK) |
+| 23 | `customer/product_edit.blade.php` | `CustomerProductController@edit` | `resources/js/Pages/Customer/Products/Form.vue` | **Migrated (Inertia)** | `CustomerProductTest` (6/6 OK) |
 | 24 | `product_review_modal.blade.php` | `ReviewController@product_review_modal` | Replaced by Vue QuickReview / ReviewDialog | In transition (AJAX modal) | Review contracts |
 
 ---
