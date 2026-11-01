@@ -398,6 +398,7 @@ function closeDialogOnBackdrop(event) {
                                 <summary class="bh-header-tool bh-header-tool--account">
                                     <i class="fa-regular fa-user bh-tool-ico" aria-hidden="true"></i>
                                     <span class="bh-tool-lbl">{{ user ? user.name.split(' ')[0] : (labels.account || 'Account') }}</span>
+                                    <i class="fa-solid fa-chevron-down bh-chevron" aria-hidden="true"></i>
                                 </summary>
                                 <div class="bh-header-account-menu">
                                     <template v-if="user">
@@ -461,333 +462,10 @@ function closeDialogOnBackdrop(event) {
                     </div>
                 </div>
             </div>
-
-            <!-- Mobile Top Bar (< 992px) -->
-            <div class="bh-storefront-shell__mobile-top">
-                <div class="bh-mobile-top-left">
-                    <button
-                        class="bh-storefront-shell__menu"
-                        type="button"
-                        :aria-label="labels.allCategories || 'Open all categories'"
-                        @click="openCategoryDialog"
-                    >
-                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
-                    </button>
-                    <a class="bh-storefront-shell__brand" :href="routes.home || '/'" :aria-label="appName">
-                        <span class="bh-brand-mark">
-                            <span class="bh-brand-amp">&amp;</span>
-                            <span class="bh-brand-text">
-                                <strong>BIGHOUZ</strong>
-                                <small>PRECISION INDUSTRIAL</small>
-                            </span>
-                        </span>
-                    </a>
-                </div>
-                <div class="bh-mobile-top-tools">
-                    <a :href="routes.wishlist" class="bh-mobile-top-icon" :aria-label="labels.wishlist || 'Wishlist'">
-                        <i class="fa-regular fa-heart" aria-hidden="true"></i>
-                    </a>
-                    <a v-if="$page.props.showCart !== false" :href="routes.cart" class="bh-mobile-top-icon bh-mobile-cart-icon" :aria-label="labels.cart || 'Cart'">
-                        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-                        <b v-if="cartCount" class="bh-mobile-cart-badge">{{ cartCount }}</b>
-                        <b v-else class="bh-mobile-cart-badge">0</b>
-                    </a>
-                    <a class="bh-storefront-shell__mobile-account bh-mobile-top-icon" :href="user?.accountUrl || routes.login" :aria-label="labels.myAccount || 'My account'">
-                        <i class="fa-regular fa-user" aria-hidden="true"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Mobile Dedicated Search Bar -->
-            <div class="bh-storefront-shell__mobile-search-wrap">
-                <form class="bh-storefront-shell__mobile-search" :action="routes.search || '/shop'" method="GET" role="search" @submit="closeSearchSuggestions">
-                    <label class="bh-visually-hidden" for="bh-mobile-search">{{ labels.search || 'Search products' }}</label>
-                    <span class="bh-mobile-search__icon" aria-hidden="true">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </span>
-                    <input
-                        id="bh-mobile-search"
-                        type="search"
-                        name="keyword"
-                        :value="searchKeyword"
-                        placeholder="Search products, brands, models or SKUs..."
-                        autocomplete="off"
-                        aria-controls="bh-mobile-search-suggestions"
-                        :aria-expanded="searchSuggestionsOpen"
-                        @input="handleSearchInput"
-                        @focus="onSearchFocus"
-                        @keydown.esc.prevent="closeSearchSuggestions"
-                    >
-                    <button v-if="searchKeyword" type="button" class="bh-mobile-search__clear" @click="clearSearch">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                    <button type="submit" class="bh-mobile-search__submit" :aria-label="labels.searchButton || 'Search'">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </button>
-                </form>
-                <SearchSuggestions
-                    id="bh-mobile-search-suggestions"
-                    :open="searchSuggestionsOpen"
-                    :loading="searchSuggestionsLoading"
-                    :failed="searchSuggestionsFailed"
-                    :results="searchSuggestions"
-                    :labels="labels"
-                    @navigate="closeSearchSuggestions"
-                />
-            </div>
-
-            <!-- Mobile Horizontal Swipeable Category Chips Strip -->
-            <div class="bh-mobile-category-strip" role="navigation" aria-label="Quick Departments">
-                <div class="bh-mobile-category-strip__inner">
-                    <!-- Deals Flash Chip -->
-                    <a :href="routes.deals" class="bh-mobile-chip bh-mobile-chip--deal">
-                        <i class="fa-solid fa-bolt bh-deal-pulse-fast" aria-hidden="true"></i>
-                        <span>{{ labels.deals || 'Deals' }}</span>
-                    </a>
-                    <!-- All Categories Chip -->
-                    <button type="button" class="bh-mobile-chip bh-mobile-chip--all" @click="openCategoryDialog">
-                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
-                        <span>{{ labels.allCategories || 'All Categories' }}</span>
-                    </button>
-                    <!-- Ordered Department Chips -->
-                    <a
-                        v-for="category in orderedCategories"
-                        :key="category.id"
-                        :href="category.href"
-                        class="bh-mobile-chip"
-                    >
-                        {{ category.displayName || category.name }}
-                    </a>
-                    <!-- Brands Chip -->
-                    <a :href="routes.brands" class="bh-mobile-chip bh-mobile-chip--brands">
-                        {{ labels.brands || 'Brands' }}
-                    </a>
-                </div>
-            </div>
-
-            <!-- Slide-Out Category & Utility Drawer Hub -->
-            <dialog
-                ref="categoryDialog"
-                class="bh-category-drawer bh-storefront-shell__category-dialog"
-                aria-labelledby="bh-storefront-category-dialog-title"
-                @click="closeDialogOnBackdrop"
-            >
-                <div class="bh-drawer-container">
-                    <!-- Drawer Header with User Card -->
-                    <div class="bh-drawer-head">
-                        <div class="bh-drawer-head__user">
-                            <span class="bh-drawer-avatar">
-                                <img v-if="user?.avatarUrl" :src="user.avatarUrl" :alt="user.name">
-                                <i v-else class="fa-regular fa-user"></i>
-                            </span>
-                            <div class="bh-drawer-user-info">
-                                <strong>{{ user ? user.name : 'Welcome to Bighouz' }}</strong>
-                                <span v-if="user" class="bh-drawer-email">{{ user.email }}</span>
-                                <div v-else class="bh-drawer-guest-links">
-                                    <a :href="routes.login" @click="closeCategoryDialog">{{ labels.login || 'Login' }}</a>
-                                    <span>·</span>
-                                    <a :href="routes.register" @click="closeCategoryDialog">{{ labels.register || 'Register' }}</a>
-                                </div>
-                            </div>
-                        </div>
-                        <button
-                            type="button"
-                            class="bh-drawer-close-btn"
-                            :aria-label="labels.close || 'Close'"
-                            @click="closeCategoryDialog"
-                        >
-                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                        </button>
-                    </div>
-
-                    <!-- Mobile Segmented Tabs (Departments vs Services & Help) -->
-                    <div class="bh-drawer-tabs" role="tablist">
-                        <button
-                            type="button"
-                            role="tab"
-                            class="bh-drawer-tab"
-                            :class="{ 'bh-drawer-tab--active': activeDrawerTab === 'categories' }"
-                            :aria-selected="activeDrawerTab === 'categories'"
-                            @click="activeDrawerTab = 'categories'"
-                        >
-                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-                            <span>Departments</span>
-                        </button>
-                        <button
-                            type="button"
-                            role="tab"
-                            class="bh-drawer-tab"
-                            :class="{ 'bh-drawer-tab--active': activeDrawerTab === 'services' }"
-                            :aria-selected="activeDrawerTab === 'services'"
-                            @click="activeDrawerTab = 'services'"
-                        >
-                            <i class="fa-solid fa-compass" aria-hidden="true"></i>
-                            <span>Services &amp; Help</span>
-                        </button>
-                    </div>
-
-                    <!-- Desktop Quick Hub Touch Rows (Visible when not on mobile) -->
-                    <div v-if="!isMobile" class="bh-drawer-quick-hub">
-                        <a href="tel:+923333120595" class="bh-drawer-hub-row">
-                            <span class="bh-hub-icon bh-hub-icon--phone"><i class="fa-solid fa-phone"></i></span>
-                            <div class="bh-hub-info">
-                                <small>{{ labels.helpline || 'Helpline' }}</small>
-                                <strong>+92 333 3120595</strong>
-                            </div>
-                        </a>
-                        <a :href="routes.trackOrder" class="bh-drawer-hub-row" @click="closeCategoryDialog">
-                            <span class="bh-hub-icon"><i class="fa-solid fa-truck-fast"></i></span>
-                            <div class="bh-hub-info">
-                                <small>Track Status</small>
-                                <strong>{{ labels.trackOrder || 'Track Order' }}</strong>
-                            </div>
-                        </a>
-                        <a :href="routes.sellerJoin" class="bh-drawer-hub-row bh-drawer-hub-row--seller" @click="closeCategoryDialog">
-                            <span class="bh-hub-icon bh-hub-icon--seller"><i class="fa-solid fa-store"></i></span>
-                            <div class="bh-hub-info">
-                                <small>Marketplace</small>
-                                <strong>{{ labels.becomeSeller || 'Become a Seller' }}</strong>
-                            </div>
-                        </a>
-                    </div>
-
-                    <!-- Drawer Category Tree Body -->
-                    <div v-show="!isMobile || activeDrawerTab === 'categories'" class="bh-drawer-body">
-                        <div class="bh-drawer-body__title" id="bh-storefront-category-dialog-title">
-                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-                            <span>Marketplace Departments</span>
-                        </div>
-                        <div class="bh-drawer-grid">
-                            <div
-                                v-for="category in $page.props.navigationCategoryTree || []"
-                                :key="category.id"
-                                class="bh-drawer-card"
-                                :class="{ 'bh-drawer-card--open': isCategoryExpanded(category.id) }"
-                            >
-                                <div class="bh-drawer-card__header" @click="toggleDrawerCategory(category.id)">
-                                    <a :href="category.href" class="bh-drawer-card__title" @click.stop="closeCategoryDialog">
-                                        <i class="fa-solid fa-folder-open bh-folder-icon" aria-hidden="true"></i>
-                                        <span>{{ category.name }}</span>
-                                    </a>
-                                    <button
-                                        v-if="category.children?.length"
-                                        type="button"
-                                        class="bh-drawer-accordion-btn"
-                                        :aria-expanded="isCategoryExpanded(category.id)"
-                                        :aria-label="'Toggle ' + category.name"
-                                        @click.stop="toggleDrawerCategory(category.id)"
-                                    >
-                                        <span class="bh-drawer-count-badge">{{ category.children.length }}</span>
-                                        <i
-                                            class="fa-solid fa-chevron-down bh-accordion-chevron"
-                                            :class="{ 'bh-accordion-chevron--rotated': isCategoryExpanded(category.id) }"
-                                            aria-hidden="true"
-                                        ></i>
-                                    </button>
-                                </div>
-
-                                <!-- Child Categories (Collapsible on mobile, open on desktop) -->
-                                <div v-if="category.children?.length && isCategoryExpanded(category.id)" class="bh-drawer-card__children">
-                                    <div
-                                        v-for="child in category.children"
-                                        :key="child.id"
-                                        class="bh-drawer-child-item"
-                                    >
-                                        <a :href="child.href" class="bh-drawer-child-link" @click="closeCategoryDialog">
-                                            <span class="bh-drawer-child-text">
-                                                <i class="fa-solid fa-chevron-right bh-child-chevron" aria-hidden="true"></i>
-                                                <span>{{ child.name }}</span>
-                                            </span>
-                                            <span v-if="child.children?.length" class="bh-drawer-child-badge">{{ child.children.length }}</span>
-                                        </a>
-
-                                        <!-- Grandchildren -->
-                                        <div v-if="child.children?.length" class="bh-drawer-grandchild-chips">
-                                            <a
-                                                v-for="grandchild in child.children"
-                                                :key="grandchild.id"
-                                                :href="grandchild.href"
-                                                class="bh-drawer-grandchild-chip"
-                                                @click="closeCategoryDialog"
-                                            >
-                                                {{ grandchild.name }}
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Mobile Services & Support Body -->
-                    <div v-if="isMobile && activeDrawerTab === 'services'" class="bh-drawer-body bh-drawer-body--services">
-                        <div class="bh-drawer-body__title">
-                            <i class="fa-solid fa-headset" aria-hidden="true"></i>
-                            <span>Quick Access &amp; Support</span>
-                        </div>
-                        <div class="bh-drawer-services-list">
-                            <a href="tel:+923333120595" class="bh-drawer-service-row">
-                                <span class="bh-hub-icon bh-hub-icon--phone"><i class="fa-solid fa-phone"></i></span>
-                                <div class="bh-hub-info">
-                                    <small>{{ labels.helpline || 'Customer Helpline' }}</small>
-                                    <strong>+92 333 3120595</strong>
-                                </div>
-                                <i class="fa-solid fa-arrow-up-right-from-square bh-service-external" aria-hidden="true"></i>
-                            </a>
-                            <a :href="routes.trackOrder" class="bh-drawer-service-row" @click="closeCategoryDialog">
-                                <span class="bh-hub-icon"><i class="fa-solid fa-truck-fast"></i></span>
-                                <div class="bh-hub-info">
-                                    <small>Track Shipment</small>
-                                    <strong>{{ labels.trackOrder || 'Track Your Order' }}</strong>
-                                </div>
-                                <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
-                            </a>
-                            <a :href="routes.sellerJoin" class="bh-drawer-service-row bh-drawer-service-row--seller" @click="closeCategoryDialog">
-                                <span class="bh-hub-icon bh-hub-icon--seller"><i class="fa-solid fa-store"></i></span>
-                                <div class="bh-hub-info">
-                                    <small>Merchant Portal</small>
-                                    <strong>{{ labels.becomeSeller || 'Sell on Bighouz' }}</strong>
-                                </div>
-                                <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
-                            </a>
-                            <a :href="routes.deals" class="bh-drawer-service-row bh-drawer-service-row--deals" @click="closeCategoryDialog">
-                                <span class="bh-hub-icon bh-hub-icon--deals"><i class="fa-solid fa-bolt"></i></span>
-                                <div class="bh-hub-info">
-                                    <small>Special Offers</small>
-                                    <strong>Flash Deals</strong>
-                                </div>
-                                <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
-                            </a>
-                            <a :href="routes.brands" class="bh-drawer-service-row" @click="closeCategoryDialog">
-                                <span class="bh-hub-icon"><i class="fa-solid fa-certificate"></i></span>
-                                <div class="bh-hub-info">
-                                    <small>Verified Manufacturers</small>
-                                    <strong>{{ labels.brands || 'All Brands Directory' }}</strong>
-                                </div>
-                                <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Drawer Footer -->
-                    <div class="bh-drawer-footer">
-                        <div class="bh-drawer-footer__links">
-                            <a :href="routes.brands" class="bh-drawer-footer__link" @click="closeCategoryDialog">
-                                <i class="fa-solid fa-certificate" aria-hidden="true"></i>
-                                <span>{{ labels.brands || 'All Brands' }}</span>
-                            </a>
-                            <a :href="routes.deals" class="bh-drawer-footer__link bh-drawer-footer__link--deal" @click="closeCategoryDialog">
-                                <i class="fa-solid fa-bolt" aria-hidden="true"></i>
-                                <span>{{ labels.deals || 'Flash Deals' }}</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </dialog>
         </header>
 
         <!-- ========================================================================= -->
-        <!-- TIER 3: Modern Glassmorphic Sticky Navbar                                 -->
+        <!-- TIER 3: Modern Sticky Primary Navbar (Desktop >= 992px)                   -->
         <!-- ========================================================================= -->
         <nav
             class="bh-primary-nav bh-storefront-shell__primary"
@@ -882,6 +560,337 @@ function closeDialogOnBackdrop(event) {
                 </transition>
             </div>
         </nav>
+
+        <!-- ========================================================================= -->
+        <!-- MOBILE STOREFRONT HEADER (< 992px)                                        -->
+        <!-- ========================================================================= -->
+        <header class="bh-mobile-header bh-storefront-shell__mobile">
+            <!-- Mobile Top Bar (< 992px) -->
+            <div class="bh-storefront-shell__mobile-top">
+                <div class="bh-mobile-top-left">
+                    <button
+                        class="bh-storefront-shell__menu"
+                        type="button"
+                        :aria-label="labels.allCategories || 'Open all categories'"
+                        @click="openCategoryDialog"
+                    >
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <a class="bh-storefront-shell__brand" :href="routes.home || '/'" :aria-label="appName">
+                        <span class="bh-brand-mark">
+                            <span class="bh-brand-amp">&amp;</span>
+                            <span class="bh-brand-text">
+                                <strong>BIGHOUZ</strong>
+                                <small>PRECISION INDUSTRIAL</small>
+                            </span>
+                        </span>
+                    </a>
+                </div>
+                <div class="bh-mobile-top-tools">
+                    <a :href="routes.wishlist" class="bh-mobile-top-icon" :aria-label="labels.wishlist || 'Wishlist'">
+                        <i class="fa-regular fa-heart" aria-hidden="true"></i>
+                    </a>
+                    <a v-if="$page.props.showCart !== false" :href="routes.cart" class="bh-mobile-top-icon bh-mobile-cart-icon" :aria-label="labels.cart || 'Cart'">
+                        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                        <b v-if="cartCount" class="bh-mobile-cart-badge">{{ cartCount }}</b>
+                        <b v-else class="bh-mobile-cart-badge">0</b>
+                    </a>
+                    <a class="bh-storefront-shell__mobile-account bh-mobile-top-icon" :href="user?.accountUrl || routes.login" :aria-label="labels.myAccount || 'My account'">
+                        <i class="fa-regular fa-user" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Mobile Dedicated Search Bar -->
+            <div class="bh-storefront-shell__mobile-search-wrap">
+                <form class="bh-storefront-shell__mobile-search" :action="routes.search || '/shop'" method="GET" role="search" @submit="closeSearchSuggestions">
+                    <label class="bh-visually-hidden" for="bh-mobile-search">{{ labels.search || 'Search products' }}</label>
+                    <span class="bh-mobile-search__icon" aria-hidden="true">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input
+                        id="bh-mobile-search"
+                        type="search"
+                        name="keyword"
+                        :value="searchKeyword"
+                        placeholder="Search products, brands, models or SKUs..."
+                        autocomplete="off"
+                        aria-controls="bh-mobile-search-suggestions"
+                        :aria-expanded="searchSuggestionsOpen"
+                        @input="handleSearchInput"
+                        @focus="onSearchFocus"
+                        @keydown.esc.prevent="closeSearchSuggestions"
+                    >
+                    <button v-if="searchKeyword" type="button" class="bh-mobile-search__clear" @click="clearSearch">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <button type="submit" class="bh-mobile-search__submit" :aria-label="labels.searchButton || 'Search'">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
+                <SearchSuggestions
+                    id="bh-mobile-search-suggestions"
+                    :open="searchSuggestionsOpen"
+                    :loading="searchSuggestionsLoading"
+                    :failed="searchSuggestionsFailed"
+                    :results="searchSuggestions"
+                    :labels="labels"
+                    @navigate="closeSearchSuggestions"
+                />
+            </div>
+
+            <!-- Mobile Horizontal Swipeable Category Chips Strip -->
+            <div class="bh-mobile-category-strip" role="navigation" aria-label="Quick Departments">
+                <div class="bh-mobile-category-strip__inner">
+                    <!-- Deals Flash Chip -->
+                    <a :href="routes.deals" class="bh-mobile-chip bh-mobile-chip--deal">
+                        <i class="fa-solid fa-bolt bh-deal-pulse-fast" aria-hidden="true"></i>
+                        <span>{{ labels.deals || 'Deals' }}</span>
+                    </a>
+                    <!-- All Categories Chip -->
+                    <button type="button" class="bh-mobile-chip bh-mobile-chip--all" @click="openCategoryDialog">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                        <span>{{ labels.allCategories || 'All Categories' }}</span>
+                    </button>
+                    <!-- Ordered Department Chips -->
+                    <a
+                        v-for="category in orderedCategories"
+                        :key="'mob-chip-' + category.id"
+                        :href="category.href"
+                        class="bh-mobile-chip"
+                        :class="{ 'bh-mobile-chip--active': currentPath === category.href }"
+                    >
+                        <span>{{ category.displayName || category.name }}</span>
+                    </a>
+                    <!-- Brands Chip -->
+                    <a :href="routes.brands" class="bh-mobile-chip bh-mobile-chip--brands">
+                        <span>{{ labels.brands || 'Brands' }}</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- ========================================================================= -->
+        <!-- SLIDE-OUT CATEGORY & UTILITY DRAWER HUB (Independent Modal Dialog)        -->
+        <!-- ========================================================================= -->
+        <dialog
+            ref="categoryDialog"
+            class="bh-category-drawer bh-storefront-shell__category-dialog"
+            aria-labelledby="bh-storefront-category-dialog-title"
+            @click="closeDialogOnBackdrop"
+        >
+            <div class="bh-drawer-container">
+                <!-- Drawer Header with User Card -->
+                <div class="bh-drawer-head">
+                    <div class="bh-drawer-head__user">
+                        <span class="bh-drawer-avatar">
+                            <img v-if="user?.avatarUrl" :src="user.avatarUrl" :alt="user.name">
+                            <i v-else class="fa-regular fa-user"></i>
+                        </span>
+                        <div class="bh-drawer-user-info">
+                            <strong>{{ user ? user.name : 'Welcome to Bighouz' }}</strong>
+                            <span v-if="user" class="bh-drawer-email">{{ user.email }}</span>
+                            <div v-else class="bh-drawer-guest-links">
+                                <a :href="routes.login" @click="closeCategoryDialog">{{ labels.login || 'Login' }}</a>
+                                <span>·</span>
+                                <a :href="routes.register" @click="closeCategoryDialog">{{ labels.register || 'Register' }}</a>
+                            </div>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="bh-drawer-close-btn"
+                        :aria-label="labels.close || 'Close'"
+                        @click="closeCategoryDialog"
+                    >
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <!-- Mobile Segmented Tabs (Departments vs Services & Help) -->
+                <div class="bh-drawer-tabs" role="tablist">
+                    <button
+                        type="button"
+                        role="tab"
+                        class="bh-drawer-tab"
+                        :class="{ 'bh-drawer-tab--active': activeDrawerTab === 'categories' }"
+                        :aria-selected="activeDrawerTab === 'categories'"
+                        @click="activeDrawerTab = 'categories'"
+                    >
+                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                        <span>Departments</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        class="bh-drawer-tab"
+                        :class="{ 'bh-drawer-tab--active': activeDrawerTab === 'services' }"
+                        :aria-selected="activeDrawerTab === 'services'"
+                        @click="activeDrawerTab = 'services'"
+                    >
+                        <i class="fa-solid fa-compass" aria-hidden="true"></i>
+                        <span>Services &amp; Help</span>
+                    </button>
+                </div>
+
+                <!-- Desktop Quick Hub Touch Rows (Visible when not on mobile) -->
+                <div v-if="!isMobile" class="bh-drawer-quick-hub">
+                    <a href="tel:+923333120595" class="bh-drawer-hub-row">
+                        <span class="bh-hub-icon bh-hub-icon--phone"><i class="fa-solid fa-phone"></i></span>
+                        <div class="bh-hub-info">
+                            <small>{{ labels.helpline || 'Helpline' }}</small>
+                            <strong>+92 333 3120595</strong>
+                        </div>
+                    </a>
+                    <a :href="routes.trackOrder" class="bh-drawer-hub-row" @click="closeCategoryDialog">
+                        <span class="bh-hub-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                        <div class="bh-hub-info">
+                            <small>Track Status</small>
+                            <strong>{{ labels.trackOrder || 'Track Order' }}</strong>
+                        </div>
+                    </a>
+                    <a :href="routes.sellerJoin" class="bh-drawer-hub-row bh-drawer-hub-row--seller" @click="closeCategoryDialog">
+                        <span class="bh-hub-icon bh-hub-icon--seller"><i class="fa-solid fa-store"></i></span>
+                        <div class="bh-hub-info">
+                            <small>Marketplace</small>
+                            <strong>{{ labels.becomeSeller || 'Become a Seller' }}</strong>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Drawer Category Tree Body -->
+                <div v-show="!isMobile || activeDrawerTab === 'categories'" class="bh-drawer-body">
+                    <div class="bh-drawer-body__title" id="bh-storefront-category-dialog-title">
+                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                        <span>Marketplace Departments</span>
+                    </div>
+                    <div class="bh-drawer-grid">
+                        <div
+                            v-for="category in $page.props.navigationCategoryTree || []"
+                            :key="category.id"
+                            class="bh-drawer-card"
+                            :class="{ 'bh-drawer-card--open': isCategoryExpanded(category.id) }"
+                        >
+                            <div class="bh-drawer-card__header" @click="toggleDrawerCategory(category.id)">
+                                <a :href="category.href" class="bh-drawer-card__title" @click.stop="closeCategoryDialog">
+                                    <i class="fa-solid fa-folder-open bh-folder-icon" aria-hidden="true"></i>
+                                    <span>{{ category.name }}</span>
+                                </a>
+                                <button
+                                    v-if="category.children?.length"
+                                    type="button"
+                                    class="bh-drawer-accordion-btn"
+                                    :aria-expanded="isCategoryExpanded(category.id)"
+                                    :aria-label="'Toggle ' + category.name"
+                                    @click.stop="toggleDrawerCategory(category.id)"
+                                >
+                                    <span class="bh-drawer-count-badge">{{ category.children.length }}</span>
+                                    <i
+                                        class="fa-solid fa-chevron-down bh-accordion-chevron"
+                                        :class="{ 'bh-accordion-chevron--rotated': isCategoryExpanded(category.id) }"
+                                        aria-hidden="true"
+                                    ></i>
+                                </button>
+                            </div>
+
+                            <!-- Child Categories (Collapsible on mobile, open on desktop) -->
+                            <div v-if="category.children?.length && isCategoryExpanded(category.id)" class="bh-drawer-card__children">
+                                <div
+                                    v-for="child in category.children"
+                                    :key="child.id"
+                                    class="bh-drawer-child-item"
+                                >
+                                    <a :href="child.href" class="bh-drawer-child-link" @click="closeCategoryDialog">
+                                        <span class="bh-drawer-child-text">
+                                            <i class="fa-solid fa-chevron-right bh-child-chevron" aria-hidden="true"></i>
+                                            <span>{{ child.name }}</span>
+                                        </span>
+                                        <span v-if="child.children?.length" class="bh-drawer-child-badge">{{ child.children.length }}</span>
+                                    </a>
+
+                                    <!-- Grandchildren -->
+                                    <div v-if="child.children?.length" class="bh-drawer-grandchild-chips">
+                                        <a
+                                            v-for="grandchild in child.children"
+                                            :key="grandchild.id"
+                                            :href="grandchild.href"
+                                            class="bh-drawer-grandchild-chip"
+                                            @click="closeCategoryDialog"
+                                        >
+                                            {{ grandchild.name }}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Services & Support Body -->
+                <div v-if="isMobile && activeDrawerTab === 'services'" class="bh-drawer-body bh-drawer-body--services">
+                    <div class="bh-drawer-body__title">
+                        <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                        <span>Quick Access &amp; Support</span>
+                    </div>
+                    <div class="bh-drawer-services-list">
+                        <a href="tel:+923333120595" class="bh-drawer-service-row">
+                            <span class="bh-hub-icon bh-hub-icon--phone"><i class="fa-solid fa-phone"></i></span>
+                            <div class="bh-hub-info">
+                                <small>{{ labels.helpline || 'Customer Helpline' }}</small>
+                                <strong>+92 333 3120595</strong>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square bh-service-external" aria-hidden="true"></i>
+                        </a>
+                        <a :href="routes.trackOrder" class="bh-drawer-service-row" @click="closeCategoryDialog">
+                            <span class="bh-hub-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                            <div class="bh-hub-info">
+                                <small>Track Shipment</small>
+                                <strong>{{ labels.trackOrder || 'Track Your Order' }}</strong>
+                            </div>
+                            <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
+                        </a>
+                        <a :href="routes.sellerJoin" class="bh-drawer-service-row bh-drawer-service-row--seller" @click="closeCategoryDialog">
+                            <span class="bh-hub-icon bh-hub-icon--seller"><i class="fa-solid fa-store"></i></span>
+                            <div class="bh-hub-info">
+                                <small>Merchant Portal</small>
+                                <strong>{{ labels.becomeSeller || 'Sell on Bighouz' }}</strong>
+                            </div>
+                            <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
+                        </a>
+                        <a :href="routes.deals" class="bh-drawer-service-row bh-drawer-service-row--deals" @click="closeCategoryDialog">
+                            <span class="bh-hub-icon bh-hub-icon--deals"><i class="fa-solid fa-bolt"></i></span>
+                            <div class="bh-hub-info">
+                                <small>Special Offers</small>
+                                <strong>Flash Deals</strong>
+                            </div>
+                            <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
+                        </a>
+                        <a :href="routes.brands" class="bh-drawer-service-row" @click="closeCategoryDialog">
+                            <span class="bh-hub-icon"><i class="fa-solid fa-certificate"></i></span>
+                            <div class="bh-hub-info">
+                                <small>Verified Manufacturers</small>
+                                <strong>{{ labels.brands || 'All Brands Directory' }}</strong>
+                            </div>
+                            <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Drawer Footer -->
+                <div class="bh-drawer-footer">
+                    <div class="bh-drawer-footer__links">
+                        <a :href="routes.brands" class="bh-drawer-footer__link" @click="closeCategoryDialog">
+                            <i class="fa-solid fa-certificate" aria-hidden="true"></i>
+                            <span>{{ labels.brands || 'All Brands' }}</span>
+                        </a>
+                        <a :href="routes.deals" class="bh-drawer-footer__link bh-drawer-footer__link--deal" @click="closeCategoryDialog">
+                            <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                            <span>{{ labels.deals || 'Flash Deals' }}</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </dialog>
 
         <!-- Main Content Slot -->
         <main id="main-content" class="bh-storefront-shell__main" tabindex="-1">
@@ -1115,7 +1124,7 @@ function closeDialogOnBackdrop(event) {
     box-shadow: 0 4px 12px rgba(169, 21, 96, 0.45);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 991.98px) {
     .bh-utility-bar {
         display: none !important;
     }
@@ -1187,11 +1196,11 @@ function closeDialogOnBackdrop(event) {
 
 .bh-brand-text small {
     font-family: var(--bh-font-interface);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-size: 9.5px;
+    font-weight: 750;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--bh-text-soft);
+    color: var(--bh-slate-500);
 }
 
 /* Interactive Search Bar Wrapper */
@@ -1679,13 +1688,17 @@ details[open] .bh-chevron {
 .bh-primary-nav__track {
     flex: 1 1 auto;
     min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    padding: 2px 0;
 }
 
 .bh-primary-nav__track::-webkit-scrollbar {
-    display: none;
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
 }
 
 .bh-primary-nav__list {
@@ -1830,6 +1843,8 @@ details[open] .bh-chevron {
 /* ========================================================================= */
 /* 4. MOBILE & RESPONSIVE SUITE (< 992px)                                    */
 /* ========================================================================= */
+.bh-mobile-header,
+.bh-storefront-shell__mobile,
 .bh-mobile-category-strip,
 .bh-storefront-shell__mobile-top,
 .bh-storefront-shell__mobile-search-wrap {
@@ -1837,9 +1852,22 @@ details[open] .bh-chevron {
 }
 
 @media (max-width: 991.98px) {
+    .bh-site-header,
     .bh-site-header__main,
     .bh-primary-nav {
         display: none !important;
+    }
+
+    /* Mobile Dedicated Header Container */
+    .bh-mobile-header,
+    .bh-storefront-shell__mobile {
+        display: block !important;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--bh-surface);
+        border-bottom: 1px solid var(--bh-border);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
     /* Sticky Mobile Top App Bar */
@@ -1847,12 +1875,8 @@ details[open] .bh-chevron {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px var(--bh-space-4);
+        padding: 8px var(--bh-space-4);
         background: var(--bh-surface);
-        border-bottom: 1px solid var(--bh-border);
-        position: sticky;
-        top: 0;
-        z-index: 50;
     }
 
     .bh-mobile-top-left {
@@ -1862,8 +1886,8 @@ details[open] .bh-chevron {
     }
 
     .bh-storefront-shell__menu {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         border: 1px solid var(--bh-border);
         background: var(--bh-slate-50);
         color: var(--bh-ink);
@@ -1877,6 +1901,7 @@ details[open] .bh-chevron {
 
     .bh-storefront-shell__menu:active {
         background: var(--bh-slate-200);
+        transform: scale(0.96);
     }
 
     .bh-storefront-shell__brand {
@@ -1885,20 +1910,49 @@ details[open] .bh-chevron {
         text-decoration: none;
     }
 
-    .bh-storefront-shell__brand img {
-        max-height: 36px;
-        width: auto;
+    .bh-storefront-shell__brand .bh-brand-mark {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .bh-storefront-shell__brand .bh-brand-amp {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--bh-brand);
+        margin-right: 6px;
+        line-height: 1;
+    }
+
+    .bh-storefront-shell__brand .bh-brand-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.1;
+    }
+
+    .bh-storefront-shell__brand .bh-brand-text strong {
+        font-size: 17px;
+        font-weight: 900;
+        color: var(--bh-ink);
+        letter-spacing: -0.02em;
+    }
+
+    .bh-storefront-shell__brand .bh-brand-text small {
+        font-size: 8px;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--bh-slate-500);
     }
 
     .bh-mobile-top-tools {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
     }
 
     .bh-mobile-top-icon {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         border-radius: var(--bh-radius-pill);
         display: grid;
         place-items: center;
@@ -1908,10 +1962,12 @@ details[open] .bh-chevron {
         background: var(--bh-slate-50);
         border: 1px solid var(--bh-border);
         position: relative;
+        transition: all var(--bh-duration) var(--bh-ease);
     }
 
     .bh-mobile-top-icon:active {
         background: var(--bh-slate-200);
+        transform: scale(0.95);
     }
 
     .bh-mobile-cart-badge {
@@ -1930,12 +1986,13 @@ details[open] .bh-chevron {
         align-items: center;
         justify-content: center;
         border: 1.5px solid var(--bh-surface);
+        box-shadow: 0 1px 3px rgba(169, 21, 96, 0.3);
     }
 
     /* Mobile Dedicated Search Bar Wrapper */
     .bh-storefront-shell__mobile-search-wrap {
         display: block;
-        padding: var(--bh-space-2) var(--bh-space-4) 6px;
+        padding: 2px var(--bh-space-4) 8px;
         background: var(--bh-surface);
         position: relative;
     }
@@ -1944,11 +2001,11 @@ details[open] .bh-chevron {
         display: flex;
         align-items: center;
         position: relative;
-        height: 42px;
+        height: 44px;
         background: var(--bh-surface);
         border: 1.5px solid var(--bh-border);
         border-radius: var(--bh-radius-sm);
-        padding: 2px 3px 2px 14px;
+        padding: 0 4px 0 var(--bh-space-3);
         transition: all var(--bh-duration) var(--bh-ease);
     }
 
@@ -1963,12 +2020,14 @@ details[open] .bh-chevron {
         font-size: 14px;
         margin-right: var(--bh-space-2);
         flex-shrink: 0;
+        display: grid;
+        place-items: center;
     }
 
     .bh-storefront-shell__mobile-search input {
         flex: 1;
         min-width: 0;
-        height: 100%;
+        height: 38px;
         border: none;
         background: transparent;
         outline: none;
@@ -2009,27 +2068,37 @@ details[open] .bh-chevron {
         font-size: 14px;
         cursor: pointer;
         flex-shrink: 0;
+        box-shadow: 0 2px 6px rgba(169, 21, 96, 0.25);
+        transition: all var(--bh-duration) var(--bh-ease);
+    }
+
+    .bh-mobile-search__submit:active {
+        transform: scale(0.97);
     }
 
     /* Swipeable Horizontal Category Chips Strip */
     .bh-mobile-category-strip {
         display: block;
         background: var(--bh-surface);
-        border-bottom: 1px solid var(--bh-slate-100);
-        padding: var(--bh-space-2) var(--bh-space-4);
-        overflow-x: auto;
-        scrollbar-width: none;
+        border-top: 1px solid var(--bh-slate-100);
+        padding: 8px var(--bh-space-4);
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
         -webkit-overflow-scrolling: touch;
     }
 
     .bh-mobile-category-strip::-webkit-scrollbar {
-        display: none;
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
     }
 
     .bh-mobile-category-strip__inner {
         display: flex;
         align-items: center;
-        gap: var(--bh-space-2);
+        gap: 8px;
         white-space: nowrap;
     }
 
@@ -2037,13 +2106,14 @@ details[open] .bh-chevron {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 6px 14px;
+        height: 32px;
+        padding: 0 14px;
         background: var(--bh-slate-50);
         border: 1px solid var(--bh-border);
         border-radius: var(--bh-radius-pill);
         color: var(--bh-slate-700);
         font-family: var(--bh-font-interface);
-        font-size: 12px;
+        font-size: 12.5px;
         font-weight: 600;
         text-decoration: none;
         cursor: pointer;
@@ -2053,6 +2123,7 @@ details[open] .bh-chevron {
 
     .bh-mobile-chip:active {
         background: var(--bh-slate-200);
+        transform: scale(0.97);
     }
 
     .bh-mobile-chip--deal {
@@ -2072,6 +2143,7 @@ details[open] .bh-chevron {
         background: var(--bh-slate-100);
         border-color: var(--bh-border);
         color: var(--bh-ink);
+        font-weight: 650;
     }
 
     .bh-mobile-chip--brands {
@@ -2080,6 +2152,8 @@ details[open] .bh-chevron {
 }
 
 @media (min-width: 992px) {
+    .bh-mobile-header,
+    .bh-storefront-shell__mobile,
     .bh-storefront-shell__mobile-top,
     .bh-storefront-shell__mobile-search-wrap,
     .bh-mobile-category-strip {
