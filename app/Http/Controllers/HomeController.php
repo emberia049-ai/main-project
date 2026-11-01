@@ -318,7 +318,72 @@ class HomeController extends Controller
             if ($users_cart) {
                 flash(translate('You had placed your items in the shopping cart. Try to order before the product quantity runs out.'))->warning();
             }
-            return view('frontend.user.customer.dashboard');
+            $welcomeCoupon = null;
+            if (function_exists('ifUserHasWelcomeCouponAndNotUsed') && ($coupon = ifUserHasWelcomeCouponAndNotUsed())) {
+                $discount = $coupon->discount_type === 'amount'
+                    ? (function_exists('single_price') ? single_price($coupon->discount) : '$' . $coupon->discount)
+                    : $coupon->discount . '%';
+                $welcomeCoupon = [
+                    'code' => $coupon->coupon_code,
+                    'discount' => $discount,
+                    'discountType' => $coupon->discount_type,
+                    'validationDays' => $coupon->validation_days,
+                ];
+            }
+
+            $user = Auth::user();
+            $recentOrders = Order::where('user_id', $user->id)
+                ->latest()
+                ->take(5)
+                ->get()
+                ->map(static fn (Order $order): array => [
+                    'id' => $order->id,
+                    'code' => $order->code,
+                    'date' => optional($order->created_at)->format('F j, Y'),
+                    'grandTotal' => function_exists('single_price') ? single_price($order->grand_total) : '$' . number_format($order->grand_total, 2),
+                    'deliveryStatus' => $order->delivery_status,
+                    'paymentStatus' => $order->payment_status,
+                    'showUrl' => route('purchase_history.details', encrypt($order->id)),
+                ])->values()->all();
+
+            $totalOrders = class_exists(\App\Models\CombinedOrder::class) ? \App\Models\CombinedOrder::where('user_id', $user->id)->count() : 0;
+            $pendingOrders = class_exists(\App\Models\CombinedOrder::class) ? \App\Models\CombinedOrder::where('user_id', $user->id)->where('status', 'pending')->count() : 0;
+            $deliveredOrders = class_exists(\App\Models\CombinedOrder::class) ? \App\Models\CombinedOrder::where('user_id', $user->id)->where('status', 'delivered')->count() : 0;
+            $walletSpending = class_exists(\App\Models\WalletTransaction::class) ? (float) \App\Models\WalletTransaction::where('user_id', $user->id)->where('source', 'order_checkout')->sum('amount') : 0.0;
+            $totalDeposit = class_exists(\App\Models\CustomerWalletDepositRequest::class) ? (float) \App\Models\CustomerWalletDepositRequest::where('user_id', $user->id)->where('status', 'approved')->sum('amount') : 0.0;
+
+            return Inertia::render('Customer/Dashboard/Index', [
+                'pageTitle' => translate('Customer Dashboard'),
+                'user' => [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'avatar' => $user->avatar_original && function_exists('uploaded_asset') ? uploaded_asset($user->avatar_original) : null,
+                ],
+                'welcomeCoupon' => $welcomeCoupon,
+                'stats' => [
+                    'balance' => function_exists('single_price') ? single_price($user->balance ?? 0) : '$' . number_format($user->balance ?? 0, 2),
+                    'rawBalance' => (float) ($user->balance ?? 0),
+                    'totalOrders' => $totalOrders,
+                    'pendingOrders' => $pendingOrders,
+                    'deliveredOrders' => $deliveredOrders,
+                    'formattedWalletSpending' => function_exists('single_price') ? single_price($walletSpending) : '$' . number_format($walletSpending, 2),
+                    'formattedTotalDeposit' => function_exists('single_price') ? single_price($totalDeposit) : '$' . number_format($totalDeposit, 2),
+                    'cartCount' => Cart::where('user_id', $user->id)->count(),
+                    'wishlistCount' => $user->wishlists ? $user->wishlists->count() : 0,
+                    'clubPoints' => function_exists('addon_is_activated') && addon_is_activated('club_point') && function_exists('get_user_total_club_point') ? get_user_total_club_point() : 0,
+                ],
+                'recentOrders' => $recentOrders,
+                'routes' => [
+                    'orders' => route('purchase_history.index'),
+                    'wallet' => route('wallet.index'),
+                    'wishlist' => route('wishlists.index'),
+                    'profile' => route('profile'),
+                    'support' => route('support_ticket.index'),
+                    'addresses' => route('customer_addresses.index'),
+                ],
+                'labels' => $this->customerDashboardLabels(),
+            ]);
         } elseif (Auth::user()->user_type == 'delivery_boy') {
             return view('delivery_boys.dashboard');
         } else {
@@ -333,7 +398,39 @@ class HomeController extends Controller
         } elseif (Auth::user()->user_type == 'delivery_boy') {
             return view('delivery_boys.profile');
         } else {
-            return view('frontend.user.profile');
+            $user = Auth::user();
+            $addresses = $user->addresses ? $user->addresses->map(static fn ($a): array => [
+                'id' => $a->id,
+                'type' => $a->type ?? 'Home',
+                'address' => $a->address,
+                'city' => optional($a->city)->name,
+                'state' => optional($a->state)->name,
+                'country' => optional($a->country)->name,
+                'postal_code' => $a->postal_code,
+                'phone' => $a->phone,
+                'set_default' => (bool) $a->set_default,
+            ])->values()->all() : [];
+
+            return Inertia::render('Customer/Profile/Index', [
+                'pageTitle' => translate('Manage Profile'),
+                'user' => [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'avatar' => $user->avatar_original && function_exists('uploaded_asset') ? uploaded_asset($user->avatar_original) : null,
+                    'address' => $user->address,
+                    'country' => $user->country,
+                    'city' => $user->city,
+                    'postal_code' => $user->postal_code,
+                ],
+                'addresses' => $addresses,
+                'routes' => [
+                    'updateProfile' => route('user.profile.update'),
+                    'addresses' => route('customer_addresses.index'),
+                    'dashboard' => route('dashboard'),
+                ],
+                'labels' => $this->customerProfileLabels(),
+            ]);
         }
     }
 
@@ -361,6 +458,75 @@ class HomeController extends Controller
 
         flash(translate('Your Profile has been updated successfully!'))->success();
         return back();
+    }
+
+    private function customerDashboardLabels(): array
+    {
+        $keys = [
+            'customerWorkspace' => 'CUSTOMER ACCOUNT / DASHBOARD',
+            'welcomeBack' => 'Welcome back',
+            'dashboardOverview' => 'Overview of your orders, wallet balance, and account activities.',
+            'editProfile' => 'Edit Profile',
+            'viewOrders' => 'View Orders',
+            'welcomeCoupon' => 'Welcome Coupon',
+            'discountNotice' => 'discount on your purchase within',
+            'daysOfRegistration' => 'days of registration',
+            'copyCode' => 'Copy coupon code',
+            'walletBalance' => 'Wallet Balance',
+            'walletSpending' => 'Total Wallet Spending',
+            'totalOrders' => 'Total Orders',
+            'pending' => 'Pending',
+            'delivered' => 'Delivered',
+            'totalDeposits' => 'Total Deposit',
+            'depositHelp' => 'Approved manual deposits',
+            'savedItems' => 'Saved Items',
+            'inWishlist' => 'in Wishlist',
+            'inCart' => 'items in Cart',
+            'orderHistory' => 'Order History',
+            'myWallet' => 'My Wallet',
+            'myWishlist' => 'My Wishlist',
+            'supportTickets' => 'Support Tickets',
+            'manageAddresses' => 'Addresses',
+            'accountSettings' => 'Profile Settings',
+            'recentOrders' => 'Recent Orders',
+            'viewAllOrders' => 'View All',
+            'orderCode' => 'Order Code',
+            'date' => 'Date',
+            'amount' => 'Amount',
+            'deliveryStatus' => 'Delivery Status',
+            'paymentStatus' => 'Payment Status',
+            'options' => 'Options',
+            'details' => 'Details',
+            'noRecentOrders' => 'No recent orders found.',
+        ];
+        return array_map(static fn (string $val): string => translate($val), $keys);
+    }
+
+    private function customerProfileLabels(): array
+    {
+        $keys = [
+            'customerWorkspace' => 'CUSTOMER ACCOUNT / PROFILE',
+            'manageProfile' => 'Manage Profile',
+            'backToDashboard' => 'Back to Dashboard',
+            'basicInfo' => 'Basic Info',
+            'yourName' => 'Your Name',
+            'yourPhone' => 'Your Phone',
+            'emailAddress' => 'Email Address',
+            'changePassword' => 'Change Password',
+            'newPassword' => 'New Password',
+            'confirmPassword' => 'Confirm Password',
+            'saveChanges' => 'Update Profile',
+            'savedAddresses' => 'Saved Addresses',
+            'manageDeliveryAddresses' => 'Your default and secondary shipping destinations.',
+            'manageAddresses' => 'Manage Addresses',
+            'default' => 'Default',
+            'noAddressesFound' => 'No delivery addresses saved yet.',
+            'addAddress' => 'Add Address',
+            'passwordMismatch' => 'New password and confirm password do not match.',
+            'updateSuccess' => 'Your profile has been updated successfully.',
+            'updateError' => 'Failed to update profile. Please check the form.',
+        ];
+        return array_map(static fn (string $val): string => translate($val), $keys);
     }
 
     public function flash_deal_details($slug)

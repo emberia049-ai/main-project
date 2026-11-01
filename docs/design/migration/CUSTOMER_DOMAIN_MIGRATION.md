@@ -33,8 +33,8 @@ The customer domain covers authenticated end-buyer interfaces across orders, ref
 | 16 | `wallet/index.blade.php` | `WalletController@index` | `resources/js/Pages/Customer/Wallet/Index.vue` | **Migrated (Inertia)** | `CustomerWalletTest` (2/2 OK), `WalletCheckoutTest` (3/3 OK) |
 | 17 | `wallet/offline_recharge_modal.blade.php` | Included in wallet | Embedded in `Customer/Wallet/Index.vue` | **Migrated (Inertia)** | `CustomerWalletTest` (2/2 OK) |
 | 18 | `deposit_requests.blade.php` | `WalletController@customer_deposit_requests` | `resources/js/Pages/Customer/Wallet/DepositRequests.vue` | **Migrated (Inertia)** | `CustomerWalletTest` (2/2 OK) |
-| 19 | `customer/dashboard.blade.php` | `HomeController@dashboard` | `resources/js/Pages/Customer/Dashboard/Index.vue` | Planned Stage 4 | Dashboard tests |
-| 20 | `profile.blade.php` | `HomeController@profile` | `resources/js/Pages/Customer/Profile/Index.vue` | Planned Stage 4 | Profile tests |
+| 19 | `customer/dashboard.blade.php` | `HomeController@dashboard` | `resources/js/Pages/Customer/Dashboard/Index.vue` | **Migrated (Inertia)** | `CustomerDashboardTest` (4/4 OK) |
+| 20 | `profile.blade.php` | `HomeController@profile` | `resources/js/Pages/Customer/Profile/Index.vue` | **Migrated (Inertia)** | `CustomerDashboardTest` (4/4 OK) |
 | 21 | `customer/products.blade.php` | `CustomerProductController@index` | `resources/js/Pages/Customer/Products/Index.vue` | Planned Stage 5 | Classified product tests |
 | 22 | `customer/product_upload.blade.php` | `CustomerProductController@create` | `resources/js/Pages/Customer/Products/Create.vue` | Planned Stage 5 | Classified product tests |
 | 23 | `customer/product_edit.blade.php` | `CustomerProductController@edit` | `resources/js/Pages/Customer/Products/Edit.vue` | Planned Stage 5 | Classified product tests |
@@ -71,7 +71,7 @@ In alignment with **Phase 8 (Retire first-party Blade and legacy frontend build 
    - Stage 1: Customer Support Tickets cutover (Complete & Verified).
    - Stage 2: Customer Orders & History cutover (Complete & Verified).
    - Stage 3: Customer Wallet & Deposit Requests cutover (Complete & Verified).
-   - Stage 4: Customer Dashboard & Profile cutover.
+   - Stage 4: Customer Dashboard & Profile cutover (Complete & Verified).
    - Stage 5: Customer Classified Products cutover.
    - Stage 6: Final Blade purge in Phase 8 after full route audit.
 
@@ -93,5 +93,24 @@ In alignment with **Phase 8 (Retire first-party Blade and legacy frontend build 
 - `WalletCheckoutTest`: **3 / 3 passing (100% green, 27 assertions)**.
 - Full Isolated Regression Suite: **389 / 389 passing (100% green, 1,840 assertions)**.
 - Frontend Production Build: `npm run build` compiled **269 modules in 5.63s with 0 errors**.
+
+---
+
+## 5. Customer Dashboard & Profile Cutover Details
+
+### 5.1 Architecture & Contracts
+- **Controller**: `app/Http/Controllers/HomeController.php`
+- **Actions Cut Over**:
+  - `dashboard()`: Returns `Inertia::render('Customer/Dashboard/Index', [...])` with customer welcome header, welcome coupon banner, key performance metrics (wallet balance, spending, total/pending/delivered orders, cart and wishlist count), recent order timeline, and quick-action navigation. Preserves existing role-based redirects (`seller.dashboard`) and views (`delivery_boys.dashboard`).
+  - `profile(Request $request)`: Returns `Inertia::render('Customer/Profile/Index', [...])` with customer basic info (name, phone, read-only email), change password fields, and saved shipping addresses. Preserves existing role-based redirects (`seller.profile.index`) and views (`delivery_boys.profile`).
+- **Vue Components**:
+  - `resources/js/Pages/Customer/Dashboard/Index.vue`: Industrial precision customer command center with metric cards, recent order table, and quick actions.
+  - `resources/js/Pages/Customer/Profile/Index.vue`: Customer profile management form, password update, and delivery address directory.
+
+### 5.2 Verification Metrics
+- `CustomerDashboardTest`: **4 / 4 passing (100% green, 21 assertions)**.
+- Full Isolated Regression Suite: **393 / 393 passing (100% green, 1,861 assertions)**.
+- Frontend Production Build: `npm run build` compiled **273 modules in 4.70s with 0 errors**.
+
 
 
