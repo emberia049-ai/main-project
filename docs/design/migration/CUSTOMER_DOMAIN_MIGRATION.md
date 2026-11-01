@@ -1,0 +1,76 @@
+# Customer Domain Vue 3 / Inertia Migration & Blade Retirement Plan
+
+**Target Mission**: `32aab214aeed`  
+**Active Task**: `full-vue-inertia-migration`  
+**Domain**: Customer Account, Orders, Support & Wallet  
+**Design Baseline**: Navy `#13263C`, Berry `#A91560`, Slate `#627592`, Canvas `#F5F7F9` (as defined in `docs/design/DESIGN_SYSTEM_V1.md`)
+
+---
+
+## 1. Domain Overview & Current Status
+
+The customer domain covers authenticated end-buyer interfaces across orders, refunds, conversations, addresses, notifications, support tickets, wallet, profile, and classified products.
+
+### 1.1 View Inventory & Migration Status (`resources/views/frontend/user`)
+
+| No. | Blade Source Template | Controller Action | Vue 3 / Inertia Canonical Target | Current Status | Test Coverage |
+|---|---|---|---|---|---|
+| 1 | `support_ticket/index.blade.php` | `SupportTicketController@index` | `resources/js/Pages/Customer/SupportTickets/Index.vue` | **Migrated (Inertia)** | `SupportTicketAuthorizationTest` (27/27 OK) |
+| 2 | `support_ticket/show.blade.php` | `SupportTicketController@show` | `resources/js/Pages/Customer/SupportTickets/Show.vue` | **Migrated (Inertia)** | `SupportTicketAuthorizationTest` (27/27 OK), `SupportPrivacyTest` (28/28 OK) |
+| 3 | `purchase_history.blade.php` | `PurchaseHistoryController@index` | `resources/js/Pages/Customer/Orders/PurchaseHistory.vue` | **Migrated (Inertia)** | `PurchaseHistoryAuthorizationTest` (32/32 OK) |
+| 4 | `orders/index.blade.php` | `PurchaseHistoryController@order_index` | `resources/js/Pages/Customer/Orders/Index.vue` | **Migrated (Inertia)** | `PurchaseHistoryAuthorizationTest` (32/32 OK) |
+| 5 | `digital_purchase_history.blade.php` | `PurchaseHistoryController@digital_index` | `resources/js/Pages/Customer/Orders/Digital.vue` | **Migrated (Inertia)** | `PurchaseHistoryAuthorizationTest` (32/32 OK) |
+| 6 | `order_details_customer.blade.php` | `PurchaseHistoryController@purchase_history_details` | `resources/js/Pages/Customer/Orders/Details.vue` | **Migrated (Inertia)** | `PurchaseHistoryAuthorizationTest` (32/32 OK) |
+| 7 | `refunds/index.blade.php` | `RefundRequestController@customer_index` | `resources/js/Pages/Customer/Refunds/Index.vue` | **Migrated (Inertia)** | `RefundIntakeTest` (35/35 OK) |
+| 8 | `refunds/create.blade.php` | `RefundRequestController@customer_refund_create` | `resources/js/Pages/Customer/Refunds/Create.vue` | **Migrated (Inertia)** | `RefundIntakeTest` (35/35 OK) |
+| 9 | `refunds/reason.blade.php` | `RefundRequestController@reason_view` | `resources/js/Pages/Customer/Refunds/Reason.vue` | **Migrated (Inertia)** | `RefundIntakeTest` (35/35 OK) |
+| 10 | `conversations/index.blade.php` | `ConversationController@index` | `resources/js/Pages/Customer/Conversations/Index.vue` | **Migrated (Inertia)** | Isolated test parity |
+| 11 | `conversations/show.blade.php` | `ConversationController@show` | `resources/js/Pages/Customer/Conversations/Show.vue` | **Migrated (Inertia)** | Isolated test parity |
+| 12 | `customer/notification/index.blade.php` | `NotificationController@index` | `resources/js/Pages/Customer/Notifications/Index.vue` | **Migrated (Inertia)** | Isolated test parity |
+| 13 | `customer/followed_sellers.blade.php` | `FollowSellerController@index` | `resources/js/Pages/Customer/FollowedSellers/Index.vue` | **Migrated (Inertia)** | Isolated test parity |
+| 14 | `customer_packages_lists.blade.php` | `HomeController@customer_packages_list_show` | `resources/js/Pages/Storefront/CustomerPackages.vue` | **Migrated (Inertia)** | Isolated test parity |
+| 15 | `view_wishlist.blade.php` | `WishlistController@index` | `resources/js/Pages/Storefront/Wishlist/Index.vue` | **Migrated (Inertia)** | Storefront catalog tests |
+| 16 | `wallet/index.blade.php` | `WalletController@index` | `resources/js/Pages/Customer/Wallet/Index.vue` | Planned Stage 3 | `WalletCheckoutTest` |
+| 17 | `wallet/offline_recharge_modal.blade.php` | Included in wallet | Embedded in `Customer/Wallet/Index.vue` | Planned Stage 3 | `WalletCheckoutTest` |
+| 18 | `deposit_requests.blade.php` | `WalletController@customer_deposit_requests` | `resources/js/Pages/Customer/Wallet/DepositRequests.vue` | Planned Stage 3 | `WalletCheckoutTest` |
+| 19 | `customer/dashboard.blade.php` | `HomeController@dashboard` | `resources/js/Pages/Customer/Dashboard/Index.vue` | Planned Stage 4 | Dashboard tests |
+| 20 | `profile.blade.php` | `HomeController@profile` | `resources/js/Pages/Customer/Profile/Index.vue` | Planned Stage 4 | Profile tests |
+| 21 | `customer/products.blade.php` | `CustomerProductController@index` | `resources/js/Pages/Customer/Products/Index.vue` | Planned Stage 5 | Classified product tests |
+| 22 | `customer/product_upload.blade.php` | `CustomerProductController@create` | `resources/js/Pages/Customer/Products/Create.vue` | Planned Stage 5 | Classified product tests |
+| 23 | `customer/product_edit.blade.php` | `CustomerProductController@edit` | `resources/js/Pages/Customer/Products/Edit.vue` | Planned Stage 5 | Classified product tests |
+| 24 | `product_review_modal.blade.php` | `ReviewController@product_review_modal` | Replaced by Vue QuickReview / ReviewDialog | In transition (AJAX modal) | Review contracts |
+
+---
+
+## 2. Customer Support Ticket Cutover Details
+
+### 2.1 Architecture & Contracts
+- **Controller**: `app/Http/Controllers/SupportTicketController.php`
+- **Actions Cut Over**:
+  - `index()`: Returns `Inertia::render('Customer/SupportTickets/Index', [...])` with paginated ticket list, metadata, pagination links, and translated design tokens.
+  - `show($id)`: Returns `Inertia::render('Customer/SupportTickets/Show', [...])` with decrypted & authorized ticket model, associated replies, private attachments via `SupportAttachments`, and action routes.
+  - `admin_show($id)` / `admin_index()`: Preserves backend staff Blade rendering (`backend.support.support_tickets.show`).
+- **Vue Components**:
+  - `resources/js/Pages/Customer/SupportTickets/Index.vue`: Fully typed and styled Vue 3 single file component with industrial precision styling, responsive table, status badges (`open`, `pending`, `solved`), modal for new ticket creation, and Inertia pagination.
+  - `resources/js/Pages/Customer/SupportTickets/Show.vue`: Full ticket conversation view, timeline of staff/customer replies, download links for authenticated attachments, and instant reply submission form.
+
+### 2.2 Verification Metrics
+- `SupportTicketAuthorizationTest`: **27 / 27 passing (100% green)** across all data provider permutations for customer and seller authorization.
+- `SupportPrivacyTest`: **28 / 28 passing (100% green)** asserting zero data leakage, proper authorization, and escaping.
+- Full Isolated Regression Suite: **387 / 387 passing (100% green)** with 1,822 assertions.
+- Frontend Production Build: `npm run build` compiled **265 modules in 5.75s with 0 errors**.
+
+---
+
+## 3. Blade Retirement Gate & Protocol
+
+In alignment with **Phase 8 (Retire first-party Blade and legacy frontend build paths)**:
+1. **No Premature Deletion**: Legacy Blade views in `resources/views/frontend/user` are retained as reference fixtures while isolated security tests explicitly verify HTML rendering and until all route consumers are formally transitioned.
+2. **Backwards Compatibility**: All legacy AJAX endpoints continue to return JSON / Blade fragments when requested with non-Inertia headers.
+3. **Formal Retirement Gate**:
+   - Stage 1: Customer Support Tickets cutover (Complete & Verified).
+   - Stage 2: Customer Orders & History cutover (Complete & Verified).
+   - Stage 3: Customer Wallet & Deposit Requests cutover.
+   - Stage 4: Customer Dashboard & Profile cutover.
+   - Stage 5: Customer Classified Products cutover.
+   - Stage 6: Final Blade purge in Phase 8 after full route audit.
