@@ -130,7 +130,9 @@ onMounted(() => {
     document.addEventListener('pointerdown', closeSearchOnOutside)
     document.addEventListener('pointerdown', closeAccountOnOutside)
     window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', checkMobile, { passive: true })
     handleScroll()
+    checkMobile()
 })
 
 onBeforeUnmount(() => {
@@ -138,6 +140,7 @@ onBeforeUnmount(() => {
     document.removeEventListener('pointerdown', closeSearchOnOutside)
     document.removeEventListener('pointerdown', closeAccountOnOutside)
     window.removeEventListener('scroll', handleScroll)
+    window.removeEventListener('resize', checkMobile)
     closeSearchSuggestions()
 })
 
@@ -208,7 +211,28 @@ function closeSearchOnOutside(event) {
     }
 }
 
+const isMobile = ref(false)
+const expandedCategories = ref(new Set())
+const activeDrawerTab = ref('categories')
+
+function checkMobile() {
+    isMobile.value = typeof window !== 'undefined' && window.innerWidth < 992
+}
+
+function isCategoryExpanded(id) {
+    return !isMobile.value || expandedCategories.value.has(id)
+}
+
+function toggleDrawerCategory(id) {
+    if (expandedCategories.value.has(id)) {
+        expandedCategories.value.delete(id)
+    } else {
+        expandedCategories.value.add(id)
+    }
+}
+
 function openCategoryDialog() {
+    activeDrawerTab.value = 'categories'
     categoryDialog.value?.showModal?.()
 }
 
@@ -576,8 +600,34 @@ function closeDialogOnBackdrop(event) {
                         </button>
                     </div>
 
-                    <!-- Drawer Utility Touch Rows -->
-                    <div class="bh-drawer-quick-hub">
+                    <!-- Mobile Segmented Tabs (Departments vs Services & Help) -->
+                    <div class="bh-drawer-tabs" role="tablist">
+                        <button
+                            type="button"
+                            role="tab"
+                            class="bh-drawer-tab"
+                            :class="{ 'bh-drawer-tab--active': activeDrawerTab === 'categories' }"
+                            :aria-selected="activeDrawerTab === 'categories'"
+                            @click="activeDrawerTab = 'categories'"
+                        >
+                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                            <span>Departments</span>
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            class="bh-drawer-tab"
+                            :class="{ 'bh-drawer-tab--active': activeDrawerTab === 'services' }"
+                            :aria-selected="activeDrawerTab === 'services'"
+                            @click="activeDrawerTab = 'services'"
+                        >
+                            <i class="fa-solid fa-compass" aria-hidden="true"></i>
+                            <span>Services &amp; Help</span>
+                        </button>
+                    </div>
+
+                    <!-- Desktop Quick Hub Touch Rows (Visible when not on mobile) -->
+                    <div v-if="!isMobile" class="bh-drawer-quick-hub">
                         <a href="tel:+923333120595" class="bh-drawer-hub-row">
                             <span class="bh-hub-icon bh-hub-icon--phone"><i class="fa-solid fa-phone"></i></span>
                             <div class="bh-hub-info">
@@ -602,9 +652,9 @@ function closeDialogOnBackdrop(event) {
                     </div>
 
                     <!-- Drawer Category Tree Body -->
-                    <div class="bh-drawer-body">
-                        <div class="bh-drawer-body__title">
-                            <i class="fa-solid fa-layer-group"></i>
+                    <div v-show="!isMobile || activeDrawerTab === 'categories'" class="bh-drawer-body">
+                        <div class="bh-drawer-body__title" id="bh-storefront-category-dialog-title">
+                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
                             <span>Marketplace Departments</span>
                         </div>
                         <div class="bh-drawer-grid">
@@ -612,27 +662,43 @@ function closeDialogOnBackdrop(event) {
                                 v-for="category in $page.props.navigationCategoryTree || []"
                                 :key="category.id"
                                 class="bh-drawer-card"
+                                :class="{ 'bh-drawer-card--open': isCategoryExpanded(category.id) }"
                             >
-                                <div class="bh-drawer-card__header">
-                                    <a :href="category.href" class="bh-drawer-card__title" @click="closeCategoryDialog">
+                                <div class="bh-drawer-card__header" @click="toggleDrawerCategory(category.id)">
+                                    <a :href="category.href" class="bh-drawer-card__title" @click.stop="closeCategoryDialog">
                                         <i class="fa-solid fa-folder-open bh-folder-icon" aria-hidden="true"></i>
                                         <span>{{ category.name }}</span>
                                     </a>
-                                    <span v-if="category.children?.length" class="bh-drawer-count-badge">
-                                        {{ category.children.length }}
-                                    </span>
+                                    <button
+                                        v-if="category.children?.length"
+                                        type="button"
+                                        class="bh-drawer-accordion-btn"
+                                        :aria-expanded="isCategoryExpanded(category.id)"
+                                        :aria-label="'Toggle ' + category.name"
+                                        @click.stop="toggleDrawerCategory(category.id)"
+                                    >
+                                        <span class="bh-drawer-count-badge">{{ category.children.length }}</span>
+                                        <i
+                                            class="fa-solid fa-chevron-down bh-accordion-chevron"
+                                            :class="{ 'bh-accordion-chevron--rotated': isCategoryExpanded(category.id) }"
+                                            aria-hidden="true"
+                                        ></i>
+                                    </button>
                                 </div>
 
-                                <!-- Child Categories -->
-                                <div v-if="category.children?.length" class="bh-drawer-card__children">
+                                <!-- Child Categories (Collapsible on mobile, open on desktop) -->
+                                <div v-if="category.children?.length && isCategoryExpanded(category.id)" class="bh-drawer-card__children">
                                     <div
                                         v-for="child in category.children"
                                         :key="child.id"
                                         class="bh-drawer-child-item"
                                     >
                                         <a :href="child.href" class="bh-drawer-child-link" @click="closeCategoryDialog">
-                                            <i class="fa-solid fa-chevron-right bh-child-chevron" aria-hidden="true"></i>
-                                            <span>{{ child.name }}</span>
+                                            <span class="bh-drawer-child-text">
+                                                <i class="fa-solid fa-chevron-right bh-child-chevron" aria-hidden="true"></i>
+                                                <span>{{ child.name }}</span>
+                                            </span>
+                                            <span v-if="child.children?.length" class="bh-drawer-child-badge">{{ child.children.length }}</span>
                                         </a>
 
                                         <!-- Grandchildren -->
@@ -650,6 +716,56 @@ function closeDialogOnBackdrop(event) {
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Services & Support Body -->
+                    <div v-if="isMobile && activeDrawerTab === 'services'" class="bh-drawer-body bh-drawer-body--services">
+                        <div class="bh-drawer-body__title">
+                            <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                            <span>Quick Access &amp; Support</span>
+                        </div>
+                        <div class="bh-drawer-services-list">
+                            <a href="tel:+923333120595" class="bh-drawer-service-row">
+                                <span class="bh-hub-icon bh-hub-icon--phone"><i class="fa-solid fa-phone"></i></span>
+                                <div class="bh-hub-info">
+                                    <small>{{ labels.helpline || 'Customer Helpline' }}</small>
+                                    <strong>+92 333 3120595</strong>
+                                </div>
+                                <i class="fa-solid fa-arrow-up-right-from-square bh-service-external" aria-hidden="true"></i>
+                            </a>
+                            <a :href="routes.trackOrder" class="bh-drawer-service-row" @click="closeCategoryDialog">
+                                <span class="bh-hub-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                                <div class="bh-hub-info">
+                                    <small>Track Shipment</small>
+                                    <strong>{{ labels.trackOrder || 'Track Your Order' }}</strong>
+                                </div>
+                                <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
+                            </a>
+                            <a :href="routes.sellerJoin" class="bh-drawer-service-row bh-drawer-service-row--seller" @click="closeCategoryDialog">
+                                <span class="bh-hub-icon bh-hub-icon--seller"><i class="fa-solid fa-store"></i></span>
+                                <div class="bh-hub-info">
+                                    <small>Merchant Portal</small>
+                                    <strong>{{ labels.becomeSeller || 'Sell on Bighouz' }}</strong>
+                                </div>
+                                <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
+                            </a>
+                            <a :href="routes.deals" class="bh-drawer-service-row bh-drawer-service-row--deals" @click="closeCategoryDialog">
+                                <span class="bh-hub-icon bh-hub-icon--deals"><i class="fa-solid fa-bolt"></i></span>
+                                <div class="bh-hub-info">
+                                    <small>Special Offers</small>
+                                    <strong>Flash Deals</strong>
+                                </div>
+                                <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
+                            </a>
+                            <a :href="routes.brands" class="bh-drawer-service-row" @click="closeCategoryDialog">
+                                <span class="bh-hub-icon"><i class="fa-solid fa-certificate"></i></span>
+                                <div class="bh-hub-info">
+                                    <small>Verified Manufacturers</small>
+                                    <strong>{{ labels.brands || 'All Brands Directory' }}</strong>
+                                </div>
+                                <i class="fa-solid fa-chevron-right bh-service-chevron" aria-hidden="true"></i>
+                            </a>
                         </div>
                     </div>
 
@@ -706,21 +822,34 @@ function closeDialogOnBackdrop(event) {
                     <ul class="bh-primary-nav__list">
                         <!-- Logically Ordered Categories -->
                         <li v-for="category in orderedCategories" :key="category.id">
-                            <a :href="category.href" class="bh-nav-link">
+                            <a
+                                :href="category.href"
+                                class="bh-nav-link"
+                                :class="{ 'bh-nav-link--active': currentPath === category.href }"
+                            >
                                 <span>{{ category.displayName || category.name }}</span>
                             </a>
                         </li>
 
                         <!-- Brands Showcase Link -->
                         <li class="bh-primary-nav__utility">
-                            <a :href="routes.brands" class="bh-nav-link bh-nav-link--brand">
+                            <a
+                                :href="routes.brands"
+                                class="bh-nav-link bh-nav-link--brand"
+                                :class="{ 'bh-nav-link--active': currentPath === routes.brands }"
+                            >
                                 <span>{{ labels.brands || 'Brands' }}</span>
                             </a>
                         </li>
 
                         <!-- Deals Showcase Link matching reference template -->
                         <li class="bh-primary-nav__deal">
-                            <a :href="routes.deals" class="bh-nav-link bh-nav-link--deals">
+                            <a
+                                :href="routes.deals"
+                                class="bh-nav-link bh-nav-link--deals"
+                                :class="{ 'bh-nav-link--active': currentPath === (routes.deals || '/flash-deals') }"
+                            >
+                                <i class="fa-solid fa-bolt bh-nav-deal-bolt" aria-hidden="true"></i>
                                 <span>{{ labels.deals || 'Deals' }}</span>
                             </a>
                         </li>
@@ -1486,7 +1615,7 @@ details[open] .bh-chevron {
     transform: translateX(-8px);
 }
 
-/* Rounded Berry "All Categories" Button with Specular Polish */
+/* Rounded Berry "All Categories" Button with Specular Polish & Gloss */
 .bh-nav-categories {
     position: relative;
     overflow: hidden;
@@ -1508,10 +1637,30 @@ details[open] .bh-chevron {
     transition: all var(--bh-duration) var(--bh-ease);
 }
 
+.bh-nav-categories::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.65s ease;
+}
+
+.bh-nav-categories:hover::before {
+    left: 150%;
+}
+
 .bh-nav-categories:hover {
     background: var(--bh-gradient-action-hover);
     transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(169, 21, 96, 0.35);
+}
+
+.bh-nav-categories:active {
+    transform: translateY(0);
 }
 
 .bh-nav-cat-chevron {
@@ -1554,20 +1703,41 @@ details[open] .bh-chevron {
 }
 
 .bh-nav-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
+    gap: 6px;
     color: var(--bh-ink);
     font-family: var(--bh-font-interface);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    padding: 4px 2px;
+    padding: 6px 2px;
     transition: color var(--bh-duration) var(--bh-ease);
     letter-spacing: -0.01em;
 }
 
+.bh-nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--bh-brand);
+    border-radius: var(--bh-radius-pill);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform var(--bh-duration) var(--bh-ease);
+}
+
 .bh-nav-link:hover {
     color: var(--bh-brand);
+}
+
+.bh-nav-link:hover::after,
+.bh-nav-link--active::after {
+    transform: scaleX(1);
 }
 
 .bh-nav-link--brand {
@@ -1579,10 +1749,31 @@ details[open] .bh-chevron {
     color: var(--bh-brand) !important;
     font-weight: 750;
     letter-spacing: 0.01em;
+    padding: 5px 12px;
+    background: var(--bh-brand-soft);
+    border-radius: var(--bh-radius-pill);
+    transition: all var(--bh-duration) var(--bh-ease);
+}
+
+.bh-nav-link--deals::after {
+    display: none;
 }
 
 .bh-nav-link--deals:hover {
-    color: var(--bh-brand-hover) !important;
+    background: var(--bh-brand);
+    color: var(--bh-surface) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.28);
+}
+
+.bh-nav-link--deals .bh-nav-deal-bolt {
+    color: var(--bh-brand);
+    font-size: 12px;
+    transition: color var(--bh-duration) var(--bh-ease);
+}
+
+.bh-nav-link--deals:hover .bh-nav-deal-bolt {
+    color: var(--bh-surface);
 }
 
 /* Sticky Quick Actions */
@@ -2061,6 +2252,11 @@ details[open] .bh-chevron {
     color: var(--bh-brand);
 }
 
+.bh-hub-icon--deals {
+    background: var(--bh-brand-soft);
+    color: var(--bh-brand);
+}
+
 .bh-hub-info {
     display: flex;
     flex-direction: column;
@@ -2080,6 +2276,40 @@ details[open] .bh-chevron {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* Mobile Segmented Drawer Tabs */
+.bh-drawer-tabs {
+    display: none;
+    padding: var(--bh-space-2) var(--bh-space-4);
+    background: var(--bh-slate-100);
+    border-bottom: 1px solid var(--bh-border);
+    gap: var(--bh-space-2);
+}
+
+.bh-drawer-tab {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px var(--bh-space-3);
+    border-radius: var(--bh-radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--bh-text-soft);
+    font-family: var(--bh-font-interface);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--bh-duration) var(--bh-ease);
+}
+
+.bh-drawer-tab--active {
+    background: var(--bh-surface);
+    color: var(--bh-brand);
+    border-color: var(--bh-border);
+    box-shadow: var(--bh-shadow-sm);
 }
 
 .bh-drawer-body {
@@ -2163,6 +2393,35 @@ details[open] .bh-chevron {
     font-weight: 650;
 }
 
+.bh-drawer-accordion-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    color: var(--bh-text-soft);
+    transition: all var(--bh-duration) var(--bh-ease);
+}
+
+.bh-drawer-accordion-btn:hover {
+    background: var(--bh-slate-100);
+    color: var(--bh-brand);
+}
+
+.bh-accordion-chevron {
+    font-size: 11px;
+    color: var(--bh-text-soft);
+    transition: transform var(--bh-duration) var(--bh-ease);
+}
+
+.bh-accordion-chevron--rotated {
+    transform: rotate(180deg);
+    color: var(--bh-brand);
+}
+
 .bh-drawer-card__children {
     display: flex;
     flex-direction: column;
@@ -2176,22 +2435,40 @@ details[open] .bh-chevron {
 }
 
 .bh-drawer-child-link {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 6px;
     color: var(--bh-slate-600) !important;
     font-family: var(--bh-font-interface);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 550;
     text-decoration: none;
-    padding: 3px 6px;
+    padding: 5px 8px;
     border-radius: 4px;
     transition: all var(--bh-duration) var(--bh-ease);
 }
 
-.bh-drawer-child-link:hover {
+.bh-drawer-child-link:hover,
+.bh-drawer-child-link:active {
     background: var(--bh-brand-soft);
     color: var(--bh-brand) !important;
+    transform: translateX(2px);
+}
+
+.bh-drawer-child-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bh-drawer-child-badge {
+    padding: 1px 6px;
+    background: var(--bh-slate-100);
+    color: var(--bh-text-soft);
+    border-radius: var(--bh-radius-pill);
+    font-size: 9.5px;
+    font-weight: 600;
 }
 
 .bh-child-chevron {
@@ -2211,7 +2488,7 @@ details[open] .bh-chevron {
     padding: 2px var(--bh-space-2);
     background: var(--bh-slate-50);
     border: 1px solid var(--bh-border);
-    border-radius: 4px;
+    border-radius: var(--bh-radius-pill);
     color: var(--bh-text-soft) !important;
     font-family: var(--bh-font-interface);
     font-size: 10.5px;
@@ -2220,10 +2497,44 @@ details[open] .bh-chevron {
     transition: all var(--bh-duration) var(--bh-ease);
 }
 
-.bh-drawer-grandchild-chip:hover {
+.bh-drawer-grandchild-chip:hover,
+.bh-drawer-grandchild-chip:active {
     background: var(--bh-brand-soft);
     border-color: var(--bh-brand);
     color: var(--bh-brand) !important;
+}
+
+/* Mobile Services List */
+.bh-drawer-services-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bh-drawer-service-row {
+    display: flex;
+    align-items: center;
+    gap: var(--bh-space-3);
+    padding: var(--bh-space-3) var(--bh-space-4);
+    background: var(--bh-surface);
+    border: 1px solid var(--bh-border);
+    border-radius: var(--bh-card-radius);
+    text-decoration: none;
+    transition: all var(--bh-duration) var(--bh-ease);
+}
+
+.bh-drawer-service-row:hover,
+.bh-drawer-service-row:active {
+    border-color: var(--bh-brand);
+    box-shadow: var(--bh-shadow-sm);
+    background: var(--bh-brand-soft);
+}
+
+.bh-service-chevron,
+.bh-service-external {
+    font-size: 12px;
+    color: var(--bh-text-soft);
+    margin-left: auto;
 }
 
 .bh-drawer-footer {
@@ -2261,10 +2572,10 @@ details[open] .bh-chevron {
 }
 
 @media (max-width: 991.98px) {
-    .bh-drawer-grid {
-        grid-template-columns: 1fr;
+    .bh-drawer-tabs {
+        display: flex;
     }
-    .bh-drawer-quick-hub {
+    .bh-drawer-grid {
         grid-template-columns: 1fr;
         gap: 6px;
     }
@@ -2285,6 +2596,26 @@ details[open] .bh-chevron {
     }
     .bh-drawer-container {
         max-height: 100vh;
+    }
+    .bh-drawer-card {
+        padding: 0;
+        border: 1px solid var(--bh-border);
+        border-radius: var(--bh-radius-sm);
+        overflow: hidden;
+    }
+    .bh-drawer-card__header {
+        padding: 10px 14px;
+        margin: 0;
+        border-bottom: none;
+        cursor: pointer;
+    }
+    .bh-drawer-card--open .bh-drawer-card__header {
+        border-bottom: 1px solid var(--bh-slate-100);
+        background: var(--bh-slate-50);
+    }
+    .bh-drawer-card__children {
+        padding: 8px 14px 12px;
+        background: var(--bh-surface);
     }
     .bh-storefront-shell__main {
         padding-bottom: 72px;
@@ -2342,13 +2673,15 @@ details[open] .bh-chevron {
         left: 0;
         right: 0;
         height: 60px;
-        background: var(--bh-surface);
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
         border-top: 1px solid var(--bh-border);
         z-index: 60;
         justify-content: space-around;
         align-items: center;
         padding: 0 6px;
-        box-shadow: var(--bh-shadow-sm);
+        box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
     }
 
     .bh-storefront-shell__bottom-nav a,
@@ -2367,8 +2700,14 @@ details[open] .bh-chevron {
         background: none;
         border: none;
         cursor: pointer;
-        padding: 4px var(--bh-space-2);
+        padding: 6px var(--bh-space-2);
         min-width: 52px;
+        transition: color var(--bh-duration) var(--bh-ease);
+    }
+
+    .bh-storefront-shell__bottom-nav a:active,
+    .bh-bottom-nav-btn:active {
+        transform: scale(0.95);
     }
 
     .bh-storefront-shell__bottom-nav a i,
@@ -2378,6 +2717,19 @@ details[open] .bh-chevron {
 
     .bh-storefront-shell__bottom-nav a[aria-current="page"] {
         color: var(--bh-brand);
+        font-weight: 700;
+    }
+
+    .bh-storefront-shell__bottom-nav a[aria-current="page"]::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 22px;
+        height: 2.5px;
+        background: var(--bh-brand);
+        border-radius: 0 0 3px 3px;
     }
 
     .bh-bottom-cart-wrap {
