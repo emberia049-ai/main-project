@@ -15,6 +15,7 @@ const currentPath = computed(() => page.url.split('?')[0])
 const searchKeyword = ref(new URLSearchParams(page.url.split('?')[1] || '').get('keyword') || '')
 const categoryDialog = ref(null)
 const accountDetails = ref(null)
+const isScrolled = ref(false)
 const cartCount = ref(Number(page.props.cartCount || 0))
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
 const searchSuggestions = ref({ keywords: [], categories: [], products: [], shops: [] })
@@ -28,6 +29,17 @@ function updateCartCount(event) {
     cartCount.value = Number(event.detail || 0)
 }
 
+function handleScroll() {
+    isScrolled.value = window.scrollY > 110
+}
+
+function scrollToSearch() {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setTimeout(() => {
+        document.getElementById('bh-header-search')?.focus()
+    }, 300)
+}
+
 function closeAccountOnOutside(event) {
     if (accountDetails.value && accountDetails.value.hasAttribute('open') && !accountDetails.value.contains(event.target)) {
         accountDetails.value.removeAttribute('open')
@@ -38,12 +50,15 @@ onMounted(() => {
     window.addEventListener('bighouz:cart-count', updateCartCount)
     document.addEventListener('pointerdown', closeSearchOnOutside)
     document.addEventListener('pointerdown', closeAccountOnOutside)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
 })
 
 onBeforeUnmount(() => {
     window.removeEventListener('bighouz:cart-count', updateCartCount)
     document.removeEventListener('pointerdown', closeSearchOnOutside)
     document.removeEventListener('pointerdown', closeAccountOnOutside)
+    window.removeEventListener('scroll', handleScroll)
     closeSearchSuggestions()
 })
 
@@ -151,7 +166,7 @@ function closeDialogOnBackdrop(event) {
             </div>
         </div>
 
-        <!-- 2. Brand Header Bar & Primary Navigation -->
+        <!-- 2. Brand Header Bar -->
         <header class="bh-site-header bh-storefront-shell__header">
             <div class="bh-header-shell bh-site-header__inner">
                 <!-- Desktop Main Header Row -->
@@ -283,28 +298,6 @@ function closeDialogOnBackdrop(event) {
                         </div>
                     </div>
                 </div>
-
-                <!-- 3. Primary Navigation Bar -->
-                <nav class="bh-primary-nav bh-storefront-shell__primary" aria-label="Primary navigation">
-                    <div class="bh-primary-nav__inner bh-storefront-shell__primary-inner">
-                        <button type="button" class="bh-nav-categories" :aria-label="labels.allCategories || 'Open all categories'" @click="openCategoryDialog">
-                            <i class="fa-solid fa-bars" aria-hidden="true"></i>
-                            <span>{{ labels.allCategories || 'All Categories' }}</span>
-                        </button>
-                        <ul class="bh-primary-nav__list">
-                            <li v-for="category in $page.props.navigationCategories || []" :key="category.id">
-                                <a :href="category.href">{{ category.name }}</a>
-                            </li>
-                            <li class="bh-primary-nav__utility"><a :href="routes.brands">{{ labels.brands || 'Brands' }}</a></li>
-                            <li class="bh-primary-nav__deal">
-                                <a :href="routes.deals">
-                                    <i class="fa-solid fa-bolt bh-deal-icon" aria-hidden="true"></i>
-                                    <span>{{ labels.deals || 'Deals' }}</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </nav>
             </div>
 
             <!-- Mobile Top & Search -->
@@ -428,6 +421,73 @@ function closeDialogOnBackdrop(event) {
                 </div>
             </dialog>
         </header>
+
+        <!-- 3. Primary Navigation Bar (Sticky with Glossy Glassmorphism) -->
+        <nav
+            class="bh-primary-nav bh-storefront-shell__primary"
+            :class="{ 'bh-primary-nav--sticky': true, 'bh-primary-nav--scrolled': isScrolled }"
+            aria-label="Primary navigation"
+        >
+            <div class="bh-header-shell bh-primary-nav__inner bh-storefront-shell__primary-inner">
+                <!-- Compact Brand Mark when Sticky -->
+                <div v-if="isScrolled" class="bh-sticky-brand">
+                    <a :href="routes.home || '/'" class="bh-sticky-brand__link" :aria-label="appName">
+                        <span class="bh-sticky-brand__amp">&amp;</span>
+                        <span class="bh-sticky-brand__name">BIGHOUZ</span>
+                    </a>
+                </div>
+
+                <!-- All Categories Glossy Berry Button -->
+                <button
+                    type="button"
+                    class="bh-nav-categories"
+                    :aria-label="labels.allCategories || 'Open all categories'"
+                    @click="openCategoryDialog"
+                >
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    <span>{{ labels.allCategories || 'All Categories' }}</span>
+                </button>
+
+                <!-- Category Navigation Links List -->
+                <ul class="bh-primary-nav__list">
+                    <li v-for="category in $page.props.navigationCategories || []" :key="category.id">
+                        <a :href="category.href">{{ category.name }}</a>
+                    </li>
+                    <li class="bh-primary-nav__utility">
+                        <a :href="routes.brands">{{ labels.brands || 'Brands' }}</a>
+                    </li>
+                    <li class="bh-primary-nav__deal">
+                        <a :href="routes.deals">
+                            <i class="fa-solid fa-bolt bh-deal-icon" aria-hidden="true"></i>
+                            <span>{{ labels.deals || 'Deals' }}</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Sticky Quick Actions (Search & Cart) -->
+                <div v-if="isScrolled" class="bh-sticky-actions">
+                    <button
+                        type="button"
+                        class="bh-sticky-action-btn"
+                        :aria-label="labels.search || 'Search'"
+                        title="Search"
+                        @click="scrollToSearch"
+                    >
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    </button>
+                    <a
+                        v-if="$page.props.showCart !== false"
+                        :href="routes.cart"
+                        class="bh-sticky-action-btn"
+                        :aria-label="labels.cart || 'Cart'"
+                        title="Cart"
+                    >
+                        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                        <b v-if="cartCount" class="bh-sticky-cart-badge">{{ cartCount }}</b>
+                    </a>
+                </div>
+            </div>
+        </nav>
 
         <main id="main-content" class="bh-storefront-shell__main" tabindex="-1">
             <slot />
@@ -858,18 +918,68 @@ details[open] .bh-chevron {
     box-shadow: 0 2px 4px rgba(169, 21, 96, 0.25);
 }
 
-/* 3. Primary Navigation Bar in Header */
+/* 3. Primary Navigation Bar (Sticky with Glossy Glassmorphism) */
 .bh-primary-nav {
-    border-top: 1px solid #edf2f7;
-    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border-top: 1px solid rgba(237, 242, 247, 0.85);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 10px rgba(19, 38, 60, 0.03);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+.bh-primary-nav--scrolled {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(16px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(200%) !important;
+    border-bottom-color: rgba(203, 213, 225, 0.7) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px -4px rgba(19, 38, 60, 0.1), 0 2px 6px -1px rgba(19, 38, 60, 0.05) !important;
+}
+
 .bh-primary-nav__inner {
     display: flex;
     align-items: center;
-    gap: 24px;
-    min-height: 50px;
+    gap: 18px;
+    min-height: 48px;
 }
+
+/* Sticky Mini Brand */
+.bh-sticky-brand {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    animation: fadeIn 0.2s ease-out;
+}
+.bh-sticky-brand__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    padding-right: 8px;
+    border-right: 1px solid #e2e8f0;
+}
+.bh-sticky-brand__amp {
+    font-size: 20px;
+    font-weight: 800;
+    color: #a91560;
+    line-height: 1;
+}
+.bh-sticky-brand__name {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: #13263c;
+    letter-spacing: -0.02em;
+}
+
+/* All Categories Glossy Berry Button */
 .bh-nav-categories {
+    position: relative;
+    overflow: hidden;
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
@@ -877,19 +987,33 @@ details[open] .bh-chevron {
     min-height: 38px;
     padding: 0 18px;
     border: none;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #a91560 0%, #8c104f 100%);
+    border-radius: 7px;
+    background: linear-gradient(135deg, #be185d 0%, #a91560 55%, #881337 100%);
     color: #ffffff !important;
     font-size: 13px;
     font-weight: 650;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 3px 10px rgba(169, 21, 96, 0.22);
-    transition: all 0.18s ease;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.2), 0 4px 14px rgba(169, 21, 96, 0.28);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.bh-nav-categories::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transform: skewX(-25deg);
+    transition: left 0.6s ease;
 }
 .bh-nav-categories:hover {
-    background: linear-gradient(135deg, #bd186c 0%, #a91560 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 5px 14px rgba(169, 21, 96, 0.3);
+    background: linear-gradient(135deg, #d91b72 0%, #be185d 50%, #a91560 100%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 6px 18px rgba(169, 21, 96, 0.38);
     transform: translateY(-1px);
+}
+.bh-nav-categories:hover::before {
+    left: 160%;
 }
 .bh-nav-categories:active {
     transform: translateY(0);
@@ -897,10 +1021,12 @@ details[open] .bh-chevron {
 .bh-nav-categories i {
     font-size: 13px;
 }
+
+/* Category Navigation List */
 .bh-primary-nav__list {
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 6px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -915,40 +1041,103 @@ details[open] .bh-chevron {
     position: relative;
     display: flex;
     align-items: center;
-    min-height: 44px;
-    color: #13263c;
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    color: #1e293b;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    transition: color 0.15s ease;
-}
-.bh-primary-nav__list a::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: #a91560;
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform 0.2s ease;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .bh-primary-nav__list a:hover {
     color: #a91560;
+    background: rgba(169, 21, 96, 0.06);
+    border-color: rgba(169, 21, 96, 0.14);
+    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.08);
+    transform: translateY(-1px);
 }
-.bh-primary-nav__list a:hover::after {
-    transform: scaleX(1);
-}
+
+/* Flash Deals Glossy Pill */
 .bh-primary-nav__deal a {
-    color: #a91560 !important;
+    background: linear-gradient(135deg, rgba(225, 29, 72, 0.09) 0%, rgba(169, 21, 96, 0.12) 100%);
+    border: 1px solid rgba(225, 29, 72, 0.22);
+    border-radius: 9999px;
+    padding: 5px 13px;
+    color: #e11d48 !important;
     font-weight: 700;
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.08);
+}
+.bh-primary-nav__deal a:hover {
+    background: linear-gradient(135deg, #e11d48 0%, #a91560 100%);
+    color: #ffffff !important;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.32);
+    transform: translateY(-1px);
+}
+.bh-primary-nav__deal a:hover .bh-deal-icon {
+    color: #ffffff;
 }
 .bh-deal-icon {
     font-size: 12px;
     color: #e11d48;
     margin-right: 5px;
+    transition: color 0.18s ease;
+}
+
+/* Sticky Quick Actions */
+.bh-sticky-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: fadeIn 0.2s ease-out;
+}
+.bh-sticky-action-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #13263c;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.18s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+}
+.bh-sticky-action-btn:hover {
+    border-color: #a91560;
+    color: #a91560;
+    background: #fdf2f8;
+    transform: translateY(-1px);
+}
+.bh-sticky-cart-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    background: #a91560;
+    color: #ffffff;
+    border-radius: 9999px;
+    font-size: 9.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* Category Drawer Modal */
