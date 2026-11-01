@@ -223,9 +223,7 @@ function closeDialogOnBackdrop(event) {
             <div class="bh-header-shell bh-utility-bar__inner bh-storefront-shell__utility-inner">
                 <!-- Location indicator -->
                 <a class="bh-utility-bar__location" :href="routes.search || '/shop'">
-                    <span class="bh-util-icon-glow">
-                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                    </span>
+                    <i class="fa-solid fa-location-dot bh-util-loc-pin" aria-hidden="true"></i>
                     <span>{{ labels.deliveryLocation || 'Deliver to Pakistan' }}</span>
                 </a>
 
@@ -233,12 +231,12 @@ function closeDialogOnBackdrop(event) {
                 <nav class="nsd-topbar-util bh-utility-bar__links" :aria-label="labels.utilityNavigation || 'Utility navigation'">
                     <!-- Live Helpline -->
                     <a href="tel:+923333120595" class="bh-utility-bar__link bh-utility-bar__phone">
-                        <span class="bh-live-indicator" aria-hidden="true">
-                            <span class="bh-live-dot"></span>
-                        </span>
-                        <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                        <span class="bh-live-dot" aria-hidden="true"></span>
+                        <i class="fa-solid fa-headset" aria-hidden="true"></i>
                         <span>{{ labels.helpline || 'Helpline' }}: <strong>+92 333 3120595</strong></span>
                     </a>
+
+                    <span class="bh-utility-sep" aria-hidden="true">|</span>
 
                     <!-- Track Order -->
                     <a :href="routes.trackOrder" class="bh-utility-bar__link">
@@ -246,13 +244,17 @@ function closeDialogOnBackdrop(event) {
                         <span>{{ labels.trackOrder || 'Track Order' }}</span>
                     </a>
 
+                    <span class="bh-utility-sep" aria-hidden="true">|</span>
+
                     <!-- Currency Pill -->
-                    <div class="nsd-region-pill bh-utility-bar__currency">
+                    <div class="bh-utility-currency">
                         <span>{{ app.currency || 'PKR (Rs.)' }}</span>
                     </div>
 
+                    <span class="bh-utility-sep" aria-hidden="true">|</span>
+
                     <!-- Become a Seller Pill -->
-                    <a :href="routes.sellerJoin" class="nsd-seller-badge bh-utility-bar__seller">
+                    <a :href="routes.sellerJoin" class="bh-utility-seller-btn">
                         <i class="fa-solid fa-store" aria-hidden="true"></i>
                         <span>{{ labels.becomeSeller || 'Become a Seller' }}</span>
                     </a>
@@ -281,7 +283,7 @@ function closeDialogOnBackdrop(event) {
                         </a>
                     </div>
 
-                    <!-- Interactive Live Search Bar -->
+                    <!-- Interactive Live Search Bar Wrapper -->
                     <div class="bh-site-header__search">
                         <form
                             class="bh-header-search"
@@ -324,22 +326,22 @@ function closeDialogOnBackdrop(event) {
                                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                             </button>
 
-                            <!-- Berry Submit Button with Hover Glow -->
+                            <!-- Berry Submit Button Flush Right -->
                             <button type="submit" class="bh-header-search__submit" :aria-label="labels.searchButton || 'Search'">
                                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                             </button>
-
-                            <!-- Live Autocomplete Panel -->
-                            <SearchSuggestions
-                                id="bh-header-search-suggestions"
-                                :open="searchSuggestionsOpen"
-                                :loading="searchSuggestionsLoading"
-                                :failed="searchSuggestionsFailed"
-                                :results="searchSuggestions"
-                                :labels="labels"
-                                @navigate="closeSearchSuggestions"
-                            />
                         </form>
+
+                        <!-- Live Autocomplete Panel (Positioned Absolute relative to search wrapper) -->
+                        <SearchSuggestions
+                            id="bh-header-search-suggestions"
+                            :open="searchSuggestionsOpen"
+                            :loading="searchSuggestionsLoading"
+                            :failed="searchSuggestionsFailed"
+                            :results="searchSuggestions"
+                            :labels="labels"
+                            @navigate="closeSearchSuggestions"
+                        />
                     </div>
 
                     <!-- Header Tools (Account, Notification Drawer, Wishlist, Cart) -->
@@ -355,9 +357,9 @@ function closeDialogOnBackdrop(event) {
                                         <i class="fa-regular fa-user" aria-hidden="true"></i>
                                     </span>
                                     <div class="bh-header-user-text">
-                                        <span class="bh-user-greeting">{{ user ? 'Hello,' : 'Welcome,' }}</span>
+                                        <span class="bh-user-greeting">{{ user ? 'Hello, ' + user.name.split(' ')[0] : 'Welcome,' }}</span>
                                         <span class="bh-user-title">
-                                            <strong>{{ user?.name ? user.name.split(' ')[0] : (labels.account || 'Account') }}</strong>
+                                            <strong>{{ labels.account || 'Account' }}</strong>
                                             <i class="fa-solid fa-chevron-down bh-chevron" aria-hidden="true"></i>
                                         </span>
                                     </div>
@@ -684,6 +686,9 @@ function closeDialogOnBackdrop(event) {
                     <i class="fa-solid fa-chevron-down bh-nav-cat-chevron" aria-hidden="true"></i>
                 </button>
 
+                <!-- Clean Vertical Separator -->
+                <div class="bh-nav-sep" aria-hidden="true"></div>
+
                 <!-- Department Navigation Links with Smooth Overflow -->
                 <div class="bh-primary-nav__track">
                     <ul class="bh-primary-nav__list">
@@ -697,47 +702,51 @@ function closeDialogOnBackdrop(event) {
                         <!-- Brands Showcase Link -->
                         <li class="bh-primary-nav__utility">
                             <a :href="routes.brands" class="bh-nav-link bh-nav-link--brand">
+                                <i class="fa-solid fa-award bh-brand-ribbon-icon" aria-hidden="true"></i>
                                 <span>{{ labels.brands || 'Brands' }}</span>
-                            </a>
-                        </li>
-
-                        <!-- Dedicated Flash Deals Highlight Pill with Pulsing Beacon -->
-                        <li class="bh-primary-nav__deal">
-                            <a :href="routes.deals" class="bh-nav-deal-pill">
-                                <span class="bh-deal-beacon" aria-hidden="true">
-                                    <span class="bh-deal-beacon__dot"></span>
-                                </span>
-                                <i class="fa-solid fa-bolt bh-deal-bolt" aria-hidden="true"></i>
-                                <span>{{ labels.deals || 'Deals' }}</span>
                             </a>
                         </li>
                     </ul>
                 </div>
 
-                <!-- Sticky Quick Actions (Reveals only on scroll) -->
-                <transition name="fade">
-                    <div v-if="isScrolled" class="bh-sticky-actions">
-                        <button
-                            type="button"
-                            class="bh-sticky-action-btn"
-                            :aria-label="labels.search || 'Search'"
-                            title="Quick Search"
-                            @click="scrollToSearch"
-                        >
-                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        </button>
-                        <a
-                            v-if="$page.props.showCart !== false"
-                            :href="routes.cart"
-                            class="bh-sticky-action-btn"
-                            :aria-label="labels.cart || 'Cart'"
-                            title="Cart"
-                        >
-                            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-                            <b v-if="cartCount" class="bh-sticky-cart-badge">{{ cartCount }}</b>
+                <!-- Right Action Section: Flash Deals & Sticky Actions -->
+                <div class="bh-primary-nav__right">
+                    <!-- Dedicated Flash Deals Highlight Pill with Pulsing Beacon -->
+                    <div class="bh-primary-nav__deal">
+                        <a :href="routes.deals" class="bh-nav-deal-pill">
+                            <span class="bh-deal-beacon" aria-hidden="true">
+                                <span class="bh-deal-beacon__dot"></span>
+                            </span>
+                            <i class="fa-solid fa-bolt bh-deal-bolt" aria-hidden="true"></i>
+                            <span>{{ labels.deals || 'Deals' }}</span>
                         </a>
                     </div>
-                </transition>
+
+                    <!-- Sticky Quick Actions (Reveals only on scroll) -->
+                    <transition name="fade">
+                        <div v-if="isScrolled" class="bh-sticky-actions">
+                            <button
+                                type="button"
+                                class="bh-sticky-action-btn"
+                                :aria-label="labels.search || 'Search'"
+                                title="Quick Search"
+                                @click="scrollToSearch"
+                            >
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            </button>
+                            <a
+                                v-if="$page.props.showCart !== false"
+                                :href="routes.cart"
+                                class="bh-sticky-action-btn"
+                                :aria-label="labels.cart || 'Cart'"
+                                title="Cart"
+                            >
+                                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                                <b v-if="cartCount" class="bh-sticky-cart-badge">{{ cartCount }}</b>
+                            </a>
+                        </div>
+                    </transition>
+                </div>
             </div>
         </nav>
 
@@ -835,17 +844,17 @@ function closeDialogOnBackdrop(event) {
 /* 1. TIER 1: PRECISION UTILITY BAR                                          */
 /* ========================================================================= */
 .bh-utility-bar {
-    background: #13263c !important;
-    color: rgba(255, 255, 255, 0.92);
-    font-size: 11.5px;
+    background: #0f1d2e !important;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 12px;
     letter-spacing: 0.01em;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     position: relative;
-    z-index: 22;
+    z-index: 30;
 }
 
 .bh-utility-bar__inner {
-    min-height: 34px;
+    min-height: 36px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -854,39 +863,39 @@ function closeDialogOnBackdrop(event) {
 .bh-utility-bar__location {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    color: rgba(255, 255, 255, 0.92) !important;
+    gap: 7px;
+    color: #f1f5f9 !important;
     text-decoration: none;
-    font-weight: 550;
-    transition: color 0.18s ease;
+    font-weight: 600;
+    font-size: 12px;
+    transition: color 0.15s ease;
 }
 
 .bh-utility-bar__location:hover {
     color: #ffffff !important;
 }
 
-.bh-util-icon-glow {
-    display: inline-flex;
-    color: #f472b6;
-    font-size: 11px;
-    filter: drop-shadow(0 0 4px rgba(244, 114, 182, 0.45));
+.bh-util-loc-pin {
+    color: #ec4899;
+    font-size: 12px;
 }
 
 .bh-utility-bar__links {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 12px;
     white-space: nowrap;
 }
 
 .bh-utility-bar__link {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    color: rgba(255, 255, 255, 0.85) !important;
+    gap: 6px;
+    color: rgba(255, 255, 255, 0.82) !important;
     text-decoration: none;
     font-weight: 500;
-    transition: color 0.18s ease;
+    font-size: 12px;
+    transition: color 0.15s ease;
 }
 
 .bh-utility-bar__link:hover {
@@ -898,18 +907,14 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-utility-bar__phone i {
-    color: #818cf8;
-    font-size: 11px;
+    color: #60a5fa;
+    font-size: 12px;
 }
 
-/* Live Status Pulse Dot */
-.bh-live-indicator {
-    position: relative;
-    width: 6px;
-    height: 6px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.bh-utility-bar__phone strong {
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.02em;
 }
 
 .bh-live-dot {
@@ -918,6 +923,7 @@ function closeDialogOnBackdrop(event) {
     background: #10b981;
     border-radius: 50%;
     box-shadow: 0 0 6px #10b981;
+    display: inline-block;
     animation: livePulse 2s infinite;
 }
 
@@ -927,41 +933,43 @@ function closeDialogOnBackdrop(event) {
     100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
-.bh-utility-bar__currency {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 10px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 9999px;
+.bh-utility-sep {
+    color: rgba(255, 255, 255, 0.2);
     font-size: 11px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.92) !important;
-    letter-spacing: 0.02em;
+    user-select: none;
 }
 
-.bh-utility-bar__seller {
+.bh-utility-currency {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.bh-utility-seller-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 12px;
-    background: rgba(169, 21, 96, 0.25);
-    border: 1px solid rgba(169, 21, 96, 0.5);
+    padding: 4px 12px;
+    background: linear-gradient(135deg, #a91560 0%, #881337 100%);
     border-radius: 9999px;
-    color: #ffd2e7 !important;
+    color: #ffffff !important;
     font-size: 11px;
-    font-weight: 650;
+    font-weight: 700;
     text-decoration: none;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.2);
+    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.35);
+    transition: all 0.2s ease;
 }
 
-.bh-utility-bar__seller:hover {
-    background: rgba(169, 21, 96, 0.45);
-    color: #ffffff !important;
-    border-color: rgba(169, 21, 96, 0.8);
+.bh-utility-seller-btn:hover {
+    background: linear-gradient(135deg, #be185d 0%, #a91560 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(169, 21, 96, 0.35);
+    box-shadow: 0 4px 12px rgba(169, 21, 96, 0.45);
 }
 
 @media (max-width: 900px) {
@@ -981,44 +989,41 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-site-header__main {
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr) auto;
+    display: flex;
     align-items: center;
-    gap: 32px;
-    min-height: 76px;
+    gap: 36px;
+    min-height: 80px;
 }
 
 /* Brand Logo */
 .bh-site-header__brand {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
-    min-width: 0;
 }
 
 .bh-site-header__logo {
     display: inline-flex;
     align-items: center;
     text-decoration: none;
-    min-height: 48px;
 }
 
 .bh-header-logo-img {
+    height: 44px;
     width: auto;
-    max-width: 175px;
-    max-height: 48px;
     object-fit: contain;
 }
 
 .bh-brand-mark {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     text-decoration: none;
 }
 
 .bh-brand-amp {
-    font-size: 27px;
-    font-weight: 800;
+    font-size: 30px;
+    font-weight: 900;
     color: #a91560;
     line-height: 1;
 }
@@ -1030,65 +1035,68 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-brand-text strong {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 900;
     letter-spacing: -0.02em;
-    color: #13263c;
+    color: #0f172a;
 }
 
 .bh-brand-text small {
     font-size: 9px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: #64748b;
 }
 
-/* Interactive Search Bar */
+/* Interactive Search Bar Wrapper */
 .bh-site-header__search {
-    position: relative;
+    flex: 1 1 auto;
     min-width: 0;
+    position: relative;
 }
 
 .bh-header-search {
-    box-sizing: border-box;
     position: relative;
-    display: grid;
-    grid-template-columns: 46px minmax(0, 1fr) auto 52px;
+    display: flex;
     align-items: center;
     width: 100%;
     height: 46px;
     margin: 0;
     padding: 0;
-    border: 1.5px solid #d8dee4;
+    border: 1.5px solid #cbd5e1;
     border-radius: 8px;
     background: #f8fafc;
-    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 20;
+    overflow: hidden;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .bh-header-search--focused {
     border-color: #a91560 !important;
     background: #ffffff !important;
-    box-shadow: 0 0 0 4px rgba(169, 21, 96, 0.14), 0 8px 24px -4px rgba(19, 38, 60, 0.1) !important;
+    box-shadow: 0 0 0 3.5px rgba(169, 21, 96, 0.14), 0 8px 24px -4px rgba(15, 23, 42, 0.08) !important;
 }
 
 .bh-header-search__lead {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    flex-shrink: 0;
     color: #64748b;
     font-size: 15px;
 }
 
 .bh-header-search__input {
-    width: 100%;
+    flex: 1 1 0%;
+    min-width: 0;
     height: 100%;
     border: none;
     background: transparent;
     outline: none;
-    padding: 0 8px 0 0;
-    color: #13263c;
-    font-size: 13.5px;
+    padding: 0 8px;
+    color: #0f172a;
+    font-size: 14px;
     font-family: inherit;
 }
 
@@ -1102,34 +1110,36 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-header-search__clear {
-    width: 28px;
-    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-right: 8px;
     border-radius: 50%;
     border: none;
     background: #e2e8f0;
     color: #64748b;
-    font-size: 12px;
-    display: grid;
-    place-items: center;
+    font-size: 11px;
     cursor: pointer;
-    margin-right: 8px;
-    transition: all 0.18s ease;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
 }
 
 .bh-header-search__clear:hover {
     background: #cbd5e1;
-    color: #1e293b;
+    color: #0f172a;
 }
 
 .bh-header-search__submit {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 52px;
-    height: 46px;
-    margin: -1.5px;
+    height: 100%;
+    flex-shrink: 0;
     border: none;
-    border-radius: 0 7px 7px 0;
-    background: linear-gradient(135deg, #a91560 0%, #8c104f 100%);
+    background: linear-gradient(135deg, #a91560 0%, #881337 100%);
     color: #ffffff;
     font-size: 16px;
     cursor: pointer;
@@ -1138,32 +1148,30 @@ function closeDialogOnBackdrop(event) {
 
 .bh-header-search__submit:hover {
     background: linear-gradient(135deg, #be185d 0%, #a91560 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 /* Tools (Account, Notification Drawer, Wishlist, Cart) */
 .bh-site-header__tools {
-    min-width: 0;
+    flex: 0 0 auto;
 }
 
 .bh-site-header__tools-inner {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 24px;
 }
 
 .bh-header-tool {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    color: #13263c !important;
+    gap: 9px;
+    color: #0f172a !important;
     text-decoration: none;
     font-weight: 600;
     font-size: 13px;
-    padding: 6px 4px;
     cursor: pointer;
-    transition: color 0.18s ease;
     user-select: none;
+    transition: color 0.15s ease;
 }
 
 .bh-header-tool:hover {
@@ -1171,20 +1179,20 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-tool-icon-box {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     border: 1px solid #e2e8f0;
     background: #f8fafc;
-    color: #1e293b;
+    color: #334155;
     display: grid;
     place-items: center;
-    font-size: 16px;
+    font-size: 15px;
     transition: all 0.2s ease;
 }
 
 .bh-header-tool:hover .bh-tool-icon-box {
-    border-color: rgba(169, 21, 96, 0.25);
+    border-color: rgba(169, 21, 96, 0.3);
     background: #fdf2f8;
     color: #a91560;
     transform: translateY(-1px);
@@ -1205,8 +1213,8 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-header-avatar-wrap {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     overflow: hidden;
     border: 1.5px solid #cbd5e1;
@@ -1223,11 +1231,11 @@ function closeDialogOnBackdrop(event) {
     display: flex;
     flex-direction: column;
     text-align: left;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
 .bh-user-greeting {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 500;
     color: #64748b;
 }
@@ -1238,7 +1246,11 @@ function closeDialogOnBackdrop(event) {
     gap: 4px;
     font-size: 13px;
     font-weight: 700;
-    color: #13263c;
+    color: #0f172a;
+}
+
+.bh-header-tool:hover .bh-user-title {
+    color: #a91560;
 }
 
 .bh-chevron {
@@ -1346,15 +1358,17 @@ details[open] .bh-chevron {
 
 .bh-tool-icon-box--cart {
     background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
 }
 
 .nsd-header-action-badge {
     position: absolute;
-    top: -6px;
-    right: -7px;
+    top: -5px;
+    right: -6px;
     min-width: 18px;
     height: 18px;
-    padding: 0 5px;
+    padding: 0 4px;
     background: #a91560;
     color: #ffffff;
     border-radius: 9999px;
@@ -1380,35 +1394,33 @@ details[open] .bh-chevron {
 }
 
 /* ========================================================================= */
-/* 3. TIER 3: MODERN GLASSMORPHIC STICKY NAVBAR                              */
+/* 3. TIER 3: MODERN EXECUTIVE GLASSMORPHIC STICKY NAVBAR                    */
 /* ========================================================================= */
 .bh-primary-nav {
     position: sticky;
     top: 0;
     z-index: 40;
     width: 100%;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(14px) saturate(180%);
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
-    border-top: 1px solid rgba(237, 242, 247, 0.9);
-    border-bottom: 1px solid rgba(226, 232, 240, 0.9);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 10px rgba(19, 38, 60, 0.03);
+    background: #ffffff;
+    border-top: 1px solid #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .bh-primary-nav--scrolled {
-    background: rgba(255, 255, 255, 0.88) !important;
-    backdrop-filter: blur(16px) saturate(200%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(200%) !important;
-    border-bottom-color: rgba(203, 213, 225, 0.75) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px -4px rgba(19, 38, 60, 0.1), 0 2px 6px -1px rgba(19, 38, 60, 0.05) !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(16px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+    border-bottom-color: #cbd5e1 !important;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08) !important;
 }
 
 .bh-primary-nav__inner {
     display: flex;
     align-items: center;
-    gap: 16px;
     min-height: 48px;
+    gap: 12px;
 }
 
 /* Sticky Mini Brand */
@@ -1459,17 +1471,17 @@ details[open] .bh-chevron {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    min-height: 38px;
-    padding: 0 18px;
+    height: 38px;
+    padding: 0 16px;
     border: none;
     border-radius: 7px;
     background: linear-gradient(135deg, #be185d 0%, #a91560 55%, #881337 100%);
     color: #ffffff !important;
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 2px rgba(0, 0, 0, 0.2), 0 4px 14px rgba(169, 21, 96, 0.28);
-    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 3px 10px rgba(169, 21, 96, 0.28);
+    transition: all 0.2s ease;
 }
 
 /* Specular Light-Beam Sweep Animation */
@@ -1487,7 +1499,7 @@ details[open] .bh-chevron {
 
 .bh-nav-categories:hover {
     background: linear-gradient(135deg, #d91b72 0%, #be185d 50%, #a91560 100%);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 6px 18px rgba(169, 21, 96, 0.38);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 5px 16px rgba(169, 21, 96, 0.35);
     transform: translateY(-1px);
 }
 
@@ -1504,15 +1516,20 @@ details[open] .bh-chevron {
     opacity: 0.85;
 }
 
+.bh-nav-sep {
+    width: 1px;
+    height: 22px;
+    background: #e2e8f0;
+    flex-shrink: 0;
+}
+
 /* Department Links Track */
 .bh-primary-nav__track {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    mask-image: linear-gradient(90deg, black calc(100% - 24px), transparent 100%);
-    -webkit-mask-image: linear-gradient(90deg, black calc(100% - 24px), transparent 100%);
 }
 
 .bh-primary-nav__track::-webkit-scrollbar {
@@ -1536,22 +1553,21 @@ details[open] .bh-chevron {
 .bh-nav-link {
     display: inline-flex;
     align-items: center;
-    min-height: 34px;
-    padding: 6px 11px;
-    border-radius: 7px;
-    border: 1px solid transparent;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 6px;
     color: #1e293b;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
-    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.15s ease;
 }
 
 .bh-nav-link:hover {
     color: #a91560;
-    background: rgba(169, 21, 96, 0.06);
-    border-color: rgba(169, 21, 96, 0.14);
-    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.08);
+    background: #f8fafc;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     transform: translateY(-1px);
 }
 
@@ -1560,35 +1576,51 @@ details[open] .bh-chevron {
     color: #334155;
 }
 
-/* Flash Deals Capsule Pill with Pulsing Beacon */
+.bh-brand-ribbon-icon {
+    font-size: 12px;
+    color: #f59e0b;
+}
+
+/* Right Action Section: Flash Deals & Sticky Actions */
+.bh-primary-nav__right {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bh-primary-nav__deal {
+    display: flex;
+    align-items: center;
+}
+
 .bh-nav-deal-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 32px;
-    padding: 4px 14px;
+    height: 32px;
+    padding: 0 13px;
     border-radius: 9999px;
-    background: linear-gradient(135deg, rgba(225, 29, 72, 0.09) 0%, rgba(169, 21, 96, 0.12) 100%);
-    border: 1px solid rgba(225, 29, 72, 0.24);
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
     color: #e11d48 !important;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 750;
     text-decoration: none;
-    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.1);
-    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-    margin-left: 4px;
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.08);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .bh-nav-deal-pill:hover {
-    background: linear-gradient(135deg, #e11d48 0%, #a91560 100%);
+    background: #e11d48;
     color: #ffffff !important;
-    border-color: transparent;
-    box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35);
+    border-color: #e11d48;
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
     transform: translateY(-1px);
 }
 
 .bh-deal-bolt {
-    font-size: 11.5px;
+    font-size: 12px;
     color: #e11d48;
     transition: color 0.18s ease;
 }
