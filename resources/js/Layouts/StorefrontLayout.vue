@@ -105,23 +105,39 @@ function closeCategoryDialog() {
 function closeDialogOnBackdrop(event) {
     if (event.target === categoryDialog.value) closeCategoryDialog()
 }
-
 </script>
 
 <template>
     <div class="bh-storefront-shell">
         <a class="bh-storefront-shell__skip" href="#main-content">{{ labels.skipToContent || 'Skip to main content' }}</a>
-        <div class="bh-storefront-shell__utility">
-            <div class="bh-storefront-shell__utility-inner">
-                <a :href="routes.search || '/shop'">{{ labels.deliveryLocation || 'Deliver to Pakistan' }}</a>
-                <nav :aria-label="labels.utilityNavigation || 'Utility navigation'">
-                    <a href="tel:+923333120595">{{ labels.helpline || 'Helpline' }}: +92 333 3120595</a>
-                    <a :href="routes.trackOrder">{{ labels.trackOrder || 'Track Order' }}</a>
-                    <span v-if="app.currency">{{ app.currency }}</span>
-                    <a :href="routes.sellerJoin">{{ labels.becomeSeller || 'Become a Seller' }}</a>
+
+        <!-- Professional Storefront Utility Top Bar -->
+        <div class="bh-utility-bar nsd-topbar bh-storefront-shell__utility">
+            <div class="bh-header-shell bh-utility-bar__inner bh-storefront-shell__utility-inner">
+                <a class="bh-utility-bar__location" :href="routes.search || '/shop'">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    <span>{{ labels.deliveryLocation || 'Deliver to Pakistan' }}</span>
+                </a>
+                <nav class="nsd-topbar-util bh-utility-bar__links" :aria-label="labels.utilityNavigation || 'Utility navigation'">
+                    <a href="tel:+923333120595" class="bh-utility-bar__link bh-utility-bar__phone">
+                        <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                        <span>{{ labels.helpline || 'Helpline' }}: +92 333 3120595</span>
+                    </a>
+                    <a :href="routes.trackOrder" class="bh-utility-bar__link">
+                        <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
+                        <span>{{ labels.trackOrder || 'Track Order' }}</span>
+                    </a>
+                    <div class="nsd-region-pill bh-utility-bar__currency">
+                        <span>{{ app.currency || 'PKR (Rs.)' }}</span>
+                    </div>
+                    <a :href="routes.sellerJoin" class="nsd-seller-badge bh-utility-bar__seller">
+                        <i class="fa-solid fa-store" aria-hidden="true"></i>
+                        <span>{{ labels.becomeSeller || 'Become a Seller' }}</span>
+                    </a>
                 </nav>
             </div>
         </div>
+
         <header class="bh-storefront-shell__header">
             <div class="bh-storefront-shell__bar">
                 <button class="bh-storefront-shell__menu" type="button" :aria-label="labels.allCategories || 'Open all categories'" @click="openCategoryDialog">
@@ -203,3 +219,94 @@ function closeDialogOnBackdrop(event) {
         </nav>
     </div>
 </template>
+
+<style scoped>
+.bh-utility-bar {
+    background: #13263c !important;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 11.5px;
+    letter-spacing: 0.01em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.bh-utility-bar__inner {
+    min-height: 33px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.bh-utility-bar__location {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: rgba(255, 255, 255, 0.92) !important;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.18s ease;
+}
+.bh-utility-bar__location:hover {
+    color: #ffffff !important;
+}
+.bh-utility-bar__location i {
+    color: #a91560;
+    font-size: 11px;
+}
+.bh-utility-bar__links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    white-space: nowrap;
+}
+.bh-utility-bar__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255, 255, 255, 0.82) !important;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.18s ease;
+}
+.bh-utility-bar__link:hover {
+    color: #ffffff !important;
+}
+.bh-utility-bar__phone i {
+    color: #818cf8;
+    font-size: 11px;
+}
+.bh-utility-bar__currency {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88) !important;
+    letter-spacing: 0.02em;
+}
+.bh-utility-bar__seller {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 11px;
+    background: rgba(169, 21, 96, 0.22);
+    border: 1px solid rgba(169, 21, 96, 0.45);
+    border-radius: 9999px;
+    color: #ffd2e7 !important;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.bh-utility-bar__seller:hover {
+    background: rgba(169, 21, 96, 0.4);
+    color: #ffffff !important;
+    border-color: rgba(169, 21, 96, 0.7);
+    transform: translateY(-1px);
+}
+@media (max-width: 900px) {
+    .bh-utility-bar {
+        display: none !important;
+    }
+}
+</style>
