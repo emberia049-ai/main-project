@@ -29,19 +29,33 @@ let searchController = null
 
 // Logical department order matching reference template
 const preferredCategoryOrder = [
-    'inverters',
-    'batteries',
-    'solar panels',
+    'inverter',
+    'batter',
+    'solar panel',
     'pv structure',
-    'wire and cables',
-    'wire & cables',
-    'wires & cables',
-    'electrical accessories',
+    'wire',
+    'cable',
+    'electrical',
     'vfd',
-    'led lights',
-    'tools and hardware',
-    'tools & hardware',
+    'led',
+    'tool',
+    'hardware',
 ]
+
+function formatCategoryName(name) {
+    if (!name) return ''
+    const lower = name.toLowerCase().trim()
+    if (lower.includes('wire') || lower.includes('cable')) return 'Wires & Cables'
+    if (lower.includes('tool') || lower.includes('hardware')) return 'Tools & Hardware'
+    if (lower.includes('vfd')) return "VFD's"
+    if (lower.includes('inverter')) return 'Inverters'
+    if (lower.includes('batter')) return 'Batteries'
+    if (lower.includes('solar panel')) return 'Solar Panels'
+    if (lower.includes('pv structure')) return 'PV Structure'
+    if (lower.includes('electrical')) return 'Electrical Accessories'
+    if (lower.includes('led')) return 'LED Lights'
+    return name
+}
 
 const orderedCategories = computed(() => {
     const list = [...(page.props.navigationCategories || [])]
@@ -54,7 +68,10 @@ const orderedCategories = computed(() => {
         if (indexA !== -1) return -1
         if (indexB !== -1) return 1
         return 0
-    })
+    }).map(cat => ({
+        ...cat,
+        displayName: formatCategoryName(cat.name)
+    }))
 })
 
 function updateCartCount(event) {
@@ -248,13 +265,13 @@ function closeDialogOnBackdrop(event) {
                     <span class="bh-utility-sep" aria-hidden="true">|</span>
 
                     <a :href="routes.trackOrder" class="bh-utility-bar__link">
-                        <span>{{ labels.trackOrder || 'Investor Opportunities' }}</span>
+                        <span>Investor Opportunities</span>
                     </a>
                     <span class="bh-utility-sep" aria-hidden="true">|</span>
 
                     <!-- Currency Selector -->
                     <div class="bh-utility-dropdown">
-                        <span>{{ app.currency || 'PKR' }}</span>
+                        <span>PKR</span>
                         <i class="fa-solid fa-chevron-down bh-util-chevron" aria-hidden="true"></i>
                     </div>
                     <span class="bh-utility-sep" aria-hidden="true">|</span>
@@ -278,8 +295,7 @@ function closeDialogOnBackdrop(event) {
                     <!-- Brand Identity -->
                     <div class="bh-site-header__brand">
                         <a class="bh-site-header__logo" :href="routes.home || '/'" :aria-label="appName">
-                            <img v-if="logoUrl" :src="logoUrl" :alt="appName" class="bh-header-logo-img">
-                            <span v-else class="bh-brand-mark">
+                            <span class="bh-brand-mark">
                                 <span class="bh-brand-amp">&amp;</span>
                                 <span class="bh-brand-text">
                                     <strong>BIGHOUZ</strong>
@@ -434,11 +450,11 @@ function closeDialogOnBackdrop(event) {
                         <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
                     <a class="bh-storefront-shell__brand" :href="routes.home || '/'" :aria-label="appName">
-                        <img v-if="logoUrl" :src="logoUrl" :alt="appName">
-                        <span v-else class="bh-brand-mark">
+                        <span class="bh-brand-mark">
                             <span class="bh-brand-amp">&amp;</span>
                             <span class="bh-brand-text">
                                 <strong>BIGHOUZ</strong>
+                                <small>PRECISION INDUSTRIAL</small>
                             </span>
                         </span>
                     </a>
@@ -516,7 +532,7 @@ function closeDialogOnBackdrop(event) {
                         :href="category.href"
                         class="bh-mobile-chip"
                     >
-                        {{ category.name }}
+                        {{ category.displayName || category.name }}
                     </a>
                     <!-- Brands Chip -->
                     <a :href="routes.brands" class="bh-mobile-chip bh-mobile-chip--brands">
@@ -685,16 +701,13 @@ function closeDialogOnBackdrop(event) {
                     <i class="fa-solid fa-chevron-down bh-nav-cat-chevron" aria-hidden="true"></i>
                 </button>
 
-                <!-- Clean Vertical Separator -->
-                <div class="bh-nav-sep" aria-hidden="true"></div>
-
                 <!-- Department Navigation Links with Smooth Overflow -->
                 <div class="bh-primary-nav__track">
                     <ul class="bh-primary-nav__list">
                         <!-- Logically Ordered Categories -->
                         <li v-for="category in orderedCategories" :key="category.id">
                             <a :href="category.href" class="bh-nav-link">
-                                <span>{{ category.name }}</span>
+                                <span>{{ category.displayName || category.name }}</span>
                             </a>
                         </li>
 
@@ -867,7 +880,7 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-util-loc-pin {
-    color: #ec4899;
+    color: #ffffff;
     font-size: 12px;
 }
 
@@ -928,6 +941,27 @@ function closeDialogOnBackdrop(event) {
     color: rgba(255, 255, 255, 0.2);
     font-size: 11px;
     user-select: none;
+}
+
+.bh-utility-dropdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease;
+}
+
+.bh-utility-dropdown:hover {
+    color: #ffffff;
+}
+
+.bh-util-chevron {
+    font-size: 9px;
+    opacity: 0.8;
 }
 
 .bh-utility-currency {
@@ -1052,29 +1086,31 @@ function closeDialogOnBackdrop(event) {
     display: flex;
     align-items: center;
     width: 100%;
-    height: 46px;
+    height: 44px;
     margin: 0;
-    padding: 3px 4px 3px 18px;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 9999px;
-    background: #f8fafc;
+    padding: 3px 4px 3px 16px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .bh-header-search--focused {
     border-color: #a91560 !important;
     background: #ffffff !important;
-    box-shadow: 0 0 0 3.5px rgba(169, 21, 96, 0.14), 0 8px 24px -4px rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 0 0 3.5px rgba(169, 21, 96, 0.12), 0 4px 16px -2px rgba(15, 23, 42, 0.06) !important;
 }
 
 .bh-header-search__lead {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #475569;
-    font-size: 16px;
+    color: #64748b;
+    font-size: 15px;
+    width: 18px;
     margin-right: 12px;
     flex-shrink: 0;
+    pointer-events: none;
 }
 
 .bh-header-search__input {
@@ -1125,23 +1161,22 @@ function closeDialogOnBackdrop(event) {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 50px;
-    height: 38px;
+    width: 44px;
+    height: 36px;
     flex-shrink: 0;
     border: none;
-    border-radius: 9999px;
+    border-radius: 6px;
     background: linear-gradient(135deg, #a91560 0%, #881337 100%);
     color: #ffffff;
     font-size: 15px;
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.28);
+    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.25);
 }
 
 .bh-header-search__submit:hover {
     background: linear-gradient(135deg, #be185d 0%, #a91560 100%);
-    transform: scale(1.02);
-    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.4);
+    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.38);
 }
 
 /* Tools (Account, Wishlist, Cart) */
@@ -1307,26 +1342,29 @@ details[open] .bh-chevron {
     position: relative;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
 }
 
 .bh-cart-badge {
     position: absolute;
-    top: -8px;
-    right: -10px;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
+    top: -6px;
+    right: -8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
     background: #a91560;
     color: #ffffff;
     border-radius: 9999px;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 750;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
     line-height: 1;
-    border: 2px solid #ffffff;
-    box-shadow: 0 2px 4px rgba(169, 21, 96, 0.3);
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(169, 21, 96, 0.3);
 }
 
 .bh-cart-pop .bh-cart-badge {
@@ -1350,7 +1388,7 @@ details[open] .bh-chevron {
     background: #ffffff;
     border-top: 1px solid #f1f5f9;
     border-bottom: 1px solid #e5e7eb;
-    padding: 10px 0; /* Clear top and bottom space matching reference template */
+    padding: 12px 0; /* Clear top and bottom breathing room matching reference template */
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -1367,8 +1405,8 @@ details[open] .bh-chevron {
 .bh-primary-nav__inner {
     display: flex;
     align-items: center;
-    min-height: 40px;
-    gap: 16px;
+    min-height: 42px;
+    gap: 24px;
 }
 
 /* Sticky Mini Brand */
@@ -1418,14 +1456,14 @@ details[open] .bh-chevron {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     height: 40px;
     padding: 0 18px;
     border: none;
     border-radius: 8px;
     background: linear-gradient(135deg, #a91560 0%, #881337 100%);
     color: #ffffff !important;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(169, 21, 96, 0.25);
@@ -1466,7 +1504,7 @@ details[open] .bh-chevron {
 .bh-primary-nav__list {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 22px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1481,11 +1519,12 @@ details[open] .bh-chevron {
     display: inline-flex;
     align-items: center;
     color: #1e293b;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    padding: 6px 4px;
+    padding: 4px 2px;
     transition: color 0.15s ease;
+    letter-spacing: -0.01em;
 }
 
 .bh-nav-link:hover {
@@ -1676,9 +1715,9 @@ details[open] .bh-chevron {
         align-items: center;
         position: relative;
         height: 42px;
-        background: #f8fafc;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 9999px;
+        background: #ffffff;
+        border: 1.5px solid #d1d5db;
+        border-radius: 8px;
         padding: 2px 3px 2px 14px;
         transition: all 0.2s ease;
     }
@@ -1733,7 +1772,7 @@ details[open] .bh-chevron {
         background: linear-gradient(135deg, #a91560 0%, #881337 100%);
         color: #ffffff;
         border: none;
-        border-radius: 9999px;
+        border-radius: 6px;
         display: grid;
         place-items: center;
         font-size: 14px;
