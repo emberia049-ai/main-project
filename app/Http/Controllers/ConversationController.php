@@ -241,6 +241,29 @@ class ConversationController extends Controller
             $conversation->receiver_viewed = 1;
             $conversation->save();
         }
+        if ($request->wantsJson() || $request->ajax()) {
+            $userId = Auth::user()->id;
+            $messages = $conversation->messages->map(function ($message) use ($userId) {
+                $user = $message->user;
+                $shop = $user?->shop;
+                return [
+                    'id' => $message->id,
+                    'message' => $message->message,
+                    'mine' => $message->user_id == $userId,
+                    'createdAt' => date('h:i:m d-m-Y', strtotime($message->created_at)),
+                    'avatar' => ($userId != $message->user_id && $shop)
+                        ? (function_exists('uploaded_asset') ? uploaded_asset($shop->logo) : null)
+                        : ($user?->avatar_original && function_exists('uploaded_asset') ? uploaded_asset($user->avatar_original) : (function_exists('static_asset') ? static_asset('assets/img/avatar-place.png') : null)),
+                    'shopSlug' => $shop?->slug,
+                ];
+            })->values()->all();
+
+            return response()->json([
+                'status' => 'success',
+                'messages' => $messages,
+            ]);
+        }
+
         return view('frontend.partials.messages', compact('conversation'));
     }
 

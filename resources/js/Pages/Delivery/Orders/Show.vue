@@ -472,3 +472,4 @@ function updateStatus(status) {
     background: #15803d;
 }
 </style>
+

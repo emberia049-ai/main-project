@@ -34,6 +34,44 @@ class NotificationController extends Controller
         return 1;
     }
 
+    public function drawerNotifications(Request $request)
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return response()->json(['unreadCount' => 0, 'notifications' => []]);
+        }
+
+        $unreadCount = $user->unreadNotifications()->count();
+        $notifications = $user->notifications()->latest()->take(10)->get()->map(function ($notification) {
+            $serialized = $this->serializeNotification($notification);
+            return [
+                'id' => $notification->id,
+                'content' => strip_tags($serialized['contentHtml']),
+                'contentHtml' => $serialized['contentHtml'],
+                'read' => $notification->read_at !== null,
+                'createdAt' => $serialized['createdAt'],
+                'image' => $serialized['image'],
+            ];
+        })->values()->all();
+
+        return response()->json([
+            'unreadCount' => $unreadCount,
+            'notifications' => $notifications,
+        ]);
+    }
+
+    public function markAllAsRead(Request $request)
+    {
+        $user = auth()->user();
+        if ($user) {
+            $user->unreadNotifications->markAsRead();
+        }
+        return response()->json([
+            'success' => true,
+            'unreadCount' => 0,
+        ]);
+    }
+
     public function readAndRedirect($id) {
         $decorator = "App\Http\Controllers\NotificationController";
         return (new $decorator)->readAndRedirect($id);

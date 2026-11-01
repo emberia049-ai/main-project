@@ -295,3 +295,4 @@ const props = defineProps({
     border-color: #94a3b8;
 }
 </style>
+

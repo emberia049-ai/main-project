@@ -53,6 +53,18 @@ class MessageController extends Controller
         }
         $conversation->save();
         
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => [
+                    'id' => $message->id,
+                    'message' => $message->message,
+                    'mine' => true,
+                    'createdAt' => date('h:i:m d-m-Y', strtotime($message->created_at)),
+                ],
+            ]);
+        }
+
         return back();
     }
 

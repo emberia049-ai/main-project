@@ -59,21 +59,30 @@ class ConversationController extends Controller
         return Inertia::render('Seller/Conversations/Show', [
             'pageTitle' => $conversation->title ?? translate('Conversation'),
             'conversation' => [
-                'id' => $conversation->id, 'title' => $conversation->title,
+                'id' => $conversation->id,
+                'encryptedId' => encrypt($conversation->id),
+                'title' => $conversation->title,
                 'messages' => $conversation->messages()->oldest()->get()->map(static fn ($message): array => [
-                    'id' => $message->id, 'message' => $message->message, 'mine' => $message->user_id === Auth::id(),
-                    'sender' => optional($message->user)->name, 'createdAt' => optional($message->created_at)->format('d M, Y h:i A'),
+                    'id' => $message->id,
+                    'message' => $message->message,
+                    'mine' => $message->user_id === Auth::id(),
+                    'sender' => optional($message->user)->name,
+                    'createdAt' => optional($message->created_at)->format('d M, Y h:i A'),
                 ])->values()->all(),
             ],
-            'routes' => ['index' => route('seller.conversations.index'), 'messageStore' => route('seller.conversations.message_store'), 'refresh' => route('seller.conversations.refresh')],
+            'routes' => [
+                'index' => route('seller.conversations.index'),
+                'messageStore' => route('seller.conversations.message_store'),
+                'refresh' => route('seller.conversations.refresh'),
+            ],
             'labels' => array_map(static fn ($v): string => translate($v), ['back' => 'Back', 'typeMessage' => 'Type your message', 'send' => 'Send', 'empty' => 'No messages yet']),
         ]);
     }
 
     /**
-     * Display the specified resource.
+     * Refresh conversation messages for real-time polling.
      *
-     * @param  int  $id
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function refresh(Request $request)
@@ -86,11 +95,27 @@ class ConversationController extends Controller
             $conversation->receiver_viewed = 1;
             $conversation->save();
         }
+
+        if ($request->wantsJson() || $request->ajax()) {
+            $messages = $conversation->messages()->oldest()->get()->map(static fn ($message): array => [
+                'id' => $message->id,
+                'message' => $message->message,
+                'mine' => $message->user_id === Auth::id(),
+                'sender' => optional($message->user)->name,
+                'createdAt' => optional($message->created_at)->format('d M, Y h:i A'),
+            ])->values()->all();
+
+            return response()->json([
+                'status' => 'success',
+                'messages' => $messages,
+            ]);
+        }
+
         return view('frontend.partials.messages', compact('conversation'));
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created message.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
@@ -110,7 +135,19 @@ class ConversationController extends Controller
         $conversation->receiver_viewed = "1";
         $conversation->save();
 
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => [
+                    'id' => $message->id,
+                    'message' => $message->message,
+                    'mine' => true,
+                    'sender' => $authUser->name,
+                    'createdAt' => optional($message->created_at)->format('d M, Y h:i A'),
+                ],
+            ]);
+        }
+
         return back();
     }
-
 }

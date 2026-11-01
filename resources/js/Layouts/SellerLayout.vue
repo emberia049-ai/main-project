@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
+import NotificationDrawer from '../Components/NotificationDrawer.vue'
 
 const page = usePage()
 const menuSearch = ref('')
@@ -36,7 +37,7 @@ function isCurrent(href) {
                 <label class="bh-visually-hidden" for="seller-menu-search">{{ labels.menuSearch }}</label>
                 <input id="seller-menu-search" v-model="menuSearch" type="search" :placeholder="labels.menuSearch">
             </form>
-            <div class="bh-seller-workspace__account"><span>{{ seller.email }}</span><form :action="routes.logout" method="POST"><input type="hidden" name="_token" :value="csrfToken"><button type="submit">{{ labels.logout }}</button></form></div>
+            <div class="bh-seller-workspace__account"><NotificationDrawer endpoint="/seller/notifications/drawer" mark-read-endpoint="/seller/notifications/mark-all-read" all-notifications-url="/seller/all-notification" /><span>{{ seller.email }}</span><form :action="routes.logout" method="POST"><input type="hidden" name="_token" :value="csrfToken"><button type="submit">{{ labels.logout }}</button></form></div>
         </header>
         <div class="bh-seller-workspace__body">
             <nav class="bh-seller-workspace__nav" :aria-label="labels.sellerNavigation">

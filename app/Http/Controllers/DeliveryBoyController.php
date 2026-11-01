@@ -423,3 +423,4 @@ class DeliveryBoyController extends Controller
         return response()->json(['status' => 'ok']);
     }
 }
+

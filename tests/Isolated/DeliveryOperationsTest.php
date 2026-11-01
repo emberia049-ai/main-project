@@ -466,3 +466,4 @@ class DeliveryOperationsTest extends TestCase
         return $closure->call($response);
     }
 }
+

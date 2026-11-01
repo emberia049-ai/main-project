@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { Head, Link, usePage } from '@inertiajs/vue3'
+import NotificationDrawer from '../Components/NotificationDrawer.vue'
 
 const page = usePage()
 
@@ -85,6 +86,7 @@ function isCurrent(href) {
             </div>
 
             <div class="bh-delivery-shell__actions">
+                <NotificationDrawer endpoint="/notifications/drawer" mark-read-endpoint="/notifications/mark-all-read" all-notifications-url="/all-notifications" />
                 <span class="bh-delivery-shell__user-email">{{ delivery.email }}</span>
                 <form :action="routes.logout" method="POST" class="bh-delivery-shell__logout-form">
                     <input type="hidden" name="_token" :value="csrfToken">
@@ -294,3 +296,4 @@ function isCurrent(href) {
     }
 }
 </style>
+

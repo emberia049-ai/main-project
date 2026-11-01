@@ -284,4 +284,57 @@ class NotificationController extends Controller
         $link = json_decode($notifications[0]->data, true)['link'];
         return view('backend.notification.custom_notified_customers_list', compact('notifications', 'content', 'link'));
     }
+
+    /**
+     * Get live notifications list and unread count for drawer widget.
+     */
+    public function drawerNotifications(Request $request)
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return response()->json(['unreadCount' => 0, 'notifications' => []]);
+        }
+
+        $unreadCount = $user->unreadNotifications()->count();
+        $notifications = $user->notifications()->latest()->take(10)->get()->map(function ($notification) {
+            $type = function_exists('get_notification_type') ? get_notification_type($notification->notification_type_id, 'id') : null;
+            $data = is_array($notification->data) ? $notification->data : (json_decode($notification->data ?? '{}', true) ?: []);
+            $content = $type ? $type->getTranslation('default_text') : ($data['message'] ?? 'Notification received');
+            $link = null;
+            if ($notification->type == 'App\Notifications\OrderNotification' && isset($data['order_id'])) {
+                $link = route('purchase_history.details', encrypt($data['order_id']));
+                $content = str_replace('[[order_code]]', $data['order_code'] ?? '', $content);
+            } elseif (!empty($data['link'])) {
+                $link = $data['link'];
+            }
+
+            return [
+                'id' => $notification->id,
+                'content' => $content,
+                'link' => $link,
+                'read' => $notification->read_at !== null,
+                'createdAt' => date('d M, h:i A', strtotime($notification->created_at)),
+            ];
+        })->values()->all();
+
+        return response()->json([
+            'unreadCount' => $unreadCount,
+            'notifications' => $notifications,
+        ]);
+    }
+
+    /**
+     * Mark all notifications as read for authenticated customer.
+     */
+    public function markAllAsRead(Request $request)
+    {
+        $user = auth()->user();
+        if ($user) {
+            $user->unreadNotifications->markAsRead();
+        }
+        return response()->json([
+            'success' => true,
+            'unreadCount' => 0,
+        ]);
+    }
 }

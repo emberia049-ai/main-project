@@ -292,6 +292,8 @@ Route::group(['middleware' => ['user', 'verified', 'unbanned']], function () {
         Route::post('/notifications/bulk-delete', 'bulkDeleteCustomer')->name('notifications.bulk_delete');
         Route::get('/notification/read-and-redirect/{id}', 'readAndRedirect')->name('notification.read-and-redirect');
         Route::get('/non-linkable-notification-read', 'nonLinkableNotificationRead')->name('non-linkable-notification-read');
+        Route::get('/notifications/drawer', 'drawerNotifications')->name('notifications.drawer');
+        Route::post('/notifications/mark-all-read', 'markAllAsRead')->name('notifications.mark_all_read');
     });
 });
 

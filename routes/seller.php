@@ -190,6 +190,8 @@ Route::controller(DashboardController::class)->group(function () {
         Route::get('/all-notification', 'index')->name('all-notification');
         Route::post('/notifications/bulk-delete', 'bulkDelete')->name('notifications.bulk_delete');
         Route::get('/notification/read-and-redirect/{id}', 'readAndRedirect')->name('notification.read-and-redirect');
+        Route::get('/notifications/drawer', 'drawerNotifications')->name('notifications.drawer');
+        Route::post('/notifications/mark-all-read', 'markAllAsRead')->name('notifications.mark_all_read');
 
     });
 

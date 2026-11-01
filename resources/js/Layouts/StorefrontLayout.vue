@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import SearchSuggestions from '../components/catalog/SearchSuggestions.vue'
+import NotificationDrawer from '../Components/NotificationDrawer.vue'
 
 const page = usePage()
 const app = computed(() => page.props.app || {})
@@ -148,6 +149,7 @@ function closeDialogOnBackdrop(event) {
                             </template>
                         </div>
                     </details>
+                    <NotificationDrawer v-if="user" endpoint="/notifications/drawer" mark-read-endpoint="/notifications/mark-all-read" all-notifications-url="/all-notifications" />
                     <a class="bh-storefront-shell__tool" :href="routes.wishlist" :aria-label="labels.wishlist || 'Wishlist'"><span aria-hidden="true">♡</span><span>{{ labels.wishlist || 'Wishlist' }}</span></a>
                     <a v-if="$page.props.showCart !== false" class="bh-storefront-shell__tool bh-storefront-shell__cart" :href="routes.cart" :aria-label="labels.cart || 'Cart'">
                         <span aria-hidden="true">▱</span><span>{{ labels.cart || 'Cart' }}</span><b v-if="cartCount" class="bh-storefront-shell__badge">{{ cartCount }}</b>
