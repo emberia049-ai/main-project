@@ -1081,102 +1081,143 @@ function closeDialogOnBackdrop(event) {
     position: relative;
 }
 
+.bh-site-header .bh-header-search,
+.bh-homepage .bh-header-search,
 .bh-header-search {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 44px;
-    margin: 0;
-    padding: 3px 4px 3px 16px;
-    border: 1.5px solid #d1d5db;
-    border-radius: 8px;
-    background: #ffffff;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-sizing: border-box !important;
+    position: relative !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 4px 0 16px !important;
+    border: 1.5px solid #d1d5db !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
+.bh-site-header .bh-header-search--focused,
+.bh-homepage .bh-header-search--focused,
 .bh-header-search--focused {
     border-color: #a91560 !important;
     background: #ffffff !important;
     box-shadow: 0 0 0 3.5px rgba(169, 21, 96, 0.12), 0 4px 16px -2px rgba(15, 23, 42, 0.06) !important;
 }
 
+.bh-site-header .bh-header-search > .bh-header-search__lead,
 .bh-header-search__lead {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #64748b;
-    font-size: 15px;
-    width: 18px;
-    margin-right: 12px;
-    flex-shrink: 0;
-    pointer-events: none;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #64748b !important;
+    font-size: 15px !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    height: 100% !important;
+    margin: 0 12px 0 0 !important;
+    padding: 0 !important;
+    flex: 0 0 18px !important;
+    pointer-events: none !important;
+    line-height: 1 !important;
 }
 
+.bh-site-header .bh-header-search > .bh-header-search__input,
+.bh-homepage .bh-header-search__input,
+.bh-header-search .bh-header-search__input,
 .bh-header-search__input {
-    flex: 1 1 0%;
-    min-width: 0;
-    height: 100%;
-    border: none;
-    background: transparent;
-    outline: none;
-    padding: 0;
-    color: #0f172a;
-    font-size: 13.5px;
-    font-family: inherit;
+    box-sizing: border-box !important;
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    color: #0f172a !important;
+    font-size: 13.5px !important;
+    font-family: inherit !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
 }
 
 .bh-header-search__input::placeholder {
-    color: #94a3b8;
+    color: #94a3b8 !important;
     transition: color 0.18s ease;
 }
 
 .bh-header-search--focused .bh-header-search__input::placeholder {
-    color: #cbd5e1;
+    color: #cbd5e1 !important;
 }
 
 .bh-header-search__clear {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    margin-right: 8px;
-    border-radius: 50%;
-    border: none;
-    background: #e2e8f0;
-    color: #64748b;
-    font-size: 11px;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: all 0.15s ease;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 22px !important;
+    height: 22px !important;
+    margin: 0 8px 0 0 !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: #e2e8f0 !important;
+    color: #64748b !important;
+    font-size: 11px !important;
+    cursor: pointer !important;
+    flex: 0 0 22px !important;
+    transition: all 0.15s ease !important;
 }
 
 .bh-header-search__clear:hover {
-    background: #cbd5e1;
-    color: #0f172a;
+    background: #cbd5e1 !important;
+    color: #0f172a !important;
 }
 
+.bh-site-header .bh-header-search > .bh-header-search__submit,
+.bh-homepage .bh-header-search__submit,
+.bh-header-search .bh-header-search__submit,
 .bh-header-search__submit {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 36px;
-    flex-shrink: 0;
-    border: none;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #a91560 0%, #881337 100%);
-    color: #ffffff;
-    font-size: 15px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.25);
+    box-sizing: border-box !important;
+    position: static !important;
+    flex: 0 0 44px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 6px !important;
+    background: linear-gradient(135deg, #a91560 0%, #881337 100%) !important;
+    color: #ffffff !important;
+    font-size: 15px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.25) !important;
+    transform: none !important;
 }
 
+.bh-site-header .bh-header-search > .bh-header-search__submit:hover,
+.bh-homepage .bh-header-search__submit:hover,
+.bh-header-search .bh-header-search__submit:hover,
 .bh-header-search__submit:hover {
-    background: linear-gradient(135deg, #be185d 0%, #a91560 100%);
-    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.38);
+    background: linear-gradient(135deg, #be185d 0%, #a91560 100%) !important;
+    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.38) !important;
+    transform: none !important;
 }
 
 /* Tools (Account, Wishlist, Cart) */
