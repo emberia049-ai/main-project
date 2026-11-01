@@ -72,7 +72,7 @@ In alignment with **Phase 8 (Retire first-party Blade and legacy frontend build 
    - Stage 2: Customer Orders & History cutover (Complete & Verified).
    - Stage 3: Customer Wallet & Deposit Requests cutover (Complete & Verified).
    - Stage 4: Customer Dashboard & Profile cutover (Complete & Verified).
-   - Stage 5: Customer Classified Products cutover.
+   - Stage 5: Customer Classified Products cutover (Complete & Verified).
    - Stage 6: Final Blade purge in Phase 8 after full route audit.
 
 ---
@@ -111,6 +111,26 @@ In alignment with **Phase 8 (Retire first-party Blade and legacy frontend build 
 - `CustomerDashboardTest`: **4 / 4 passing (100% green, 21 assertions)**.
 - Full Isolated Regression Suite: **393 / 393 passing (100% green, 1,861 assertions)**.
 - Frontend Production Build: `npm run build` compiled **273 modules in 4.70s with 0 errors**.
+
+---
+
+## 6. Customer Classified Products Cutover Details
+
+### 6.1 Architecture & Contracts
+- **Controller**: `app/Http/Controllers/CustomerProductController.php`
+- **Actions Cut Over**:
+  - `index()`: Returns `Inertia::render('Customer/Products/Index', [...])` with customer's classified products, remaining upload limit, active customer package info, formatted price strings, status indicators, and upgrade route actions.
+  - `create()`: Returns `Inertia::render('Customer/Products/Form', [...])` with product categories, brands, default language, and submission endpoints. Redirects to package purchase if upload limits are exhausted.
+  - `edit(Request $request, $id)`: Returns `Inertia::render('Customer/Products/Form', [...])` pre-filled with existing product attributes, translated strings, and categories. Enforces user authorization (403 on foreign products).
+- **Vue Components**:
+  - `resources/js/Pages/Customer/Products/Index.vue`: Classified product inventory dashboard, upload quota widget, package status, inline availability status toggle, and delete flow.
+  - `resources/js/Pages/Customer/Products/Form.vue`: Unified create/edit form handling category hierarchy, brand selection, item condition (`new`/`used`), location, unit price, tag list, and rich description.
+
+### 6.2 Verification Metrics
+- `CustomerProductTest`: **6 / 6 passing (100% green, 32 assertions)**.
+- Full Isolated Regression Suite: **399 / 399 passing (100% green, 1,893 assertions)**.
+- Frontend Production Build: `npm run build` compiled **277 modules in 5.18s with 0 errors**.
+
 
 
 

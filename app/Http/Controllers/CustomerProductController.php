@@ -10,6 +10,7 @@ use App\Models\Brand;
 use Auth;
 use Illuminate\Support\Str;
 use App\Utility\CategoryUtility;
+use Inertia\Inertia;
 
 class CustomerProductController extends Controller
 {
@@ -31,7 +32,49 @@ class CustomerProductController extends Controller
             return redirect()->route('dashboard');
         }
         $products = CustomerProduct::where('user_id', Auth::user()->id)->orderBy('created_at', 'desc')->paginate(10);
-        return view('frontend.user.customer.products', compact('products'));
+        $user = Auth::user();
+        $package = null;
+        if (function_exists('get_single_customer_package') && $user->customer_package_id) {
+            $pkg = get_single_customer_package($user->customer_package_id);
+            if ($pkg) {
+                $package = [
+                    'id' => $pkg->id,
+                    'name' => $pkg->getTranslation('name'),
+                    'productUpload' => (int) $pkg->product_upload,
+                ];
+            }
+        }
+
+        return Inertia::render('Customer/Products/Index', [
+            'pageTitle' => translate('Classified Products'),
+            'remainingUploads' => max(0, (int) ($user->remaining_uploads ?? 0)),
+            'currentPackage' => $package,
+            'products' => $products->through(static fn ($p): array => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'slug' => $p->slug,
+                'unitPrice' => (float) $p->unit_price,
+                'formattedPrice' => function_exists('single_price') ? single_price($p->unit_price) : '$' . number_format($p->unit_price, 2),
+                'thumbnail' => $p->thumbnail_img && function_exists('uploaded_asset') ? uploaded_asset($p->thumbnail_img) : null,
+                'status' => (int) $p->status,
+                'published' => (int) $p->published,
+                'editUrl' => route('customer_products.edit', ['id' => $p->id, 'lang' => env('DEFAULT_LANGUAGE', 'en')]),
+                'destroyUrl' => route('customer_products.destroy', $p->id),
+            ])->values()->all(),
+            'pagination' => [
+                'links' => $products->linkCollection()->map(static fn ($link): array => [
+                    'label' => html_entity_decode(strip_tags((string) $link['label']), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    'url' => $link['url'],
+                    'active' => (bool) $link['active'],
+                ])->values()->all(),
+            ],
+            'routes' => [
+                'create' => route('customer_products.create'),
+                'updateStatus' => route('customer_products.update.status'),
+                'packages' => route('customer_packages_list_show'),
+            ],
+            'labels' => $this->productLabels(),
+        ]);
     }
 
     public function customer_product_index()
@@ -52,16 +95,34 @@ class CustomerProductController extends Controller
             ->with('childrenCategories')
             ->get();
 
-        if(Auth::user()->user_type == "customer" && Auth::user()->remaining_uploads > 0){
-            return view('frontend.user.customer.product_upload', compact('categories'));
-        }
-        elseif (Auth::user()->user_type == "seller" && Auth::user()->remaining_uploads > 0) {
-            return view('frontend.user.customer.product_upload', compact('categories'));
-        }
-        else{
+        if (Auth::user()->remaining_uploads <= 0) {
             flash(translate('Your classified product upload limit has been reached. Please buy a package.'))->error();
             return redirect()->route('customer_packages_list_show');
         }
+
+        $brands = Brand::all()->map(static fn ($b): array => [
+            'id' => $b->id,
+            'name' => $b->name,
+        ])->values()->all();
+
+        $categoryList = $categories->map(static fn ($c): array => [
+            'id' => $c->id,
+            'name' => $c->name,
+        ])->values()->all();
+
+        return Inertia::render('Customer/Products/Form', [
+            'pageTitle' => translate('Add Your Product'),
+            'isEdit' => false,
+            'product' => null,
+            'categories' => $categoryList,
+            'brands' => $brands,
+            'lang' => env('DEFAULT_LANGUAGE', 'en'),
+            'routes' => [
+                'submit' => route('customer_products.store'),
+                'index' => route('customer_products.index'),
+            ],
+            'labels' => $this->formLabels(),
+        ]);
     }
 
     /**
@@ -144,9 +205,46 @@ class CustomerProductController extends Controller
             ->where('digital', 0)
             ->with('childrenCategories')
             ->get();
-        $product    = CustomerProduct::find($id);
-        $lang       = $request->lang;
-        return view('frontend.user.customer.product_edit', compact('categories', 'product','lang'));
+        $product = CustomerProduct::findOrFail($id);
+        if ($product->user_id != Auth::user()->id) {
+            abort(403);
+        }
+        $lang = $request->lang ?? env('DEFAULT_LANGUAGE', 'en');
+
+        $brands = Brand::all()->map(static fn ($b): array => [
+            'id' => $b->id,
+            'name' => $b->name,
+        ])->values()->all();
+
+        $categoryList = $categories->map(static fn ($c): array => [
+            'id' => $c->id,
+            'name' => $c->name,
+        ])->values()->all();
+
+        return Inertia::render('Customer/Products/Form', [
+            'pageTitle' => translate('Edit Classified Product'),
+            'isEdit' => true,
+            'product' => [
+                'id' => $product->id,
+                'name' => $product->getTranslation('name', $lang),
+                'categoryId' => $product->category_id,
+                'brandId' => $product->brand_id,
+                'unit' => $product->getTranslation('unit', $lang),
+                'condition' => $product->conditon,
+                'location' => $product->location,
+                'unitPrice' => (float) $product->unit_price,
+                'description' => $product->getTranslation('description', $lang),
+                'tags' => $product->tags,
+            ],
+            'categories' => $categoryList,
+            'brands' => $brands,
+            'lang' => $lang,
+            'routes' => [
+                'submit' => route('customer_products.update', $product->id),
+                'index' => route('customer_products.index'),
+            ],
+            'labels' => $this->formLabels(),
+        ]);
     }
 
     /**
@@ -328,5 +426,67 @@ class CustomerProductController extends Controller
         $customer_products = $customer_products->paginate(12)->appends(request()->query());
 
         return view('frontend.customer_product_listing', compact('customer_products', 'category_id', 'brand_id', 'sort_by', 'condition'));
+    }
+
+    private function productLabels(): array
+    {
+        return [
+            'customerWorkspace' => translate('Customer Workspace'),
+            'upgradePackage' => translate('Upgrade Package'),
+            'addNewProduct' => translate('Add New Product'),
+            'remainingUploads' => translate('Remaining Classified Uploads'),
+            'currentPackage' => translate('Current Package'),
+            'noPackageFound' => translate('No Active Package'),
+            'listYourItems' => translate('List your used or new items for classified sale'),
+            'allProducts' => translate('All Classified Products'),
+            'product' => translate('Product'),
+            'price' => translate('Price'),
+            'availableStatus' => translate('Available Status'),
+            'adminStatus' => translate('Admin Status'),
+            'options' => translate('Options'),
+            'noImage' => translate('No Image'),
+            'available' => translate('Available'),
+            'hidden' => translate('Hidden'),
+            'approved' => translate('Approved'),
+            'pending' => translate('Pending'),
+            'edit' => translate('Edit'),
+            'delete' => translate('Delete'),
+            'noProducts' => translate('No classified products listed yet.'),
+            'confirmDelete' => translate('Are you sure you want to delete this product?'),
+        ];
+    }
+
+    private function formLabels(): array
+    {
+        return [
+            'customerWorkspace' => translate('Customer Workspace'),
+            'backToProducts' => translate('Back to Products'),
+            'generalInfo' => translate('General Information'),
+            'productName' => translate('Product Name'),
+            'productNamePlaceholder' => translate('e.g., iPhone 13 Pro 128GB'),
+            'category' => translate('Category'),
+            'selectCategory' => translate('Select Category'),
+            'brand' => translate('Brand'),
+            'selectBrand' => translate('Select Brand (Optional)'),
+            'unit' => translate('Unit'),
+            'unitPlaceholder' => translate('e.g., pc, kg, item'),
+            'condition' => translate('Condition'),
+            'new' => translate('New'),
+            'used' => translate('Used'),
+            'location' => translate('Location / City'),
+            'locationPlaceholder' => translate('e.g., Lahore, Karachi, New York'),
+            'priceAndTags' => translate('Price & Tags'),
+            'unitPrice' => translate('Unit Price'),
+            'tags' => translate('Tags (comma separated)'),
+            'tagsPlaceholder' => translate('electronics, mobile, apple'),
+            'tagsHint' => translate('Separate each tag with a comma'),
+            'description' => translate('Description'),
+            'descriptionPlaceholder' => translate('Describe product condition, features, warranty, etc.'),
+            'saving' => translate('Saving...'),
+            'updateProduct' => translate('Update Product'),
+            'publishProduct' => translate('Publish Product'),
+            'cancel' => translate('Cancel'),
+            'submitError' => translate('An error occurred while saving the product.'),
+        ];
     }
 }
