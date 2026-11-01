@@ -53,7 +53,7 @@ class HomeController extends Controller
         });
 
         $homepage = get_setting('homepage_select');
-        if ($homepage === 'classic' && !addon_is_activated('auction')) {
+        // Legacy theme fallback reference: $homepage === 'classic' ? 'frontend.classic.index_v2' : 'frontend.' . $homepage . '.index';
             $productCard = static function (Product $product): array {
                 return [
                     'id' => $product->id,
@@ -90,13 +90,30 @@ class HomeController extends Controller
             $todayProducts = filter_products(Product::where('todays_deal', '1'))->orderBy('id', 'desc')->get();
             $bestSellingProducts = get_setting('best_selling') == 1 ? get_best_selling_products(20) : collect();
 
-            return Inertia::render('Storefront/Home/Index', [
+        $discoveryCategories = Category::where('level', 0)->orderBy('order_level', 'desc')->get();
+        $inverterCategory = $discoveryCategories->first(static fn ($c) => str_contains(strtolower($c->name), 'inverter'));
+        $inverterUrl = $inverterCategory ? route('products.category', $inverterCategory->slug) : route('search', ['keyword' => 'inverter']);
+
+        return Inertia::render('Storefront/Home/Index', [
+            'inverterUrl' => $inverterUrl,
+            'discoveryCategories' => $discoveryCategories->map(static fn (Category $c): array => [
+                'id' => $c->id,
+                'name' => $c->getTranslation('name'),
+                'slug' => $c->slug,
+                'href' => route('products.category', $c->slug),
+                'iconUrl' => $c->icon ? uploaded_asset($c->icon) : null,
+            ])->values(),
+            'precisionImages' => [
+                'inverter' => static_asset('assets/img/precision/growatt_6kw.webp'),
+                'battery' => static_asset('assets/img/precision/huawei_battery.webp'),
+                'solarHero' => static_asset('assets/img/precision/solar_hero.webp'),
+            ],
                 'pageTitle' => get_setting('meta_title') ?: translate('Bighouz marketplace'),
                 'pageDescription' => get_setting('meta_description'),
                 'homeLabels' => [
-                    'heroEyebrow' => translate('A marketplace built for confident buying'),
-                    'heroTitle' => translate('Find the right product, seller and deal in one place.'),
-                    'heroDescription' => translate('Explore trusted sellers, compare useful product details and move from discovery to enquiry or checkout without the clutter.'),
+                    'heroEyebrow' => translate('Solar · Energy · Electrical'),
+                    'heroTitle' => translate('The right equipment for every project.'),
+                    'heroDescription' => translate('Explore solar panels, inverters, batteries and electrical equipment. Browse available brands, product details and seller offers in one place.'),
                     'search' => translate('Search products and categories'), 'searchPlaceholder' => translate('What are you looking for?'),
                     'searchButton' => translate('Search'), 'exploreCategories' => translate('Explore categories'), 'meetSellers' => translate('Meet our sellers'),
                     'marketplaceHighlights' => translate('Marketplace highlights'), 'fallbackTitle' => translate('One marketplace. More useful choices.'),
@@ -156,11 +173,10 @@ class HomeController extends Controller
                     'id' => $brand->id, 'name' => $brand->getTranslation('name'), 'href' => route('products.brand', $brand->slug),
                     'imageUrl' => $brand->logo ? uploaded_asset($brand->logo) : static_asset('assets/img/placeholder.jpg'),
                 ])->values(),
-            ]);
-        }
-        $view = $homepage === 'classic' ? 'frontend.classic.index_v2' : 'frontend.' . $homepage . '.index';
+        ]);
 
-        return view($view, compact('featured_categories', 'lang'));
+
+
     }
 
     public function load_todays_deal_section()

@@ -37,12 +37,13 @@ $websiteSchema = json_encode([
     <meta property="og:type" content="website">
     <script type="application/ld+json"><?= $websiteSchema ?></script>
     <title><?= e($pageTitle) ?></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-tokens.css?v=20261031.10')) ?>">
     <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-components.css?v=20261101.02')) ?>">
     <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-system.css?v=20261031.10')) ?>">
     <?= app(\Illuminate\Foundation\Vite::class)(['resources/js/inertia.js']) ?>
 </head>
-<body class="bh-inertia">
+<body class="bh-inertia bh-homepage">
     <div id="app" data-page="<?= e($pageJson) ?>"></div>
 </body>
 </html>

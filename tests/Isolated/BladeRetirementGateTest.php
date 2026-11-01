@@ -2,6 +2,8 @@
 
 namespace Tests\Isolated;
 
+require_once __DIR__.'/bootstrap.php';
+
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\CustomerPackageController;
 use App\Http\Controllers\CustomerProductController;
@@ -435,6 +437,22 @@ class BladeRetirementGateTest extends TestCase
 
         $mixManifestPath = dirname(__DIR__, 2) . '/public/mix-manifest.json';
         self::assertFileDoesNotExist($mixManifestPath, 'Legacy mix-manifest.json must not exist in public/');
+    }
+
+    public function testStorefrontHomeReturnsInertiaResponseWithZeroBladeThemeDependencies(): void
+    {
+        $controllerContent = file_get_contents(dirname(__DIR__, 2) . '/app/Http/Controllers/HomeController.php');
+        self::assertStringNotContainsString("return view(\$view", $controllerContent, 'HomeController must not return dynamic Blade theme views for index');
+        self::assertStringContainsString("Inertia::render('Storefront/Home/Index'", $controllerContent, 'HomeController must return Inertia Storefront/Home/Index');
+
+        $vueHome = file_get_contents(dirname(__DIR__, 2) . '/resources/js/Pages/Storefront/Home/Index.vue');
+        foreach (['bh-discovery', 'bh-equipment-hero', 'bh-equipment-guide', 'bh-buying-strip', 'bh-catalog-finder', 'bh-family-section', 'bh-application-section'] as $contract) {
+            self::assertStringContainsString($contract, $vueHome, "Storefront/Home/Index.vue must contain {$contract}");
+        }
+
+        $appTemplate = file_get_contents(dirname(__DIR__, 2) . '/resources/views/app.php');
+        self::assertStringContainsString('bh-inertia bh-homepage', $appTemplate, 'Root app.php template must have bh-homepage on body');
+        self::assertStringContainsString('resources/js/inertia.js', $appTemplate, 'Root app.php template must load inertia.js via Vite');
     }
 
     private function actor(int $id, string $type): void

@@ -27,18 +27,19 @@ Every domain—Customer Portal, Storefront Discovery, Seller Operations, Deliver
 | **Phase 5: Delivery Operations & Fleet Logistics** | Courier dashboard, trip progression, assigned routes, cash collection, delivery earnings | `HomeController`, `DeliveryBoyController` | `Delivery/Dashboard.vue`, `Delivery/Profile.vue`, `Delivery/Orders/Index.vue`, `Delivery/Orders/Show.vue`, `Delivery/Earnings/Index.vue`, `Layouts/DeliveryLayout.vue` | `DeliveryOperationsTest` (8/8), `DeliveryEarningTest` (5/5) | **100% Certified** |
 | **Phase 6: Admin & Platform Governance** | Governance, catalog oversight, staff RBAC, dispute resolution, security hardening | `AdminController`, `BusinessSettingsController`, `CustomerController`, `SellerController` | Centralized platform controllers, strict Spatie permission middleware, locked entry points | `AdminOperationsTest` (4/4), `PrivilegedEntryPointTest` (3/3), `OrderDocumentAuthorizationTest` (31/31) | **100% Certified** |
 | **Phase 7: Real-Time Messaging & Notifications** | Customer-seller chat threads, live non-destructive polling, universal notification drawer | `ConversationController`, `Seller\ConversationController`, `MessageController`, `NotificationController` | `Customer/Conversations/Show.vue`, `Seller/Conversations/Show.vue`, `Components/NotificationDrawer.vue` | `RealTimeSupportMessagingTest` (8/8) | **100% Certified** |
-| **Phase 8: Blade Retirement Gate Enforcement** | Automated CI verification, zero legacy blade calls in customer/seller/delivery domains, Vite manifest audit | All Application Controllers | Universal asset pipeline, zero legacy mix references | `BladeRetirementGateTest` (4/4) | **100% Certified** |
+| **Phase 8: Blade Retirement Gate Enforcement** | Automated CI verification, zero legacy blade calls in storefront/customer/seller/delivery domains, Vite manifest audit | All Application Controllers | Universal asset pipeline, zero legacy mix references | `BladeRetirementGateTest` (5/5) | **100% Certified** |
 
 ---
 
 ## 3. Blade Retirement Gate Certification
 
-The automated retirement gate (`tests/Isolated/BladeRetirementGateTest.php`) enforces 4 strict rules across the entire codebase:
+The automated retirement gate (`tests/Isolated/BladeRetirementGateTest.php`) enforces 5 strict rules across the entire codebase:
 
 1. **Zero Customer Blade Route Leakage**: 100% of customer portal routes return `Inertia::render()` instances.
 2. **Zero Seller Blade Route Leakage**: 100% of seller portal routes return `Inertia::render()` instances.
 3. **Zero Delivery Blade Route Leakage**: 100% of delivery boy portal routes return `Inertia::render()` instances.
-4. **Vite Manifest Single Source of Truth**:
+4. **Storefront Home 100% Vue 3 / Inertia Cutover**: `HomeController@index` returns `Inertia::render('Storefront/Home/Index')` unconditionally, permanently retiring legacy `megamart` and `classic` Blade home views while natively rendering the Precision Solar/Energy equipment layout.
+5. **Vite Manifest Single Source of Truth**:
    - `public/build/manifest.json` exists, is valid, and indexes `resources/js/inertia.js`.
    - Legacy `public/mix-manifest.json` is confirmed non-existent.
    - All 4 core shells (`StorefrontLayout`, `SellerLayout`, `DeliveryLayout`, `AuthLayout`) bundle cleanly.
@@ -70,3 +71,4 @@ Key Production Chunks       :
   - public/build/assets/NotificationDrawer-BZV-wvBO.js  3.50 kB ( 1.46 kB gzip)
 ========================================================================
 ```
+

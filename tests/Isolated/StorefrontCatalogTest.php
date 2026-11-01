@@ -2,6 +2,8 @@
 
 namespace Tests\Isolated;
 
+require_once __DIR__.'/bootstrap.php';
+
 use App\Http\Controllers\HomeController;
 use App\Models\Brand;
 use App\Models\Category;
