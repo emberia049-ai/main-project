@@ -84,4 +84,16 @@ All 24/24 isolated tests passed with 100% compliance:
 - `actual_buttons_flat_diagonal.png`: Confirmed flat fill diagonal light-to-dark transition, zero glossy overlay, and mature premium balance across all primary buttons.
 - `actual_footer_exact_crop.png`: Confirmed full 3-tier B2B Commerce footer (Midnight Navy B2B banner, 4-column deep slate content hub, honest updates card, and legal grounding bar).
 - `actual_footer_aligned_crop.png`: Confirmed full-width edge-to-edge footer backgrounds, zero outer padding collision, and child content strictly centered and aligned with `.bh-container` (zero horizontal overflow).
+- `actual_header_dark_rail_crop.png`: Confirmed Midnight Navy (`#081B33`) primary navigation rail transformation matching the user template `media_1793614947267_57729d53.jpg` (pure crisp white category links, flat diagonal berry bookends for "All Categories" and "Deals", and zero contrast flaws).
+
+---
+
+## 8. Midnight Navy Primary Navigation Rail Transformation
+Refactored the header navigation rail in `StorefrontLayout.vue` and `resources/views/app.php` to match user-specified mockup `media_1793614947267_57729d53.jpg`:
+- **Tier 3 Navigation Rail Background**: Transformed to deep Midnight Navy (`#081b33`), perfectly harmonizing with Tier 1 of the new storefront footer.
+- **"All Categories" Button**: Flat diagonal berry fill (`#b81768` -> `#820d44`), pure white hamburger icon (`fa-bars`), crisp white text, and white chevron.
+- **Department Category Links**: Pure crisp white text (`#FFFFFF`) with 13px font and 600 weight; clean translucent frosted hover highlight (`rgba(255, 255, 255, 0.12)`), active accent underline.
+- **"Deals" Button**: Symmetrical flat diagonal berry fill, gold/yellow lightning bolt (`#FFD166`), and crisp white text, aligned flush to the right container edge.
+- **Sticky Glass Mode**: Translucent midnight navy (`rgba(8, 27, 51, 0.96)`) with 16px backdrop blur and pure white mini-brand typography on scroll.
+
 

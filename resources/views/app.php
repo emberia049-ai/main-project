@@ -88,6 +88,30 @@ $websiteSchema = json_encode([
             transform: translateY(1px);
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14) !important;
         }
+
+        /* Midnight Navy Primary Navigation Rail Synchronization */
+        .bh-primary-nav {
+            background: #081b33 !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.35) !important;
+        }
+        .bh-primary-nav .bh-nav-link,
+        .bh-homepage .bh-primary-nav__list a,
+        .bh-primary-nav__list a {
+            color: rgba(255, 255, 255, 0.92) !important;
+        }
+        .bh-primary-nav .bh-nav-link:hover,
+        .bh-homepage .bh-primary-nav__list a:hover,
+        .bh-primary-nav__list a:hover {
+            color: #FFFFFF !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+        }
+        .bh-primary-nav .bh-nav-categories {
+            color: #FFFFFF !important;
+        }
+        .bh-primary-nav .bh-nav-categories i {
+            color: #FFFFFF !important;
+        }
     </style>
 </head>
 <body class="bh-inertia bh-homepage">

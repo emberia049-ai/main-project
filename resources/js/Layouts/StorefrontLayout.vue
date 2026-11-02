@@ -1541,29 +1541,29 @@ details[open] .bh-chevron {
 }
 
 /* ========================================================================= */
-/* 3. TIER 3: PRECISION INDUSTRIAL SLATE RAIL (BALANCED 46PX DISCIPLINE)      */
+/* 3. TIER 3: PRECISION MIDNIGHT NAVY NAVIGATION RAIL (BALANCED 46PX DISCIPLINE) */
 /* ========================================================================= */
 .bh-primary-nav {
     position: sticky;
     top: 0;
     z-index: 35;
     width: 100%;
-    background: var(--bh-slate-50);
-    border-top: 1px solid var(--bh-slate-200);
-    border-bottom: 1px solid var(--bh-slate-200);
+    background: #081b33 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.35) !important;
     padding: 6px 0 !important;
     margin: 0 !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.25) !important;
     transition: background var(--bh-duration) var(--bh-ease), border-color var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease);
 }
 
 .bh-primary-nav--scrolled {
     z-index: 50 !important;
-    background: rgba(248, 250, 252, 0.97) !important;
+    background: rgba(8, 27, 51, 0.96) !important;
     backdrop-filter: blur(16px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-    border-bottom-color: var(--bh-slate-300) !important;
-    box-shadow: var(--bh-shadow-sm) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35) !important;
 }
 
 .bh-primary-nav__inner {
@@ -1590,13 +1590,13 @@ details[open] .bh-chevron {
     gap: 5px;
     text-decoration: none;
     padding-right: 14px;
-    border-right: 1.5px solid var(--bh-border);
+    border-right: 1.5px solid rgba(255, 255, 255, 0.18) !important;
 }
 
 .bh-sticky-brand__amp {
     font-size: 21px;
     font-weight: 800;
-    color: var(--bh-brand);
+    color: #e11d7e !important;
     line-height: 1;
 }
 
@@ -1604,7 +1604,7 @@ details[open] .bh-chevron {
     font-family: var(--bh-font-heading);
     font-size: 15px;
     font-weight: 900;
-    color: var(--bh-ink);
+    color: #FFFFFF !important;
     letter-spacing: -0.02em;
 }
 
@@ -1634,40 +1634,44 @@ details[open] .bh-chevron {
     max-height: 34px !important;
     margin: 0 !important;
     padding: 0 14px !important;
-    border: 1px solid rgba(130, 13, 68, 0.35) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
     border-radius: var(--bh-radius-sm) !important;
     background: var(--bh-gradient-action) !important;
-    color: var(--bh-surface) !important;
+    color: #FFFFFF !important;
     font-family: var(--bh-font-heading) !important;
     font-size: 13px !important;
     font-weight: 700 !important;
     line-height: 32px !important;
     cursor: pointer !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(130, 13, 68, 0.16) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(130, 13, 68, 0.25) !important;
     transition: background var(--bh-duration) var(--bh-ease), transform var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
 }
 
 .bh-nav-categories:hover {
     background: var(--bh-gradient-action-hover) !important;
     transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(130, 13, 68, 0.22) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(130, 13, 68, 0.3) !important;
 }
 
 .bh-nav-categories:active {
     transform: translateY(0);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15) !important;
+}
+
+.bh-nav-categories i {
+    color: #FFFFFF !important;
 }
 
 .bh-nav-cat-chevron {
     font-size: 9px;
-    opacity: 0.85;
+    opacity: 0.9;
     margin-left: 2px;
 }
 
 .bh-nav-sep {
     width: 1px;
     height: 24px;
-    background: var(--bh-border);
+    background: rgba(255, 255, 255, 0.15);
     flex-shrink: 0;
 }
 
@@ -1710,8 +1714,9 @@ details[open] .bh-chevron {
     margin-left: auto !important;
 }
 
-/* Interactive Tabs with Bottom Indicator */
+/* Department Category Navigation Links on Midnight Navy */
 .bh-homepage .bh-nav-link,
+.bh-primary-nav .bh-nav-link,
 .bh-nav-link {
     box-sizing: border-box !important;
     position: relative !important;
@@ -1725,7 +1730,7 @@ details[open] .bh-chevron {
     line-height: 32px !important;
     padding: 0 10px !important;
     border-radius: 6px !important;
-    color: var(--bh-slate-700) !important;
+    color: rgba(255, 255, 255, 0.92) !important;
     font-family: var(--bh-font-interface) !important;
     font-size: 13px !important;
     font-weight: 600 !important;
@@ -1744,16 +1749,16 @@ details[open] .bh-chevron {
     right: 10px;
     height: 2px;
     border-radius: 2px;
-    background: var(--bh-brand);
+    background: #e11d7e;
     transform: scaleX(0);
     transition: transform var(--bh-duration) var(--bh-ease);
 }
 
 .bh-nav-link:hover {
-    background: var(--bh-surface) !important;
-    border-color: var(--bh-slate-200) !important;
-    color: var(--bh-brand) !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
 }
 
 .bh-nav-link:hover::after {
@@ -1761,11 +1766,11 @@ details[open] .bh-chevron {
 }
 
 .bh-nav-link--active {
-    background: var(--bh-surface) !important;
-    border-color: var(--bh-slate-200) !important;
-    color: var(--bh-brand) !important;
+    background: rgba(255, 255, 255, 0.15) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
     font-weight: 700 !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
 }
 
 .bh-nav-link--active::after {
@@ -1774,11 +1779,12 @@ details[open] .bh-chevron {
 
 .bh-nav-link--brand {
     font-weight: 600 !important;
-    color: var(--bh-ink) !important;
+    color: rgba(255, 255, 255, 0.95) !important;
 }
 
 /* Symmetrical Solid Berry Deals Badge */
 .bh-homepage .bh-nav-link--deals,
+.bh-primary-nav .bh-nav-link--deals,
 .bh-nav-link--deals {
     box-sizing: border-box !important;
     display: inline-flex !important;
@@ -1792,37 +1798,37 @@ details[open] .bh-chevron {
     padding: 0 14px !important;
     border-radius: var(--bh-radius-sm) !important;
     background: var(--bh-gradient-action) !important;
-    border: 1px solid rgba(130, 13, 68, 0.35) !important;
-    color: var(--bh-surface) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: #FFFFFF !important;
     font-family: var(--bh-font-heading) !important;
     font-weight: 700 !important;
     font-size: 13px !important;
     letter-spacing: 0.01em;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(130, 13, 68, 0.16) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(130, 13, 68, 0.25) !important;
     transition: background var(--bh-duration) var(--bh-ease), transform var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
 }
 
 .bh-nav-link--deals:hover {
     background: var(--bh-gradient-action-hover) !important;
-    color: var(--bh-surface) !important;
-    border-color: rgba(130, 13, 68, 0.45) !important;
+    color: #FFFFFF !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
     transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(130, 13, 68, 0.22) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(130, 13, 68, 0.3) !important;
 }
 
 .bh-nav-link--deals:active {
     transform: translateY(0);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15) !important;
 }
 
 .bh-nav-link--deals .bh-nav-deal-bolt {
-    color: #FFD166;
+    color: #FFD166 !important;
     font-size: 12px;
     transition: transform var(--bh-duration) var(--bh-ease);
 }
 
 .bh-nav-link--deals:hover .bh-nav-deal-bolt {
-    color: var(--bh-surface) !important;
+    color: #FFE699 !important;
     transform: scale(1.15);
 }
 
@@ -1882,21 +1888,22 @@ details[open] .bh-chevron {
     width: 36px;
     height: 36px;
     border-radius: var(--bh-radius-pill);
-    border: 1px solid var(--bh-border);
-    background: var(--bh-surface);
-    color: var(--bh-ink);
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #FFFFFF !important;
     font-size: 14px;
     cursor: pointer;
     text-decoration: none;
     transition: all var(--bh-duration) var(--bh-ease);
-    box-shadow: var(--bh-shadow-sm);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 .bh-sticky-action-btn:hover {
-    border-color: var(--bh-brand);
-    color: var(--bh-brand);
-    background: var(--bh-brand-soft);
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    color: #FFFFFF !important;
+    background: var(--bh-gradient-action) !important;
     transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .bh-sticky-cart-badge {
