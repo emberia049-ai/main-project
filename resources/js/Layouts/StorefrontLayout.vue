@@ -153,6 +153,65 @@ function closeAccountOnOutside(event) {
     }
 }
 
+// Mobile category strip horizontal drag & wheel scrolling
+const mobileCategoryStripRef = ref(null)
+const isStripDragging = ref(false)
+let stripStartX = 0
+let stripScrollLeft = 0
+let stripDragDistance = 0
+
+function handleStripWheel(e) {
+    if (!mobileCategoryStripRef.value) return
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+    if (delta !== 0) {
+        const el = mobileCategoryStripRef.value
+        const maxScroll = el.scrollWidth - el.clientWidth
+        if (maxScroll > 0) {
+            const atStart = el.scrollLeft <= 0 && delta < 0
+            const atEnd = el.scrollLeft >= maxScroll - 1 && delta > 0
+            if (!atStart && !atEnd) {
+                e.preventDefault()
+                el.scrollLeft += delta
+            }
+        }
+    }
+}
+
+function handleStripMouseDown(e) {
+    if (e.button !== 0 || !mobileCategoryStripRef.value) return
+    isStripDragging.value = true
+    stripStartX = e.pageX - mobileCategoryStripRef.value.offsetLeft
+    stripScrollLeft = mobileCategoryStripRef.value.scrollLeft
+    stripDragDistance = 0
+    window.addEventListener('mousemove', handleStripMouseMove)
+    window.addEventListener('mouseup', handleStripMouseUp)
+}
+
+function handleStripMouseMove(e) {
+    if (!isStripDragging.value || !mobileCategoryStripRef.value) return
+    const x = e.pageX - mobileCategoryStripRef.value.offsetLeft
+    const walk = x - stripStartX
+    stripDragDistance += Math.abs(walk)
+    mobileCategoryStripRef.value.scrollLeft = stripScrollLeft - walk
+}
+
+function handleStripMouseUp() {
+    if (!isStripDragging.value) return
+    isStripDragging.value = false
+    window.removeEventListener('mousemove', handleStripMouseMove)
+    window.removeEventListener('mouseup', handleStripMouseUp)
+    setTimeout(() => {
+        stripDragDistance = 0
+    }, 50)
+}
+
+function handleStripClickCapture(e) {
+    if (stripDragDistance > 6) {
+        e.preventDefault()
+        e.stopPropagation()
+    }
+}
+
 onMounted(() => {
     window.addEventListener('bighouz:cart-count', updateCartCount)
     document.addEventListener('pointerdown', closeSearchOnOutside)
@@ -160,6 +219,9 @@ onMounted(() => {
     document.addEventListener('pointerdown', closeMoreOnOutside)
     window.addEventListener('scroll', handleScroll, { passive: true })
     window.addEventListener('resize', checkMobile, { passive: true })
+    if (mobileCategoryStripRef.value) {
+        mobileCategoryStripRef.value.addEventListener('wheel', handleStripWheel, { passive: false })
+    }
     handleScroll()
     checkMobile()
 })
@@ -171,6 +233,11 @@ onBeforeUnmount(() => {
     document.removeEventListener('pointerdown', closeMoreOnOutside)
     window.removeEventListener('scroll', handleScroll)
     window.removeEventListener('resize', checkMobile)
+    if (mobileCategoryStripRef.value) {
+        mobileCategoryStripRef.value.removeEventListener('wheel', handleStripWheel)
+    }
+    window.removeEventListener('mousemove', handleStripMouseMove)
+    window.removeEventListener('mouseup', handleStripMouseUp)
     closeSearchSuggestions()
 })
 
@@ -722,7 +789,15 @@ function closeDialogOnBackdrop(event) {
             </div>
 
             <!-- Mobile Horizontal Swipeable Category Chips Strip -->
-            <div class="bh-mobile-category-strip" role="navigation" aria-label="Quick Departments">
+            <div
+                ref="mobileCategoryStripRef"
+                class="bh-mobile-category-strip"
+                :class="{ 'is-dragging': isStripDragging }"
+                role="navigation"
+                aria-label="Quick Departments"
+                @mousedown="handleStripMouseDown"
+                @click.capture="handleStripClickCapture"
+            >
                 <div class="bh-mobile-category-strip__inner">
                     <!-- Deals Flash Chip -->
                     <a :href="routes.deals" class="bh-mobile-chip bh-mobile-chip--deal">
@@ -2347,14 +2422,26 @@ details[open] .bh-chevron {
     /* Swipeable Horizontal Category Chips Strip */
     .bh-mobile-category-strip {
         display: block;
+        width: 100% !important;
+        max-width: 100% !important;
         background: var(--bh-surface);
         border-top: 1px solid var(--bh-slate-100);
         padding: 8px var(--bh-space-4);
-        overflow-x: auto !important;
+        overflow-x: scroll !important;
         overflow-y: hidden !important;
         scrollbar-width: none !important;
         -ms-overflow-style: none !important;
-        -webkit-overflow-scrolling: touch;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior-x: contain !important;
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    .bh-mobile-category-strip.is-dragging {
+        cursor: grabbing !important;
+        user-select: none !important;
     }
 
     .bh-mobile-category-strip::-webkit-scrollbar {
@@ -2364,10 +2451,12 @@ details[open] .bh-chevron {
     }
 
     .bh-mobile-category-strip__inner {
-        display: flex;
+        display: inline-flex !important;
         align-items: center;
         gap: 8px;
         white-space: nowrap;
+        width: max-content !important;
+        min-width: 100% !important;
     }
 
     .bh-mobile-chip {
@@ -2385,8 +2474,11 @@ details[open] .bh-chevron {
         font-weight: 600;
         text-decoration: none;
         cursor: pointer;
-        flex-shrink: 0;
-        transition: all var(--bh-duration) var(--bh-ease);
+        flex-shrink: 0 !important;
+        transition: background-color var(--bh-duration) var(--bh-ease), border-color var(--bh-duration) var(--bh-ease);
+        user-select: none !important;
+        -webkit-user-select: none !important;
+        -webkit-user-drag: none !important;
     }
 
     .bh-mobile-chip:active {
