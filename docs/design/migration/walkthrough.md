@@ -31,7 +31,11 @@ We executed a complete overhaul of the Bighouz storefront header and typography 
    - **Left Anchor ("All Categories")**: Berry gradient button (`height: 34px`, `border-radius: 6px`, white hamburger icon and subtle chevron), establishing strong left grounding.
    - **Department Tabs**: Interactive tabs with subtle hover surface (`background: #FFFFFF`), color highlight, and an animated 2px bottom berry indicator line.
    - **Right Anchor ("Deals")**: Symmetrical solid berry badge (`height: 34px`, `border-radius: 6px`, gold/amber lightning bolt icon `#FFD166`, white text) pushed to the right, balancing "All Categories" on the left.
-   - Eliminated visual weight imbalance, awkward pastel chips, and disconnected whitespace across the header.
+   - **Vertical Margin & Alignment Rectification**:
+     - Diagnosed legacy `min-height: 48px` overrides from global stylesheets that caused buttons to sink into the bottom border with 0px bottom margin.
+     - Implemented strict `box-sizing: border-box !important`, `height: 34px !important`, `min-height: 34px !important`, and `max-height: 34px !important` on all navbar interactive elements.
+     - Enforced `padding: 6px 0 !important` on `.bh-primary-nav` and unified `.bh-primary-nav__inner` to `height: 34px !important`, creating verified **6px top and 7px bottom margin** across all buttons (eliminating the bottom border sticking completely).
+     - Removed redundant double-borders between header tiers and tightened the dead 48px space below the navbar to a clean 16px (`var(--bh-space-4)`).
 
 ---
 
@@ -47,5 +51,6 @@ All 24/24 isolated tests passed with 100% compliance:
 ### 2. Headless Edge Visual Verification
 - `actual_account_open_proof.png`: Confirmed Account dropdown renders with complete card elevation above the navbar.
 - `actual_final_verified.png`: Confirmed flush search button cap, unified heights, and Plus Jakarta Sans + Inter typography.
-- `actual_navbar_precision_rail.png` (1280px) & `actual_navbar_wide_1440.png` (1440px): Confirmed cohesive light slate rail, interactive department tabs, and balanced symmetrical berry bookends.
+- `actual_navbar_precision_rail.png` & `actual_navbar_wide_1440.png`: Confirmed cohesive light slate rail, interactive department tabs, and balanced symmetrical berry bookends.
+- `actual_navbar_balanced_margins.png`: Pixel-verified 6px top and 7px bottom margins around all buttons inside the rail, with zero bottom border collision.
 

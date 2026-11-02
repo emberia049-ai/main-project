@@ -1138,7 +1138,7 @@ function closeDialogOnBackdrop(event) {
 /* ========================================================================= */
 .bh-site-header {
     background: var(--bh-surface) !important;
-    border-bottom: 1px solid var(--bh-border);
+    border-bottom: none !important;
     position: relative;
     z-index: 45;
 }
@@ -1553,7 +1553,7 @@ details[open] .bh-chevron {
 }
 
 /* ========================================================================= */
-/* 3. TIER 3: PRECISION INDUSTRIAL SLATE RAIL (44PX DISCIPLINE)               */
+/* 3. TIER 3: PRECISION INDUSTRIAL SLATE RAIL (BALANCED 46PX DISCIPLINE)      */
 /* ========================================================================= */
 .bh-primary-nav {
     position: sticky;
@@ -1563,7 +1563,8 @@ details[open] .bh-chevron {
     background: var(--bh-slate-50);
     border-top: 1px solid var(--bh-slate-200);
     border-bottom: 1px solid var(--bh-slate-200);
-    padding: 0;
+    padding: 6px 0 !important;
+    margin: 0 !important;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     transition: background var(--bh-duration) var(--bh-ease), border-color var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease);
 }
@@ -1578,11 +1579,14 @@ details[open] .bh-chevron {
 }
 
 .bh-primary-nav__inner {
-    display: flex;
-    align-items: center;
-    height: 44px;
-    min-height: 44px;
+    display: flex !important;
+    align-items: center !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
     gap: var(--bh-space-4);
+    margin: 0 auto !important;
+    padding: 0 !important;
 }
 
 /* Sticky Mini Brand */
@@ -1627,25 +1631,32 @@ details[open] .bh-chevron {
 }
 
 /* Integrated Berry "All Categories" Anchor Button */
+.bh-site-header .bh-nav-categories,
+.bh-homepage .bh-nav-categories,
 .bh-nav-categories {
-    position: relative;
-    overflow: hidden;
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 34px;
-    padding: 0 14px;
-    border: 1px solid rgba(169, 21, 96, 0.25);
-    border-radius: var(--bh-radius-sm);
-    background: var(--bh-gradient-action);
+    box-sizing: border-box !important;
+    position: relative !important;
+    overflow: hidden !important;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border: 1px solid rgba(169, 21, 96, 0.25) !important;
+    border-radius: var(--bh-radius-sm) !important;
+    background: var(--bh-gradient-action) !important;
     color: var(--bh-surface) !important;
-    font-family: var(--bh-font-heading);
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 1px 3px rgba(169, 21, 96, 0.22);
-    transition: background var(--bh-duration) var(--bh-ease), transform var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease);
+    font-family: var(--bh-font-heading) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 32px !important;
+    cursor: pointer !important;
+    box-shadow: 0 1px 3px rgba(169, 21, 96, 0.22) !important;
+    transition: background var(--bh-duration) var(--bh-ease), transform var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
 }
 
 .bh-nav-categories::before {
@@ -1727,23 +1738,27 @@ details[open] .bh-chevron {
 }
 
 /* Interactive Tabs with Bottom Indicator */
+.bh-homepage .bh-nav-link,
 .bh-nav-link {
     box-sizing: border-box !important;
-    position: relative;
+    position: relative !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 5px;
+    gap: 5px !important;
     height: 34px !important;
-    line-height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    margin: 0 !important;
+    line-height: 32px !important;
     padding: 0 10px !important;
     border-radius: 6px !important;
     color: var(--bh-slate-700) !important;
     font-family: var(--bh-font-interface) !important;
     font-size: 13px !important;
     font-weight: 600 !important;
-    text-decoration: none;
-    background: transparent;
-    border: 1px solid transparent;
+    text-decoration: none !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
     transition: background var(--bh-duration) var(--bh-ease), color var(--bh-duration) var(--bh-ease), border-color var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
     letter-spacing: -0.01em;
 }
@@ -1790,13 +1805,17 @@ details[open] .bh-chevron {
 }
 
 /* Symmetrical Solid Berry Deals Badge */
+.bh-homepage .bh-nav-link--deals,
 .bh-nav-link--deals {
     box-sizing: border-box !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
     height: 34px !important;
-    line-height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    margin: 0 !important;
+    line-height: 32px !important;
     padding: 0 14px !important;
     border-radius: var(--bh-radius-sm) !important;
     background: var(--bh-gradient-action) !important;
@@ -1856,6 +1875,17 @@ details[open] .bh-chevron {
         padding: 0 11px !important;
         font-size: 12.5px !important;
     }
+}
+
+/* Page Spacing Discipline below Sticky Header */
+.bh-storefront-shell__main {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
+:deep(.bh-discovery),
+.bh-discovery {
+    padding-top: var(--bh-space-4) !important;
 }
 
 /* Sticky Quick Actions */
