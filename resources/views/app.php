@@ -56,6 +56,18 @@ $websiteSchema = json_encode([
         .bh-storefront-shell__primary-inner::-webkit-scrollbar, .bh-primary-nav__inner::-webkit-scrollbar, .bh-primary-nav__list::-webkit-scrollbar, .bh-primary-nav__track::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
         .bh-header-search > .bh-header-search__lead { display: none !important; }
 
+        /* Storefront Footer Edge-to-Edge Alignment (Prevents horizontal overflow and aligns children with .bh-container) */
+        html, body { overflow-x: clip !important; }
+        .bh-storefront-shell__footer,
+        .bh-site-footer {
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            border: none !important;
+            background: transparent !important;
+        }
+
         /* Mature & Premium Flat Fill Action Buttons (Diagonal Light-to-Dark Transition, Zero Glossy Overlay) */
         .btn-primary, .btn.btn-primary, .bh-btn--primary, .bh-action:not(.bh-action--secondary),
         .bh-header-search__submit, .bh-site-header .bh-nav-categories, .bh-nav-categories,

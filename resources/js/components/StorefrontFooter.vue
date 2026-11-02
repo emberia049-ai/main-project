@@ -55,7 +55,7 @@ const defaultCategories = computed(() => {
     <footer class="bh-storefront-shell__footer bh-site-footer" role="contentinfo" aria-label="Site footer">
         <!-- Tier 1: Midnight Navy High-Impact B2B Onboarding Banner -->
         <section class="bh-footer-b2b-banner" aria-label="Business partner and contractor onboarding">
-            <div class="bh-footer-shell">
+            <div class="bh-container">
                 <div class="bh-footer-b2b-banner__inner">
                     <div class="bh-footer-b2b-banner__content">
                         <div class="bh-footer-b2b-badge">
@@ -90,7 +90,7 @@ const defaultCategories = computed(() => {
 
         <!-- Tier 2: 4-Column Deep Slate Content Hub -->
         <div class="bh-footer-main">
-            <div class="bh-footer-shell">
+            <div class="bh-container">
                 <div class="bh-footer-grid">
                     <!-- Column 1: Company & Physical Grounding -->
                     <div class="bh-footer-col bh-footer-col--brand">
@@ -208,7 +208,7 @@ const defaultCategories = computed(() => {
 
         <!-- Tier 3: Precision Legal & Settlement Grounding Bar -->
         <div class="bh-footer-bottom">
-            <div class="bh-footer-shell">
+            <div class="bh-container">
                 <div class="bh-footer-bottom__inner">
                     <!-- Copyright -->
                     <div class="bh-footer-bottom__copyright">
@@ -243,39 +243,53 @@ const defaultCategories = computed(() => {
 
 .bh-site-footer {
     position: relative;
-    width: 100%;
-    margin-top: auto;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    margin-top: auto !important;
     font-family: var(--bh-font-interface, 'Inter', system-ui, sans-serif);
     color: #94a3b8;
     background: #0f172a;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border: none !important;
+    overflow-x: clip;
 }
 
-.bh-footer-shell {
-    max-width: 82.5rem;
-    margin: 0 auto;
-    padding: 0 1.5rem;
+.bh-site-footer .bh-container,
+.bh-site-footer :deep(.bh-container) {
+    inline-size: min(100% - 2rem, var(--bh-container, 82.5rem)) !important;
+    max-width: var(--bh-container, 82.5rem) !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
 }
 
 /* --------------------------------------------------------------------------
    Tier 1: Midnight Navy B2B Onboarding Banner (#081b33)
    -------------------------------------------------------------------------- */
 .bh-footer-b2b-banner {
+    width: 100%;
     background: #081b33;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     padding: 2.25rem 0;
     color: #ffffff;
+    box-sizing: border-box;
+    overflow-x: clip;
 }
 
 .bh-footer-b2b-banner__inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2.5rem;
+    gap: 2rem;
+    flex-wrap: wrap;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .bh-footer-b2b-banner__content {
-    flex: 1 1 58%;
+    flex: 1 1 36rem;
     min-width: 0;
 }
 
@@ -395,14 +409,19 @@ const defaultCategories = computed(() => {
    Tier 2: 4-Column Deep Slate Content Hub (#0f172a)
    -------------------------------------------------------------------------- */
 .bh-footer-main {
+    width: 100%;
     padding: 3.5rem 0 3rem 0;
     background: #0f172a;
+    box-sizing: border-box;
+    overflow-x: clip;
 }
 
 .bh-footer-grid {
     display: grid;
-    grid-template-columns: 1.6fr 1.1fr 1.1fr 1.2fr;
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr);
+    gap: 2.5rem;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .bh-footer-col {
@@ -669,10 +688,13 @@ const defaultCategories = computed(() => {
    Tier 3: Precision Legal & Settlement Grounding Bar
    -------------------------------------------------------------------------- */
 .bh-footer-bottom {
+    width: 100%;
     background: #090e1a;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     padding: 1.25rem 0;
     font-size: 0.75rem;
+    box-sizing: border-box;
+    overflow-x: clip;
 }
 
 .bh-footer-bottom__inner {
@@ -681,6 +703,8 @@ const defaultCategories = computed(() => {
     justify-content: space-between;
     gap: 1.5rem;
     flex-wrap: wrap;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .bh-footer-bottom__copyright {
@@ -792,3 +816,4 @@ const defaultCategories = computed(() => {
     }
 }
 </style>
+
