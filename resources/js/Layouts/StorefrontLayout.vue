@@ -1140,7 +1140,7 @@ function closeDialogOnBackdrop(event) {
     background: var(--bh-surface) !important;
     border-bottom: 1px solid var(--bh-border);
     position: relative;
-    z-index: 25;
+    z-index: 45;
 }
 
 .bh-site-header__main {
@@ -1227,7 +1227,7 @@ function closeDialogOnBackdrop(event) {
     min-height: 42px !important;
     max-height: 42px !important;
     margin: 0 auto !important;
-    padding: 0 4px 0 var(--bh-space-5) !important;
+    padding: 0 0 0 var(--bh-space-4) !important;
     border: 1.5px solid var(--bh-border) !important;
     border-radius: var(--bh-radius-pill) !important;
     background: var(--bh-surface) !important;
@@ -1257,16 +1257,16 @@ function closeDialogOnBackdrop(event) {
     flex: 1 1 0% !important;
     width: 100% !important;
     min-width: 0 !important;
-    height: 36px !important;
-    min-height: 36px !important;
-    max-height: 36px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
     border: none !important;
     outline: none !important;
     background: transparent !important;
     color: var(--bh-ink) !important;
     font-size: 13.5px !important;
     font-family: var(--bh-font-interface) !important;
-    padding: 0 !important;
+    padding: 0 var(--bh-space-2) 0 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
 }
@@ -1308,26 +1308,34 @@ function closeDialogOnBackdrop(event) {
 .bh-header-search__submit {
     box-sizing: border-box !important;
     position: static !important;
-    flex: 0 0 34px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 34px !important;
-    min-width: 34px !important;
-    max-width: 34px !important;
-    height: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
+    flex: 0 0 46px !important;
+    display: grid !important;
+    place-items: center !important;
+    width: 46px !important;
+    min-width: 46px !important;
+    max-width: 46px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
-    border-radius: var(--bh-radius-pill) !important;
+    border-radius: 0 var(--bh-radius-pill) var(--bh-radius-pill) 0 !important;
     background: var(--bh-gradient-action) !important;
     color: var(--bh-surface) !important;
-    font-size: 14px !important;
+    font-size: 15px !important;
     cursor: pointer !important;
-    transition: all var(--bh-duration) var(--bh-ease) !important;
-    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.25) !important;
+    transition: background var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.bh-site-header .bh-header-search > .bh-header-search__submit:hover,
+.bh-homepage .bh-header-search__submit:hover,
+.bh-header-search .bh-header-search__submit:hover,
+.bh-header-search__submit:hover {
+    background: var(--bh-gradient-action-hover) !important;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.12) !important;
     transform: none !important;
 }
 
@@ -1392,6 +1400,7 @@ function closeDialogOnBackdrop(event) {
 /* Account Details Menu */
 .bh-header-account {
     position: relative;
+    z-index: 50;
 }
 
 .bh-header-tool--account {
@@ -1549,7 +1558,7 @@ details[open] .bh-chevron {
 .bh-primary-nav {
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: 35;
     width: 100%;
     background: var(--bh-surface);
     border-top: 1px solid var(--bh-slate-100);
@@ -1560,6 +1569,7 @@ details[open] .bh-chevron {
 }
 
 .bh-primary-nav--scrolled {
+    z-index: 50 !important;
     background: rgba(255, 255, 255, 0.96) !important;
     backdrop-filter: blur(16px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
@@ -1692,7 +1702,7 @@ details[open] .bh-chevron {
 .bh-primary-nav__list {
     display: flex !important;
     align-items: center !important;
-    gap: var(--bh-space-4);
+    gap: 6px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1706,90 +1716,69 @@ details[open] .bh-chevron {
     height: 0 !important;
 }
 
-@media (min-width: 992px) and (max-width: 1400px) {
-    .bh-primary-nav__inner {
-        gap: var(--bh-space-3) !important;
-    }
-    .bh-primary-nav__list {
-        gap: 12px !important;
-    }
-    .bh-nav-link {
-        font-size: 13px !important;
-        padding: 4px 1px !important;
-    }
-    .bh-nav-categories {
-        height: 34px !important;
-        padding: 0 12px !important;
-        font-size: 13px !important;
-    }
-}
-
 .bh-primary-nav__list li {
     flex: 0 0 auto;
 }
 
 .bh-nav-link {
+    box-sizing: border-box !important;
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--bh-ink);
-    font-family: var(--bh-font-interface);
-    font-size: 14px;
-    font-weight: 600;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px;
+    height: 36px !important;
+    line-height: 36px !important;
+    padding: 0 10px !important;
+    border-radius: 6px !important;
+    color: var(--bh-slate-700) !important;
+    font-family: var(--bh-font-interface) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
     text-decoration: none;
-    padding: 6px 2px;
-    transition: color var(--bh-duration) var(--bh-ease);
+    transition: background var(--bh-duration) var(--bh-ease), color var(--bh-duration) var(--bh-ease) !important;
     letter-spacing: -0.01em;
 }
 
-.bh-nav-link::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--bh-brand);
-    border-radius: var(--bh-radius-pill);
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform var(--bh-duration) var(--bh-ease);
-}
-
 .bh-nav-link:hover {
-    color: var(--bh-brand);
+    background: var(--bh-slate-100) !important;
+    color: var(--bh-brand) !important;
 }
 
-.bh-nav-link:hover::after,
-.bh-nav-link--active::after {
-    transform: scaleX(1);
+.bh-nav-link--active {
+    background: var(--bh-slate-100) !important;
+    color: var(--bh-brand) !important;
+    font-weight: 700 !important;
 }
 
 .bh-nav-link--brand {
-    font-weight: 600;
-    color: var(--bh-ink);
+    font-weight: 600 !important;
+    color: var(--bh-ink) !important;
 }
 
 .bh-nav-link--deals {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    height: 36px !important;
+    line-height: 36px !important;
+    padding: 0 12px !important;
+    border-radius: 6px !important;
+    background: var(--bh-brand-soft) !important;
+    border: 1px solid rgba(169, 21, 96, 0.16) !important;
     color: var(--bh-brand) !important;
-    font-weight: 750;
+    font-weight: 700 !important;
+    font-size: 13px !important;
     letter-spacing: 0.01em;
-    padding: 5px 12px;
-    background: var(--bh-brand-soft);
-    border-radius: var(--bh-radius-pill);
-    transition: all var(--bh-duration) var(--bh-ease);
-}
-
-.bh-nav-link--deals::after {
-    display: none;
+    transition: all var(--bh-duration) var(--bh-ease) !important;
 }
 
 .bh-nav-link--deals:hover {
-    background: var(--bh-brand);
+    background: var(--bh-brand) !important;
     color: var(--bh-surface) !important;
+    border-color: var(--bh-brand) !important;
     transform: translateY(-1px);
-    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.28);
+    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.28) !important;
 }
 
 .bh-nav-link--deals .bh-nav-deal-bolt {
@@ -1799,7 +1788,31 @@ details[open] .bh-chevron {
 }
 
 .bh-nav-link--deals:hover .bh-nav-deal-bolt {
-    color: var(--bh-surface);
+    color: var(--bh-surface) !important;
+}
+
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .bh-primary-nav__inner {
+        gap: var(--bh-space-3) !important;
+    }
+    .bh-primary-nav__list {
+        gap: 3px !important;
+    }
+    .bh-nav-link {
+        font-size: 12px !important;
+        padding: 0 7px !important;
+        height: 36px !important;
+        line-height: 36px !important;
+    }
+    .bh-nav-categories {
+        height: 36px !important;
+        padding: 0 11px !important;
+        font-size: 13px !important;
+    }
+    .bh-nav-link--deals {
+        padding: 0 10px !important;
+        font-size: 12.5px !important;
+    }
 }
 
 /* Sticky Quick Actions */

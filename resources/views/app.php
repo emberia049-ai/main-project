@@ -37,12 +37,19 @@ $websiteSchema = json_encode([
     <meta property="og:type" content="website">
     <script type="application/ld+json"><?= $websiteSchema ?></script>
     <title><?= e($pageTitle) ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-tokens.css?v=20261102.01')) ?>">
     <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-components.css?v=20261102.01')) ?>">
     <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-system.css?v=20261102.01')) ?>">
     <?= app(\Illuminate\Foundation\Vite::class)(['resources/js/inertia.js']) ?>
     <style>
+        :root {
+            --bh-font-interface: 'Inter', system-ui, -apple-system, sans-serif !important;
+            --bh-font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+        }
         .bh-storefront-shell__primary-inner, .bh-primary-nav__inner, .bh-primary-nav__list, .bh-primary-nav__track { overflow: visible !important; scrollbar-width: none !important; -ms-overflow-style: none !important; }
         .bh-storefront-shell__primary-inner::-webkit-scrollbar, .bh-primary-nav__inner::-webkit-scrollbar, .bh-primary-nav__list::-webkit-scrollbar, .bh-primary-nav__track::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
         .bh-header-search > .bh-header-search__lead { display: none !important; }
