@@ -110,5 +110,23 @@ Diagnosed and resolved the sticky action buttons overlay collision bug (`media_1
   - Clicking "More ⌵" reveals a Midnight Navy floating menu with *Electrical Accessories*, *VFDs*, *LED Lights*, *Tools & Hardware*, and *Brands*. Full catalog remains accessible via `[☰ All Categories ⌵]`.
 - **Height & Radius Polish**: Quick action buttons updated to exact 34px height and 6px border radius, fully harmonized with the navigation rail.
 
+---
+
+## 10. Mobile Category Chips Strip Horizontal Scrolling & Mouse Pan Fix
+Resolved the issue where mobile category chips could not be scrolled horizontally (`media_1793618554986_754af444.png`):
+- **Root Cause Analysis**:
+  1. *Desktop Mouse Wheel Behavior*: Standard desktop mouse wheels emit `deltaY` (vertical scroll). Browsers do not map vertical mouse wheel ticks to horizontal scroll containers with hidden scrollbars unless explicitly handled.
+  2. *Drag Suppression*: Native HTML link elements (`<a>` tags) trigger native HTML drag-and-drop or text selection on click-and-drag instead of panning the scroll container.
+  3. *Touch Pan Optimization*: Touch interactions needed `-webkit-overflow-scrolling: touch !important`, `touch-action: pan-x pan-y !important`, `overscroll-behavior-x: contain !important`, and `-webkit-user-drag: none !important` to ensure fluid momentum scrolling on iOS and Android.
+- **Multi-Input Horizontal Scrolling Suite**:
+  1. **Mouse Wheel Interceptor (`handleStripWheel`)**: Seamlessly converts vertical wheel movement into horizontal scroll (`scrollLeft += delta`), allowing fluid scrolling on desktop mice and laptop trackpads.
+  2. **Desktop Click-and-Drag Panning (`handleStripMouseDown`, `handleStripMouseMove`, `handleStripMouseUp`)**: Added grab cursor styling (`cursor: grab` / `cursor: grabbing`), smooth drag tracking, and click suppression if drag distance exceeds 6px (preventing accidental link navigation when dragging).
+  3. **CSS Panning & Touch Hardening**: Added `overflow-x: scroll !important`, `touch-action: pan-x pan-y !important`, `overscroll-behavior-x: contain !important`, `min-width: 100% !important`, `width: max-content !important`, and `-webkit-user-drag: none !important`.
+- **Verification**:
+  - CDP testing at 390x844 mobile viewport confirmed wheel scrolling (`afterWheelScrollLeft: 200px`) and drag scrolling (`draggedScroll: 380px`).
+  - Captured visual confirmation screenshot `actual_mobile_strip_scrolled.png` showing `[Batteries] [Solar Panels] [PV Structure] [Wires & Cables]` smoothly scrolled.
+  - 100% pass on all 24 PHPUnit tests (`tests/Isolated/`).
+
+
 
 
