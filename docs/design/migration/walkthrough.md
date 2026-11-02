@@ -83,4 +83,5 @@ All 24/24 isolated tests passed with 100% compliance:
 - `actual_navbar_balanced_margins.png`: Pixel-verified 6px top and 7px bottom margins around all buttons inside the rail, with zero bottom border collision.
 - `actual_buttons_flat_diagonal.png`: Confirmed flat fill diagonal light-to-dark transition, zero glossy overlay, and mature premium balance across all primary buttons.
 - `actual_footer_exact_crop.png`: Confirmed full 3-tier B2B Commerce footer (Midnight Navy B2B banner, 4-column deep slate content hub, honest updates card, and legal grounding bar).
+- `actual_footer_aligned_crop.png`: Confirmed full-width edge-to-edge footer backgrounds, zero outer padding collision, and child content strictly centered and aligned with `.bh-container` (zero horizontal overflow).
 
