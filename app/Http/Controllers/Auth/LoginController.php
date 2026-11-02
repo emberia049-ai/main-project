@@ -98,11 +98,13 @@ class LoginController extends Controller
         $error = 'Invalid login credentials';
         if (!$user) {
             $error = 'No account found with this email address';
+            flash(translate($error))->error();
+            return back()->withErrors(['email' => translate($error)]);
         } else {
             $error = 'The password you entered is incorrect';
+            flash(translate($error))->error();
+            return back()->withErrors(['password' => translate($error)]);
         }
-        flash(translate($error))->error();
-        return back()->withErrors(['email' => translate($error)]);
     }
 
     public function redirectToProvider($provider)
@@ -527,7 +529,7 @@ class LoginController extends Controller
     private function authLoginProps(string $pageTitle, string $subheading, ?string $imageSetting, ?string $demoAccount, ?string $demoEmail): array
     {
         $props = $this->authCommonProps($pageTitle);
-        $props['heading'] = $pageTitle === translate('Login') ? translate('Welcome Back !') : $pageTitle;
+        $props['heading'] = $pageTitle === translate('Login') ? translate('Welcome Back') : $pageTitle;
         $props['subheading'] = $subheading;
         $props['sideImage'] = $imageSetting && get_setting($imageSetting) ? uploaded_asset(get_setting($imageSetting)) : null;
         $props['sideImageAlt'] = $pageTitle;
