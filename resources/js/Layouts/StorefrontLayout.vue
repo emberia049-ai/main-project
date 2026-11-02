@@ -467,7 +467,7 @@ function closeDialogOnBackdrop(event) {
             :class="{ 'bh-primary-nav--sticky': true, 'bh-primary-nav--scrolled': isScrolled }"
             aria-label="Primary navigation"
         >
-            <div class="bh-header-shell bh-primary-nav__inner bh-storefront-shell__primary-inner">
+            <div class="bh-header-shell bh-primary-nav__inner">
                 <!-- Sticky Mini Brand (Reveals only on scroll) -->
                 <transition name="mini-brand">
                     <div v-if="isScrolled" class="bh-sticky-brand">
@@ -969,18 +969,18 @@ function closeDialogOnBackdrop(event) {
 /* 1. TIER 1: PRECISION UTILITY BAR                                          */
 /* ========================================================================= */
 .bh-utility-bar {
-    background: var(--bh-ink) !important;
-    color: rgba(255, 255, 255, 0.88);
+    background: var(--bh-canvas) !important;
+    color: var(--bh-slate-600) !important;
     font-family: var(--bh-font-interface);
     font-size: 12px;
     letter-spacing: 0.01em;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--bh-border) !important;
     position: relative;
     z-index: 30;
 }
 
 .bh-utility-bar__inner {
-    min-height: var(--bh-header-utility);
+    min-height: 28px !important;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -990,7 +990,7 @@ function closeDialogOnBackdrop(event) {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: var(--bh-slate-100) !important;
+    color: var(--bh-ink) !important;
     text-decoration: none;
     font-weight: 600;
     font-size: 12px;
@@ -998,11 +998,11 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-utility-bar__location:hover {
-    color: var(--bh-surface) !important;
+    color: var(--bh-brand) !important;
 }
 
 .bh-util-loc-pin {
-    color: var(--bh-surface);
+    color: var(--bh-brand);
     font-size: 12px;
 }
 
@@ -1017,7 +1017,7 @@ function closeDialogOnBackdrop(event) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: rgba(255, 255, 255, 0.82) !important;
+    color: var(--bh-slate-600) !important;
     text-decoration: none;
     font-weight: 500;
     font-size: 12px;
@@ -1025,7 +1025,7 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-utility-bar__link:hover {
-    color: var(--bh-surface) !important;
+    color: var(--bh-brand) !important;
 }
 
 .bh-utility-bar__phone {
@@ -1069,7 +1069,7 @@ function closeDialogOnBackdrop(event) {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: rgba(255, 255, 255, 0.82);
+    color: var(--bh-slate-600);
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
@@ -1078,7 +1078,7 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-utility-dropdown:hover {
-    color: var(--bh-surface);
+    color: var(--bh-brand);
 }
 
 .bh-util-chevron {
@@ -1091,7 +1091,7 @@ function closeDialogOnBackdrop(event) {
 
 .bh-utility-bar__location:hover .bh-util-chevron,
 .bh-utility-dropdown:hover .bh-util-chevron {
-    color: var(--bh-surface);
+    color: var(--bh-brand);
 }
 
 .bh-utility-currency {
@@ -1147,7 +1147,7 @@ function closeDialogOnBackdrop(event) {
     display: flex;
     align-items: center;
     gap: var(--bh-space-8);
-    min-height: var(--bh-header-main);
+    min-height: 64px !important;
 }
 
 /* Brand Logo */
@@ -1222,10 +1222,11 @@ function closeDialogOnBackdrop(event) {
     flex-direction: row !important;
     align-items: center !important;
     width: 100% !important;
-    height: 44px !important;
-    min-height: 44px !important;
-    max-height: 44px !important;
-    margin: 0 !important;
+    max-width: 620px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    margin: 0 auto !important;
     padding: 0 4px 0 var(--bh-space-5) !important;
     border: 1.5px solid var(--bh-border) !important;
     border-radius: var(--bh-radius-pill) !important;
@@ -1256,9 +1257,9 @@ function closeDialogOnBackdrop(event) {
     flex: 1 1 0% !important;
     width: 100% !important;
     min-width: 0 !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    max-height: 38px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
     border: none !important;
     outline: none !important;
     background: transparent !important;
@@ -1307,23 +1308,23 @@ function closeDialogOnBackdrop(event) {
 .bh-header-search__submit {
     box-sizing: border-box !important;
     position: static !important;
-    flex: 0 0 36px !important;
+    flex: 0 0 34px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 36px !important;
-    min-width: 36px !important;
-    max-width: 36px !important;
-    height: 36px !important;
-    min-height: 36px !important;
-    max-height: 36px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
     border-radius: var(--bh-radius-pill) !important;
     background: var(--bh-gradient-action) !important;
     color: var(--bh-surface) !important;
-    font-size: 15px !important;
+    font-size: 14px !important;
     cursor: pointer !important;
     transition: all var(--bh-duration) var(--bh-ease) !important;
     box-shadow: 0 2px 6px rgba(169, 21, 96, 0.25) !important;
@@ -1553,25 +1554,24 @@ details[open] .bh-chevron {
     background: var(--bh-surface);
     border-top: 1px solid var(--bh-slate-100);
     border-bottom: 1px solid var(--bh-border);
-    padding: var(--bh-space-3) 0; /* Clear top and bottom breathing room matching reference template */
-    box-shadow: var(--bh-shadow-sm);
+    padding: 0;
+    box-shadow: none;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .bh-primary-nav--scrolled {
-    background: rgba(255, 255, 255, 0.95) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
     backdrop-filter: blur(16px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
     border-bottom-color: var(--bh-border) !important;
-    box-shadow: var(--bh-shadow-md) !important;
-    padding: var(--bh-space-2) 0;
+    box-shadow: var(--bh-shadow-sm) !important;
 }
 
 .bh-primary-nav__inner {
     display: flex;
     align-items: center;
-    min-height: 42px;
-    gap: var(--bh-space-6);
+    min-height: 44px;
+    gap: var(--bh-space-5);
 }
 
 /* Sticky Mini Brand */
@@ -1622,18 +1622,18 @@ details[open] .bh-chevron {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    height: 40px;
-    padding: 0 var(--bh-space-4);
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
     border: none;
     border-radius: var(--bh-radius-sm);
     background: var(--bh-gradient-action);
     color: var(--bh-surface) !important;
     font-family: var(--bh-font-interface);
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(169, 21, 96, 0.25);
+    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.22);
     transition: all var(--bh-duration) var(--bh-ease);
 }
 
@@ -1679,11 +1679,8 @@ details[open] .bh-chevron {
 .bh-primary-nav__track {
     flex: 1 1 auto;
     min-width: 0;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-    padding: 2px 0;
+    overflow: visible !important;
+    padding: 0;
 }
 
 .bh-primary-nav__track::-webkit-scrollbar {
@@ -1695,16 +1692,12 @@ details[open] .bh-chevron {
 .bh-primary-nav__list {
     display: flex !important;
     align-items: center !important;
-    gap: var(--bh-space-5);
+    gap: var(--bh-space-4);
     list-style: none;
     margin: 0;
     padding: 0;
     white-space: nowrap;
     overflow: visible !important;
-    overflow-x: visible !important;
-    overflow-y: visible !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
 }
 
 .bh-primary-nav__list::-webkit-scrollbar {
@@ -1713,13 +1706,21 @@ details[open] .bh-chevron {
     height: 0 !important;
 }
 
-@media (min-width: 992px) and (max-width: 1399.98px) {
-    .bh-primary-nav__list {
+@media (min-width: 992px) and (max-width: 1400px) {
+    .bh-primary-nav__inner {
         gap: var(--bh-space-3) !important;
+    }
+    .bh-primary-nav__list {
+        gap: 12px !important;
     }
     .bh-nav-link {
         font-size: 13px !important;
-        padding: 5px 1px !important;
+        padding: 4px 1px !important;
+    }
+    .bh-nav-categories {
+        height: 34px !important;
+        padding: 0 12px !important;
+        font-size: 13px !important;
     }
 }
 
