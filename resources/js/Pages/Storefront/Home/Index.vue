@@ -36,6 +36,7 @@ const user = computed(() => page.props.auth?.user || null)
 const growattSrc = computed(() => props.precisionImages?.inverter || '/assets/img/precision/growatt_6kw.webp')
 const huaweiSrc = computed(() => props.precisionImages?.battery || '/assets/img/precision/huawei_battery.webp')
 const solarHeroSrc = computed(() => props.precisionImages?.solarHero || '/assets/img/precision/solar_hero.webp')
+const heroPowerStageSrc = computed(() => props.precisionImages?.heroPowerStage || '/assets/img/precision/hero_power_stage.png')
 
 // Application Sizing Active Tab
 const activeAppTab = ref('residential')
@@ -185,34 +186,18 @@ const hardwareFamilies = [
                 </div>
 
                 <!-- Right: 3D Ambient Hardware Stage with Live Telemetry Badges -->
-                <div class="bh-hero-showcase__visual" role="img" aria-label="High-yield solar inverter and battery energy storage equipment">
+                <div class="bh-hero-showcase__visual" role="img" aria-label="Tier-1 Hybrid Solar Inverter and Lithium Battery Storage System with 99.2% Efficiency, IP66 Rating, and IEC Certification">
                     <div class="bh-hero-stage">
                         <div class="bh-stage-glow"></div>
-                        <div class="bh-stage-pod">
-                            <div class="bh-stage-item bh-stage-item--inverter">
-                                <img class="bh-stage-hardware" :src="growattSrc" alt="Growatt Hybrid Inverter" width="220" height="240">
-                            </div>
-                            <div class="bh-stage-item bh-stage-item--battery">
-                                <img class="bh-stage-hardware" :src="huaweiSrc" alt="Huawei Lithium Battery ESS" width="220" height="240">
-                            </div>
-                        </div>
-
-                        <!-- Floating Live Spec Badges -->
-                        <div class="bh-floating-pill bh-floating-pill--top">
-                            <div class="bh-floating-pill__icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
-                            <div class="bh-floating-pill__text">
-                                <strong>Growatt WIT 20kW</strong>
-                                <small>IP66 &bull; Dual MPPT &bull; 99.2% Efficiency</small>
-                            </div>
-                        </div>
-
-                        <div class="bh-floating-pill bh-floating-pill--bottom">
-                            <div class="bh-floating-pill__icon"><i class="fa-solid fa-battery-full" aria-hidden="true"></i></div>
-                            <div class="bh-floating-pill__text">
-                                <strong>Huawei LUNA2000</strong>
-                                <small>LiFePO4 &bull; High-Voltage &bull; 100% DoD</small>
-                            </div>
-                        </div>
+                        <img
+                            class="bh-stage-power-render"
+                            :src="heroPowerStageSrc"
+                            alt="Precision Industrial Hybrid Inverter and Battery Storage with 99.2% Efficiency, IP66 Rating, and IEC Certification"
+                            width="1024"
+                            height="522"
+                            loading="eager"
+                            fetchpriority="high"
+                        >
                     </div>
                 </div>
             </div>
@@ -783,7 +768,7 @@ const hardwareFamilies = [
 /* 3D Hardware Stage */
 .bh-hero-stage {
     position: relative;
-    min-height: 420px;
+    min-height: 400px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -792,108 +777,27 @@ const hardwareFamilies = [
 
 .bh-stage-glow {
     position: absolute;
-    inset: -15% -15%;
-    background: radial-gradient(circle at center, rgba(56, 189, 248, 0.22) 0%, rgba(13, 38, 74, 0.45) 45%, transparent 70%);
-    filter: blur(45px);
+    inset: 5% -5% -15% -5%;
+    background: radial-gradient(ellipse at center 70%, rgba(0, 242, 254, 0.28) 0%, rgba(14, 165, 233, 0.16) 40%, rgba(8, 27, 51, 0) 70%);
+    filter: blur(48px);
     z-index: 1;
+    pointer-events: none;
 }
 
-.bh-stage-pod {
+.bh-stage-power-render {
     position: relative;
     z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 16px;
-    padding: 24px;
-    backdrop-filter: blur(16px);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.15);
-}
-
-.bh-stage-item {
-    background: #FFFFFF;
-    border-radius: 12px;
-    padding: 16px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.bh-stage-item:hover {
-    transform: translateY(-4px) scale(1.02);
-}
-
-.bh-stage-hardware {
-    max-height: 240px;
-    max-width: 200px;
-    width: auto;
+    width: 100%;
+    max-width: 640px;
     height: auto;
     object-fit: contain;
-    display: block;
+    filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 35px rgba(0, 242, 254, 0.18));
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
 }
 
-.bh-floating-pill {
-    position: absolute;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(8, 27, 51, 0.85);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 8px;
-    padding: 8px 14px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-    animation: bh-float 4s ease-in-out infinite alternate;
-}
-
-.bh-floating-pill--top {
-    top: 20px;
-    left: -10px;
-}
-
-.bh-floating-pill--bottom {
-    bottom: 25px;
-    right: -10px;
-    animation-delay: 2s;
-}
-
-.bh-floating-pill__icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    background: rgba(169, 21, 96, 0.3);
-    color: #F43F5E;
-    display: grid;
-    place-items: center;
-    font-size: 13px;
-}
-
-.bh-floating-pill--bottom .bh-floating-pill__icon {
-    background: rgba(16, 185, 129, 0.25);
-    color: #10B981;
-}
-
-.bh-floating-pill__text strong {
-    display: block;
-    font-size: 12px;
-    color: #FFFFFF;
-}
-
-.bh-floating-pill__text small {
-    display: block;
-    font-size: 10.5px;
-    color: #94A3B8;
-}
-
-@keyframes bh-float {
-    from { transform: translateY(0); }
-    to { transform: translateY(-8px); }
+.bh-stage-power-render:hover {
+    transform: translateY(-4px) scale(1.015);
+    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.60)) drop-shadow(0 0 45px rgba(0, 242, 254, 0.25));
 }
 
 /* ========================================================================= */
@@ -902,38 +806,80 @@ const hardwareFamilies = [
 .bh-trust-rail {
     background: #FFFFFF;
     border-bottom: 1px solid #E2E8F0;
-    padding: 24px 0;
+    padding: 20px 0;
 }
 
 .bh-trust-rail__grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+    gap: 0;
+    align-items: center;
 }
 
 .bh-trust-card {
     display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 8px;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 22px;
+    border-radius: 8px;
+    position: relative;
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    cursor: default;
+}
+
+/* Subtle light vertical divider between rail sections */
+.bh-trust-card:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 18%;
+    height: 64%;
+    width: 1px;
+    background: #E2E8F0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+/* Hover effect on cards */
+.bh-trust-card:hover {
+    background: #F8FAFC;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px -4px rgba(8, 27, 51, 0.08);
+}
+
+.bh-trust-card:hover::after {
+    opacity: 0.3;
 }
 
 .bh-trust-card__icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
     background: #F1F5F9;
     color: #081B33;
     display: grid;
     place-items: center;
-    font-size: 17px;
+    font-size: 18px;
     flex-shrink: 0;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.bh-trust-card__icon i {
+    color: #081B33;
+    font-size: 18px;
+    transition: color 0.2s ease;
+}
+
+/* On hover: Icon container becomes Midnight Navy, icon turns pure WHITE */
 .bh-trust-card:hover .bh-trust-card__icon {
-    background: #081B33;
-    color: #FFFFFF;
+    background: #081B33 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(8, 27, 51, 0.25);
+    transform: scale(1.06);
+}
+
+.bh-trust-card:hover .bh-trust-card__icon i {
+    color: #FFFFFF !important;
 }
 
 .bh-trust-card__body strong {
@@ -1353,20 +1299,24 @@ const hardwareFamilies = [
         grid-template-columns: 1fr;
     }
     .bh-hero-showcase__visual {
-        min-height: 280px;
+        min-height: auto;
         order: -1;
+        display: flex;
+        justify-content: center;
     }
     .bh-hero-stage {
-        min-height: 280px;
+        min-height: auto;
+        width: 100%;
     }
-    .bh-stage-hardware--inverter {
-        max-height: 220px;
-    }
-    .bh-stage-hardware--battery {
-        max-height: 240px;
+    .bh-stage-power-render {
+        max-width: 480px;
     }
     .bh-trust-rail__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 0;
+    }
+    .bh-trust-card:nth-child(2n)::after {
+        display: none;
     }
     .bh-app-tabs {
         grid-template-columns: 1fr;
@@ -1397,6 +1347,16 @@ const hardwareFamilies = [
     }
     .bh-trust-rail__grid {
         grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .bh-trust-card::after {
+        display: none;
+    }
+    .bh-trust-card {
+        padding: 12px 14px;
+    }
+    .bh-stage-power-render {
+        max-width: 100%;
     }
     .bh-app-checklist {
         grid-template-columns: 1fr;
@@ -1416,9 +1376,6 @@ const hardwareFamilies = [
     }
     .bh-b2b-desk__actions .bh-hero-btn {
         width: 100%;
-    }
-    .bh-floating-pill {
-        display: none;
     }
 }
 </style>
