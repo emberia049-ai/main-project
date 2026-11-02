@@ -75,6 +75,33 @@ const orderedCategories = computed(() => {
     }))
 })
 
+// Top high-volume core solar departments (anchored in sticky mode)
+const coreCategories = computed(() => {
+    return orderedCategories.value.slice(0, 5)
+})
+
+// Secondary equipment departments (smartly folded into More menu in sticky mode)
+const secondaryCategories = computed(() => {
+    return orderedCategories.value.slice(5)
+})
+
+const moreMenuOpen = ref(false)
+const moreMenuRef = ref(null)
+
+function toggleMoreMenu() {
+    moreMenuOpen.value = !moreMenuOpen.value
+}
+
+function closeMoreMenu() {
+    moreMenuOpen.value = false
+}
+
+function closeMoreOnOutside(event) {
+    if (moreMenuRef.value && !moreMenuRef.value.contains(event.target)) {
+        moreMenuOpen.value = false
+    }
+}
+
 function updateCartCount(event) {
     const newCount = Number(event.detail || 0)
     if (newCount !== cartCount.value) {
@@ -130,6 +157,7 @@ onMounted(() => {
     window.addEventListener('bighouz:cart-count', updateCartCount)
     document.addEventListener('pointerdown', closeSearchOnOutside)
     document.addEventListener('pointerdown', closeAccountOnOutside)
+    document.addEventListener('pointerdown', closeMoreOnOutside)
     window.addEventListener('scroll', handleScroll, { passive: true })
     window.addEventListener('resize', checkMobile, { passive: true })
     handleScroll()
@@ -140,6 +168,7 @@ onBeforeUnmount(() => {
     window.removeEventListener('bighouz:cart-count', updateCartCount)
     document.removeEventListener('pointerdown', closeSearchOnOutside)
     document.removeEventListener('pointerdown', closeAccountOnOutside)
+    document.removeEventListener('pointerdown', closeMoreOnOutside)
     window.removeEventListener('scroll', handleScroll)
     window.removeEventListener('resize', checkMobile)
     closeSearchSuggestions()
@@ -494,66 +523,123 @@ function closeDialogOnBackdrop(event) {
                 <!-- Department Navigation Links with Smooth Overflow -->
                 <div class="bh-primary-nav__track">
                     <ul class="bh-primary-nav__list">
-                        <!-- Logically Ordered Categories -->
-                        <li v-for="category in orderedCategories" :key="category.id">
-                            <a
-                                :href="category.href"
-                                class="bh-nav-link"
-                                :class="{ 'bh-nav-link--active': currentPath === category.href }"
-                            >
-                                <span>{{ category.displayName || category.name }}</span>
-                            </a>
-                        </li>
+                        <!-- Sticky Mode: Show 5 Core Categories + Sleek More Dropdown -->
+                        <template v-if="isScrolled">
+                            <li v-for="category in coreCategories" :key="category.id">
+                                <a
+                                    :href="category.href"
+                                    class="bh-nav-link"
+                                    :class="{ 'bh-nav-link--active': currentPath === category.href }"
+                                >
+                                    <span>{{ category.displayName || category.name }}</span>
+                                </a>
+                            </li>
 
-                        <!-- Brands Showcase Link -->
-                        <li class="bh-primary-nav__utility">
-                            <a
-                                :href="routes.brands"
-                                class="bh-nav-link bh-nav-link--brand"
-                                :class="{ 'bh-nav-link--active': currentPath === routes.brands }"
-                            >
-                                <span>{{ labels.brands || 'Brands' }}</span>
-                            </a>
-                        </li>
+                            <!-- Sleek "More" Dropdown in Sticky Mode -->
+                            <li ref="moreMenuRef" class="bh-nav-more-item-wrapper">
+                                <button
+                                    type="button"
+                                    class="bh-nav-link bh-nav-more-btn"
+                                    :class="{ 'bh-nav-link--active': moreMenuOpen }"
+                                    :aria-expanded="moreMenuOpen"
+                                    aria-haspopup="true"
+                                    @click="toggleMoreMenu"
+                                >
+                                    <span>More</span>
+                                    <i class="fa-solid fa-chevron-down bh-nav-more-chevron" :class="{ 'bh-chevron--open': moreMenuOpen }" aria-hidden="true"></i>
+                                </button>
+                                <transition name="fade">
+                                    <div v-if="moreMenuOpen" class="bh-nav-more-menu" role="menu">
+                                        <a
+                                            v-for="category in secondaryCategories"
+                                            :key="category.id"
+                                            :href="category.href"
+                                            class="bh-nav-more-link"
+                                            :class="{ 'bh-nav-more-link--active': currentPath === category.href }"
+                                            role="menuitem"
+                                            @click="closeMoreMenu"
+                                        >
+                                            <span>{{ category.displayName || category.name }}</span>
+                                        </a>
+                                        <div class="bh-nav-more-divider"></div>
+                                        <a
+                                            :href="routes.brands"
+                                            class="bh-nav-more-link bh-nav-more-link--brand"
+                                            :class="{ 'bh-nav-more-link--active': currentPath === routes.brands }"
+                                            role="menuitem"
+                                            @click="closeMoreMenu"
+                                        >
+                                            <i class="fa-solid fa-award"></i>
+                                            <span>{{ labels.brands || 'Brands' }}</span>
+                                        </a>
+                                    </div>
+                                </transition>
+                            </li>
+                        </template>
 
-                        <!-- Deals Showcase Link matching reference template -->
-                        <li class="bh-primary-nav__deal">
-                            <a
-                                :href="routes.deals"
-                                class="bh-nav-link bh-nav-link--deals"
-                                :class="{ 'bh-nav-link--active': currentPath === (routes.deals || '/flash-deals') }"
-                            >
-                                <i class="fa-solid fa-bolt bh-nav-deal-bolt" aria-hidden="true"></i>
-                                <span>{{ labels.deals || 'Deals' }}</span>
-                            </a>
-                        </li>
+                        <!-- Normal Mode: Render All Categories + Brands Showcase -->
+                        <template v-else>
+                            <li v-for="category in orderedCategories" :key="category.id">
+                                <a
+                                    :href="category.href"
+                                    class="bh-nav-link"
+                                    :class="{ 'bh-nav-link--active': currentPath === category.href }"
+                                >
+                                    <span>{{ category.displayName || category.name }}</span>
+                                </a>
+                            </li>
+
+                            <!-- Brands Showcase Link -->
+                            <li class="bh-primary-nav__utility">
+                                <a
+                                    :href="routes.brands"
+                                    class="bh-nav-link bh-nav-link--brand"
+                                    :class="{ 'bh-nav-link--active': currentPath === routes.brands }"
+                                >
+                                    <span>{{ labels.brands || 'Brands' }}</span>
+                                </a>
+                            </li>
+                        </template>
                     </ul>
                 </div>
 
-                <!-- Sticky Quick Actions (Reveals only on scroll) -->
-                <transition name="fade">
-                    <div v-if="isScrolled" class="bh-sticky-actions">
-                        <button
-                            type="button"
-                            class="bh-sticky-action-btn"
-                            :aria-label="labels.search || 'Search'"
-                            title="Quick Search"
-                            @click="scrollToSearch"
-                        >
-                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        </button>
-                        <a
-                            v-if="$page.props.showCart !== false"
-                            :href="routes.cart"
-                            class="bh-sticky-action-btn"
-                            :aria-label="labels.cart || 'Cart'"
-                            title="Cart"
-                        >
-                            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-                            <b v-if="cartCount" class="bh-sticky-cart-badge">{{ cartCount }}</b>
-                        </a>
-                    </div>
-                </transition>
+                <!-- Dedicated Right Action Zone (Deals + Sticky Quick Actions) -->
+                <div class="bh-primary-nav__actions">
+                    <!-- Symmetrical Solid Berry Deals Button (Always anchored on right) -->
+                    <a
+                        :href="routes.deals"
+                        class="bh-nav-link bh-nav-link--deals bh-primary-nav__deal"
+                        :class="{ 'bh-nav-link--active': currentPath === (routes.deals || '/flash-deals') }"
+                    >
+                        <i class="fa-solid fa-bolt bh-nav-deal-bolt" aria-hidden="true"></i>
+                        <span>{{ labels.deals || 'Deals' }}</span>
+                    </a>
+
+                    <!-- Sticky Quick Actions (Reveals alongside Deals on scroll, never overlapping) -->
+                    <transition name="fade">
+                        <div v-if="isScrolled" class="bh-sticky-actions">
+                            <button
+                                type="button"
+                                class="bh-sticky-action-btn"
+                                :aria-label="labels.search || 'Search'"
+                                title="Quick Search"
+                                @click="scrollToSearch"
+                            >
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            </button>
+                            <a
+                                v-if="$page.props.showCart !== false"
+                                :href="routes.cart"
+                                class="bh-sticky-action-btn"
+                                :aria-label="labels.cart || 'Cart'"
+                                title="Cart"
+                            >
+                                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                                <b v-if="cartCount" class="bh-sticky-cart-badge">{{ cartCount }}</b>
+                            </a>
+                        </div>
+                    </transition>
+                </div>
             </div>
         </nav>
 
@@ -1872,38 +1958,136 @@ details[open] .bh-chevron {
     padding-top: var(--bh-space-4) !important;
 }
 
+/* Dedicated Right Action Zone (Deals + Sticky Quick Actions) */
+.bh-primary-nav__actions {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-left: auto !important;
+    z-index: 10 !important;
+}
+
 /* Sticky Quick Actions */
 .bh-sticky-actions {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: var(--bh-space-2);
-    margin-left: auto;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
 }
 
 .bh-sticky-action-btn {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: var(--bh-radius-pill);
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    display: grid !important;
+    place-items: center !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
     background: rgba(255, 255, 255, 0.1) !important;
     color: #FFFFFF !important;
-    font-size: 14px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: all var(--bh-duration) var(--bh-ease);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    font-size: 13px !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+    transition: background var(--bh-duration) var(--bh-ease), border-color var(--bh-duration) var(--bh-ease), transform var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15) !important;
 }
 
 .bh-sticky-action-btn:hover {
     border-color: rgba(255, 255, 255, 0.35) !important;
     color: #FFFFFF !important;
-    background: var(--bh-gradient-action) !important;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    background: rgba(255, 255, 255, 0.18) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Sticky More Dropdown */
+.bh-nav-more-item-wrapper {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    list-style: none !important;
+}
+
+.bh-nav-more-btn {
+    cursor: pointer !important;
+}
+
+.bh-nav-more-chevron {
+    font-size: 9px !important;
+    opacity: 0.85 !important;
+    transition: transform 0.2s ease !important;
+    margin-left: 2px !important;
+}
+
+.bh-nav-more-chevron.bh-chevron--open {
+    transform: rotate(180deg) !important;
+}
+
+.bh-nav-more-menu {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    left: 0 !important;
+    min-width: 230px !important;
+    white-space: nowrap !important;
+    background: #081b33 !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 12px 28px rgba(2, 6, 23, 0.5) !important;
+    padding: 6px !important;
+    z-index: 100 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+}
+
+.bh-nav-more-link {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 12px !important;
+    border-radius: 6px !important;
+    white-space: nowrap !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-family: var(--bh-font-interface) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+.bh-nav-more-link:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #FFFFFF !important;
+}
+
+.bh-nav-more-link--active {
+    background: rgba(255, 255, 255, 0.18) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+}
+
+.bh-nav-more-divider {
+    height: 1px !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    margin: 4px 0 !important;
+}
+
+.bh-nav-more-link--brand {
+    color: #FFD166 !important;
+    font-weight: 600 !important;
+}
+
+.bh-nav-more-link--brand:hover {
+    color: #FFE699 !important;
 }
 
 .bh-sticky-cart-badge {

@@ -85,6 +85,8 @@ All 24/24 isolated tests passed with 100% compliance:
 - `actual_footer_exact_crop.png`: Confirmed full 3-tier B2B Commerce footer (Midnight Navy B2B banner, 4-column deep slate content hub, honest updates card, and legal grounding bar).
 - `actual_footer_aligned_crop.png`: Confirmed full-width edge-to-edge footer backgrounds, zero outer padding collision, and child content strictly centered and aligned with `.bh-container` (zero horizontal overflow).
 - `actual_header_dark_rail_crop.png`: Confirmed Midnight Navy (`#081B33`) primary navigation rail transformation matching the user template `media_1793614947267_57729d53.jpg` (pure crisp white category links, flat diagonal berry bookends for "All Categories" and "Deals", and zero contrast flaws).
+- `actual_header_sticky_smart_crop.png`: Confirmed zero-overlay sticky navigation rail with Mini Brand, top 5 core solar departments, sleek "More ⌵" dropdown, and unified right-hand action cluster (`[Deals]`, `[Search]`, `[Cart]`).
+- `actual_header_sticky_more_menu_full.png`: Confirmed Midnight Navy floating "More ⌵" popup menu revealing secondary departments (*Electrical Accessories*, *VFDs*, *LED Lights*, *Tools & Hardware*, and *Brands*) with zero cutoffs and clean elevation.
 
 ---
 
@@ -95,5 +97,18 @@ Refactored the header navigation rail in `StorefrontLayout.vue` and `resources/v
 - **Department Category Links**: Pure crisp white text (`#FFFFFF`) with 13px font and 600 weight; clean translucent frosted hover highlight (`rgba(255, 255, 255, 0.12)`), active accent underline.
 - **"Deals" Button**: Symmetrical flat diagonal berry fill, gold/yellow lightning bolt (`#FFD166`), and crisp white text, aligned flush to the right container edge.
 - **Sticky Glass Mode**: Translucent midnight navy (`rgba(8, 27, 51, 0.96)`) with 16px backdrop blur and pure white mini-brand typography on scroll.
+
+---
+
+## 9. Sticky Navigation Rail Smart Refactoring & Overlay Collision Fix
+Diagnosed and resolved the sticky action buttons overlay collision bug (`media_1793615982600_560bb987.png`):
+- **Root Cause**: In sticky mode, mini-brand (~125px) on the left and quick action buttons (~85px) on the right squeezed the middle track. `overflow: visible !important` in legacy styles and dual `margin-left: auto` caused `Deals` and `Brands` to collide directly beneath the floating Search & Cart buttons.
+- **Unified Right Action Zone (`.bh-primary-nav__actions`)**: Relocated `⚡ Deals` into a unified right-hand actions cluster alongside Quick Search and Cart. In normal mode, only `⚡ Deals` is displayed. In sticky mode, all 3 controls sit side-by-side (`gap: 8px`) with exact 34px height discipline and zero horizontal overlap.
+- **Smart Category Density & "More ⌵" Dropdown**:
+  - In normal mode: Full department listing + Brands showcase are rendered across the full width.
+  - In sticky mode: Top 5 core high-volume solar categories (*Inverters*, *Batteries*, *Solar Panels*, *PV Structure*, *Wires & Cables*) remain directly accessible in the rail, while secondary categories fold into a sleek **"More ⌵"** dropdown button.
+  - Clicking "More ⌵" reveals a Midnight Navy floating menu with *Electrical Accessories*, *VFDs*, *LED Lights*, *Tools & Hardware*, and *Brands*. Full catalog remains accessible via `[☰ All Categories ⌵]`.
+- **Height & Radius Polish**: Quick action buttons updated to exact 34px height and 6px border radius, fully harmonized with the navigation rail.
+
 
 

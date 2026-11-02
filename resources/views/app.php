@@ -112,6 +112,21 @@ $websiteSchema = json_encode([
         .bh-primary-nav .bh-nav-categories i {
             color: #FFFFFF !important;
         }
+        .bh-primary-nav__actions {
+            flex: 0 0 auto !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            margin-left: auto !important;
+            z-index: 10 !important;
+        }
+        .bh-sticky-actions {
+            flex: 0 0 auto !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            margin: 0 !important;
+        }
     </style>
 </head>
 <body class="bh-inertia bh-homepage">
