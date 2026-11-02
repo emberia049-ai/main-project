@@ -2,7 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import SearchSuggestions from '../components/catalog/SearchSuggestions.vue'
-import NotificationDrawer from '../Components/NotificationDrawer.vue'
+import NotificationDrawer from '../components/NotificationDrawer.vue'
+import StorefrontFooter from '../components/StorefrontFooter.vue'
 
 const page = usePage()
 const app = computed(() => page.props.app || {})
@@ -892,18 +893,13 @@ function closeDialogOnBackdrop(event) {
             <slot />
         </main>
 
-        <!-- Footer -->
-        <footer class="bh-storefront-shell__footer">
-            <nav aria-label="Footer navigation">
-                <a :href="routes.home">{{ labels.home || 'Home' }}</a>
-                <Link :href="routes.categories">{{ labels.categories || 'Categories' }}</Link>
-                <a :href="routes.brands">{{ labels.brands || 'Brands' }}</a>
-                <a :href="routes.terms">{{ labels.terms || 'Terms and conditions' }}</a>
-                <a :href="routes.returns">{{ labels.returns || 'Return policy' }}</a>
-                <a :href="routes.support">{{ labels.support || 'Support policy' }}</a>
-                <a :href="routes.privacy">{{ labels.privacy || 'Privacy policy' }}</a>
-            </nav>
-        </footer>
+        <!-- Modernized Precision Industrial Footer -->
+        <StorefrontFooter
+            :routes="routes"
+            :labels="labels"
+            :app="app"
+            :categories="orderedCategories"
+        />
 
         <!-- Mobile Bottom Navigation Bar -->
         <nav class="bh-storefront-shell__bottom-nav" aria-label="Mobile navigation">
