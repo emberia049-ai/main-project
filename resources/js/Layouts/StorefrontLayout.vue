@@ -1553,35 +1553,36 @@ details[open] .bh-chevron {
 }
 
 /* ========================================================================= */
-/* 3. TIER 3: MODERN EXECUTIVE STICKY NAVBAR WITH VERTICAL BREATHING ROOM    */
+/* 3. TIER 3: PRECISION INDUSTRIAL SLATE RAIL (44PX DISCIPLINE)               */
 /* ========================================================================= */
 .bh-primary-nav {
     position: sticky;
     top: 0;
     z-index: 35;
     width: 100%;
-    background: var(--bh-surface);
-    border-top: 1px solid var(--bh-slate-100);
-    border-bottom: 1px solid var(--bh-border);
+    background: var(--bh-slate-50);
+    border-top: 1px solid var(--bh-slate-200);
+    border-bottom: 1px solid var(--bh-slate-200);
     padding: 0;
-    box-shadow: none;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    transition: background var(--bh-duration) var(--bh-ease), border-color var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease);
 }
 
 .bh-primary-nav--scrolled {
     z-index: 50 !important;
-    background: rgba(255, 255, 255, 0.96) !important;
+    background: rgba(248, 250, 252, 0.97) !important;
     backdrop-filter: blur(16px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-    border-bottom-color: var(--bh-border) !important;
+    border-bottom-color: var(--bh-slate-300) !important;
     box-shadow: var(--bh-shadow-sm) !important;
 }
 
 .bh-primary-nav__inner {
     display: flex;
     align-items: center;
+    height: 44px;
     min-height: 44px;
-    gap: var(--bh-space-5);
+    gap: var(--bh-space-4);
 }
 
 /* Sticky Mini Brand */
@@ -1625,7 +1626,7 @@ details[open] .bh-chevron {
     transform: translateX(-8px);
 }
 
-/* Rounded Berry "All Categories" Button with Specular Polish & Gloss */
+/* Integrated Berry "All Categories" Anchor Button */
 .bh-nav-categories {
     position: relative;
     overflow: hidden;
@@ -1633,18 +1634,18 @@ details[open] .bh-chevron {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 36px;
+    height: 34px;
     padding: 0 14px;
-    border: none;
+    border: 1px solid rgba(169, 21, 96, 0.25);
     border-radius: var(--bh-radius-sm);
     background: var(--bh-gradient-action);
     color: var(--bh-surface) !important;
-    font-family: var(--bh-font-interface);
-    font-size: 13.5px;
+    font-family: var(--bh-font-heading);
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.22);
-    transition: all var(--bh-duration) var(--bh-ease);
+    box-shadow: 0 1px 3px rgba(169, 21, 96, 0.22);
+    transition: background var(--bh-duration) var(--bh-ease), transform var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease);
 }
 
 .bh-nav-categories::before {
@@ -1666,7 +1667,7 @@ details[open] .bh-chevron {
 .bh-nav-categories:hover {
     background: var(--bh-gradient-action-hover);
     transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(169, 21, 96, 0.35);
+    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.32);
 }
 
 .bh-nav-categories:active {
@@ -1674,8 +1675,9 @@ details[open] .bh-chevron {
 }
 
 .bh-nav-cat-chevron {
-    font-size: 9.5px;
+    font-size: 9px;
     opacity: 0.85;
+    margin-left: 2px;
 }
 
 .bh-nav-sep {
@@ -1702,7 +1704,7 @@ details[open] .bh-chevron {
 .bh-primary-nav__list {
     display: flex !important;
     align-items: center !important;
-    gap: 6px;
+    gap: 3px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1720,14 +1722,19 @@ details[open] .bh-chevron {
     flex: 0 0 auto;
 }
 
+.bh-primary-nav__deal {
+    margin-left: auto !important;
+}
+
+/* Interactive Tabs with Bottom Indicator */
 .bh-nav-link {
     box-sizing: border-box !important;
     position: relative;
     display: inline-flex !important;
     align-items: center !important;
     gap: 5px;
-    height: 36px !important;
-    line-height: 36px !important;
+    height: 34px !important;
+    line-height: 34px !important;
     padding: 0 10px !important;
     border-radius: 6px !important;
     color: var(--bh-slate-700) !important;
@@ -1735,19 +1742,46 @@ details[open] .bh-chevron {
     font-size: 13px !important;
     font-weight: 600 !important;
     text-decoration: none;
-    transition: background var(--bh-duration) var(--bh-ease), color var(--bh-duration) var(--bh-ease) !important;
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background var(--bh-duration) var(--bh-ease), color var(--bh-duration) var(--bh-ease), border-color var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
     letter-spacing: -0.01em;
 }
 
+.bh-nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--bh-brand);
+    transform: scaleX(0);
+    transition: transform var(--bh-duration) var(--bh-ease);
+}
+
 .bh-nav-link:hover {
-    background: var(--bh-slate-100) !important;
+    background: var(--bh-surface) !important;
+    border-color: var(--bh-slate-200) !important;
     color: var(--bh-brand) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+.bh-nav-link:hover::after {
+    transform: scaleX(1);
 }
 
 .bh-nav-link--active {
-    background: var(--bh-slate-100) !important;
+    background: var(--bh-surface) !important;
+    border-color: var(--bh-slate-200) !important;
     color: var(--bh-brand) !important;
     font-weight: 700 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+.bh-nav-link--active::after {
+    transform: scaleX(1);
 }
 
 .bh-nav-link--brand {
@@ -1755,62 +1789,71 @@ details[open] .bh-chevron {
     color: var(--bh-ink) !important;
 }
 
+/* Symmetrical Solid Berry Deals Badge */
 .bh-nav-link--deals {
     box-sizing: border-box !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
-    height: 36px !important;
-    line-height: 36px !important;
-    padding: 0 12px !important;
-    border-radius: 6px !important;
-    background: var(--bh-brand-soft) !important;
-    border: 1px solid rgba(169, 21, 96, 0.16) !important;
-    color: var(--bh-brand) !important;
+    height: 34px !important;
+    line-height: 34px !important;
+    padding: 0 14px !important;
+    border-radius: var(--bh-radius-sm) !important;
+    background: var(--bh-gradient-action) !important;
+    border: 1px solid rgba(169, 21, 96, 0.25) !important;
+    color: var(--bh-surface) !important;
+    font-family: var(--bh-font-heading) !important;
     font-weight: 700 !important;
     font-size: 13px !important;
     letter-spacing: 0.01em;
-    transition: all var(--bh-duration) var(--bh-ease) !important;
+    box-shadow: 0 1px 3px rgba(169, 21, 96, 0.22) !important;
+    transition: background var(--bh-duration) var(--bh-ease), transform var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
 }
 
 .bh-nav-link--deals:hover {
-    background: var(--bh-brand) !important;
+    background: var(--bh-gradient-action-hover) !important;
     color: var(--bh-surface) !important;
     border-color: var(--bh-brand) !important;
     transform: translateY(-1px);
-    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.28) !important;
+    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.32) !important;
 }
 
 .bh-nav-link--deals .bh-nav-deal-bolt {
-    color: var(--bh-brand);
+    color: #FFD166;
     font-size: 12px;
-    transition: color var(--bh-duration) var(--bh-ease);
+    transition: transform var(--bh-duration) var(--bh-ease);
 }
 
 .bh-nav-link--deals:hover .bh-nav-deal-bolt {
     color: var(--bh-surface) !important;
+    transform: scale(1.15);
 }
 
 @media (min-width: 992px) and (max-width: 1399.98px) {
     .bh-primary-nav__inner {
-        gap: var(--bh-space-3) !important;
+        gap: var(--bh-space-2) !important;
     }
     .bh-primary-nav__list {
-        gap: 3px !important;
+        gap: 2px !important;
     }
     .bh-nav-link {
         font-size: 12px !important;
         padding: 0 7px !important;
-        height: 36px !important;
-        line-height: 36px !important;
+        height: 34px !important;
+        line-height: 34px !important;
+    }
+    .bh-nav-link::after {
+        left: 7px;
+        right: 7px;
     }
     .bh-nav-categories {
-        height: 36px !important;
+        height: 34px !important;
         padding: 0 11px !important;
-        font-size: 13px !important;
+        font-size: 12.5px !important;
     }
     .bh-nav-link--deals {
-        padding: 0 10px !important;
+        height: 34px !important;
+        padding: 0 11px !important;
         font-size: 12.5px !important;
     }
 }

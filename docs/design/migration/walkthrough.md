@@ -26,6 +26,13 @@ We executed a complete overhaul of the Bighouz storefront header and typography 
    - Bound `--bh-font-heading: 'Plus Jakarta Sans', ...` for authoritative technical headlines and hero messaging.
    - Bound `--bh-font-interface: 'Inter', ...` for catalog data, navigation labels, and UI controls.
 
+5. **Precision Industrial Rail & Symmetrical Bookend Architecture**
+   - Redesigned the primary navigation bar into a cohesive **Precision Industrial Rail** (`background: var(--bh-slate-50); border-top: 1px solid var(--bh-slate-200); border-bottom: 1px solid var(--bh-slate-200)`), eliminating naked floating links.
+   - **Left Anchor ("All Categories")**: Berry gradient button (`height: 34px`, `border-radius: 6px`, white hamburger icon and subtle chevron), establishing strong left grounding.
+   - **Department Tabs**: Interactive tabs with subtle hover surface (`background: #FFFFFF`), color highlight, and an animated 2px bottom berry indicator line.
+   - **Right Anchor ("Deals")**: Symmetrical solid berry badge (`height: 34px`, `border-radius: 6px`, gold/amber lightning bolt icon `#FFD166`, white text) pushed to the right, balancing "All Categories" on the left.
+   - Eliminated visual weight imbalance, awkward pastel chips, and disconnected whitespace across the header.
+
 ---
 
 ## Verification & Validation
@@ -39,4 +46,6 @@ All 24/24 isolated tests passed with 100% compliance:
 
 ### 2. Headless Edge Visual Verification
 - `actual_account_open_proof.png`: Confirmed Account dropdown renders with complete card elevation above the navbar.
-- `actual_final_verified.png`: Confirmed flush search button cap, unified 36px navbar heights, fully visible Deals pill, and Plus Jakarta Sans + Inter typography.
+- `actual_final_verified.png`: Confirmed flush search button cap, unified heights, and Plus Jakarta Sans + Inter typography.
+- `actual_navbar_precision_rail.png` (1280px) & `actual_navbar_wide_1440.png` (1440px): Confirmed cohesive light slate rail, interactive department tabs, and balanced symmetrical berry bookends.
+
