@@ -1117,14 +1117,15 @@ function closeDialogOnBackdrop(event) {
     font-size: 11px;
     font-weight: 700;
     text-decoration: none;
-    box-shadow: 0 2px 6px rgba(169, 21, 96, 0.35);
+    border: 1px solid rgba(130, 13, 68, 0.35);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(130, 13, 68, 0.16);
     transition: all var(--bh-duration) var(--bh-ease);
 }
 
 .bh-utility-seller-btn:hover {
     background: var(--bh-gradient-action-hover);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(169, 21, 96, 0.45);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(130, 13, 68, 0.22);
 }
 
 @media (max-width: 991.98px) {
@@ -1335,16 +1336,7 @@ function closeDialogOnBackdrop(event) {
 .bh-header-search .bh-header-search__submit:hover,
 .bh-header-search__submit:hover {
     background: var(--bh-gradient-action-hover) !important;
-    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.12) !important;
-    transform: none !important;
-}
-
-.bh-site-header .bh-header-search > .bh-header-search__submit:hover,
-.bh-homepage .bh-header-search__submit:hover,
-.bh-header-search .bh-header-search__submit:hover,
-.bh-header-search__submit:hover {
-    background: var(--bh-gradient-action-hover) !important;
-    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.38) !important;
+    box-shadow: none !important;
     transform: none !important;
 }
 
@@ -1646,7 +1638,7 @@ details[open] .bh-chevron {
     max-height: 34px !important;
     margin: 0 !important;
     padding: 0 14px !important;
-    border: 1px solid rgba(169, 21, 96, 0.25) !important;
+    border: 1px solid rgba(130, 13, 68, 0.35) !important;
     border-radius: var(--bh-radius-sm) !important;
     background: var(--bh-gradient-action) !important;
     color: var(--bh-surface) !important;
@@ -1655,34 +1647,19 @@ details[open] .bh-chevron {
     font-weight: 700 !important;
     line-height: 32px !important;
     cursor: pointer !important;
-    box-shadow: 0 1px 3px rgba(169, 21, 96, 0.22) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(130, 13, 68, 0.16) !important;
     transition: background var(--bh-duration) var(--bh-ease), transform var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
 }
 
-.bh-nav-categories::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -120%;
-    width: 60%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-    transform: skewX(-20deg);
-    transition: left 0.65s ease;
-}
-
-.bh-nav-categories:hover::before {
-    left: 150%;
-}
-
 .bh-nav-categories:hover {
-    background: var(--bh-gradient-action-hover);
+    background: var(--bh-gradient-action-hover) !important;
     transform: translateY(-1px);
-    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.32);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(130, 13, 68, 0.22) !important;
 }
 
 .bh-nav-categories:active {
     transform: translateY(0);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12) !important;
 }
 
 .bh-nav-cat-chevron {
@@ -1819,22 +1796,27 @@ details[open] .bh-chevron {
     padding: 0 14px !important;
     border-radius: var(--bh-radius-sm) !important;
     background: var(--bh-gradient-action) !important;
-    border: 1px solid rgba(169, 21, 96, 0.25) !important;
+    border: 1px solid rgba(130, 13, 68, 0.35) !important;
     color: var(--bh-surface) !important;
     font-family: var(--bh-font-heading) !important;
     font-weight: 700 !important;
     font-size: 13px !important;
     letter-spacing: 0.01em;
-    box-shadow: 0 1px 3px rgba(169, 21, 96, 0.22) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(130, 13, 68, 0.16) !important;
     transition: background var(--bh-duration) var(--bh-ease), transform var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
 }
 
 .bh-nav-link--deals:hover {
     background: var(--bh-gradient-action-hover) !important;
     color: var(--bh-surface) !important;
-    border-color: var(--bh-brand) !important;
+    border-color: rgba(130, 13, 68, 0.45) !important;
     transform: translateY(-1px);
-    box-shadow: 0 3px 10px rgba(169, 21, 96, 0.32) !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(130, 13, 68, 0.22) !important;
+}
+
+.bh-nav-link--deals:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12) !important;
 }
 
 .bh-nav-link--deals .bh-nav-deal-bolt {

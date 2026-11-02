@@ -49,10 +49,33 @@ $websiteSchema = json_encode([
         :root {
             --bh-font-interface: 'Inter', system-ui, -apple-system, sans-serif !important;
             --bh-font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+            --bh-gradient-action: linear-gradient(135deg, #b81768 0%, #9e1357 52%, #820d44 100%) !important;
+            --bh-gradient-action-hover: linear-gradient(135deg, #c41a70 0%, #a8145d 52%, #8d0e4a 100%) !important;
         }
         .bh-storefront-shell__primary-inner, .bh-primary-nav__inner, .bh-primary-nav__list, .bh-primary-nav__track { overflow: visible !important; scrollbar-width: none !important; -ms-overflow-style: none !important; }
         .bh-storefront-shell__primary-inner::-webkit-scrollbar, .bh-primary-nav__inner::-webkit-scrollbar, .bh-primary-nav__list::-webkit-scrollbar, .bh-primary-nav__track::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
         .bh-header-search > .bh-header-search__lead { display: none !important; }
+
+        /* Mature & Premium Flat Fill Action Buttons (Diagonal Light-to-Dark Transition, Zero Glossy Overlay) */
+        .btn-primary, .btn.btn-primary, .bh-btn--primary, .bh-action:not(.bh-action--secondary),
+        .bh-header-search__submit, .bh-site-header .bh-nav-categories, .bh-nav-categories,
+        .bh-nav-link--deals, .bh-mobile-search .bh-icon-button, .bh-homepage .bighouz-floating-cart-btn {
+            background: var(--bh-gradient-action) !important;
+            border: 1px solid rgba(130, 13, 68, 0.35) !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(130, 13, 68, 0.16) !important;
+        }
+        .btn-primary:hover, .btn.btn-primary:hover, .bh-btn--primary:hover, .bh-action:not(.bh-action--secondary):hover,
+        .bh-header-search__submit:hover, .bh-site-header .bh-nav-categories:hover, .bh-nav-categories:hover,
+        .bh-nav-link--deals:hover, .bh-mobile-search .bh-icon-button:hover, .bh-homepage .bighouz-floating-cart-btn:hover {
+            background: var(--bh-gradient-action-hover) !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(130, 13, 68, 0.22) !important;
+        }
+        .btn-primary:active, .btn.btn-primary:active, .bh-btn--primary:active, .bh-action:not(.bh-action--secondary):active,
+        .bh-header-search__submit:active, .bh-site-header .bh-nav-categories:active, .bh-nav-categories:active,
+        .bh-nav-link--deals:active, .bh-mobile-search .bh-icon-button:active, .bh-homepage .bighouz-floating-cart-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14) !important;
+        }
     </style>
 </head>
 <body class="bh-inertia bh-homepage">
