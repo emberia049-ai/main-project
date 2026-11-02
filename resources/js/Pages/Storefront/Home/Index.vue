@@ -53,8 +53,7 @@ const topDiscoveryCategories = computed(() => {
         <div class="bh-discovery">
             <section class="bh-equipment-hero" aria-labelledby="bh-home-title">
                 <div class="bh-equipment-hero__copy">
-                    <p class="bh-eyebrow">Solar · Energy · Electrical</p>
-                    <h1 id="bh-home-title">The right equipment<br>for <span>every project.</span></h1>
+                    <h1 id="bh-home-title">The right equipment<br>for every project.</h1>
                     <p class="bh-equipment-hero__lead">Explore solar panels, inverters, batteries and electrical equipment. Browse available brands, product details and seller offers in one place.</p>
                     <div class="bh-equipment-hero__actions">
                         <a :href="inverterUrl" class="bh-action">Explore inverters <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>

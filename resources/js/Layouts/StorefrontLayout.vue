@@ -276,29 +276,24 @@ function closeDialogOnBackdrop(event) {
                     <a href="tel:+923333120595" class="bh-utility-bar__link">
                         <span>Help Center</span>
                     </a>
-                    <span class="bh-utility-sep" aria-hidden="true">|</span>
 
                     <a :href="routes.sellerJoin" class="bh-utility-bar__link">
                         <span>For Business</span>
                     </a>
-                    <span class="bh-utility-sep" aria-hidden="true">|</span>
 
                     <a :href="routes.sellerJoin" class="bh-utility-bar__link">
                         <span>Partner Program</span>
                     </a>
-                    <span class="bh-utility-sep" aria-hidden="true">|</span>
 
                     <a :href="routes.trackOrder" class="bh-utility-bar__link">
                         <span>Investor Opportunities</span>
                     </a>
-                    <span class="bh-utility-sep" aria-hidden="true">|</span>
 
                     <!-- Currency Selector -->
                     <div class="bh-utility-dropdown">
                         <span>PKR</span>
                         <i class="fa-solid fa-chevron-down bh-util-chevron" aria-hidden="true"></i>
                     </div>
-                    <span class="bh-utility-sep" aria-hidden="true">|</span>
 
                     <!-- Language Selector -->
                     <div class="bh-utility-dropdown">
@@ -1014,7 +1009,7 @@ function closeDialogOnBackdrop(event) {
 .bh-utility-bar__links {
     display: flex;
     align-items: center;
-    gap: var(--bh-space-3);
+    gap: var(--bh-space-4);
     white-space: nowrap;
 }
 
@@ -1225,7 +1220,7 @@ function closeDialogOnBackdrop(event) {
     margin: 0 !important;
     padding: 0 4px 0 var(--bh-space-4) !important;
     border: 1.5px solid var(--bh-border) !important;
-    border-radius: var(--bh-radius-sm) !important;
+    border-radius: var(--bh-radius-pill) !important;
     background: var(--bh-surface) !important;
     overflow: hidden !important;
     box-shadow: none !important;
@@ -1317,20 +1312,20 @@ function closeDialogOnBackdrop(event) {
 .bh-header-search__submit {
     box-sizing: border-box !important;
     position: static !important;
-    flex: 0 0 44px !important;
+    flex: 0 0 36px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 44px !important;
-    min-width: 44px !important;
-    max-width: 44px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
     height: 36px !important;
     min-height: 36px !important;
     max-height: 36px !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
-    border-radius: 6px !important;
+    border-radius: var(--bh-radius-pill) !important;
     background: var(--bh-gradient-action) !important;
     color: var(--bh-surface) !important;
     font-size: 15px !important;
@@ -2004,7 +1999,7 @@ details[open] .bh-chevron {
         height: 44px;
         background: var(--bh-surface);
         border: 1.5px solid var(--bh-border);
-        border-radius: var(--bh-radius-sm);
+        border-radius: var(--bh-radius-pill);
         padding: 0 4px 0 var(--bh-space-3);
         transition: all var(--bh-duration) var(--bh-ease);
     }
@@ -2057,12 +2052,12 @@ details[open] .bh-chevron {
     }
 
     .bh-mobile-search__submit {
-        width: 44px;
+        width: 36px;
         height: 36px;
         background: var(--bh-gradient-action);
         color: var(--bh-surface);
         border: none;
-        border-radius: 6px;
+        border-radius: var(--bh-radius-pill);
         display: grid;
         place-items: center;
         font-size: 14px;
