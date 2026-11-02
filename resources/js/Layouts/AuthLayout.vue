@@ -40,7 +40,9 @@ const shellClass = computed(() => `bh-auth bh-auth--${props.layout}`)
                                         </span>
                                     </a>
                                     <div class="bh-auth__security-badge">
-                                        <i class="fa-solid fa-shield-halved"></i>
+                                        <svg class="bh-auth__shield-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                        </svg>
                                         <span>SECURE ACCESS</span>
                                     </div>
                                 </div>
@@ -216,9 +218,11 @@ const shellClass = computed(() => `bh-auth bh-auth--${props.layout}`)
     color: #475569;
 }
 
-.bh-auth__security-badge i {
+.bh-auth__security-badge .bh-auth__shield-icon {
     color: #0EA5E9;
-    font-size: 10px;
+    width: 12px;
+    height: 12px;
+    display: inline-block;
 }
 
 .bh-auth__titles {

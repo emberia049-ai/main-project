@@ -43,7 +43,11 @@ const previousUrl = () => document.referrer || props.routes.home
 <template>
     <!-- Top Contextual Alert Banner -->
     <div v-if="form.errors.email || form.errors.password" class="bh-auth-alert" role="alert">
-        <i class="fa-solid fa-circle-exclamation bh-auth-alert__icon"></i>
+        <svg class="bh-auth-alert__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" x2="12" y1="8" y2="12" />
+            <line x1="12" x2="12.01" y1="16" y2="16" />
+        </svg>
         <div class="bh-auth-alert__content">
             <span class="bh-auth-alert__title">{{ form.errors.email ? 'Account Notice' : 'Authentication Failed' }}</span>
             <span class="bh-auth-alert__desc">{{ form.errors.email || form.errors.password }}</span>
@@ -52,7 +56,10 @@ const previousUrl = () => document.referrer || props.routes.home
 
     <!-- Admin Environment Notice -->
     <div class="bh-admin-badge-notice">
-        <i class="fa-solid fa-lock bh-admin-badge-notice__icon"></i>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="bh-admin-badge-notice__icon" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
         <span>Authorized Personnel Only &bull; Elevated Operations Desk</span>
     </div>
 
@@ -95,7 +102,16 @@ const previousUrl = () => document.referrer || props.routes.home
                     tabindex="-1"
                     @click="showPassword = !showPassword"
                 >
-                    <i :class="showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+                    <svg v-if="!showPassword" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                        <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                        <line x1="2" x2="22" y1="2" y2="22" />
+                    </svg>
                 </button>
             </div>
             <span v-if="form.errors.password" class="bh-form__error" role="alert"><strong>{{ form.errors.password }}</strong></span>
@@ -110,22 +126,29 @@ const previousUrl = () => document.referrer || props.routes.home
 
         <div class="bh-form__submit">
             <button type="submit" class="bh-btn bh-btn--primary bh-btn--block" :disabled="form.processing">
-                <i v-if="form.processing" class="fa-solid fa-circle-notch fa-spin bh-btn__spinner"></i>
-                <span>{{ form.processing ? 'Verifying...' : labels.login }}</span>
+                <span v-if="form.processing">{{ labels.login ? 'Verifying...' : 'Please wait...' }}</span>
+                <span v-else>{{ labels.login }}</span>
             </button>
         </div>
     </form>
 
     <div v-if="demoMode" class="bh-form__demo">
         <button type="button" class="bh-btn bh-btn--secondary bh-btn--demo" @click="autoFill">
-            <i class="fa-solid fa-key"></i>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m21 2-2 2m-1.5 1.5L16 7l4 4 1.5-1.5a3.5 3.5 0 0 0-4.95-4.95Z"/>
+                <path d="m11 13 4-4"/>
+                <circle cx="7.5" cy="16.5" r="4.5"/>
+            </svg>
             <span>{{ labels.copy || 'Fill Demo Credentials' }}</span>
         </button>
     </div>
 
     <div class="bh-form__footer-links">
         <a :href="previousUrl()" class="bh-form__back">
-            <i class="fa-solid fa-arrow-left"></i>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" x2="5" y1="12" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
             <span>{{ labels.backToPrevious }}</span>
         </a>
     </div>
