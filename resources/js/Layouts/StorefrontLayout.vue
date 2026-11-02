@@ -47,7 +47,7 @@ function formatCategoryName(name) {
     const lower = name.toLowerCase().trim()
     if (lower.includes('wire') || lower.includes('cable')) return 'Wires & Cables'
     if (lower.includes('tool') || lower.includes('hardware')) return 'Tools & Hardware'
-    if (lower.includes('vfd')) return "VFD's"
+    if (lower.includes('vfd')) return 'VFDs'
     if (lower.includes('inverter')) return 'Inverters'
     if (lower.includes('batter')) return 'Batteries'
     if (lower.includes('solar panel')) return 'Solar Panels'
@@ -1082,8 +1082,16 @@ function closeDialogOnBackdrop(event) {
 }
 
 .bh-util-chevron {
-    font-size: 9px;
-    opacity: 0.8;
+    font-size: 11px;
+    color: var(--bh-slate-400);
+    opacity: 1;
+    margin-left: 2px;
+    transition: color var(--bh-duration) var(--bh-ease);
+}
+
+.bh-utility-bar__location:hover .bh-util-chevron,
+.bh-utility-dropdown:hover .bh-util-chevron {
+    color: var(--bh-surface);
 }
 
 .bh-utility-currency {
@@ -1218,7 +1226,7 @@ function closeDialogOnBackdrop(event) {
     min-height: 44px !important;
     max-height: 44px !important;
     margin: 0 !important;
-    padding: 0 4px 0 var(--bh-space-4) !important;
+    padding: 0 4px 0 var(--bh-space-5) !important;
     border: 1.5px solid var(--bh-border) !important;
     border-radius: var(--bh-radius-pill) !important;
     background: var(--bh-surface) !important;
@@ -1237,20 +1245,7 @@ function closeDialogOnBackdrop(event) {
 
 .bh-site-header .bh-header-search > .bh-header-search__lead,
 .bh-header-search__lead {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    color: var(--bh-text-soft) !important;
-    font-size: 15px !important;
-    width: 18px !important;
-    min-width: 18px !important;
-    max-width: 18px !important;
-    height: 100% !important;
-    margin: 0 var(--bh-space-3) 0 0 !important;
-    padding: 0 !important;
-    flex: 0 0 18px !important;
-    pointer-events: none !important;
-    line-height: 1 !important;
+    display: none !important;
 }
 
 .bh-site-header .bh-header-search > .bh-header-search__input,
@@ -1402,8 +1397,9 @@ function closeDialogOnBackdrop(event) {
     list-style: none;
 }
 
-.bh-header-tool--account::-webkit-details-marker {
-    display: none;
+.bh-header-tool--account::-webkit-details-marker,
+.bh-header-tool--account::marker {
+    display: none !important;
 }
 
 .bh-chevron {
@@ -1697,13 +1693,34 @@ details[open] .bh-chevron {
 }
 
 .bh-primary-nav__list {
-    display: flex;
-    align-items: center;
+    display: flex !important;
+    align-items: center !important;
     gap: var(--bh-space-5);
     list-style: none;
     margin: 0;
     padding: 0;
     white-space: nowrap;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+.bh-primary-nav__list::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .bh-primary-nav__list {
+        gap: var(--bh-space-3) !important;
+    }
+    .bh-nav-link {
+        font-size: 13px !important;
+        padding: 5px 1px !important;
+    }
 }
 
 .bh-primary-nav__list li {
