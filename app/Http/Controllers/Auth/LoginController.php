@@ -52,6 +52,11 @@ class LoginController extends Controller
      
     public function login(Request $request)
     {
+        // Auto-detect user_type if not provided
+        if (!$request->has('user_type') || empty($request->input('user_type'))) {
+            $matchedUser = User::where('email', $request->input('email'))->first();
+            $request->merge(['user_type' => $matchedUser ? $matchedUser->user_type : 'customer']);
+        }
 
         // Validate the incoming request
         $validated = $request->validate([
@@ -85,25 +90,25 @@ class LoginController extends Controller
             // dd(session('temp_user_id'));
             // Redirect based on user type
             if ($user_type == 'admin' || $user_type == 'staff') {
-                CoreComponentRepository::instantiateShopRepository();
+                try {
+                    if (!app()->environment('local')) {
+                        CoreComponentRepository::instantiateShopRepository();
+                    }
+                } catch (\Throwable $e) {}
                 return redirect()->route('admin.dashboard');
             } elseif ($user_type == 'seller') {
                 return redirect()->route('seller.dashboard');
             } elseif ($user_type == 'customer') {
-                return redirect()->route('checkout.shipping_info'); // Adjust this route as needed
+                return redirect()->intended(route('checkout.shipping_info')); // Adjust this route as needed
             }
         } 
         
-
-
         $error = 'Invalid login credentials';
         if(!$user) {
-            $error = 'No Seller with this Email';
+            $error = 'No account found with this email and role';
         }
-        // dd("invalid");
-        // If authentication fails, return an error response
         flash(translate($error))->error();
-        return back();
+        return back()->withErrors(['email' => translate($error)]);
     }
 
     public function redirectToProvider($provider)
