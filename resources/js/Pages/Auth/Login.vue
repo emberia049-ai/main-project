@@ -29,7 +29,7 @@ const form = useForm({
     country_code: '',
     password: '',
     remember: false,
-    user_type: props.demoAccount?.toLowerCase()?.includes('admin') ? 'admin' : (props.demoAccount?.toLowerCase()?.includes('seller') ? 'seller' : 'customer'),
+    user_type: '',
 })
 
 const usePhone = ref(props.otpEnabled)

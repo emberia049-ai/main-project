@@ -52,29 +52,20 @@ class LoginController extends Controller
      
     public function login(Request $request)
     {
-        // Auto-detect user_type if not provided
-        if (!$request->has('user_type') || empty($request->input('user_type'))) {
-            $matchedUser = User::where('email', $request->input('email'))->first();
-            $request->merge(['user_type' => $matchedUser ? $matchedUser->user_type : 'customer']);
-        }
-
         // Validate the incoming request
-        $validated = $request->validate([
+        $request->validate([
             'email' => 'required|email',
             'password' => 'required|string',
-            'user_type' => 'required|string|in:customer,seller,staff,admin', // Ensure user_type is valid
         ]);
-        $user_type = $validated['user_type'];
         
-        // Retrieve the user based on user_type and email
-        $user = User::where('email', $request->email)
-                    ->where('user_type', $request->user_type)
-                    ->first();
+        // Retrieve the user based on email (any role: admin, seller, customer)
+        $user = User::where('email', $request->email)->first();
+        $user_type = $user ? $user->user_type : ($request->input('user_type') ?: 'customer');
     
         // Check if the user exists and verify the password
         if ($user && Hash::check($request->password, $user->password)) {
             // Log the user in
-            Auth::login($user);
+            Auth::login($user, (bool) $request->remember);
 
             // dd(session('temp_user_id'));
             if (session()->has('temp_user_id')) {
@@ -101,11 +92,14 @@ class LoginController extends Controller
             } elseif ($user_type == 'customer') {
                 return redirect()->intended(route('checkout.shipping_info')); // Adjust this route as needed
             }
+            return redirect()->route('home');
         } 
         
         $error = 'Invalid login credentials';
-        if(!$user) {
-            $error = 'No account found with this email and role';
+        if (!$user) {
+            $error = 'No account found with this email address';
+        } else {
+            $error = 'The password you entered is incorrect';
         }
         flash(translate($error))->error();
         return back()->withErrors(['email' => translate($error)]);
