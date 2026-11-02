@@ -8,6 +8,49 @@ use Tests\TestCase;
 
 class LoginSubmissionTest extends TestCase
 {
+    public function test_admin_bighouz_account_authenticates_with_plain_password(): void
+    {
+        $user = User::firstOrNew(['email' => 'admin@bighouz.com']);
+        $user->name = 'Mian M Navid';
+        $user->user_type = 'admin';
+        $user->password = Hash::make('123456');
+        $user->save();
+
+        $response = $this->post('/login', [
+            'email' => 'admin@bighouz.com',
+            'password' => '123456',
+        ]);
+
+        $response->assertStatus(302);
+        $this->assertAuthenticated();
+        $this->assertEquals('admin@bighouz.com', auth()->user()->email);
+        $this->assertEquals('admin', auth()->user()->user_type);
+    }
+
+    public function test_inertia_request_redirects_admin_via_409_location(): void
+    {
+        $email = 'unit_test_admin_' . uniqid() . '@example.com';
+        $user = new User();
+        $user->name = 'Unit Test Admin';
+        $user->email = $email;
+        $user->password = Hash::make('secret123');
+        $user->user_type = 'admin';
+        $user->save();
+
+        try {
+            $response = $this->post('/login', [
+                'email' => $email,
+                'password' => 'secret123',
+            ], ['X-Inertia' => 'true']);
+
+            $response->assertStatus(409);
+            $response->assertHeader('X-Inertia-Location', route('admin.dashboard'));
+            $this->assertAuthenticatedAs($user);
+        } finally {
+            $user->delete();
+        }
+    }
+
     public function test_login_flow_redirects_admin_to_admin_dashboard(): void
     {
         $email = 'unit_test_admin_' . uniqid() . '@example.com';

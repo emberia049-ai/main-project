@@ -25,7 +25,11 @@ class AdminController extends Controller
      */
     public function admin_dashboard(Request $request)
     {
-        CoreComponentRepository::initializeCache();
+        try {
+            if (!app()->environment('local')) {
+                CoreComponentRepository::initializeCache();
+            }
+        } catch (\Throwable $e) {}
         $root_categories = Category::where('level', 0)->get();
 
         $data['cached_graph_data'] = Cache::remember('cached_graph_data', 86400, function () use ($root_categories) {

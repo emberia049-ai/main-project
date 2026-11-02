@@ -86,7 +86,11 @@ class LoginController extends Controller
                         CoreComponentRepository::instantiateShopRepository();
                     }
                 } catch (\Throwable $e) {}
-                return redirect()->route('admin.dashboard');
+                $targetUrl = route('admin.dashboard');
+                if ($request->header('X-Inertia')) {
+                    return response('', 409)->header('X-Inertia-Location', $targetUrl);
+                }
+                return redirect()->to($targetUrl);
             } elseif ($user_type == 'seller') {
                 return redirect()->route('seller.dashboard');
             } elseif ($user_type == 'customer') {
