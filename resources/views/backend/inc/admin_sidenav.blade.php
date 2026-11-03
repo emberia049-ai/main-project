@@ -10,17 +10,14 @@
             </a>
         </div>
         <div class="aiz-side-nav-wrap">
-            <div class="px-3 mb-3 position-relative">
-                <input class="form-control bg-transparent rounded-2 form-control-sm text-white fs-14" type="text" name="" placeholder="{{ translate('Search in menu') }}" id="menu-search" onkeyup="menuSearch()">
-                <span class="absolute-top-right pr-3 mr-3" style="margin-top: 10px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-                        <path id="search_FILL0_wght200_GRAD0_opsz20" d="M176.921-769.231l6.255-6.255a5.99,5.99,0,0,0,1.733.949,5.687,5.687,0,0,0,1.885.329,5.317,5.317,0,0,0,3.9-1.608,5.31,5.31,0,0,0,1.609-3.9,5.322,5.322,0,0,0-1.608-3.9,5.306,5.306,0,0,0-3.9-1.611,5.321,5.321,0,0,0-3.9,1.609,5.312,5.312,0,0,0-1.611,3.9,5.554,5.554,0,0,0,.35,1.946,6.043,6.043,0,0,0,.929,1.672l-6.255,6.255Zm9.874-5.82a4.51,4.51,0,0,1-3.317-1.352,4.51,4.51,0,0,1-1.352-3.317,4.51,4.51,0,0,1,1.352-3.317,4.51,4.51,0,0,1,3.317-1.352,4.51,4.51,0,0,1,3.317,1.352,4.51,4.51,0,0,1,1.352,3.317,4.51,4.51,0,0,1-1.352,3.317A4.51,4.51,0,0,1,186.8-775.051Z" transform="translate(-176.307 785.231)" fill="#4e5767"/>
-                    </svg>
-                </span>
+            <div class="bh-sidenav-search-wrap">
+                <input class="bh-sidenav-search-input" type="text" name="" placeholder="{{ translate('Search menu... (Press /)') }}" id="menu-search" onkeyup="menuSearch()">
+                <span class="bh-sidenav-kbd">/</span>
             </div>
             <ul class="aiz-side-nav-list" id="search-menu">
             </ul>
             <ul class="aiz-side-nav-list" id="main-menu" data-toggle="aiz-side-menu">
+                <li class="bh-nav-section-title">{{ translate("Command & Telemetry") }}</li>
 
                 {{-- Dashboard --}}
                 @can('admin_dashboard')
@@ -77,6 +74,7 @@
                     </li>
                 @endif
 
+                <li class="bh-nav-section-title">{{ translate("Catalog & Inventory") }}</li>
                 <!-- Product -->
                 @canany(['add_new_product', 'show_all_products','show_in_house_products','show_seller_products','show_digital_products','product_bulk_import','product_bulk_export','view_product_categories', 'view_all_brands', 'brand_bulk_upload','view_product_attributes','view_colors','view_product_warranties','view_product_reviews'])
                     <li class="aiz-side-nav-item">
@@ -372,6 +370,7 @@
                     @endcanany
                 @endif --}}
 
+                <li class="bh-nav-section-title">{{ translate("Commerce Operations") }}</li>
                 <!-- Sale -->
                 @canany(['view_all_orders', 'view_inhouse_orders','view_seller_orders','view_pickup_point_orders'])
                     <li class="aiz-side-nav-item">
@@ -385,6 +384,12 @@
                                 </svg>
                             </div>
                             <span class="aiz-side-nav-text">{{translate('Orders')}}</span>
+                            @php
+                                $bh_pending_orders = \App\Models\Order::where('delivery_status', 'pending')->count();
+                            @endphp
+                            @if($bh_pending_orders > 0)
+                                <span class="bh-badge-counter bh-badge-counter--pending ml-auto mr-2">{{ $bh_pending_orders }}</span>
+                            @endif
                             <span class="aiz-side-nav-arrow"></span>
                         </a>
                         <!--Submenu-->
@@ -550,6 +555,7 @@
                     @endcanany
                 @endif
 
+                <li class="bh-nav-section-title">{{ translate("Merchant Ecosystem") }}</li>
                 <!-- Customers -->
                 @canany(['view_all_customers','view_classified_products','view_classified_packages'])
                     <li class="aiz-side-nav-item">
@@ -601,6 +607,12 @@
                                     </svg>
                                 </div>
                                 <span class="aiz-side-nav-text">{{ translate('Sellers') }}</span>
+                                @php
+                                    $bh_pending_sellers = \App\Models\Shop::where('verification_status', 0)->count();
+                                @endphp
+                                @if($bh_pending_sellers > 0)
+                                    <span class="bh-badge-counter bh-badge-counter--amber ml-auto mr-2">{{ $bh_pending_sellers }}</span>
+                                @endif
                                 <span class="aiz-side-nav-arrow"></span>
                             </a>
                             <ul class="aiz-side-nav-list level-2">
@@ -747,6 +759,7 @@
                     </a>
                 </li>
 
+                <li class="bh-nav-section-title">{{ translate("Finance & Analytics") }}</li>
                 <!-- Reports -->
                 @canany(['earning_report', 'in_house_product_sale_report','seller_products_sale_report','products_stock_report','product_wishlist_report','user_search_report','commission_history_report','wallet_transaction_report'])
                     <li class="aiz-side-nav-item">
@@ -1389,6 +1402,7 @@
                     @endcanany
                 @endif
 
+                <li class="bh-nav-section-title">{{ translate("Platform Governance") }}</li>
                 <!-- Website Setup -->
                 @canany(['header_setup','footer_setup','view_all_website_pages','website_appearance','authentication_layout_settings'])
                     <li class="aiz-side-nav-item">

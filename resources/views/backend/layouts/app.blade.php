@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="{{ static_asset('assets/css/aiz-core.css?v=') }}{{ rand(1000,9999) }}">
     <link rel="stylesheet" href="{{ static_asset('assets/css/bighouz-design-tokens.css') }}?v=20261030.1">
     <link rel="stylesheet" href="{{ static_asset('assets/css/bighouz-design-components.css') }}?v=20261030.1">
+    @include('backend.inc.admin_styles')
 
     <style>
         :root {

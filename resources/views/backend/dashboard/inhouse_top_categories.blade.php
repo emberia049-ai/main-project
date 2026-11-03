@@ -1,22 +1,42 @@
-@foreach ($inhouse_top_categories as $inhouse_top_category)
-    <div class="d-flex flex-lg-wrap flex-xxl-nowrap align-items-center justify-content-between" style="margin-bottom: 0.75rem;">
-        <div class="d-flex align-items-center mr-2">
-            <div class="rounded-2 border overflow-hidden mr-3" style="min-height: 48px !important; min-width: 48px !important;max-height: 48px !important; max-width: 48px !important;">
+@forelse ($inhouse_top_categories as $inhouse_top_category)
+    <div class="bh-leader-item">
+        <div class="d-flex align-items-center">
+            <div class="bh-leader-thumb mr-3">
                 <img src="{{ uploaded_asset($inhouse_top_category->cover_image) }}" alt="{{ translate('category') }}" 
                     class="h-100 img-fit lazyload" onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder.jpg') }}';">
             </div>
-            <h4 class="fs-13 fw-600 text-dark mb-0 text-truncate-2">
+            <div>
                 @php
                     $lang = App::getLocale();
                     $category = App\Models\CategoryTranslation::where('category_id', $inhouse_top_category->id)
                     ->where('lang', $lang)
                     ->first();
                 @endphp
-                {{ $category ? $category->name : translate('Not Found') }}
-            </h4>
+                <div class="bh-leader-name text-truncate" style="max-width: 170px;">
+                    {{ $category ? $category->name : translate('Not Found') }}
+                </div>
+                <div class="fs-11 text-muted">{{ translate('In-house Category') }}</div>
+            </div>
         </div>
-        <h4 class="fs-13 fw-600 text-danger mb-0 py-2">
+        <div class="bh-leader-val">
             {{ single_price($inhouse_top_category->total) }}
-        </h4>
+        </div>
     </div>
-@endforeach
+@empty
+    <div class="bh-empty-state">
+        <div class="bh-empty-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+        </div>
+        <div class="bh-empty-title">{{ translate('No Sales Telemetry') }}</div>
+        <p class="bh-empty-desc">{{ translate('Delivered customer orders will automatically rank top performing categories for this period.') }}</p>
+        <a href="{{ route('categories.index') }}" class="bh-empty-btn">
+            <i class="las la-sitemap"></i>
+            <span>{{ translate('Manage Categories') }}</span>
+        </a>
+    </div>
+@endforelse
