@@ -93,20 +93,19 @@ async function main() {
     console.log('Waiting for FontAwesome to load...');
     await send('Runtime.evaluate', { 
         expression: `
-            new Promise(resolve => {
+            (async () => {
+                await document.fonts.ready;
                 const start = Date.now();
-                const interval = setInterval(() => {
-                    const ok = document.fonts.check('900 16px "Font Awesome 6 Free"') || document.fonts.check('16px "Font Awesome 6 Free"');
-                    if (ok || Date.now() - start > 6000) {
-                        clearInterval(interval);
-                        resolve(ok);
-                    }
-                }, 150);
-            })
+                while (Date.now() - start < 4000) {
+                    if (document.fonts.check('900 16px "Font Awesome 6 Free"')) break;
+                    await new Promise(r => setTimeout(r, 200));
+                }
+                return true;
+            })()
         `,
         awaitPromise: true 
     });
-    await new Promise(r => setTimeout(r, 1200));
+    await new Promise(r => setTimeout(r, 800));
 
     const checkRes = await send('Runtime.evaluate', { 
         expression: 'JSON.stringify({ url: window.location.href, title: document.title, fontsLoaded: document.fonts.status })',

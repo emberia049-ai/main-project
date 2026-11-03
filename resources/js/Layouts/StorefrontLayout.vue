@@ -1727,10 +1727,10 @@ details[open] .bh-chevron {
     min-height: 48px !important;
     background: #081b33 !important;
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.35) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
     padding: 0 !important;
     margin: 0 !important;
-    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.25) !important;
+    box-shadow: 0 6px 20px -2px rgba(2, 6, 23, 0.65), 0 2px 6px rgba(0, 0, 0, 0.40) !important;
     transition: background var(--bh-duration) var(--bh-ease), border-color var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease);
 }
 
@@ -1739,8 +1739,8 @@ details[open] .bh-chevron {
     background: rgba(8, 27, 51, 0.96) !important;
     backdrop-filter: blur(16px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-    border-bottom-color: rgba(255, 255, 255, 0.12) !important;
-    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.20) !important;
+    box-shadow: 0 8px 26px rgba(2, 6, 23, 0.75) !important;
 }
 
 .bh-primary-nav__inner {

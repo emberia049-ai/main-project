@@ -142,6 +142,29 @@ const hardwareFamilies = [
         <!-- SECTION 1: 3D PRECISION INDUSTRIAL HERO SHOWCASE                          -->
         <!-- ========================================================================= -->
         <section class="bh-hero-showcase bh-equipment-hero" aria-labelledby="bh-home-title">
+            <!-- Ambient Atmospheric & Energy Backdrop Effects -->
+            <div class="bh-hero-backdrop-effects" aria-hidden="true">
+                <div class="bh-hero-grid-mesh"></div>
+                <div class="bh-hero-ambient-beam"></div>
+                <svg class="bh-hero-energy-svg" viewBox="0 0 1440 600" fill="none" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="bhEnergyGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#00F2FE" stop-opacity="0" />
+                            <stop offset="35%" stop-color="#00F2FE" stop-opacity="0.32" />
+                            <stop offset="70%" stop-color="#38BDF8" stop-opacity="0.40" />
+                            <stop offset="100%" stop-color="#0284C7" stop-opacity="0" />
+                        </linearGradient>
+                        <linearGradient id="bhEnergyGrad2" x1="10%" y1="0%" x2="90%" y2="100%">
+                            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
+                            <stop offset="50%" stop-color="#00F2FE" stop-opacity="0.22" />
+                            <stop offset="100%" stop-color="#0369A1" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M-100,520 C320,480 660,560 1100,380 C1300,300 1460,210 1540,150" stroke="url(#bhEnergyGrad1)" stroke-width="2.5" />
+                    <path d="M-80,450 C360,420 710,510 1150,330 C1320,260 1470,170 1560,120" stroke="url(#bhEnergyGrad2)" stroke-width="1.5" stroke-dasharray="6 6" />
+                </svg>
+            </div>
+
             <!-- Floating Carousel Side Navigation Arrows -->
             <button type="button" class="bh-hero-arrow bh-hero-arrow--prev" aria-label="Previous slide">
                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
@@ -214,7 +237,7 @@ const hardwareFamilies = [
                             :src="heroPowerStageSrc"
                             alt="Precision Industrial Hybrid Inverter and Battery Storage with 99.2% Efficiency, IP66 Rating, and IEC Certification"
                             width="1024"
-                            height="522"
+                            height="629"
                             loading="eager"
                             fetchpriority="high"
                         >
@@ -668,21 +691,91 @@ const hardwareFamilies = [
     max-width: 100% !important;
     margin: 0 !important;
     border-radius: 0 !important;
-    background: radial-gradient(circle at 72% 50%, rgba(14, 165, 233, 0.16) 0%, rgba(8, 27, 51, 0) 55%), linear-gradient(135deg, #051324 0%, #081B33 50%, #0B2240 100%) !important;
+    /* Lightened, high-voltage industrial gradient with luminous cyan/azure radiance */
+    background:
+        radial-gradient(ellipse 80% 70% at 75% 42%, rgba(0, 242, 254, 0.28) 0%, rgba(14, 165, 233, 0.18) 42%, transparent 75%),
+        radial-gradient(ellipse 70% 60% at 20% 32%, rgba(56, 189, 248, 0.18) 0%, rgba(14, 165, 233, 0.08) 50%, transparent 72%),
+        linear-gradient(135deg, #0e2952 0%, #133968 35%, #18447d 70%, #10305e 100%) !important;
     color: #FFFFFF;
     padding: clamp(40px, 4.5vw, 68px) 0 48px;
     position: relative;
     overflow: hidden;
     border: none !important;
+    /* Crisp luminous cyan boundary separating navbar and hero */
+    border-top: 1px solid rgba(56, 189, 248, 0.40) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: none !important;
+    box-shadow: inset 0 20px 32px -12px rgba(2, 6, 23, 0.75) !important;
+}
+
+/* Dedicated Glowing Energy Seam between Navbar and Hero */
+.bh-hero-showcase::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(56, 189, 248, 0.25) 12%,
+        rgba(0, 242, 254, 0.75) 50%,
+        rgba(56, 189, 248, 0.25) 88%,
+        transparent 100%
+    );
+    box-shadow: 0 1px 12px rgba(0, 242, 254, 0.65);
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* Ambient Atmospheric & Energy Effects */
+.bh-hero-backdrop-effects {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.bh-hero-grid-mesh {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(rgba(56, 189, 248, 0.18) 1.2px, transparent 1.2px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 36px 36px, 72px 72px, 72px 72px;
+    opacity: 0.70;
+    mask-image: radial-gradient(ellipse 90% 75% at 50% 45%, black 30%, transparent 85%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 45%, black 30%, transparent 85%);
+}
+
+.bh-hero-ambient-beam {
+    position: absolute;
+    top: -25%;
+    left: -10%;
+    width: 125%;
+    height: 150%;
+    background: linear-gradient(118deg, transparent 20%, rgba(56, 189, 248, 0.09) 40%, rgba(0, 242, 254, 0.20) 50%, rgba(14, 165, 233, 0.08) 60%, transparent 80%);
+    filter: blur(36px);
+    pointer-events: none;
+}
+
+.bh-hero-energy-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
 }
 
 .bh-hero-showcase__grid {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: clamp(32px, 4vw, 64px);
     align-items: center;
+    padding-inline: clamp(28px, 4vw, 56px);
 }
 
 .bh-hero-arrow {
@@ -690,33 +783,35 @@ const hardwareFamilies = [
     top: 50%;
     transform: translateY(-50%);
     z-index: 10;
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(8, 27, 51, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     color: #FFFFFF;
     display: grid;
     place-items: center;
     font-size: 14px;
     cursor: pointer;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 .bh-hero-arrow:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.35);
-    transform: translateY(-50%) scale(1.06);
+    background: rgba(14, 165, 233, 0.25);
+    border-color: rgba(56, 189, 248, 0.55);
+    transform: translateY(-50%) scale(1.08);
+    box-shadow: 0 0 16px rgba(0, 242, 254, 0.45);
 }
 
 .bh-hero-arrow--prev {
-    left: 20px;
+    left: clamp(10px, 1.5vw, 20px);
 }
 
 .bh-hero-arrow--next {
-    right: 20px;
+    right: clamp(10px, 1.5vw, 20px);
 }
 
 .bh-hero-pagination {
@@ -882,7 +977,7 @@ const hardwareFamilies = [
 /* 3D Hardware Stage */
 .bh-hero-stage {
     position: relative;
-    min-height: 400px;
+    min-height: 420px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -891,27 +986,45 @@ const hardwareFamilies = [
 
 .bh-stage-glow {
     position: absolute;
-    inset: 5% -5% -15% -5%;
-    background: radial-gradient(ellipse at center 70%, rgba(0, 242, 254, 0.28) 0%, rgba(14, 165, 233, 0.16) 40%, rgba(8, 27, 51, 0) 70%);
-    filter: blur(48px);
+    inset: -6% -12% -18% -12%;
+    background: radial-gradient(ellipse at center 68%, rgba(0, 242, 254, 0.38) 0%, rgba(14, 165, 233, 0.22) 42%, rgba(14, 38, 72, 0) 74%);
+    filter: blur(52px);
     z-index: 1;
     pointer-events: none;
+    animation: bhPedestalPulse 6s ease-in-out infinite alternate;
+}
+
+@keyframes bhPedestalPulse {
+    0% {
+        opacity: 0.82;
+        transform: scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bh-stage-glow {
+        animation: none;
+    }
 }
 
 .bh-stage-power-render {
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 640px;
+    max-width: 660px;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 35px rgba(0, 242, 254, 0.18));
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+    filter: drop-shadow(0 28px 42px rgba(2, 6, 23, 0.65)) drop-shadow(0 0 32px rgba(0, 242, 254, 0.24));
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
 }
 
 .bh-stage-power-render:hover {
     transform: translateY(-4px) scale(1.015);
-    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.60)) drop-shadow(0 0 45px rgba(0, 242, 254, 0.25));
+    filter: drop-shadow(0 34px 50px rgba(2, 6, 23, 0.75)) drop-shadow(0 0 44px rgba(0, 242, 254, 0.38));
 }
 
 /* ========================================================================= */
