@@ -73,32 +73,46 @@ const previousUrl = () => document.referrer || props.routes.home
     </div>
 
     <form class="bh-form" @submit.prevent="submit">
-        <!-- Identity Field: Phone or Email -->
+        <!-- Identity Field: Phone or Email/Username -->
         <div v-if="otpEnabled" class="bh-form__group">
             <template v-if="usePhone">
                 <label for="phone-code" class="bh-form__label">{{ labels.phone }}</label>
-                <input
-                    id="phone-code"
-                    v-model="form.phone"
-                    type="tel"
-                    class="bh-form__input"
-                    :class="{ 'bh-form__input--error': form.errors.phone }"
-                    name="phone"
-                    autocomplete="tel"
-                />
+                <div class="bh-form__input-wrapper">
+                    <svg class="bh-form__leading-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                    <input
+                        id="phone-code"
+                        v-model="form.phone"
+                        type="tel"
+                        class="bh-form__input bh-form__input--leading"
+                        :class="{ 'bh-form__input--error': form.errors.phone }"
+                        name="phone"
+                        autocomplete="tel"
+                        :placeholder="labels.phone"
+                    />
+                </div>
             </template>
             <template v-else>
                 <label for="email" class="bh-form__label">{{ labels.email }}</label>
-                <input
-                    id="email"
-                    v-model="form.email"
-                    type="email"
-                    class="bh-form__input"
-                    :class="{ 'bh-form__input--error': form.errors.email }"
-                    :placeholder="labels.emailPlaceholder"
-                    name="email"
-                    autocomplete="email"
-                />
+                <div class="bh-form__input-wrapper">
+                    <svg class="bh-form__leading-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <input
+                        id="email"
+                        v-model="form.email"
+                        type="text"
+                        class="bh-form__input bh-form__input--leading"
+                        :class="{ 'bh-form__input--error': form.errors.email }"
+                        :placeholder="labels.emailPlaceholder || 'admin@bighouz.com or username'"
+                        name="email"
+                        autocomplete="username"
+                        spellcheck="false"
+                        autocapitalize="none"
+                    />
+                </div>
             </template>
             <span v-if="form.errors.email" class="bh-form__error" role="alert"><strong>{{ form.errors.email }}</strong></span>
             <span v-if="form.errors.phone" class="bh-form__error" role="alert"><strong>{{ form.errors.phone }}</strong></span>
@@ -111,16 +125,24 @@ const previousUrl = () => document.referrer || props.routes.home
 
         <div v-else class="bh-form__group">
             <label for="email" class="bh-form__label">{{ labels.email }}</label>
-            <input
-                id="email"
-                v-model="form.email"
-                type="email"
-                class="bh-form__input"
-                :class="{ 'bh-form__input--error': form.errors.email }"
-                :placeholder="labels.emailPlaceholder"
-                name="email"
-                autocomplete="email"
-            />
+            <div class="bh-form__input-wrapper">
+                <svg class="bh-form__leading-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <input
+                    id="email"
+                    v-model="form.email"
+                    type="text"
+                    class="bh-form__input bh-form__input--leading"
+                    :class="{ 'bh-form__input--error': form.errors.email }"
+                    :placeholder="labels.emailPlaceholder || 'admin@bighouz.com or username'"
+                    name="email"
+                    autocomplete="username"
+                    spellcheck="false"
+                    autocapitalize="none"
+                />
+            </div>
             <span v-if="form.errors.email" class="bh-form__error" role="alert"><strong>{{ form.errors.email }}</strong></span>
         </div>
 
@@ -131,13 +153,17 @@ const previousUrl = () => document.referrer || props.routes.home
                 <a :href="routes.passwordRequest" class="bh-form__forgot-link">{{ labels.forgotPassword }}</a>
             </div>
             <div class="bh-form__input-wrapper">
+                <svg class="bh-form__leading-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
                 <input
                     id="password"
                     v-model="form.password"
                     :type="showPassword ? 'text' : 'password'"
-                    class="bh-form__input bh-form__input--with-icon"
+                    class="bh-form__input bh-form__input--leading bh-form__input--with-icon"
                     :class="{ 'bh-form__input--error': form.errors.password }"
-                    :placeholder="labels.password"
+                    :placeholder="labels.password || 'Enter password'"
                     name="password"
                     autocomplete="current-password"
                 />
@@ -318,32 +344,64 @@ const previousUrl = () => document.referrer || props.routes.home
     position: relative;
     display: flex;
     align-items: center;
+    width: 100%;
+}
+
+.bh-form__leading-icon {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94A3B8;
+    pointer-events: none;
+    transition: color 0.15s ease;
+    z-index: 2;
+}
+
+.bh-form__input-wrapper:focus-within .bh-form__leading-icon {
+    color: #b81768;
 }
 
 .bh-form__input {
     width: 100%;
-    height: 44px;
-    padding: 0.65rem 0.875rem;
+    height: 46px;
+    padding: 0.7rem 1rem;
     border: 1.5px solid #CBD5E1;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 0.9375rem;
     background: #FFFFFF;
     color: #0F172A;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
-.bh-form__input:focus {
-    outline: none;
-    border-color: #081B33;
-    box-shadow: 0 0 0 3px rgba(8, 27, 51, 0.08);
+.bh-form__input::placeholder {
+    color: #94A3B8;
+    font-weight: 400;
+    opacity: 0.85;
+}
+
+.bh-form__input--leading {
+    padding-left: 2.65rem;
 }
 
 .bh-form__input--with-icon {
     padding-right: 2.75rem;
 }
 
+.bh-form__input:focus {
+    outline: none;
+    border-color: #b81768;
+    box-shadow: 0 0 0 3.5px rgba(184, 23, 104, 0.12);
+    background: #FFFFFF;
+}
+
 .bh-form__input--error {
     border-color: #E11D48 !important;
+    background-color: #FFF1F2;
+}
+
+.bh-form__input--error:focus {
+    box-shadow: 0 0 0 3.5px rgba(225, 29, 72, 0.15);
 }
 
 .bh-form__eye-btn {
@@ -440,7 +498,7 @@ const previousUrl = () => document.referrer || props.routes.home
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 0.9375rem;
     font-weight: 700;
     letter-spacing: 0.01em;
@@ -448,14 +506,14 @@ const previousUrl = () => document.referrer || props.routes.home
     color: #FFFFFF;
     border: none;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(184, 23, 104, 0.25);
+    box-shadow: 0 4px 14px rgba(184, 23, 104, 0.28);
     transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
 }
 
 .bh-btn--block:hover:not(:disabled) {
     transform: translateY(-1px);
     opacity: 0.97;
-    box-shadow: 0 6px 16px rgba(184, 23, 104, 0.35);
+    box-shadow: 0 6px 18px rgba(184, 23, 104, 0.36);
 }
 
 .bh-btn--block:disabled {
@@ -543,16 +601,16 @@ const previousUrl = () => document.referrer || props.routes.home
     justify-content: center;
     gap: 0.625rem;
     width: 100%;
-    height: 42px;
+    height: 44px;
     background: #FFFFFF;
     border: 1.5px solid #CBD5E1;
-    border-radius: 8px;
+    border-radius: 10px;
     color: #1E293B;
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .bh-social-btn--google:hover {

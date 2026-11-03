@@ -52,14 +52,18 @@ class LoginController extends Controller
      
     public function login(Request $request)
     {
-        // Validate the incoming request
+        // Validate the incoming request (allows email, username, or phone)
         $request->validate([
-            'email' => 'required|email',
+            'email' => 'required|string',
             'password' => 'required|string',
         ]);
         
-        // Retrieve the user based on email (any role: admin, seller, customer)
-        $user = User::where('email', $request->email)->first();
+        // Retrieve the user based on email, username, or phone (any role: admin, seller, customer)
+        $identifier = $request->email;
+        $user = User::where('email', $identifier)
+            ->orWhere('username', $identifier)
+            ->orWhere('phone', $identifier)
+            ->first();
         $user_type = $user ? $user->user_type : ($request->input('user_type') ?: 'customer');
     
         // Check if the user exists and verify the password
@@ -101,7 +105,7 @@ class LoginController extends Controller
         
         $error = 'Invalid login credentials';
         if (!$user) {
-            $error = 'No account found with this email address';
+            $error = 'No account found with this email or username';
             flash(translate($error))->error();
             return back()->withErrors(['email' => translate($error)]);
         } else {
@@ -490,8 +494,8 @@ class LoginController extends Controller
                 'terms' => route('terms'),
             ],
             'labels' => [
-                'email' => translate('Email'),
-                'emailPlaceholder' => translate('johndoe@example.com'),
+                'email' => translate('Email or Username'),
+                'emailPlaceholder' => translate('admin@bighouz.com or username'),
                 'phone' => translate('Phone'),
                 'password' => translate('Password'),
                 'newPassword' => translate('New Password'),
@@ -506,7 +510,7 @@ class LoginController extends Controller
                 'usePhoneInstead' => translate('Use Phone Instead'),
                 'orLoginWith' => translate('Or Login With'),
                 'orJoinWith' => translate('Or Join With'),
-                'dontHaveAccount' => translate('Dont have an account?'),
+                'dontHaveAccount' => translate("Don't have an account?"),
                 'registerNow' => translate('Register Now'),
                 'alreadyHaveAccount' => translate('Already have an account?'),
                 'logIn' => translate('Log In'),

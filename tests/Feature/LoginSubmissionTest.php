@@ -12,6 +12,7 @@ class LoginSubmissionTest extends TestCase
     {
         $user = User::firstOrNew(['email' => 'admin@bighouz.com']);
         $user->name = 'Mian M Navid';
+        $user->username = 'admin';
         $user->user_type = 'admin';
         $user->password = Hash::make('123456');
         $user->save();
@@ -25,6 +26,24 @@ class LoginSubmissionTest extends TestCase
         $this->assertAuthenticated();
         $this->assertEquals('admin@bighouz.com', auth()->user()->email);
         $this->assertEquals('admin', auth()->user()->user_type);
+    }
+
+    public function test_admin_authenticates_with_username_identifier(): void
+    {
+        $user = User::firstOrNew(['email' => 'admin@bighouz.com']);
+        $user->username = 'admin';
+        $user->password = Hash::make('123456');
+        $user->user_type = 'admin';
+        $user->save();
+
+        $response = $this->post('/login', [
+            'email' => 'admin',
+            'password' => '123456',
+        ]);
+
+        $response->assertStatus(302);
+        $this->assertAuthenticated();
+        $this->assertEquals('admin@bighouz.com', auth()->user()->email);
     }
 
     public function test_inertia_request_redirects_admin_via_409_location(): void
