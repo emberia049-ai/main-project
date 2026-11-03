@@ -72,7 +72,8 @@ const carouselSlides = [
         imageHeight: 629,
         imageBlend: 'normal',
         themeClass: 'bh-hero-theme--inverter',
-        glowColor: 'rgba(0, 242, 254, 0.38)'
+        glowColor: 'rgba(0, 242, 254, 0.38)',
+        pedestalGlow: 'rgba(0, 242, 254, 0.58)'
     },
     {
         id: 'bifacial-modules',
@@ -95,11 +96,12 @@ const carouselSlides = [
         ],
         image: '/assets/img/precision/hero_solar_stage.png',
         imageAlt: 'Tier-1 N-Type TOPCon Bifacial Double-Glass Solar Panel with 22.8% Efficiency and 30-Year Performance Warranty',
-        imageWidth: 1200,
-        imageHeight: 896,
+        imageWidth: 1024,
+        imageHeight: 745,
         imageBlend: 'normal',
         themeClass: 'bh-hero-theme--solar',
-        glowColor: 'rgba(56, 189, 248, 0.40)'
+        glowColor: 'rgba(56, 189, 248, 0.40)',
+        pedestalGlow: 'rgba(56, 189, 248, 0.60)'
     },
     {
         id: 'lithium-ess',
@@ -122,11 +124,12 @@ const carouselSlides = [
         ],
         image: '/assets/img/precision/hero_battery_stage.png',
         imageAlt: 'High-Voltage Commercial Lithium LiFePO4 Battery Energy Storage Cabinet with 6000+ Cycles and Active 1C BMS',
-        imageWidth: 1376,
-        imageHeight: 768,
+        imageWidth: 1024,
+        imageHeight: 682,
         imageBlend: 'normal',
         themeClass: 'bh-hero-theme--battery',
-        glowColor: 'rgba(0, 242, 254, 0.44)'
+        glowColor: 'rgba(6, 182, 212, 0.42)',
+        pedestalGlow: 'rgba(6, 182, 212, 0.58)'
     }
 ]
 
@@ -314,24 +317,6 @@ const hardwareFamilies = [
                 </svg>
             </div>
 
-            <!-- Floating Carousel Side Navigation Arrows -->
-            <button
-                type="button"
-                class="bh-hero-arrow bh-hero-arrow--prev"
-                aria-label="Previous slide"
-                @click="prevSlide"
-            >
-                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-            </button>
-            <button
-                type="button"
-                class="bh-hero-arrow bh-hero-arrow--next"
-                aria-label="Next slide"
-                @click="nextSlide"
-            >
-                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-            </button>
-
             <div class="bh-container bh-hero-showcase__grid">
                 <!-- Left: Headline, Authority & CTAs (Decoupled Kinetic Animation Layer) -->
                 <div class="bh-hero-showcase__copy" :key="`copy-${activeSlideIndex}`">
@@ -381,6 +366,11 @@ const hardwareFamilies = [
                             class="bh-stage-glow bh-anim-glow"
                             :style="{ background: `radial-gradient(ellipse at center 68%, ${currentSlide.glowColor} 0%, rgba(14, 165, 233, 0.22) 42%, rgba(14, 38, 72, 0) 74%)` }"
                         ></div>
+                        <!-- Physical Under-Pedestal Floor Reflection Bloom -->
+                        <div
+                            class="bh-pedestal-floor-bloom"
+                            :style="{ background: `radial-gradient(ellipse 72% 28% at 50% 92%, ${currentSlide.pedestalGlow || currentSlide.glowColor} 0%, rgba(14, 165, 233, 0.18) 46%, transparent 74%)` }"
+                        ></div>
                         <img
                             class="bh-stage-power-render bh-anim-render"
                             :class="`bh-render--${currentSlide.imageBlend}`"
@@ -395,20 +385,38 @@ const hardwareFamilies = [
                 </div>
             </div>
 
-            <!-- Bottom Centered Carousel Pagination -->
-            <div class="bh-hero-pagination" role="tablist" aria-label="Slide indicators">
+            <!-- Unified Carousel Controls (Desktop: Side Gutters | Mobile: Bottom Unified Bar) -->
+            <div class="bh-hero-carousel-controls" role="region" aria-label="Slide navigation">
                 <button
-                    v-for="(slide, sIdx) in carouselSlides"
-                    :key="slide.id"
                     type="button"
-                    class="bh-hero-dot"
-                    :class="{ 'bh-hero-dot--active': activeSlideIndex === sIdx }"
-                    :aria-label="`Go to slide ${sIdx + 1}: ${slide.badge}`"
-                    :aria-selected="activeSlideIndex === sIdx"
-                    role="tab"
-                    @click="goToSlide(sIdx)"
+                    class="bh-hero-arrow bh-hero-arrow--prev"
+                    aria-label="Previous slide"
+                    @click="prevSlide"
                 >
-                    <span class="sr-only">Slide {{ sIdx + 1 }}</span>
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <div class="bh-hero-pagination" role="tablist" aria-label="Slide indicators">
+                    <button
+                        v-for="(slide, sIdx) in carouselSlides"
+                        :key="slide.id"
+                        type="button"
+                        class="bh-hero-dot"
+                        :class="{ 'bh-hero-dot--active': activeSlideIndex === sIdx }"
+                        :aria-label="`Go to slide ${sIdx + 1}: ${slide.badge}`"
+                        :aria-selected="activeSlideIndex === sIdx"
+                        role="tab"
+                        @click="goToSlide(sIdx)"
+                    >
+                        <span class="sr-only">Slide {{ sIdx + 1 }}</span>
+                    </button>
+                </div>
+                <button
+                    type="button"
+                    class="bh-hero-arrow bh-hero-arrow--next"
+                    aria-label="Next slide"
+                    @click="nextSlide"
+                >
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                 </button>
             </div>
         </section>
@@ -846,13 +854,14 @@ const hardwareFamilies = [
 /* ========================================================================= */
 .bh-hero-showcase.bh-equipment-hero,
 .bh-hero-showcase {
-    display: block !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
     border-radius: 0 !important;
     color: #FFFFFF;
-    padding: clamp(40px, 4.5vw, 68px) 0 48px;
     position: relative;
     overflow: hidden;
     border: none !important;
@@ -861,6 +870,25 @@ const hardwareFamilies = [
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     box-shadow: inset 0 20px 32px -12px rgba(2, 6, 23, 0.75) !important;
     transition: background 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Desktop: Dynamic Viewport Fold - Topbars (158px) + Hero = 100vh */
+@media (min-width: 992px) {
+    .bh-hero-showcase.bh-equipment-hero,
+    .bh-hero-showcase {
+        min-height: calc(100vh - 158px) !important;
+        min-height: calc(100dvh - 158px) !important;
+        padding: clamp(16px, 2.5vh, 44px) 0 clamp(20px, 3vh, 44px) !important;
+    }
+}
+
+/* Mobile & Tablet: Content auto height with fluid comfortable padding */
+@media (max-width: 991.98px) {
+    .bh-hero-showcase.bh-equipment-hero,
+    .bh-hero-showcase {
+        min-height: auto !important;
+        padding: clamp(20px, 3.5vw, 32px) 0 clamp(32px, 5vw, 48px) !important;
+    }
 }
 
 /* Slide Dynamic Background Themes */
@@ -956,15 +984,19 @@ const hardwareFamilies = [
     padding-inline: clamp(28px, 4vw, 56px);
 }
 
+/* ========================================================================= */
+/* CAROUSEL CONTROLS (DESKTOP GUTTER ARROWS | MOBILE INTEGRATED BOTTOM BAR)  */
+/* ========================================================================= */
+.bh-hero-carousel-controls {
+    display: contents;
+}
+
 .bh-hero-arrow {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
     z-index: 10;
     width: 42px;
     height: 42px;
     border-radius: 9999px;
-    background: rgba(8, 27, 51, 0.55);
+    background: rgba(8, 27, 51, 0.65);
     border: 1px solid rgba(255, 255, 255, 0.22);
     color: #FFFFFF;
     display: grid;
@@ -978,9 +1010,8 @@ const hardwareFamilies = [
 }
 
 .bh-hero-arrow:hover {
-    background: rgba(14, 165, 233, 0.25);
-    border-color: rgba(56, 189, 248, 0.55);
-    transform: translateY(-50%) scale(1.08);
+    background: rgba(14, 165, 233, 0.35);
+    border-color: rgba(56, 189, 248, 0.65);
     box-shadow: 0 0 16px rgba(0, 242, 254, 0.45);
 }
 
@@ -989,19 +1020,7 @@ const hardwareFamilies = [
     outline-offset: 3px;
 }
 
-.bh-hero-arrow--prev {
-    left: clamp(10px, 1.5vw, 20px);
-}
-
-.bh-hero-arrow--next {
-    right: clamp(10px, 1.5vw, 20px);
-}
-
 .bh-hero-pagination {
-    position: absolute;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1033,6 +1052,34 @@ const hardwareFamilies = [
     width: 28px;
     background: #00F2FE;
     box-shadow: 0 0 12px rgba(0, 242, 254, 0.70);
+}
+
+/* Desktop Arrows & Dots Placement */
+@media (min-width: 992px) {
+    .bh-hero-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .bh-hero-arrow:hover {
+        transform: translateY(-50%) scale(1.08);
+    }
+
+    .bh-hero-arrow--prev {
+        left: clamp(12px, 2vw, 24px);
+    }
+
+    .bh-hero-arrow--next {
+        right: clamp(12px, 2vw, 24px);
+    }
+
+    .bh-hero-pagination {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
 }
 
 .bh-hero-badge {
@@ -1193,15 +1240,28 @@ const hardwareFamilies = [
 /* 3D Hardware Stage */
 .bh-hero-stage {
     position: relative;
-    min-height: 420px;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+}
+
+@media (min-width: 992px) {
+    .bh-hero-stage {
+        min-height: min(440px, calc(100dvh - 250px));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .bh-hero-stage {
+        min-height: auto;
+        padding-block: 4px 12px;
+    }
 }
 
 .bh-stage-glow {
     position: absolute;
-    inset: -6% -12% -18% -12%;
+    inset: -6% -10% -14% -10%;
     filter: blur(52px);
     z-index: 1;
     pointer-events: none;
@@ -1219,15 +1279,58 @@ const hardwareFamilies = [
     }
 }
 
+/* Floor Reflection Bloom under the Pedestal */
+.bh-pedestal-floor-bloom {
+    position: absolute;
+    bottom: -4%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78%;
+    height: 64px;
+    border-radius: 50%;
+    filter: blur(24px);
+    z-index: 1;
+    pointer-events: none;
+    animation: bhFloorBloomPulse 6s ease-in-out infinite alternate;
+}
+
+@keyframes bhFloorBloomPulse {
+    0% {
+        opacity: 0.75;
+        transform: translateX(-50%) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.04);
+    }
+}
+
 .bh-stage-power-render {
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 660px;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 28px 42px rgba(2, 6, 23, 0.65)) drop-shadow(0 0 32px rgba(0, 242, 254, 0.24));
+    /* Soft bottom mask: lets circular metallic pedestal melt into the dark hero floor */
+    mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+    filter: drop-shadow(0 24px 38px rgba(2, 6, 23, 0.65)) drop-shadow(0 0 28px rgba(0, 242, 254, 0.22));
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
+}
+
+@media (min-width: 992px) {
+    .bh-stage-power-render {
+        max-height: min(480px, calc(100dvh - 230px));
+        max-width: 620px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .bh-stage-power-render {
+        max-height: clamp(210px, 34vh, 280px);
+        max-width: 380px;
+        margin: 0 auto;
+    }
 }
 
 .bh-stage-power-render:hover {
@@ -1853,20 +1956,125 @@ const hardwareFamilies = [
 @media (max-width: 991.98px) {
     .bh-hero-showcase__grid {
         grid-template-columns: 1fr;
+        gap: 18px;
+        padding-inline: clamp(16px, 4vw, 24px);
     }
     .bh-hero-showcase__visual {
         min-height: auto;
         order: -1;
         display: flex;
         justify-content: center;
+        width: 100%;
     }
     .bh-hero-stage {
         min-height: auto;
         width: 100%;
+        padding-block: 4px 10px;
     }
     .bh-stage-power-render {
-        max-width: 480px;
+        max-height: clamp(200px, 34vh, 275px);
+        max-width: 380px;
+        margin: 0 auto;
     }
+    .bh-hero-showcase__copy {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+        max-width: 580px;
+        margin-inline: auto;
+    }
+    .bh-hero-badge {
+        margin-inline: auto;
+        margin-bottom: 12px;
+        font-size: 11.5px;
+        padding: 5px 12px;
+    }
+    .bh-hero-title {
+        font-size: clamp(23px, 5.5vw, 30px);
+        line-height: 1.18;
+        text-align: center;
+        max-width: 94%;
+        margin-inline: auto;
+    }
+    .bh-hero-lead {
+        font-size: 13.5px;
+        line-height: 1.55;
+        text-align: center;
+        margin: 12px auto 18px;
+        max-width: 94%;
+        color: #94A3B8;
+    }
+    .bh-hero-actions {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 360px;
+        margin-inline: auto;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+    .bh-hero-btn {
+        width: 100%;
+        height: 44px;
+        justify-content: center;
+        font-size: 13px;
+    }
+    .bh-hero-pillars {
+        width: 100%;
+        max-width: 440px;
+        margin-inline: auto;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 8px 10px;
+        border-radius: 10px;
+    }
+    .bh-pillar-col {
+        flex-direction: column;
+        text-align: center;
+        gap: 4px;
+    }
+    .bh-pillar-icon {
+        font-size: 16px;
+    }
+    .bh-pillar-text strong {
+        font-size: 11.5px;
+    }
+    .bh-pillar-text small {
+        font-size: 9.5px;
+    }
+    .bh-pillar-sep {
+        display: none;
+    }
+
+    /* Unified Bottom Carousel Controls (Prev + Dots + Next) */
+    .bh-hero-carousel-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 18px;
+        position: relative;
+        z-index: 10;
+        width: 100%;
+    }
+    .bh-hero-arrow {
+        position: static;
+        transform: none;
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
+    .bh-hero-arrow:hover {
+        transform: scale(1.08);
+    }
+    .bh-hero-pagination {
+        position: static;
+        transform: none;
+    }
+
     .bh-trust-rail__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px 0;

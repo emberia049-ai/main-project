@@ -112,21 +112,33 @@ async function main() {
     await new Promise(r => ws.onopen = r);
     await send('Runtime.enable');
 
-    await convertImage(
-        ws,
-        send,
-        'public/assets/img/precision/hero_solar_stage.jpg',
-        'public/assets/img/precision/hero_solar_stage.png'
-    );
+    const uploadedSolarJpg = 'C:/Users/NAJAM/.gemini/antigravity/brain/8c57fc59-9a56-4679-b046-86b56831f88d/.user_uploaded/media_1793728783132_76e31f65.jpg';
+    const uploadedInverterPng = 'C:/Users/NAJAM/.gemini/antigravity/brain/8c57fc59-9a56-4679-b046-86b56831f88d/.user_uploaded/media_1793728783164_468372a0.png';
+    const uploadedBatteryPng = 'C:/Users/NAJAM/.gemini/antigravity/brain/8c57fc59-9a56-4679-b046-86b56831f88d/.user_uploaded/media_1793728783174_a991f655.png';
 
-    await convertImage(
-        ws,
-        send,
-        'public/assets/img/precision/hero_battery_stage.jpg',
-        'public/assets/img/precision/hero_battery_stage.png'
-    );
+    // 1. Copy user high-res PNG for Slide 1 (Inverter & Storage Power Stage)
+    if (fs.existsSync(uploadedInverterPng)) {
+        fs.copyFileSync(uploadedInverterPng, 'public/assets/img/precision/hero_power_stage.png');
+        console.log('Copied user Inverter PNG to public/assets/img/precision/hero_power_stage.png');
+    }
 
-    console.log('All transparent PNGs generated successfully!');
+    // 2. Convert user Solar TOPCon JPG to transparent PNG with smooth alpha
+    if (fs.existsSync(uploadedSolarJpg)) {
+        await convertImage(
+            ws,
+            send,
+            uploadedSolarJpg,
+            'public/assets/img/precision/hero_solar_stage.png'
+        );
+    }
+
+    // 3. Copy user high-res PNG for Slide 3 (LiFePO4 ESS Battery)
+    if (fs.existsSync(uploadedBatteryPng)) {
+        fs.copyFileSync(uploadedBatteryPng, 'public/assets/img/precision/hero_battery_stage.png');
+        console.log('Copied user Battery PNG to public/assets/img/precision/hero_battery_stage.png');
+    }
+
+    console.log('All precision hardware stage assets prepared successfully!');
     ws.close();
     proc.kill();
     process.exit(0);
@@ -136,3 +148,4 @@ main().catch(err => {
     console.error('Conversion error:', err);
     process.exit(1);
 });
+
