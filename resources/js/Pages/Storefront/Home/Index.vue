@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
 import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue'
 import ProductCard from '../../../components/catalog/ProductCard.vue'
@@ -37,6 +37,145 @@ const growattSrc = computed(() => props.precisionImages?.inverter || '/assets/im
 const huaweiSrc = computed(() => props.precisionImages?.battery || '/assets/img/precision/huawei_battery.webp')
 const solarHeroSrc = computed(() => props.precisionImages?.solarHero || '/assets/img/precision/solar_hero.webp')
 const heroPowerStageSrc = computed(() => props.precisionImages?.heroPowerStage || '/assets/img/precision/hero_power_stage.png')
+
+// =========================================================================
+// HERO 3-SLIDE INTERACTIVE PRECISION CAROUSEL
+// =========================================================================
+const activeSlideIndex = ref(0)
+const isPaused = ref(false)
+let heroTimer = null
+let touchStartX = 0
+
+const carouselSlides = [
+    {
+        id: 'inverters-storage',
+        badge: 'Tier-1 Solar & Industrial Power Hub',
+        badgeDotClass: 'bh-pulse-dot--cyan',
+        titlePrefix: 'Precision Equipment for ',
+        titleHighlight: 'High-Yield Energy',
+        titleSuffix: ' Projects.',
+        lead: 'Direct procurement of certified hybrid & on-grid inverters, Tier-1 N-Type TOPCon bifacial panels, and high-voltage lithium ESS storage from verified distributors.',
+        primaryCtaText: 'Explore Inverters & Storage',
+        primaryCtaHref: props.inverterUrl || '/search?keyword=inverter',
+        primaryCtaIcon: 'fa-solid fa-arrow-right',
+        secondaryCtaText: 'Request Bulk Tender Quote',
+        secondaryCtaHref: `${cardRoutes.value.search || '/shop'}?keyword=commercial`,
+        secondaryCtaIcon: 'fa-regular fa-file-lines',
+        pillars: [
+            { icon: 'fa-solid fa-shield-halved', title: 'Official Warranty', sub: 'Manufacturer-backed' },
+            { icon: 'fa-solid fa-truck-fast', title: '48h Fast Dispatch', sub: 'Eligible orders' },
+            { icon: 'fa-solid fa-file-invoice-dollar', title: 'FBR NTN Invoicing', sub: 'Business-ready billing' }
+        ],
+        image: '/assets/img/precision/hero_power_stage.png',
+        imageAlt: 'Tier-1 Hybrid Solar Inverter and Lithium Battery Storage System with 99.2% Efficiency, IP66 Rating, and IEC Certification',
+        imageWidth: 1024,
+        imageHeight: 629,
+        imageBlend: 'normal',
+        themeClass: 'bh-hero-theme--inverter',
+        glowColor: 'rgba(0, 242, 254, 0.38)'
+    },
+    {
+        id: 'bifacial-modules',
+        badge: 'N-Type TOPCon & Bifacial Generation',
+        badgeDotClass: 'bh-pulse-dot--teal',
+        titlePrefix: 'Tier-1 Solar Modules for ',
+        titleHighlight: 'Maximum Lifetime Yield',
+        titleSuffix: '.',
+        lead: 'Procure certified double-glass bifacial panels with up to 22.8% module efficiency, zero PID degradation, and verified 30-year linear performance warranties.',
+        primaryCtaText: 'Browse Solar Panels',
+        primaryCtaHref: '/search?keyword=solar+panel',
+        primaryCtaIcon: 'fa-solid fa-solar-panel',
+        secondaryCtaText: 'Download Tech Datasheets',
+        secondaryCtaHref: `${cardRoutes.value.search || '/shop'}?keyword=pv+structure`,
+        secondaryCtaIcon: 'fa-solid fa-file-pdf',
+        pillars: [
+            { icon: 'fa-solid fa-bolt', title: '22.8% Efficiency', sub: 'N-Type Half-Cut' },
+            { icon: 'fa-solid fa-shield-virus', title: 'Dual-Glass IP68', sub: 'Hail & storm rated' },
+            { icon: 'fa-solid fa-certificate', title: '30-Yr Warranty', sub: 'Linear power guarantee' }
+        ],
+        image: '/assets/img/precision/hero_solar_stage.png',
+        imageAlt: 'Tier-1 N-Type TOPCon Bifacial Double-Glass Solar Panel with 22.8% Efficiency and 30-Year Performance Warranty',
+        imageWidth: 1200,
+        imageHeight: 896,
+        imageBlend: 'normal',
+        themeClass: 'bh-hero-theme--solar',
+        glowColor: 'rgba(56, 189, 248, 0.40)'
+    },
+    {
+        id: 'lithium-ess',
+        badge: 'High-Voltage Lithium Storage Systems',
+        badgeDotClass: 'bh-pulse-dot--indigo',
+        titlePrefix: 'Commercial LiFePO4 ESS for ',
+        titleHighlight: 'Unbroken Resiliency',
+        titleSuffix: '.',
+        lead: 'Industrial-grade modular battery cabinets from 50kWh to 1MWh+. Built with Tier-1 cells, active aerosol fire suppression, and intelligent cloud BMS telemetry.',
+        primaryCtaText: 'Explore Battery Banks',
+        primaryCtaHref: '/search?keyword=battery',
+        primaryCtaIcon: 'fa-solid fa-car-battery',
+        secondaryCtaText: 'Calculate Storage Capacity',
+        secondaryCtaHref: `${cardRoutes.value.search || '/shop'}?keyword=inverter`,
+        secondaryCtaIcon: 'fa-solid fa-calculator',
+        pillars: [
+            { icon: 'fa-solid fa-battery-full', title: '6,000+ Cycles', sub: '90% DoD rated' },
+            { icon: 'fa-solid fa-microchip', title: 'Active BMS 1C', sub: '10ms UPS switchover' },
+            { icon: 'fa-solid fa-cubes-stacked', title: 'Modular 1MWh+', sub: 'Utility scalable' }
+        ],
+        image: '/assets/img/precision/hero_battery_stage.png',
+        imageAlt: 'High-Voltage Commercial Lithium LiFePO4 Battery Energy Storage Cabinet with 6000+ Cycles and Active 1C BMS',
+        imageWidth: 1376,
+        imageHeight: 768,
+        imageBlend: 'normal',
+        themeClass: 'bh-hero-theme--battery',
+        glowColor: 'rgba(0, 242, 254, 0.44)'
+    }
+]
+
+const currentSlide = computed(() => carouselSlides[activeSlideIndex.value] || carouselSlides[0])
+
+const nextSlide = () => {
+    activeSlideIndex.value = (activeSlideIndex.value + 1) % carouselSlides.length
+}
+
+const prevSlide = () => {
+    activeSlideIndex.value = (activeSlideIndex.value - 1 + carouselSlides.length) % carouselSlides.length
+}
+
+const goToSlide = (idx) => {
+    activeSlideIndex.value = idx
+}
+
+const pauseHero = () => {
+    isPaused.value = true
+}
+
+const resumeHero = () => {
+    isPaused.value = false
+}
+
+const onHeroTouchStart = (e) => {
+    touchStartX = e.changedTouches?.[0]?.screenX || 0
+}
+
+const onHeroTouchEnd = (e) => {
+    const endX = e.changedTouches?.[0]?.screenX || 0
+    const diff = endX - touchStartX
+    if (Math.abs(diff) > 45) {
+        if (diff > 0) prevSlide()
+        else nextSlide()
+    }
+}
+
+onMounted(() => {
+    heroTimer = setInterval(() => {
+        if (!isPaused.value) {
+            nextSlide()
+        }
+    }, 7000)
+})
+
+onUnmounted(() => {
+    if (heroTimer) clearInterval(heroTimer)
+})
 
 // Application Sizing Active Tab
 const activeAppTab = ref('residential')
@@ -139,9 +278,19 @@ const hardwareFamilies = [
     <main class="bh-page bh-home" id="main-content">
 
         <!-- ========================================================================= -->
-        <!-- SECTION 1: 3D PRECISION INDUSTRIAL HERO SHOWCASE                          -->
+        <!-- SECTION 1: 3D PRECISION INDUSTRIAL HERO SHOWCASE (3-SLIDE CAROUSEL)       -->
         <!-- ========================================================================= -->
-        <section class="bh-hero-showcase bh-equipment-hero" aria-labelledby="bh-home-title">
+        <section
+            class="bh-hero-showcase bh-equipment-hero"
+            :class="currentSlide.themeClass"
+            aria-labelledby="bh-home-title"
+            @mouseenter="pauseHero"
+            @mouseleave="resumeHero"
+            @focusin="pauseHero"
+            @focusout="resumeHero"
+            @touchstart.passive="onHeroTouchStart"
+            @touchend.passive="onHeroTouchEnd"
+        >
             <!-- Ambient Atmospheric & Energy Backdrop Effects -->
             <div class="bh-hero-backdrop-effects" aria-hidden="true">
                 <div class="bh-hero-grid-mesh"></div>
@@ -166,78 +315,79 @@ const hardwareFamilies = [
             </div>
 
             <!-- Floating Carousel Side Navigation Arrows -->
-            <button type="button" class="bh-hero-arrow bh-hero-arrow--prev" aria-label="Previous slide">
+            <button
+                type="button"
+                class="bh-hero-arrow bh-hero-arrow--prev"
+                aria-label="Previous slide"
+                @click="prevSlide"
+            >
                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
             </button>
-            <button type="button" class="bh-hero-arrow bh-hero-arrow--next" aria-label="Next slide">
+            <button
+                type="button"
+                class="bh-hero-arrow bh-hero-arrow--next"
+                aria-label="Next slide"
+                @click="nextSlide"
+            >
                 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
 
             <div class="bh-container bh-hero-showcase__grid">
-                <!-- Left: Headline, Authority & CTAs -->
-                <div class="bh-hero-showcase__copy">
-                    <div class="bh-hero-badge">
-                        <span class="bh-pulse-dot" aria-hidden="true"></span>
-                        <span>Tier-1 Solar &amp; Industrial Power Hub</span>
+                <!-- Left: Headline, Authority & CTAs (Decoupled Kinetic Animation Layer) -->
+                <div class="bh-hero-showcase__copy" :key="`copy-${activeSlideIndex}`">
+                    <div class="bh-hero-badge bh-anim-badge">
+                        <span class="bh-pulse-dot" :class="currentSlide.badgeDotClass" aria-hidden="true"></span>
+                        <span>{{ currentSlide.badge }}</span>
                     </div>
 
-                    <h1 id="bh-home-title" class="bh-hero-title">
-                        Precision Equipment for <span class="bh-hero-highlight">High-Yield Energy</span> Projects.
+                    <h1 id="bh-home-title" class="bh-hero-title bh-anim-title">
+                        {{ currentSlide.titlePrefix }}<span class="bh-hero-highlight">{{ currentSlide.titleHighlight }}</span>{{ currentSlide.titleSuffix }}
                     </h1>
 
-                    <p class="bh-hero-lead">
-                        Direct procurement of certified hybrid &amp; on-grid inverters, Tier-1 N-Type TOPCon bifacial panels, and high-voltage lithium ESS storage from verified distributors.
+                    <p class="bh-hero-lead bh-anim-lead">
+                        {{ currentSlide.lead }}
                     </p>
 
-                    <div class="bh-hero-actions">
-                        <a :href="inverterUrl" class="bh-hero-btn bh-hero-btn--primary">
-                            <span>Explore Inverters &amp; Storage</span>
-                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    <div class="bh-hero-actions bh-anim-actions">
+                        <a :href="currentSlide.primaryCtaHref" class="bh-hero-btn bh-hero-btn--primary">
+                            <span>{{ currentSlide.primaryCtaText }}</span>
+                            <i :class="currentSlide.primaryCtaIcon" aria-hidden="true"></i>
                         </a>
-                        <a :href="`${cardRoutes.search || '/shop'}?keyword=commercial`" class="bh-hero-btn bh-hero-btn--secondary">
-                            <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
-                            <span>Request Bulk Tender Quote</span>
+                        <a :href="currentSlide.secondaryCtaHref" class="bh-hero-btn bh-hero-btn--secondary">
+                            <i :class="currentSlide.secondaryCtaIcon" aria-hidden="true"></i>
+                            <span>{{ currentSlide.secondaryCtaText }}</span>
                         </a>
                     </div>
 
                     <!-- Fast Telemetry Specs & Guidance (3-Column Structured Strip) -->
-                    <div class="bh-hero-pillars" aria-label="Buying guidance">
-                        <div class="bh-pillar-col">
-                            <i class="fa-solid fa-shield-halved bh-pillar-icon" aria-hidden="true"></i>
-                            <div class="bh-pillar-text">
-                                <strong>Official Warranty</strong>
-                                <small>Manufacturer-backed</small>
+                    <div class="bh-hero-pillars bh-anim-pillars" aria-label="Buying guidance">
+                        <template v-for="(pillar, pIdx) in currentSlide.pillars" :key="pIdx">
+                            <div class="bh-pillar-col">
+                                <i :class="[pillar.icon, 'bh-pillar-icon']" aria-hidden="true"></i>
+                                <div class="bh-pillar-text">
+                                    <strong>{{ pillar.title }}</strong>
+                                    <small>{{ pillar.sub }}</small>
+                                </div>
                             </div>
-                        </div>
-                        <div class="bh-pillar-sep" aria-hidden="true"></div>
-                        <div class="bh-pillar-col">
-                            <i class="fa-solid fa-truck-fast bh-pillar-icon" aria-hidden="true"></i>
-                            <div class="bh-pillar-text">
-                                <strong>48h Fast Dispatch</strong>
-                                <small>Eligible orders</small>
-                            </div>
-                        </div>
-                        <div class="bh-pillar-sep" aria-hidden="true"></div>
-                        <div class="bh-pillar-col">
-                            <i class="fa-solid fa-file-invoice-dollar bh-pillar-icon" aria-hidden="true"></i>
-                            <div class="bh-pillar-text">
-                                <strong>FBR NTN Invoicing</strong>
-                                <small>Business-ready billing</small>
-                            </div>
-                        </div>
+                            <div v-if="pIdx < currentSlide.pillars.length - 1" class="bh-pillar-sep" aria-hidden="true"></div>
+                        </template>
                     </div>
                 </div>
 
-                <!-- Right: 3D Ambient Hardware Stage with Live Telemetry Badges -->
-                <div class="bh-hero-showcase__visual" role="img" aria-label="Tier-1 Hybrid Solar Inverter and Lithium Battery Storage System with 99.2% Efficiency, IP66 Rating, and IEC Certification">
+                <!-- Right: 3D Ambient Hardware Stage with Live Telemetry Badges (Decoupled 3D Bloom Animation Layer) -->
+                <div class="bh-hero-showcase__visual" :key="`visual-${activeSlideIndex}`" role="img" :aria-label="currentSlide.imageAlt">
                     <div class="bh-hero-stage">
-                        <div class="bh-stage-glow"></div>
+                        <div
+                            class="bh-stage-glow bh-anim-glow"
+                            :style="{ background: `radial-gradient(ellipse at center 68%, ${currentSlide.glowColor} 0%, rgba(14, 165, 233, 0.22) 42%, rgba(14, 38, 72, 0) 74%)` }"
+                        ></div>
                         <img
-                            class="bh-stage-power-render"
-                            :src="heroPowerStageSrc"
-                            alt="Precision Industrial Hybrid Inverter and Battery Storage with 99.2% Efficiency, IP66 Rating, and IEC Certification"
-                            width="1024"
-                            height="629"
+                            class="bh-stage-power-render bh-anim-render"
+                            :class="`bh-render--${currentSlide.imageBlend}`"
+                            :src="currentSlide.image"
+                            :alt="currentSlide.imageAlt"
+                            :width="currentSlide.imageWidth"
+                            :height="currentSlide.imageHeight"
                             loading="eager"
                             fetchpriority="high"
                         >
@@ -246,10 +396,20 @@ const hardwareFamilies = [
             </div>
 
             <!-- Bottom Centered Carousel Pagination -->
-            <div class="bh-hero-pagination" aria-label="Slide indicators">
-                <span class="bh-hero-dot" aria-hidden="true"></span>
-                <span class="bh-hero-dot bh-hero-dot--active" aria-hidden="true"></span>
-                <span class="bh-hero-dot" aria-hidden="true"></span>
+            <div class="bh-hero-pagination" role="tablist" aria-label="Slide indicators">
+                <button
+                    v-for="(slide, sIdx) in carouselSlides"
+                    :key="slide.id"
+                    type="button"
+                    class="bh-hero-dot"
+                    :class="{ 'bh-hero-dot--active': activeSlideIndex === sIdx }"
+                    :aria-label="`Go to slide ${sIdx + 1}: ${slide.badge}`"
+                    :aria-selected="activeSlideIndex === sIdx"
+                    role="tab"
+                    @click="goToSlide(sIdx)"
+                >
+                    <span class="sr-only">Slide {{ sIdx + 1 }}</span>
+                </button>
             </div>
         </section>
 
@@ -691,11 +851,6 @@ const hardwareFamilies = [
     max-width: 100% !important;
     margin: 0 !important;
     border-radius: 0 !important;
-    /* Lightened, high-voltage industrial gradient with luminous cyan/azure radiance */
-    background:
-        radial-gradient(ellipse 80% 70% at 75% 42%, rgba(0, 242, 254, 0.28) 0%, rgba(14, 165, 233, 0.18) 42%, transparent 75%),
-        radial-gradient(ellipse 70% 60% at 20% 32%, rgba(56, 189, 248, 0.18) 0%, rgba(14, 165, 233, 0.08) 50%, transparent 72%),
-        linear-gradient(135deg, #0e2952 0%, #133968 35%, #18447d 70%, #10305e 100%) !important;
     color: #FFFFFF;
     padding: clamp(40px, 4.5vw, 68px) 0 48px;
     position: relative;
@@ -705,6 +860,29 @@ const hardwareFamilies = [
     border-top: 1px solid rgba(56, 189, 248, 0.40) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     box-shadow: inset 0 20px 32px -12px rgba(2, 6, 23, 0.75) !important;
+    transition: background 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Slide Dynamic Background Themes */
+.bh-hero-showcase.bh-hero-theme--inverter {
+    background:
+        radial-gradient(ellipse 80% 70% at 75% 42%, rgba(0, 242, 254, 0.28) 0%, rgba(14, 165, 233, 0.18) 42%, transparent 75%),
+        radial-gradient(ellipse 70% 60% at 20% 32%, rgba(56, 189, 248, 0.18) 0%, rgba(14, 165, 233, 0.08) 50%, transparent 72%),
+        linear-gradient(135deg, #0e2952 0%, #133968 35%, #18447d 70%, #10305e 100%) !important;
+}
+
+.bh-hero-showcase.bh-hero-theme--solar {
+    background:
+        radial-gradient(ellipse 80% 70% at 75% 42%, rgba(56, 189, 248, 0.32) 0%, rgba(14, 165, 233, 0.18) 42%, transparent 75%),
+        radial-gradient(ellipse 70% 60% at 20% 32%, rgba(0, 242, 254, 0.22) 0%, rgba(14, 165, 233, 0.10) 50%, transparent 72%),
+        linear-gradient(135deg, #0a2d50 0%, #0e3d66 35%, #114c7e 70%, #0d3256 100%) !important;
+}
+
+.bh-hero-showcase.bh-hero-theme--battery {
+    background:
+        radial-gradient(ellipse 80% 70% at 75% 42%, rgba(0, 242, 254, 0.32) 0%, rgba(99, 102, 241, 0.22) 42%, transparent 75%),
+        radial-gradient(ellipse 70% 60% at 20% 32%, rgba(56, 189, 248, 0.18) 0%, rgba(99, 102, 241, 0.10) 50%, transparent 72%),
+        linear-gradient(135deg, #102454 0%, #163270 35%, #1d3f8a 70%, #12285e 100%) !important;
 }
 
 /* Dedicated Glowing Energy Seam between Navbar and Hero */
@@ -806,6 +984,11 @@ const hardwareFamilies = [
     box-shadow: 0 0 16px rgba(0, 242, 254, 0.45);
 }
 
+.bh-hero-arrow:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 3px;
+}
+
 .bh-hero-arrow--prev {
     left: clamp(10px, 1.5vw, 20px);
 }
@@ -826,17 +1009,30 @@ const hardwareFamilies = [
 }
 
 .bh-hero-dot {
-    width: 8px;
-    height: 6px;
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    margin: 0;
+    border: none;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.25);
-    transition: width 0.25s ease, background-color 0.25s ease;
+    background: rgba(255, 255, 255, 0.28);
+    cursor: pointer;
+    transition: width 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bh-hero-dot:hover {
+    background: rgba(255, 255, 255, 0.60);
+}
+
+.bh-hero-dot:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 3px;
 }
 
 .bh-hero-dot--active {
-    width: 24px;
+    width: 28px;
     background: #00F2FE;
-    box-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+    box-shadow: 0 0 12px rgba(0, 242, 254, 0.70);
 }
 
 .bh-hero-badge {
@@ -852,6 +1048,21 @@ const hardwareFamilies = [
     color: #E2E8F0;
     margin-bottom: 18px;
     backdrop-filter: blur(8px);
+}
+
+.bh-pulse-dot--cyan {
+    background: #00F2FE !important;
+    box-shadow: 0 0 10px #00F2FE !important;
+}
+
+.bh-pulse-dot--teal {
+    background: #38BDF8 !important;
+    box-shadow: 0 0 10px #38BDF8 !important;
+}
+
+.bh-pulse-dot--indigo {
+    background: #818CF8 !important;
+    box-shadow: 0 0 10px #818CF8 !important;
 }
 
 .bh-hero-title {
@@ -896,8 +1107,13 @@ const hardwareFamilies = [
     font-size: 13.5px;
     font-weight: 700;
     text-decoration: none;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     white-space: nowrap;
+}
+
+.bh-hero-btn:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 2px;
 }
 
 .bh-hero-btn--primary {
@@ -981,13 +1197,11 @@ const hardwareFamilies = [
     display: flex;
     align-items: center;
     justify-content: center;
-    isolation: isolate;
 }
 
 .bh-stage-glow {
     position: absolute;
     inset: -6% -12% -18% -12%;
-    background: radial-gradient(ellipse at center 68%, rgba(0, 242, 254, 0.38) 0%, rgba(14, 165, 233, 0.22) 42%, rgba(14, 38, 72, 0) 74%);
     filter: blur(52px);
     z-index: 1;
     pointer-events: none;
@@ -1005,12 +1219,6 @@ const hardwareFamilies = [
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .bh-stage-glow {
-        animation: none;
-    }
-}
-
 .bh-stage-power-render {
     position: relative;
     z-index: 2;
@@ -1025,6 +1233,127 @@ const hardwareFamilies = [
 .bh-stage-power-render:hover {
     transform: translateY(-4px) scale(1.015);
     filter: drop-shadow(0 34px 50px rgba(2, 6, 23, 0.75)) drop-shadow(0 0 44px rgba(0, 242, 254, 0.38));
+}
+
+.bh-render--normal {
+    mix-blend-mode: normal;
+}
+
+.bh-render--screen {
+    mix-blend-mode: screen;
+}
+
+/* ========================================================================= */
+/* DECOUPLED KINETIC SLIDE ANIMATIONS (MODERN STAGGERED REVEALS)            */
+/* ========================================================================= */
+.bh-anim-badge {
+    animation: bhBadgeSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bh-anim-title {
+    animation: bhTitleSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+}
+
+.bh-anim-lead {
+    animation: bhFadeUp 0.50s cubic-bezier(0.16, 1, 0.3, 1) 0.10s both;
+}
+
+.bh-anim-actions {
+    animation: bhFadeUp 0.50s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+.bh-anim-pillars {
+    animation: bhFadeUp 0.50s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+}
+
+@keyframes bhBadgeSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-12px);
+        filter: blur(4px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes bhTitleSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(22px);
+        filter: blur(6px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes bhFadeUp {
+    0% {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.bh-anim-render {
+    animation: bhHardwareBloom 0.70s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bh-anim-glow {
+    animation: bhGlowBloom 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes bhHardwareBloom {
+    0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.92);
+        filter: blur(8px) drop-shadow(0 15px 25px rgba(2, 6, 23, 0.35));
+    }
+    60% {
+        opacity: 1;
+        filter: blur(0) drop-shadow(0 32px 48px rgba(2, 6, 23, 0.75)) drop-shadow(0 0 38px rgba(0, 242, 254, 0.32));
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: drop-shadow(0 28px 42px rgba(2, 6, 23, 0.65)) drop-shadow(0 0 32px rgba(0, 242, 254, 0.24));
+    }
+}
+
+@keyframes bhGlowBloom {
+    0% {
+        opacity: 0;
+        transform: scale(0.82);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Reduced Motion Fallback */
+@media (prefers-reduced-motion: reduce) {
+    .bh-stage-glow,
+    .bh-anim-badge,
+    .bh-anim-title,
+    .bh-anim-lead,
+    .bh-anim-actions,
+    .bh-anim-pillars,
+    .bh-anim-render,
+    .bh-anim-glow {
+        animation: none !important;
+        transform: none !important;
+        filter: none !important;
+        opacity: 1 !important;
+    }
 }
 
 /* ========================================================================= */
