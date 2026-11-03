@@ -386,6 +386,9 @@ function closeDialogOnBackdrop(event) {
                         <span>Investor Opportunities</span>
                     </a>
 
+                    <!-- Hairline Divider -->
+                    <span class="bh-utility-divider" aria-hidden="true">|</span>
+
                     <!-- Currency Selector -->
                     <div class="bh-utility-dropdown">
                         <span>PKR</span>
@@ -443,7 +446,7 @@ function closeDialogOnBackdrop(event) {
                                 type="search"
                                 name="keyword"
                                 :value="searchKeyword"
-                                placeholder="Search products, brands, models or SKUs... e.g. Growatt 6kW, solar panel, lithium battery..."
+                                placeholder="Search products, brands, models or SKUs... e.g. Growatt 6kW, solar panel, lithium battery"
                                 autocomplete="off"
                                 aria-controls="bh-header-search-suggestions"
                                 :aria-expanded="searchSuggestionsOpen"
@@ -1126,18 +1129,20 @@ function closeDialogOnBackdrop(event) {
 /* 1. TIER 1: PRECISION UTILITY BAR                                          */
 /* ========================================================================= */
 .bh-utility-bar {
-    background: var(--bh-canvas) !important;
+    background: #FFFFFF !important;
     color: var(--bh-slate-600) !important;
     font-family: var(--bh-font-interface);
     font-size: 12px;
     letter-spacing: 0.01em;
-    border-bottom: 1px solid var(--bh-border) !important;
+    border-bottom: 1px solid #E2E8F0 !important;
     position: relative;
     z-index: 30;
 }
 
 .bh-utility-bar__inner {
-    min-height: 28px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1147,7 +1152,7 @@ function closeDialogOnBackdrop(event) {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: var(--bh-ink) !important;
+    color: #1E293B !important;
     text-decoration: none;
     font-weight: 600;
     font-size: 12px;
@@ -1166,7 +1171,7 @@ function closeDialogOnBackdrop(event) {
 .bh-utility-bar__links {
     display: flex;
     align-items: center;
-    gap: var(--bh-space-4);
+    gap: 18px;
     white-space: nowrap;
 }
 
@@ -1174,7 +1179,7 @@ function closeDialogOnBackdrop(event) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: var(--bh-slate-600) !important;
+    color: #475569 !important;
     text-decoration: none;
     font-weight: 500;
     font-size: 12px;
@@ -1183,6 +1188,14 @@ function closeDialogOnBackdrop(event) {
 
 .bh-utility-bar__link:hover {
     color: var(--bh-brand) !important;
+}
+
+.bh-utility-divider {
+    color: #CBD5E1 !important;
+    font-size: 13px !important;
+    font-weight: 300 !important;
+    margin: 0 4px !important;
+    user-select: none !important;
 }
 
 .bh-utility-bar__phone {
@@ -1305,7 +1318,8 @@ function closeDialogOnBackdrop(event) {
     display: flex;
     align-items: center;
     gap: var(--bh-space-8);
-    min-height: 64px !important;
+    height: 74px !important;
+    min-height: 74px !important;
 }
 
 /* Brand Logo */
@@ -1380,14 +1394,14 @@ function closeDialogOnBackdrop(event) {
     flex-direction: row !important;
     align-items: center !important;
     width: 100% !important;
-    max-width: 620px !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    max-height: 42px !important;
+    max-width: 700px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
     margin: 0 auto !important;
-    padding: 0 0 0 var(--bh-space-4) !important;
-    border: 1.5px solid var(--bh-border) !important;
-    border-radius: var(--bh-radius-pill) !important;
+    padding: 0 0 0 18px !important;
+    border: 1.5px solid #CBD5E1 !important;
+    border-radius: 9999px !important;
     background: var(--bh-surface) !important;
     overflow: hidden !important;
     box-shadow: none !important;
@@ -1415,9 +1429,9 @@ function closeDialogOnBackdrop(event) {
     flex: 1 1 0% !important;
     width: 100% !important;
     min-width: 0 !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    max-height: 42px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
     border: none !important;
     outline: none !important;
     background: transparent !important;
@@ -1472,13 +1486,13 @@ function closeDialogOnBackdrop(event) {
     width: 46px !important;
     min-width: 46px !important;
     max-width: 46px !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    max-height: 42px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
-    border-radius: 0 var(--bh-radius-pill) var(--bh-radius-pill) 0 !important;
+    border-radius: 0 9999px 9999px 0 !important;
     background: var(--bh-gradient-action) !important;
     color: var(--bh-surface) !important;
     font-size: 15px !important;
@@ -1505,7 +1519,7 @@ function closeDialogOnBackdrop(event) {
 .bh-site-header__tools-inner {
     display: flex;
     align-items: center;
-    gap: var(--bh-space-6);
+    gap: 28px !important;
 }
 
 .bh-header-tool {
@@ -1675,11 +1689,11 @@ details[open] .bh-chevron {
     position: absolute;
     top: -6px;
     right: -8px;
-    min-width: 16px;
-    height: 16px;
+    min-width: 17px;
+    height: 17px;
     padding: 0 3px;
-    background: var(--bh-brand);
-    color: var(--bh-surface);
+    background: #b81768 !important;
+    color: #FFFFFF !important;
     border-radius: var(--bh-radius-pill);
     font-size: 10px;
     font-weight: 750;
@@ -1687,7 +1701,7 @@ details[open] .bh-chevron {
     align-items: center;
     justify-content: center;
     line-height: 1;
-    border: 1.5px solid var(--bh-surface);
+    border: 2px solid #FFFFFF !important;
     box-shadow: 0 1px 3px rgba(169, 21, 96, 0.3);
 }
 
@@ -1709,10 +1723,12 @@ details[open] .bh-chevron {
     top: 0;
     z-index: 35;
     width: 100%;
+    height: 48px !important;
+    min-height: 48px !important;
     background: #081b33 !important;
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-bottom: 1px solid rgba(0, 0, 0, 0.35) !important;
-    padding: 6px 0 !important;
+    padding: 0 !important;
     margin: 0 !important;
     box-shadow: 0 4px 12px rgba(2, 6, 23, 0.25) !important;
     transition: background var(--bh-duration) var(--bh-ease), border-color var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease);
@@ -1730,9 +1746,9 @@ details[open] .bh-chevron {
 .bh-primary-nav__inner {
     display: flex !important;
     align-items: center !important;
-    height: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
     gap: var(--bh-space-4);
     margin: 0 auto !important;
     padding: 0 !important;
@@ -1790,19 +1806,19 @@ details[open] .bh-chevron {
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
-    height: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
     margin: 0 !important;
-    padding: 0 14px !important;
+    padding: 0 16px !important;
     border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    border-radius: var(--bh-radius-sm) !important;
+    border-radius: 6px !important;
     background: var(--bh-gradient-action) !important;
     color: #FFFFFF !important;
     font-family: var(--bh-font-heading) !important;
     font-size: 13px !important;
     font-weight: 700 !important;
-    line-height: 32px !important;
+    line-height: 34px !important;
     cursor: pointer !important;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(130, 13, 68, 0.25) !important;
     transition: background var(--bh-duration) var(--bh-ease), transform var(--bh-duration) var(--bh-ease), box-shadow var(--bh-duration) var(--bh-ease) !important;
@@ -1853,7 +1869,7 @@ details[open] .bh-chevron {
 .bh-primary-nav__list {
     display: flex !important;
     align-items: center !important;
-    gap: 3px;
+    gap: 6px !important;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1884,12 +1900,12 @@ details[open] .bh-chevron {
     display: inline-flex !important;
     align-items: center !important;
     gap: 5px !important;
-    height: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
     margin: 0 !important;
-    line-height: 32px !important;
-    padding: 0 10px !important;
+    line-height: 34px !important;
+    padding: 0 12px !important;
     border-radius: 6px !important;
     color: rgba(255, 255, 255, 0.92) !important;
     font-family: var(--bh-font-interface) !important;
@@ -1951,13 +1967,13 @@ details[open] .bh-chevron {
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
-    height: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
     margin: 0 !important;
-    line-height: 32px !important;
-    padding: 0 14px !important;
-    border-radius: var(--bh-radius-sm) !important;
+    line-height: 34px !important;
+    padding: 0 16px !important;
+    border-radius: 6px !important;
     background: var(--bh-gradient-action) !important;
     border: 1px solid rgba(255, 255, 255, 0.15) !important;
     color: #FFFFFF !important;

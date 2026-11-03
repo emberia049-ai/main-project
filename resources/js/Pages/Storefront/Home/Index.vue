@@ -142,6 +142,14 @@ const hardwareFamilies = [
         <!-- SECTION 1: 3D PRECISION INDUSTRIAL HERO SHOWCASE                          -->
         <!-- ========================================================================= -->
         <section class="bh-hero-showcase bh-equipment-hero" aria-labelledby="bh-home-title">
+            <!-- Floating Carousel Side Navigation Arrows -->
+            <button type="button" class="bh-hero-arrow bh-hero-arrow--prev" aria-label="Previous slide">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="bh-hero-arrow bh-hero-arrow--next" aria-label="Next slide">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+
             <div class="bh-container bh-hero-showcase__grid">
                 <!-- Left: Headline, Authority & CTAs -->
                 <div class="bh-hero-showcase__copy">
@@ -151,7 +159,7 @@ const hardwareFamilies = [
                     </div>
 
                     <h1 id="bh-home-title" class="bh-hero-title">
-                        Precision Equipment for High-Yield Energy Projects.
+                        Precision Equipment for <span class="bh-hero-highlight">High-Yield Energy</span> Projects.
                     </h1>
 
                     <p class="bh-hero-lead">
@@ -164,25 +172,37 @@ const hardwareFamilies = [
                             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </a>
                         <a :href="`${cardRoutes.search || '/shop'}?keyword=commercial`" class="bh-hero-btn bh-hero-btn--secondary">
+                            <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
                             <span>Request Bulk Tender Quote</span>
                         </a>
                     </div>
 
-                    <!-- Fast Telemetry Specs & Guidance -->
-                    <aside class="bh-hero-telemetry bh-equipment-guide" aria-label="Buying guidance">
-                        <div class="bh-telemetry-item">
-                            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-                            <span>Official Warranties</span>
+                    <!-- Fast Telemetry Specs & Guidance (3-Column Structured Strip) -->
+                    <div class="bh-hero-pillars" aria-label="Buying guidance">
+                        <div class="bh-pillar-col">
+                            <i class="fa-solid fa-shield-halved bh-pillar-icon" aria-hidden="true"></i>
+                            <div class="bh-pillar-text">
+                                <strong>Official Warranty</strong>
+                                <small>Manufacturer-backed</small>
+                            </div>
                         </div>
-                        <div class="bh-telemetry-item">
-                            <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
-                            <span>48h Fast Dispatch</span>
+                        <div class="bh-pillar-sep" aria-hidden="true"></div>
+                        <div class="bh-pillar-col">
+                            <i class="fa-solid fa-truck-fast bh-pillar-icon" aria-hidden="true"></i>
+                            <div class="bh-pillar-text">
+                                <strong>48h Fast Dispatch</strong>
+                                <small>Eligible orders</small>
+                            </div>
                         </div>
-                        <div class="bh-telemetry-item">
-                            <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
-                            <span>FBR NTN Invoicing</span>
+                        <div class="bh-pillar-sep" aria-hidden="true"></div>
+                        <div class="bh-pillar-col">
+                            <i class="fa-solid fa-file-invoice-dollar bh-pillar-icon" aria-hidden="true"></i>
+                            <div class="bh-pillar-text">
+                                <strong>FBR NTN Invoicing</strong>
+                                <small>Business-ready billing</small>
+                            </div>
                         </div>
-                    </aside>
+                    </div>
                 </div>
 
                 <!-- Right: 3D Ambient Hardware Stage with Live Telemetry Badges -->
@@ -201,6 +221,13 @@ const hardwareFamilies = [
                     </div>
                 </div>
             </div>
+
+            <!-- Bottom Centered Carousel Pagination -->
+            <div class="bh-hero-pagination" aria-label="Slide indicators">
+                <span class="bh-hero-dot" aria-hidden="true"></span>
+                <span class="bh-hero-dot bh-hero-dot--active" aria-hidden="true"></span>
+                <span class="bh-hero-dot" aria-hidden="true"></span>
+            </div>
         </section>
 
         <!-- ========================================================================= -->
@@ -210,7 +237,7 @@ const hardwareFamilies = [
             <div class="bh-container">
                 <div class="bh-trust-rail__grid">
                     <div class="bh-trust-card">
-                        <div class="bh-trust-card__icon"><i class="fa-solid fa-award" aria-hidden="true"></i></div>
+                        <div class="bh-trust-card__icon"><i class="fa-solid fa-gear" aria-hidden="true"></i></div>
                         <div class="bh-trust-card__body">
                             <strong>Hardware Integrity</strong>
                             <p>100% genuine Tier-1 solar equipment with verifiable manufacturer warranties.</p>
@@ -218,7 +245,7 @@ const hardwareFamilies = [
                     </div>
 
                     <div class="bh-trust-card">
-                        <div class="bh-trust-card__icon"><i class="fa-solid fa-truck-ramp-box" aria-hidden="true"></i></div>
+                        <div class="bh-trust-card__icon"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></div>
                         <div class="bh-trust-card__body">
                             <strong>Nationwide Logistics</strong>
                             <p>Secured pallet transport and insured rapid delivery across all Pakistan regions.</p>
@@ -634,25 +661,21 @@ const hardwareFamilies = [
 /* ========================================================================= */
 /* 1. HERO SHOWCASE                                                          */
 /* ========================================================================= */
-.bh-hero-showcase.bh-equipment-hero {
+.bh-hero-showcase.bh-equipment-hero,
+.bh-hero-showcase {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
     border-radius: 0 !important;
-    background: linear-gradient(135deg, #061529 0%, #081B33 50%, #0D264A 100%) !important;
+    background: radial-gradient(circle at 72% 50%, rgba(14, 165, 233, 0.16) 0%, rgba(8, 27, 51, 0) 55%), linear-gradient(135deg, #051324 0%, #081B33 50%, #0B2240 100%) !important;
+    color: #FFFFFF;
+    padding: clamp(40px, 4.5vw, 68px) 0 48px;
+    position: relative;
+    overflow: hidden;
     border: none !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     box-shadow: none !important;
-}
-
-.bh-hero-showcase {
-    background: linear-gradient(135deg, #061529 0%, #081B33 50%, #0D264A 100%);
-    color: #FFFFFF;
-    padding: clamp(36px, 4.5vw, 64px) 0;
-    position: relative;
-    overflow: hidden;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .bh-hero-showcase__grid {
@@ -660,6 +683,65 @@ const hardwareFamilies = [
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: clamp(32px, 4vw, 64px);
     align-items: center;
+}
+
+.bh-hero-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.bh-hero-arrow:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+    transform: translateY(-50%) scale(1.06);
+}
+
+.bh-hero-arrow--prev {
+    left: 20px;
+}
+
+.bh-hero-arrow--next {
+    right: 20px;
+}
+
+.bh-hero-pagination {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+}
+
+.bh-hero-dot {
+    width: 8px;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.25);
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.bh-hero-dot--active {
+    width: 24px;
+    background: #00F2FE;
+    box-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
 }
 
 .bh-hero-badge {
@@ -685,6 +767,12 @@ const hardwareFamilies = [
     line-height: 1.15;
     letter-spacing: -0.025em;
     color: #FFFFFF;
+}
+
+.bh-hero-highlight {
+    color: #38BDF8 !important;
+    font-weight: 800;
+    text-shadow: 0 0 24px rgba(56, 189, 248, 0.38);
 }
 
 .bh-hero-lead {
@@ -743,26 +831,52 @@ const hardwareFamilies = [
     transform: translateY(-1px);
 }
 
-.bh-hero-telemetry {
+.bh-hero-pillars {
     display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.10);
-}
-
-.bh-telemetry-item {
-    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #CBD5E1;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 12px 18px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    max-width: 580px;
 }
 
-.bh-telemetry-item i {
+.bh-pillar-col {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.bh-pillar-icon {
     color: #38BDF8;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.bh-pillar-text strong {
+    display: block;
     font-size: 13px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+
+.bh-pillar-text small {
+    display: block;
+    font-size: 11px;
+    color: #94A3B8;
+    margin-top: 2px;
+}
+
+.bh-pillar-sep {
+    width: 1px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.14);
+    margin: 0 14px;
+    flex-shrink: 0;
 }
 
 /* 3D Hardware Stage */
@@ -870,11 +984,11 @@ const hardwareFamilies = [
     transition: color 0.2s ease;
 }
 
-/* On hover: Icon container becomes Midnight Navy, icon turns pure WHITE */
+/* On hover: Icon container becomes Berry, icon turns pure WHITE */
 .bh-trust-card:hover .bh-trust-card__icon {
-    background: #081B33 !important;
+    background: #b81768 !important;
     color: #FFFFFF !important;
-    box-shadow: 0 4px 12px rgba(8, 27, 51, 0.25);
+    box-shadow: 0 4px 14px rgba(184, 23, 104, 0.32);
     transform: scale(1.06);
 }
 
