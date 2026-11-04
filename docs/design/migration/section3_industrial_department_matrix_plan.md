@@ -153,3 +153,4 @@ npm run build
 - Verify zero horizontal overflow (`overflow-x: clip`).
 - Verify keyboard focus states (`:focus-visible`).
 - Verify `@media (prefers-reduced-motion: reduce)`.
+

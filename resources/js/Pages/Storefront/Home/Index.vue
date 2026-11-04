@@ -233,45 +233,75 @@ const currentApp = computed(() => appTabs.find(t => t.id === activeAppTab.value)
 const hardwareFamilies = [
     {
         title: 'Solar Inverters',
-        sub: 'On-Grid, Hybrid & Off-Grid',
-        spec: '3kW – 150kW',
+        sub: 'On-Grid, Hybrid & Off-Grid Architecture',
+        spec: '3kW – 150kW · 295+ Models',
         href: '/search?keyword=inverter',
-        image: '/assets/img/precision/growatt_6kw.webp'
+        image: '/assets/img/precision/hero_power_stage.png',
+        chips: [
+            { label: 'Hybrid Inverters', href: '/search?keyword=hybrid+inverter' },
+            { label: 'On-Grid String', href: '/search?keyword=on+grid+inverter' },
+            { label: 'Commercial 3-Phase', href: '/search?keyword=three+phase' }
+        ]
     },
     {
         title: 'Energy Storage Systems',
-        sub: 'LiFePO4 Lithium Banks',
-        spec: '5kWh – 100kWh+',
+        sub: 'High-Voltage LiFePO4 Battery Banks',
+        spec: '5kWh – 100kWh+ · 59+ Models',
         href: '/search?keyword=battery',
-        image: '/assets/img/precision/huawei_battery.webp'
+        image: '/assets/img/precision/hero_battery_stage.png',
+        chips: [
+            { label: 'Wall-Mount ESS', href: '/search?keyword=lithium+battery' },
+            { label: 'Server Rack 48V', href: '/search?keyword=rack+battery' },
+            { label: 'High-Voltage Cabinets', href: '/search?keyword=high+voltage' }
+        ]
     },
     {
-        title: 'Solar Panels',
-        sub: 'N-Type TOPCon & Bifacial',
-        spec: '550W – 700W',
+        title: 'Tier-1 Solar Modules',
+        sub: 'N-Type TOPCon & Bifacial Generation',
+        spec: '550W – 710W · Dual-Glass',
         href: '/search?keyword=solar+panel',
-        image: '/assets/img/precision/solar_hero.webp'
+        image: '/assets/img/precision/hero_solar_stage.png',
+        chips: [
+            { label: 'N-Type TOPCon', href: '/search?keyword=topcon' },
+            { label: 'Bifacial Double-Glass', href: '/search?keyword=bifacial' },
+            { label: 'Mono Half-Cut', href: '/search?keyword=solar+panel' }
+        ]
     },
     {
         title: 'PV Mounting & Racks',
-        sub: 'Anodized Aluminum Structures',
-        spec: 'Rooftop & Ground Mount',
+        sub: 'Anodized Aluminum & Ground Mount Systems',
+        spec: 'Storm & Hail Rated · Alum. 6005-T5',
         href: '/search?keyword=pv+structure',
-        image: '/assets/img/precision/solution_commercial.webp'
+        image: '/assets/img/precision/dept_pv_structure.png',
+        chips: [
+            { label: 'Rooftop Rails', href: '/search?keyword=pv+structure' },
+            { label: 'Ground Mount', href: '/search?keyword=ground+mount' },
+            { label: 'Mid & End Clamps', href: '/search?keyword=clamp' }
+        ]
     },
     {
         title: 'Wires & DC Solar Cables',
-        sub: 'XLPO Dual-Insulated Copper',
-        spec: '4mm², 6mm², 10mm²',
-        href: '/search?keyword=cables',
-        image: '/assets/img/precision/solution_industrial.webp'
+        sub: 'XLPO Dual-Insulated Copper & MC4 Couplers',
+        spec: '1500V DC TUV · 4mm² & 6mm²',
+        href: '/search?keyword=cable',
+        image: '/assets/img/precision/dept_solar_cables.png',
+        chips: [
+            { label: '4mm² Solar Cable', href: '/search?keyword=4mm+cable' },
+            { label: '6mm² Heavy-Duty', href: '/search?keyword=6mm+cable' },
+            { label: 'MC4 Connectors', href: '/search?keyword=mc4' }
+        ]
     },
     {
-        title: 'VFDs & Switchgear',
-        sub: 'Solar Pumping & Protection',
-        spec: 'SPDs, Breakers & VFDs',
+        title: 'Solar VFDs & Switchgear',
+        sub: 'Inductive Motor Pumping Drives & DC Protection',
+        spec: 'IP65 Pumping · 7.5kW – 75kW+',
         href: '/search?keyword=vfd',
-        image: '/assets/img/precision/solution_home.webp'
+        image: '/assets/img/precision/dept_vfd_switchgear.png',
+        chips: [
+            { label: 'Solar Pump VFDs', href: '/search?keyword=vfd' },
+            { label: 'DC Breakers', href: '/search?keyword=breaker' },
+            { label: 'Surge SPDs', href: '/search?keyword=spd' }
+        ]
     }
 ]
 </script>
@@ -469,9 +499,9 @@ const hardwareFamilies = [
             <div class="bh-container">
                 <div class="bh-section-head">
                     <div>
-                        <div class="bh-kicker">Equipment Matrix</div>
+                        <span class="bh-kicker">Certified Equipment Classification</span>
                         <h2 id="bh-matrix-title" class="bh-section-title">Hardware Families &amp; Power Systems</h2>
-                        <p class="bh-section-lead">Browse certified solar generation, conversion, storage, and distribution hardware.</p>
+                        <p class="bh-section-lead">Procure certified solar generation, conversion, storage, and protection components from verified distributors.</p>
                     </div>
                     <a :href="cardRoutes.categories" class="bh-section-link">
                         <span>View All Departments</span>
@@ -486,25 +516,49 @@ const hardwareFamilies = [
                 </form>
 
                 <div class="bh-dept-grid">
-                    <a
+                    <div
                         v-for="(dept, i) in hardwareFamilies"
                         :key="i"
-                        :href="dept.href"
                         class="bh-dept-card"
                     >
-                        <div class="bh-dept-card__visual">
+                        <!-- Visual Stage Pod with Floating 3D Pedestal Render -->
+                        <a :href="dept.href" class="bh-dept-card__visual" :aria-label="`Explore ${dept.title}`">
+                            <div class="bh-dept-visual-glow"></div>
                             <img :src="dept.image" :alt="dept.title" loading="lazy">
-                        </div>
-                        <div class="bh-dept-card__content">
                             <span class="bh-dept-card__spec">{{ dept.spec }}</span>
-                            <h3 class="bh-dept-card__name">{{ dept.title }}</h3>
-                            <p class="bh-dept-card__sub">{{ dept.sub }}</p>
-                            <span class="bh-dept-card__action">
-                                <span>Browse Catalog</span>
-                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                            </span>
+                        </a>
+
+                        <!-- Content & Direct Sub-Chips -->
+                        <div class="bh-dept-card__content">
+                            <div class="bh-dept-card__header">
+                                <a :href="dept.href" class="bh-dept-card__title-link">
+                                    <h3 class="bh-dept-card__name">{{ dept.title }}</h3>
+                                </a>
+                                <p class="bh-dept-card__sub">{{ dept.sub }}</p>
+                            </div>
+
+                            <!-- Interactive Quick Filter Sub-Chips -->
+                            <div class="bh-dept-card__chips" role="list" :aria-label="`${dept.title} sub-categories`">
+                                <a
+                                    v-for="(chip, cIdx) in dept.chips"
+                                    :key="cIdx"
+                                    :href="chip.href"
+                                    class="bh-dept-chip"
+                                    role="listitem"
+                                >
+                                    <span>{{ chip.label }}</span>
+                                </a>
+                            </div>
+
+                            <!-- Footer Action Link -->
+                            <div class="bh-dept-card__footer">
+                                <a :href="dept.href" class="bh-dept-card__action">
+                                    <span>Browse Models</span>
+                                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                </a>
+                            </div>
                         </div>
-                    </a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -745,11 +799,11 @@ const hardwareFamilies = [
 
 .bh-kicker {
     display: inline-block;
-    font-size: 11px;
-    font-weight: 750;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--bh-brand, #a91560);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--bh-brand, #b81768);
     margin-bottom: 6px;
 }
 
@@ -1609,97 +1663,222 @@ const hardwareFamilies = [
 /* 3. INDUSTRIAL DEPARTMENT MATRIX                                           */
 /* ========================================================================= */
 .bh-dept-matrix {
-    padding: 56px 0;
+    padding: 64px 0 72px;
     background: #F8FAFC;
+    border-top: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
 }
 
 .bh-dept-grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
 }
 
 .bh-dept-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 10px;
+    border-radius: var(--bh-radius-lg, 12px);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    text-decoration: none;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: 0 1px 3px rgba(8, 27, 51, 0.04);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.25s ease;
 }
 
 .bh-dept-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 24px -6px rgba(8, 27, 51, 0.10);
-    border-color: rgba(169, 21, 96, 0.35);
+    box-shadow: 0 16px 32px -8px rgba(8, 27, 51, 0.12);
+    border-color: rgba(184, 23, 104, 0.35);
 }
 
 .bh-dept-card__visual {
-    height: 120px;
-    background: #F1F5F9;
-    display: grid;
-    place-items: center;
-    padding: 12px;
+    position: relative;
+    height: 184px;
+    background: radial-gradient(ellipse 90% 80% at 50% 65%, #0f2c4e 0%, #081B33 60%, #040e1c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
+    text-decoration: none;
+    outline: none;
+}
+
+.bh-dept-card__visual:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: -2px;
+}
+
+.bh-dept-visual-glow {
+    position: absolute;
+    inset: 10% 20% 0 20%;
+    background: radial-gradient(circle, rgba(0, 242, 254, 0.25) 0%, transparent 70%);
+    filter: blur(28px);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.bh-dept-card:hover .bh-dept-visual-glow {
+    opacity: 1;
+    background: radial-gradient(circle, rgba(0, 242, 254, 0.38) 0%, transparent 70%);
 }
 
 .bh-dept-card__visual img {
-    max-height: 96px;
-    max-width: 90%;
+    position: relative;
+    z-index: 2;
+    max-height: 144px;
+    max-width: 82%;
     object-fit: contain;
-    transition: transform 0.25s ease;
+    filter: drop-shadow(0 14px 20px rgba(2, 6, 23, 0.65));
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
 }
 
 .bh-dept-card:hover .bh-dept-card__visual img {
-    transform: scale(1.06);
-}
-
-.bh-dept-card__content {
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
+    transform: translateY(-3px) scale(1.05);
+    filter: drop-shadow(0 18px 26px rgba(2, 6, 23, 0.75)) drop-shadow(0 0 16px rgba(0, 242, 254, 0.28));
 }
 
 .bh-dept-card__spec {
-    display: inline-block;
-    font-size: 10.5px;
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
     font-weight: 700;
-    color: var(--bh-brand, #a91560);
-    margin-bottom: 4px;
+    color: #00F2FE;
+    background: rgba(8, 27, 51, 0.75);
+    border: 1px solid rgba(0, 242, 254, 0.35);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    letter-spacing: -0.01em;
+}
+
+.bh-dept-card__content {
+    padding: 16px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 12px;
+}
+
+.bh-dept-card__title-link {
+    text-decoration: none;
+    color: inherit;
+    outline: none;
+}
+
+.bh-dept-card__title-link:focus-visible {
+    outline: 2px solid #b81768;
+    outline-offset: 2px;
 }
 
 .bh-dept-card__name {
     margin: 0 0 4px;
-    font-size: 13.5px;
+    font-family: var(--bh-font-heading, 'Plus Jakarta Sans', sans-serif);
+    font-size: 16px;
     font-weight: 750;
     color: #0F172A;
-    line-height: 1.3;
-}
-
-.bh-dept-card__sub {
-    margin: 0 0 12px;
-    font-size: 11.5px;
-    color: #64748B;
-    line-height: 1.35;
-}
-
-.bh-dept-card__action {
-    margin-top: auto;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #0F172A;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
     transition: color 0.15s ease;
 }
 
+.bh-dept-card:hover .bh-dept-card__name {
+    color: var(--bh-brand-action, #b81768);
+}
+
+.bh-dept-card__sub {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #64748B;
+}
+
+.bh-dept-card__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.bh-dept-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid #E2E8F0;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    outline: none;
+}
+
+.bh-dept-chip:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+    border-color: #CBD5E1;
+}
+
+.bh-dept-chip:focus-visible {
+    outline: 2px solid #b81768;
+    outline-offset: 1px;
+}
+
+.bh-dept-card__footer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.bh-dept-card__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0F172A;
+    text-decoration: none;
+    transition: color 0.15s ease, transform 0.15s ease;
+    outline: none;
+}
+
+.bh-dept-card__action:focus-visible {
+    outline: 2px solid #b81768;
+    outline-offset: 2px;
+}
+
 .bh-dept-card:hover .bh-dept-card__action {
-    color: var(--bh-brand, #a91560);
+    color: var(--bh-brand-action, #b81768);
+}
+
+.bh-dept-card:hover .bh-dept-card__action i {
+    transform: translateX(3px);
+}
+
+.bh-dept-card__action i {
+    font-size: 11px;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bh-dept-card,
+    .bh-dept-card__visual img,
+    .bh-dept-card__action i {
+        transition: none !important;
+        transform: none !important;
+    }
 }
 
 /* ========================================================================= */
@@ -1995,7 +2174,8 @@ const hardwareFamilies = [
 /* ========================================================================= */
 @media (max-width: 1199.98px) {
     .bh-dept-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
     }
     .bh-brand-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2156,7 +2336,8 @@ const hardwareFamilies = [
 
 @media (max-width: 639.98px) {
     .bh-dept-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 1fr;
+        gap: 16px;
     }
     .bh-trust-rail__grid {
         grid-template-columns: 1fr;
