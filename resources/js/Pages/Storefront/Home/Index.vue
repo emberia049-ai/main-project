@@ -842,7 +842,7 @@ const hardwareFamilies = [
     border-top: 1px solid #E2E8F0 !important;
     border-bottom: 1px solid #E2E8F0 !important;
     border-radius: 0 !important;
-    padding: 14px 0 !important;
+    padding: 20px 0 !important;
     box-shadow: none !important;
 }
 
@@ -873,16 +873,16 @@ const hardwareFamilies = [
     transition: background 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Desktop: Dynamic Viewport Fold - Topbars (161px) + Hero + Trust Rail (64px) = 100vh (0px overflow) */
+/* Desktop: Dynamic Viewport Fold - Reduced Hero Height so full natural Trust Rail fits in first fold */
 @media (min-width: 992px) {
     .bh-hero-showcase.bh-equipment-hero,
     .bh-hero-showcase {
-        height: calc(100vh - 161px - 64px) !important;
-        height: calc(100dvh - 161px - 64px) !important;
-        min-height: 360px !important;
-        max-height: calc(100dvh - 161px - 64px) !important;
+        height: calc(100vh - 161px - 142px) !important;
+        height: calc(100dvh - 161px - 142px) !important;
+        min-height: 350px !important;
+        max-height: calc(100dvh - 161px - 142px) !important;
         box-sizing: border-box !important;
-        padding: clamp(6px, 1.2vh, 16px) 0 !important;
+        padding: clamp(6px, 1.2vh, 18px) 0 !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: center !important;
@@ -890,13 +890,10 @@ const hardwareFamilies = [
 
     .bh-trust-rail.bh-buying-strip,
     .bh-trust-rail {
-        height: 64px !important;
-        min-height: 64px !important;
-        max-height: 64px !important;
-        box-sizing: border-box !important;
-        padding: 0 !important;
         display: flex !important;
         align-items: center !important;
+        padding: 18px 0 !important;
+        box-sizing: border-box !important;
     }
 }
 
@@ -1485,9 +1482,8 @@ const hardwareFamilies = [
     background: #FFFFFF;
     border-top: 1px solid #E2E8F0;
     border-bottom: 1px solid #E2E8F0;
-    padding: 0;
+    padding: 20px 0;
     width: 100%;
-    box-sizing: border-box;
 }
 
 .bh-trust-rail__grid {
@@ -1496,14 +1492,13 @@ const hardwareFamilies = [
     gap: 0;
     align-items: center;
     width: 100%;
-    height: 100%;
 }
 
 .bh-trust-card {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 6px 14px;
+    gap: 16px;
+    padding: 14px 22px;
     border-radius: var(--bh-radius-md, 8px);
     position: relative;
     outline: none;
@@ -1525,8 +1520,8 @@ const hardwareFamilies = [
     content: '';
     position: absolute;
     right: 0;
-    top: 20%;
-    height: 60%;
+    top: 18%;
+    height: 64%;
     width: 1px;
     background: #E2E8F0;
     pointer-events: none;
@@ -1537,7 +1532,7 @@ const hardwareFamilies = [
 .bh-trust-card:hover {
     background: #F8FAFC;
     transform: translateY(-2px);
-    box-shadow: 0 4px 14px -2px rgba(8, 27, 51, 0.06);
+    box-shadow: 0 6px 18px -4px rgba(8, 27, 51, 0.08);
 }
 
 .bh-trust-card:hover::after {
@@ -1545,14 +1540,14 @@ const hardwareFamilies = [
 }
 
 .bh-trust-card__icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
     background: #F1F5F9;
     color: #081B33;
     display: grid;
     place-items: center;
-    font-size: 15px;
+    font-size: 18px;
     flex-shrink: 0;
     transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
                 color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1562,7 +1557,7 @@ const hardwareFamilies = [
 
 .bh-trust-card__icon i {
     color: #081B33;
-    font-size: 15px;
+    font-size: 18px;
     transition: color 0.2s ease;
 }
 
@@ -1587,23 +1582,19 @@ const hardwareFamilies = [
 .bh-trust-card__body strong {
     display: block;
     font-family: var(--bh-font-heading, 'Plus Jakarta Sans', sans-serif);
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 750;
     color: #0F172A;
-    margin-bottom: 1px;
+    margin-bottom: 3px;
     letter-spacing: -0.01em;
 }
 
 .bh-trust-card__body p {
     margin: 0;
     font-family: var(--bh-font-interface, 'Inter', sans-serif);
-    font-size: 11px;
-    line-height: 1.35;
+    font-size: 12px;
+    line-height: 1.45;
     color: #64748B;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
