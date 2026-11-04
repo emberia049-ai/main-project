@@ -188,43 +188,160 @@ const appTabs = [
         id: 'residential',
         title: 'Residential Solar & Backup',
         capacity: '5kW – 15kW Hybrid',
-        lead: 'Engineered for homes and private villas. Enjoy seamless 10ms UPS switchover during outages, smart zero-export net metering, and scalable modular LiFePO4 battery storage.',
-        image: '/assets/img/precision/solution_home.webp',
-        highlights: [
-            'Single & 3-Phase Hybrid Inverters',
-            'Wall-Mounted 5kWh / 10kWh LiFePO4 ESS',
-            'Integrated Zero-Export & Net Metering',
-            'Real-Time Mobile App Telemetry'
+        lead: 'Engineered for villas and homes. Enjoy seamless 10ms UPS switchover during outages, smart zero-export net metering, and scalable modular LiFePO4 battery storage.',
+        query: 'hybrid+inverter',
+        bom: [
+            {
+                category: 'Hybrid Inverter',
+                title: '6kW / 10kW Hybrid Inverter',
+                desc: 'Dual-MPPT string input, 48V/51.2V DC bus, pure sine wave 230V/400V UPS output.',
+                chip: 'Browse Inverters',
+                query: 'hybrid+inverter',
+                icon: 'fa-solid fa-bolt-lightning'
+            },
+            {
+                category: 'Energy Storage (ESS)',
+                title: '10.24kWh LiFePO4 Wall ESS',
+                desc: '51.2V 200Ah wall-mount battery with integrated smart BMS, 6,000+ lifecycle rating.',
+                chip: 'Browse Batteries',
+                query: 'battery',
+                icon: 'fa-solid fa-car-battery'
+            },
+            {
+                category: 'PV Generation',
+                title: '12–16× 585W TOPCon Bifacial Panels',
+                desc: 'Tier-1 dual-glass monocrystalline modules delivering 7kWp – 9.3kWp total array yield.',
+                chip: 'Browse Solar Panels',
+                query: 'solar+panel',
+                icon: 'fa-solid fa-solar-panel'
+            },
+            {
+                category: 'Protection & Switchgear',
+                title: 'DC/AC Breakers & Lightning SPD',
+                desc: '600V DC lightning arrestor SPD, 32A DC isolator, AC Type-B RCCB and manual bypass.',
+                chip: 'Browse Protection',
+                query: 'switchgear',
+                icon: 'fa-solid fa-shield-halved'
+            }
         ],
-        query: 'hybrid+inverter'
+        telemetry: [
+            { label: 'Peak Efficiency', value: '98.4%', sub: 'Euro Weighted Efficiency' },
+            { label: 'UPS Switchover', value: '< 10ms', sub: 'Zero IT Load Interruption' },
+            { label: 'Daily Yield Est.', value: '28 – 45 kWh', sub: 'Based on 4.5 Peak Sun Hours' }
+        ],
+        schematic: {
+            pvVoc: '600V DC Max',
+            busVoltage: '51.2V DC Low-Voltage',
+            capacityLabel: '6kW – 10kW Hybrid Hub',
+            gridSync: 'Net Metering Export Ready',
+            loads: 'Villa AC, Refrigeration & Lighting'
+        }
     },
     {
         id: 'commercial',
         title: 'Commercial Rooftop & Facilities',
         capacity: '20kW – 100kW Three-Phase',
         lead: 'Designed for corporate offices, commercial plazas, and manufacturing plants. Multi-MPPT inverters with generator synchronization to drastically cut peak electricity tariffs.',
-        image: '/assets/img/precision/solution_commercial.webp',
-        highlights: [
-            'Three-Phase Multi-MPPT Commercial Inverters',
-            'High-Voltage Scalable Battery Banks',
-            'Diesel Generator Fuel-Save Synchronization',
-            'Tier-1 N-Type Bifacial Double-Glass Modules'
+        query: 'three+phase',
+        bom: [
+            {
+                category: 'Commercial Inverter',
+                title: '30kW – 100kW Three-Phase Inverter',
+                desc: 'Quad-MPPT commercial string architecture, 1100V DC input, generator fuel-save synchronization.',
+                chip: 'Browse Inverters',
+                query: 'three+phase',
+                icon: 'fa-solid fa-bolt-lightning'
+            },
+            {
+                category: 'High-Voltage Storage',
+                title: '30kWh – 60kWh Rackmount LiFePO4 ESS',
+                desc: 'Modular high-voltage battery cabinets, active balancing BMS, scalable to 200kWh+.',
+                chip: 'Browse Batteries',
+                query: 'battery',
+                icon: 'fa-solid fa-car-battery'
+            },
+            {
+                category: 'Commercial PV Array',
+                title: '60–180× 585W / 710W Dual-Glass Panels',
+                desc: 'Heavy-duty industrial bifacial arrays delivering 35kWp – 105kWp high-yield generation.',
+                chip: 'Browse Solar Panels',
+                query: 'solar+panel',
+                icon: 'fa-solid fa-solar-panel'
+            },
+            {
+                category: 'Distribution & ATS Sync',
+                title: '1000V DC Combiner + Auto Changeover ATS',
+                desc: 'Class-I surge protection, motorized breaker changeovers, smart RS485 SCADA monitoring.',
+                chip: 'Browse Switchgear',
+                query: 'switchgear',
+                icon: 'fa-solid fa-shield-halved'
+            }
         ],
-        query: 'solar'
+        telemetry: [
+            { label: 'Peak Efficiency', value: '98.8%', sub: 'Quad MPPT Tracking' },
+            { label: 'Diesel Displacement', value: 'Up to 75%', sub: 'Generator Synchronization' },
+            { label: 'Daily Yield Est.', value: '140 – 480 kWh', sub: 'Commercial Scale Output' }
+        ],
+        schematic: {
+            pvVoc: '1100V DC High-Voltage',
+            busVoltage: 'HV Modular ESS (400V–800V)',
+            capacityLabel: '50kW – 100kW Commercial Hub',
+            gridSync: 'Dual Grid + Diesel Generator Sync',
+            loads: 'Factory Machinery, HVAC & Plazas'
+        }
     },
     {
         id: 'industrial',
         title: 'Industrial & Agricultural Power',
         capacity: '100kW+ & Solar VFD Pumping',
         lead: 'Heavy-duty industrial power and agricultural solar pumping systems. Continuous high-torque VFDs built for high-ambient temperatures and continuous inductive motor loads.',
-        image: '/assets/img/precision/solution_industrial.webp',
-        highlights: [
-            'Solar Pumping VFD Inverters (7.5kW – 75kW+)',
-            'Utility-Scale String Inverters (100kW – 350kW)',
-            'IP65 Heavy-Duty DC Combiner Boxes',
-            'Centralized SCADA Monitoring & Control'
+        query: 'vfd',
+        bom: [
+            {
+                category: 'Solar Pumping VFD',
+                title: '11kW – 75kW (15HP – 100HP) IP65 VFD Drive',
+                desc: 'Sensorless vector pump controller, dynamic MPPT tracking, soft-start inductive motor protection.',
+                chip: 'Browse VFD Drives',
+                query: 'vfd',
+                icon: 'fa-solid fa-bolt-lightning'
+            },
+            {
+                category: 'Power Architecture',
+                title: 'Direct Solar Drive + Grid Bypass',
+                desc: 'Continuous day pumping directly from solar PV array without expensive battery degradation.',
+                chip: 'Browse Power Systems',
+                query: 'industrial',
+                icon: 'fa-solid fa-car-battery'
+            },
+            {
+                category: 'Heavy-Duty Ground Array',
+                title: '24–150× 585W Heavy-Duty Modules',
+                desc: 'Elevated hot-dip galvanized Zn-Al-Mg structures engineered for agricultural terrain and canal banks.',
+                chip: 'Browse Mounting Racks',
+                query: 'structure',
+                icon: 'fa-solid fa-solar-panel'
+            },
+            {
+                category: 'Agricultural Protection',
+                title: 'IP65 Weatherproof Switchgear & Dry-Run Sensor',
+                desc: 'Well-level water probe sensors, lightning SPD arrestors, auto solar/grid changeover cabinet.',
+                chip: 'Browse Protection',
+                query: 'protection',
+                icon: 'fa-solid fa-shield-halved'
+            }
         ],
-        query: 'electrical'
+        telemetry: [
+            { label: 'Starting Torque', value: '150% Rated', sub: 'Deep Well Submersible Drive' },
+            { label: 'Enclosure Rating', value: 'IP65 Ambient 55°C', sub: 'Field Dust & Storm Proof' },
+            { label: 'Irrigation Runtime', value: '7 – 9 hrs/day', sub: 'Zero Fuel Operating Cost' }
+        ],
+        schematic: {
+            pvVoc: '800V DC Optimized String',
+            busVoltage: 'Direct Solar Bus (Battery-free)',
+            capacityLabel: '15HP – 100HP Solar VFD Drive',
+            gridSync: 'Solar + Grid Dual Input Auto',
+            loads: 'Submersible / Turbine Tubewell'
+        }
     }
 ]
 
@@ -570,14 +687,14 @@ const hardwareFamilies = [
             <div class="bh-container">
                 <div class="bh-section-head">
                     <div>
-                        <div class="bh-kicker">Application Sizing</div>
+                        <span class="bh-dept-kicker">Engineered Deployment Blueprint</span>
                         <h2 id="bh-app-hub-title" class="bh-section-title">Engineered Solar Solutions by Scale</h2>
                         <p class="bh-section-lead">Select your installation scale to inspect recommended inverter, storage, and protection equipment.</p>
                     </div>
                 </div>
 
                 <!-- Interactive Switcher Tabs -->
-                <div class="bh-app-tabs" role="tablist">
+                <div class="bh-app-tabs" role="tablist" aria-label="System installation scale">
                     <button
                         v-for="tab in appTabs"
                         :key="tab.id"
@@ -588,36 +705,153 @@ const hardwareFamilies = [
                         :aria-selected="activeAppTab === tab.id"
                         @click="activeAppTab = tab.id"
                     >
-                        <i :class="tab.id === 'residential' ? 'fa-solid fa-house' : (tab.id === 'commercial' ? 'fa-solid fa-building' : 'fa-solid fa-industry')"></i>
-                        <span>{{ tab.title }}</span>
-                        <small class="bh-tab-badge">{{ tab.capacity }}</small>
+                        <i :class="tab.id === 'residential' ? 'fa-solid fa-house' : (tab.id === 'commercial' ? 'fa-solid fa-building' : 'fa-solid fa-industry')" aria-hidden="true"></i>
+                        <span class="bh-app-tab__title">{{ tab.title }}</span>
+                        <span class="bh-tab-badge">{{ tab.capacity }}</span>
                     </button>
                 </div>
 
-                <!-- Active Tab Showcase Card -->
+                <!-- Active Tab Showcase Card (Option 1: Modular BOM Blueprint & Live Energy Flow Schematic) -->
                 <div class="bh-app-showcase">
+                    <!-- Left: Modular Equipment BOM Architecture -->
                     <div class="bh-app-showcase__content">
-                        <div class="bh-app-capacity-tag">{{ currentApp.capacity }}</div>
+                        <div class="bh-app-badge-row">
+                            <span class="bh-app-capacity-tag">{{ currentApp.capacity }}</span>
+                            <span class="bh-app-topology-tag">
+                                <span class="bh-pulse-dot" aria-hidden="true"></span>
+                                Verified BOM Architecture
+                            </span>
+                        </div>
+
                         <h3 class="bh-app-title">{{ currentApp.title }}</h3>
                         <p class="bh-app-lead">{{ currentApp.lead }}</p>
 
-                        <div class="bh-app-checklist">
-                            <div v-for="(item, idx) in currentApp.highlights" :key="idx" class="bh-checklist-item">
-                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                                <span>{{ item }}</span>
+                        <!-- Modular 4-Part BOM Grid -->
+                        <div class="bh-app-bom-grid" role="list" aria-label="Recommended Equipment BOM">
+                            <div
+                                v-for="(item, bIdx) in currentApp.bom"
+                                :key="bIdx"
+                                class="bh-app-bom-card"
+                                role="listitem"
+                            >
+                                <div class="bh-app-bom-card__header">
+                                    <div class="bh-app-bom-card__icon" aria-hidden="true">
+                                        <i :class="item.icon"></i>
+                                    </div>
+                                    <div class="bh-app-bom-card__meta">
+                                        <span class="bh-app-bom-card__cat">{{ item.category }}</span>
+                                        <h4 class="bh-app-bom-card__title">{{ item.title }}</h4>
+                                    </div>
+                                </div>
+                                <p class="bh-app-bom-card__desc">{{ item.desc }}</p>
+                                <div class="bh-app-bom-card__footer">
+                                    <a
+                                        :href="`${cardRoutes.search || '/shop'}?keyword=${item.query}`"
+                                        class="bh-app-bom-chip"
+                                        :aria-label="`Browse ${item.category} in catalog`"
+                                    >
+                                        <span>{{ item.chip }}</span>
+                                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
 
+                        <!-- CTA Row -->
                         <div class="bh-app-actions">
                             <a :href="`${cardRoutes.search || '/shop'}?keyword=${currentApp.query}`" class="bh-hero-btn bh-hero-btn--primary">
-                                <span>View Recommended BOM Equipment</span>
+                                <span>Procure Complete Recommended System</span>
                                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                            <a :href="cardRoutes.contact || '/contact-us'" class="bh-btn--secondary-outline">
+                                <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
+                                <span>Request Technical Single-Line Diagram (SLD)</span>
                             </a>
                         </div>
                     </div>
 
-                    <div class="bh-app-showcase__visual">
-                        <img :src="currentApp.image" :alt="currentApp.title" loading="lazy">
+                    <!-- Right: Interactive Cybernetic Energy Flow Schematic & Telemetry Pod -->
+                    <div class="bh-app-schematic-pod" role="region" aria-label="Live System Topology Schematic">
+                        <!-- Blueprint Header -->
+                        <div class="bh-schematic-header">
+                            <div class="bh-schematic-tag">
+                                <span class="bh-pulse-dot" aria-hidden="true"></span>
+                                <span>LIVE POWER TOPOLOGY</span>
+                            </div>
+                            <span class="bh-schematic-bus">{{ currentApp.schematic.busVoltage }}</span>
+                        </div>
+
+                        <!-- Vector Energy Flow Stage -->
+                        <div class="bh-schematic-stage">
+                            <!-- Node 1: Solar PV Array -->
+                            <div class="bh-schematic-node bh-node--pv">
+                                <div class="bh-node-icon"><i class="fa-solid fa-solar-panel"></i></div>
+                                <div class="bh-node-text">
+                                    <span class="bh-node-label">Solar PV Array</span>
+                                    <strong class="bh-node-val">{{ currentApp.schematic.pvVoc }}</strong>
+                                </div>
+                            </div>
+
+                            <!-- Flow Connector: DC to Inverter -->
+                            <div class="bh-flow-connector bh-flow--down">
+                                <span class="bh-flow-arrow"><i class="fa-solid fa-angle-down"></i></span>
+                                <span class="bh-flow-pill">DC Power</span>
+                            </div>
+
+                            <!-- Node 2: Core Inverter / VFD Engine -->
+                            <div class="bh-schematic-node bh-node--engine">
+                                <div class="bh-node-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+                                <div class="bh-node-text">
+                                    <span class="bh-node-label">Power Conversion Hub</span>
+                                    <strong class="bh-node-val">{{ currentApp.schematic.capacityLabel || currentApp.capacity }}</strong>
+                                </div>
+                                <span class="bh-node-status">Active MPPT</span>
+                            </div>
+
+                            <!-- Flow Connector: Dual Split (Storage & AC Loads) -->
+                            <div class="bh-flow-split">
+                                <div class="bh-flow-branch">
+                                    <span class="bh-flow-arrow"><i class="fa-solid fa-arrows-up-down"></i></span>
+                                    <span class="bh-flow-pill">Bidirectional</span>
+                                </div>
+                                <div class="bh-flow-branch">
+                                    <span class="bh-flow-arrow"><i class="fa-solid fa-angle-down"></i></span>
+                                    <span class="bh-flow-pill">AC Output</span>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Row: Battery ESS / Grid & Protected Loads -->
+                            <div class="bh-schematic-dual-nodes">
+                                <div class="bh-schematic-node bh-node--ess">
+                                    <div class="bh-node-icon"><i class="fa-solid fa-car-battery"></i></div>
+                                    <div class="bh-node-text">
+                                        <span class="bh-node-label">Storage / Grid</span>
+                                        <strong class="bh-node-val">{{ currentApp.schematic.gridSync }}</strong>
+                                    </div>
+                                </div>
+
+                                <div class="bh-schematic-node bh-node--loads">
+                                    <div class="bh-node-icon"><i class="fa-solid fa-house-signal"></i></div>
+                                    <div class="bh-node-text">
+                                        <span class="bh-node-label">Target Equipment</span>
+                                        <strong class="bh-node-val">{{ currentApp.schematic.loads }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Engineering Telemetry Strip -->
+                        <div class="bh-schematic-telemetry">
+                            <div
+                                v-for="(metric, mIdx) in currentApp.telemetry"
+                                :key="mIdx"
+                                class="bh-telemetry-tile"
+                            >
+                                <span class="bh-telemetry-label">{{ metric.label }}</span>
+                                <strong class="bh-telemetry-value">{{ metric.value }}</strong>
+                                <span class="bh-telemetry-sub">{{ metric.sub }}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1878,10 +2112,10 @@ const hardwareFamilies = [
 }
 
 /* ========================================================================= */
-/* 4. INTERACTIVE APPLICATION SIZING HUB                                     */
+/* 4. INTERACTIVE APPLICATION SIZING HUB (OPTION 1)                          */
 /* ========================================================================= */
 .bh-app-hub {
-    padding: 56px 0;
+    padding: 48px 0 56px;
     background: #FFFFFF;
     border-top: 1px solid #E2E8F0;
     border-bottom: 1px solid #E2E8F0;
@@ -1898,124 +2132,571 @@ const hardwareFamilies = [
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 16px 20px;
-    background: #F8FAFC;
+    padding: 14px 18px;
+    background: #FFFFFF;
     border: 1.5px solid #E2E8F0;
-    border-radius: 8px;
+    border-radius: var(--bh-radius-md, 8px);
     cursor: pointer;
     text-align: left;
-    transition: all 0.2s ease;
+    outline: none;
+    transition: background-color 0.15s ease,
+                border-color 0.15s ease,
+                box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bh-app-tab:hover {
+    border-color: #CBD5E1;
+    background: #F8FAFC;
+    transform: translateY(-1px);
+}
+
+.bh-app-tab:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 2px;
 }
 
 .bh-app-tab i {
     font-size: 18px;
     color: #64748B;
+    transition: color 0.15s ease;
 }
 
-.bh-app-tab span {
-    font-size: 14px;
-    font-weight: 700;
+.bh-app-tab__title {
+    font-family: var(--bh-font-heading, 'Plus Jakarta Sans', 'Inter', sans-serif);
+    font-size: 13.5px;
+    font-weight: 750;
     color: #0F172A;
     flex: 1;
+    letter-spacing: -0.01em;
+    transition: color 0.15s ease;
 }
 
 .bh-tab-badge {
     font-size: 11px;
     font-weight: 650;
     color: #64748B;
-    background: #E2E8F0;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
     padding: 3px 8px;
-    border-radius: 4px;
+    border-radius: var(--bh-radius-pill, 9999px);
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .bh-app-tab.is-active {
     background: #081B33;
     border-color: #081B33;
-    box-shadow: 0 4px 12px rgba(8, 27, 51, 0.15);
+    box-shadow: 0 4px 16px rgba(8, 27, 51, 0.18);
 }
 
 .bh-app-tab.is-active i {
-    color: #38BDF8;
+    color: #00F2FE;
 }
 
-.bh-app-tab.is-active span {
+.bh-app-tab.is-active .bh-app-tab__title {
     color: #FFFFFF;
 }
 
 .bh-app-tab.is-active .bh-tab-badge {
-    background: rgba(56, 189, 248, 0.2);
-    color: #38BDF8;
+    background: rgba(0, 242, 254, 0.15);
+    border-color: rgba(0, 242, 254, 0.35);
+    color: #00F2FE;
 }
 
+/* Showcase Pod */
 .bh-app-showcase {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    gap: 36px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    gap: 28px;
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 36px;
+    border-radius: var(--bh-radius-lg, 12px);
+    padding: 32px;
+    align-items: stretch;
+    box-shadow: 0 1px 3px rgba(8, 27, 51, 0.04);
+}
+
+.bh-app-showcase__content {
+    display: flex;
+    flex-direction: column;
+}
+
+.bh-app-badge-row {
+    display: flex;
     align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
 }
 
 .bh-app-capacity-tag {
     display: inline-block;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 750;
-    color: var(--bh-brand, #a91560);
-    background: rgba(169, 21, 96, 0.08);
+    color: var(--bh-brand-action, #b81768);
+    background: rgba(184, 23, 104, 0.08);
+    border: 1px solid rgba(184, 23, 104, 0.2);
     padding: 3px 10px;
-    border-radius: 4px;
-    margin-bottom: 12px;
+    border-radius: var(--bh-radius-pill, 9999px);
+}
+
+.bh-app-topology-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 650;
+    color: #059669;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    padding: 3px 9px;
+    border-radius: var(--bh-radius-pill, 9999px);
 }
 
 .bh-app-title {
-    margin: 0 0 12px;
+    margin: 0 0 8px;
     font-family: var(--bh-font-heading, 'Plus Jakarta Sans', 'Inter', sans-serif);
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 800;
     color: #0F172A;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
 }
 
 .bh-app-lead {
     margin: 0 0 20px;
-    font-size: 14.5px;
-    line-height: 1.6;
+    font-size: 13.5px;
+    line-height: 1.55;
     color: #475569;
 }
 
-.bh-app-checklist {
+/* 4-Part BOM Architecture Grid */
+.bh-app-bom-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
 }
 
-.bh-checklist-item {
+.bh-app-bom-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 2px rgba(8, 27, 51, 0.03);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.bh-app-bom-card:hover {
+    border-color: rgba(184, 23, 104, 0.35);
+    box-shadow: 0 6px 16px -4px rgba(8, 27, 51, 0.08);
+    transform: translateY(-2px);
+}
+
+.bh-app-bom-card__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.bh-app-bom-card__icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    color: #0284C7;
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
     font-size: 13px;
-    font-weight: 600;
-    color: #1E293B;
+    flex-shrink: 0;
 }
 
-.bh-checklist-item i {
-    color: #10B981;
-    font-size: 14px;
+.bh-app-bom-card__meta {
+    flex: 1;
+    min-width: 0;
 }
 
-.bh-app-showcase__visual {
-    height: 260px;
+.bh-app-bom-card__cat {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748B;
+    margin-bottom: 2px;
+}
+
+.bh-app-bom-card__title {
+    margin: 0;
+    font-family: var(--bh-font-heading, 'Plus Jakarta Sans', sans-serif);
+    font-size: 13px;
+    font-weight: 750;
+    color: #0F172A;
+    line-height: 1.3;
+}
+
+.bh-app-bom-card__desc {
+    margin: 0 0 10px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #64748B;
+}
+
+.bh-app-bom-card__footer {
+    margin-top: auto;
+}
+
+.bh-app-bom-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--bh-brand-action, #b81768);
+    text-decoration: none;
+    outline: none;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.bh-app-bom-chip i {
+    font-size: 10px;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bh-app-bom-chip:hover {
+    color: #820d44;
+    text-decoration: underline;
+}
+
+.bh-app-bom-chip:hover i {
+    transform: translateX(3px);
+}
+
+.bh-app-bom-chip:focus-visible {
+    outline: 2px solid #b81768;
+    outline-offset: 2px;
+}
+
+/* CTA Row */
+.bh-app-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: auto;
+}
+
+.bh-btn--secondary-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: clamp(36px, 4.2vh, 42px);
+    padding: 0 clamp(16px, 1.2vw, 20px);
     border-radius: 8px;
-    overflow: hidden;
-    background: #E2E8F0;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--bh-font-heading, 'Plus Jakarta Sans', 'Inter', sans-serif);
+    background: #FFFFFF;
+    color: #1E293B !important;
+    border: 1.5px solid #CBD5E1;
+    text-decoration: none;
+    outline: none;
+    transition: background-color 0.15s ease,
+                border-color 0.15s ease,
+                color 0.15s ease,
+                transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.bh-app-showcase__visual img {
+.bh-btn--secondary-outline:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+    color: #0F172A !important;
+    transform: translateY(-1px);
+}
+
+.bh-btn--secondary-outline:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 2px;
+}
+
+/* ========================================================================= */
+/* CYBERNETIC ENERGY TOPOLOGY SCHEMATIC POD                                  */
+/* ========================================================================= */
+.bh-app-schematic-pod {
+    background: radial-gradient(ellipse 90% 80% at 50% 65%, #0f2c4e 0%, #081B33 60%, #040e1c 100%);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 10px;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 24px rgba(4, 14, 28, 0.25);
+}
+
+.bh-schematic-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bh-schematic-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.05em;
+    color: #00F2FE;
+    text-transform: uppercase;
+}
+
+.bh-schematic-bus {
+    font-size: 11px;
+    font-weight: 650;
+    color: #94A3B8;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+/* Schematic Stage Nodes */
+.bh-schematic-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: auto 0;
+}
+
+.bh-schematic-node {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(15, 44, 78, 0.7);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    backdrop-filter: blur(8px);
+    border-radius: 8px;
+    padding: 10px 14px;
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.bh-schematic-node:hover {
+    border-color: #00F2FE;
+    transform: scale(1.01);
+}
+
+.bh-node-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.bh-node--pv .bh-node-icon {
+    background: rgba(245, 158, 11, 0.15);
+    color: #FBBF24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.bh-node--engine {
+    background: rgba(14, 165, 233, 0.12);
+    border: 1.5px solid rgba(0, 242, 254, 0.4);
+    box-shadow: 0 0 16px rgba(0, 242, 254, 0.12);
+}
+
+.bh-node--engine .bh-node-icon {
+    background: rgba(0, 242, 254, 0.2);
+    color: #00F2FE;
+    border: 1px solid rgba(0, 242, 254, 0.4);
+}
+
+.bh-node-status {
+    margin-left: auto;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #10B981;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.bh-node--ess .bh-node-icon {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.bh-node--loads .bh-node-icon {
+    background: rgba(168, 85, 247, 0.15);
+    color: #C084FC;
+    border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.bh-node-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.bh-node-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #94A3B8;
+}
+
+.bh-node-val {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 750;
+    color: #FFFFFF;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Connectors */
+.bh-flow-connector {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #38BDF8;
+    font-size: 11px;
+    padding: 3px 0;
+}
+
+.bh-flow-arrow {
+    display: inline-flex;
+    animation: flowPulse 2s infinite ease-in-out;
+}
+
+.bh-flow-pill {
+    font-size: 10px;
+    font-weight: 650;
+    color: #38BDF8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+
+.bh-flow-split {
+    display: flex;
+    justify-content: space-around;
+    width: 80%;
+    padding: 3px 0;
+}
+
+.bh-flow-branch {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #38BDF8;
+    font-size: 11px;
+}
+
+.bh-schematic-dual-nodes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.bh-schematic-dual-nodes .bh-schematic-node {
+    padding: 8px 10px;
+    gap: 8px;
+}
+
+.bh-schematic-dual-nodes .bh-node-val {
+    font-size: 11px;
+}
+
+/* Telemetry Strip */
+.bh-schematic-telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bh-telemetry-tile {
+    background: rgba(15, 44, 78, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 8px;
+    text-align: center;
+}
+
+.bh-telemetry-label {
+    display: block;
+    font-size: 10px;
+    color: #94A3B8;
+    margin-bottom: 2px;
+}
+
+.bh-telemetry-value {
+    display: block;
+    font-family: var(--bh-font-heading, 'Plus Jakarta Sans', sans-serif);
+    font-size: 14px;
+    font-weight: 800;
+    color: #00F2FE;
+    line-height: 1.2;
+}
+
+.bh-telemetry-sub {
+    display: block;
+    font-size: 9.5px;
+    color: #64748B;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@keyframes flowPulse {
+    0%, 100% { opacity: 0.4; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bh-flow-arrow {
+        animation: none !important;
+    }
+    .bh-app-tab,
+    .bh-app-bom-card,
+    .bh-schematic-node,
+    .bh-btn--secondary-outline {
+        transition: none !important;
+        transform: none !important;
+    }
 }
 
 /* ========================================================================= */
@@ -2309,13 +2990,15 @@ const hardwareFamilies = [
     }
     .bh-app-tabs {
         grid-template-columns: 1fr;
+        gap: 8px;
     }
     .bh-app-showcase {
         grid-template-columns: 1fr;
-        padding: 24px;
+        padding: 20px;
+        gap: 24px;
     }
-    .bh-app-showcase__visual {
-        height: 200px;
+    .bh-app-bom-grid {
+        grid-template-columns: 1fr;
     }
     .bh-catalog-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2350,8 +3033,21 @@ const hardwareFamilies = [
     .bh-stage-power-render {
         max-width: 100%;
     }
-    .bh-app-checklist {
+    .bh-schematic-dual-nodes {
         grid-template-columns: 1fr;
+    }
+    .bh-schematic-telemetry {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+    .bh-app-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    .bh-app-actions .bh-hero-btn,
+    .bh-app-actions .bh-btn--secondary-outline {
+        width: 100%;
+        justify-content: center;
     }
     .bh-catalog-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
