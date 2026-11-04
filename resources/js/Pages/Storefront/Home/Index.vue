@@ -873,22 +873,30 @@ const hardwareFamilies = [
     transition: background 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Desktop: Dynamic Viewport Fold - Topbars (158px) + Hero + Trust Rail (84px) = 100vh */
+/* Desktop: Dynamic Viewport Fold - Topbars (161px) + Hero + Trust Rail (64px) = 100vh (0px overflow) */
 @media (min-width: 992px) {
     .bh-hero-showcase.bh-equipment-hero,
     .bh-hero-showcase {
-        min-height: calc(100vh - 242px) !important;
-        min-height: calc(100dvh - 242px) !important;
-        padding: clamp(10px, 1.8vh, 24px) 0 clamp(14px, 2vh, 28px) !important;
+        height: calc(100vh - 161px - 64px) !important;
+        height: calc(100dvh - 161px - 64px) !important;
+        min-height: 360px !important;
+        max-height: calc(100dvh - 161px - 64px) !important;
+        box-sizing: border-box !important;
+        padding: clamp(6px, 1.2vh, 16px) 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
     }
 
     .bh-trust-rail.bh-buying-strip,
     .bh-trust-rail {
-        min-height: 84px !important;
-        padding: 12px 0 !important;
+        height: 64px !important;
+        min-height: 64px !important;
+        max-height: 64px !important;
+        box-sizing: border-box !important;
+        padding: 0 !important;
         display: flex !important;
         align-items: center !important;
-        box-sizing: border-box !important;
     }
 }
 
@@ -1098,12 +1106,12 @@ const hardwareFamilies = [
     gap: 8px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    padding: 6px 14px;
+    padding: 4px 12px;
     border-radius: 9999px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 650;
     color: #E2E8F0;
-    margin-bottom: 18px;
+    margin-bottom: clamp(6px, 1.2vh, 14px);
     backdrop-filter: blur(8px);
 }
 
@@ -1125,7 +1133,7 @@ const hardwareFamilies = [
 .bh-hero-title {
     margin: 0;
     font-family: var(--bh-font-heading, 'Plus Jakarta Sans', 'Inter', sans-serif);
-    font-size: clamp(32px, 3.4vw, 48px);
+    font-size: clamp(26px, 2.5vw, 40px);
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.025em;
@@ -1139,18 +1147,18 @@ const hardwareFamilies = [
 }
 
 .bh-hero-lead {
-    margin: 16px 0 24px;
-    font-size: clamp(14px, 1.1vw, 16px);
-    line-height: 1.6;
+    margin: clamp(6px, 1vh, 12px) 0 clamp(8px, 1.2vh, 16px);
+    font-size: clamp(12.5px, 0.95vw, 14.5px);
+    line-height: 1.45;
     color: #94A3B8;
-    max-width: 540px;
+    max-width: 520px;
 }
 
 .bh-hero-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 28px;
+    gap: 10px;
+    margin-bottom: clamp(8px, 1.4vh, 18px);
 }
 
 .bh-hero-btn {
@@ -1158,10 +1166,10 @@ const hardwareFamilies = [
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 44px;
-    padding: 0 22px;
+    height: clamp(36px, 4.2vh, 42px);
+    padding: 0 clamp(16px, 1.2vw, 20px);
     border-radius: 8px;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
     text-decoration: none;
     transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1204,29 +1212,29 @@ const hardwareFamilies = [
     align-items: center;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
-    padding: 12px 18px;
+    border-radius: 10px;
+    padding: clamp(6px, 0.8vh, 9px) clamp(10px, 1vw, 14px);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    max-width: 580px;
+    max-width: 540px;
 }
 
 .bh-pillar-col {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex: 1;
 }
 
 .bh-pillar-icon {
     color: #38BDF8;
-    font-size: 20px;
+    font-size: 16px;
     flex-shrink: 0;
 }
 
 .bh-pillar-text strong {
     display: block;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     color: #FFFFFF;
     line-height: 1.2;
@@ -1234,16 +1242,16 @@ const hardwareFamilies = [
 
 .bh-pillar-text small {
     display: block;
-    font-size: 11px;
+    font-size: 10.5px;
     color: #94A3B8;
-    margin-top: 2px;
+    margin-top: 1px;
 }
 
 .bh-pillar-sep {
     width: 1px;
-    height: 32px;
+    height: 24px;
     background: rgba(255, 255, 255, 0.14);
-    margin: 0 14px;
+    margin: 0 10px;
     flex-shrink: 0;
 }
 
@@ -1258,7 +1266,8 @@ const hardwareFamilies = [
 
 @media (min-width: 992px) {
     .bh-hero-stage {
-        min-height: min(440px, calc(100dvh - 250px));
+        min-height: 0;
+        height: 100%;
     }
 }
 
@@ -1330,8 +1339,8 @@ const hardwareFamilies = [
 
 @media (min-width: 992px) {
     .bh-stage-power-render {
-        max-height: min(420px, calc(100dvh - 310px));
-        max-width: 580px;
+        max-height: min(340px, calc(100dvh - 350px));
+        max-width: 520px;
     }
 }
 
@@ -1476,8 +1485,9 @@ const hardwareFamilies = [
     background: #FFFFFF;
     border-top: 1px solid #E2E8F0;
     border-bottom: 1px solid #E2E8F0;
-    padding: 14px 0;
+    padding: 0;
     width: 100%;
+    box-sizing: border-box;
 }
 
 .bh-trust-rail__grid {
@@ -1486,13 +1496,14 @@ const hardwareFamilies = [
     gap: 0;
     align-items: center;
     width: 100%;
+    height: 100%;
 }
 
 .bh-trust-card {
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 10px 18px;
+    gap: 12px;
+    padding: 6px 14px;
     border-radius: var(--bh-radius-md, 8px);
     position: relative;
     outline: none;
@@ -1534,14 +1545,14 @@ const hardwareFamilies = [
 }
 
 .bh-trust-card__icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
     background: #F1F5F9;
     color: #081B33;
     display: grid;
     place-items: center;
-    font-size: 18px;
+    font-size: 15px;
     flex-shrink: 0;
     transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
                 color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1551,7 +1562,7 @@ const hardwareFamilies = [
 
 .bh-trust-card__icon i {
     color: #081B33;
-    font-size: 18px;
+    font-size: 15px;
     transition: color 0.2s ease;
 }
 
@@ -1576,19 +1587,23 @@ const hardwareFamilies = [
 .bh-trust-card__body strong {
     display: block;
     font-family: var(--bh-font-heading, 'Plus Jakarta Sans', sans-serif);
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 750;
     color: #0F172A;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
     letter-spacing: -0.01em;
 }
 
 .bh-trust-card__body p {
     margin: 0;
     font-family: var(--bh-font-interface, 'Inter', sans-serif);
-    font-size: 11.5px;
-    line-height: 1.45;
+    font-size: 11px;
+    line-height: 1.35;
     color: #64748B;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
