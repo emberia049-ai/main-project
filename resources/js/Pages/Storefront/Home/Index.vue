@@ -866,11 +866,7 @@ const hardwareFamilies = [
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
-    padding: 0 !important;
     border-radius: 0 !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
 }
 
 .bh-hero-telemetry.bh-equipment-guide {
@@ -1663,7 +1659,7 @@ const hardwareFamilies = [
 /* 3. INDUSTRIAL DEPARTMENT MATRIX                                           */
 /* ========================================================================= */
 .bh-dept-matrix {
-    padding: 64px 0 72px;
+    padding: 20px 0 24px !important;
     background: #F8FAFC;
     border-top: 1px solid #E2E8F0;
     border-bottom: 1px solid #E2E8F0;
