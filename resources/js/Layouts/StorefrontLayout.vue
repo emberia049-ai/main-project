@@ -1128,8 +1128,10 @@ function closeDialogOnBackdrop(event) {
 /* ========================================================================= */
 /* 1. TIER 1: PRECISION UTILITY BAR                                          */
 /* ========================================================================= */
-.bh-utility-bar {
-    background: #FFFFFF !important;
+.bh-utility-bar,
+.nsd-topbar,
+.bh-storefront-shell__utility {
+    background: #F1F5F9 !important;
     color: var(--bh-slate-600) !important;
     font-family: var(--bh-font-interface);
     font-size: 12px;
