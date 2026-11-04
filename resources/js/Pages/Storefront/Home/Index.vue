@@ -427,32 +427,32 @@ const hardwareFamilies = [
         <section class="bh-trust-rail bh-buying-strip" aria-label="Industrial Marketplace Pillars">
             <div class="bh-container">
                 <div class="bh-trust-rail__grid">
-                    <div class="bh-trust-card">
-                        <div class="bh-trust-card__icon"><i class="fa-solid fa-gear" aria-hidden="true"></i></div>
+                    <div class="bh-trust-card" tabindex="0" role="article" aria-label="Hardware Integrity: 100% genuine Tier-1 solar equipment with verifiable manufacturer warranties">
+                        <div class="bh-trust-card__icon" aria-hidden="true"><i class="fa-solid fa-gear"></i></div>
                         <div class="bh-trust-card__body">
                             <strong>Hardware Integrity</strong>
                             <p>100% genuine Tier-1 solar equipment with verifiable manufacturer warranties.</p>
                         </div>
                     </div>
 
-                    <div class="bh-trust-card">
-                        <div class="bh-trust-card__icon"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></div>
+                    <div class="bh-trust-card" tabindex="0" role="article" aria-label="Nationwide Logistics: Secured pallet transport and insured rapid delivery across all Pakistan regions">
+                        <div class="bh-trust-card__icon" aria-hidden="true"><i class="fa-solid fa-truck-fast"></i></div>
                         <div class="bh-trust-card__body">
                             <strong>Nationwide Logistics</strong>
                             <p>Secured pallet transport and insured rapid delivery across all Pakistan regions.</p>
                         </div>
                     </div>
 
-                    <div class="bh-trust-card">
-                        <div class="bh-trust-card__icon"><i class="fa-solid fa-file-shield" aria-hidden="true"></i></div>
+                    <div class="bh-trust-card" tabindex="0" role="article" aria-label="Technical Datasheets: Direct access to IEC compliance certificates, dimensional diagrams &amp; specs">
+                        <div class="bh-trust-card__icon" aria-hidden="true"><i class="fa-solid fa-file-shield"></i></div>
                         <div class="bh-trust-card__body">
                             <strong>Technical Datasheets</strong>
                             <p>Direct access to IEC compliance certificates, dimensional diagrams &amp; specs.</p>
                         </div>
                     </div>
 
-                    <div class="bh-trust-card">
-                        <div class="bh-trust-card__icon"><i class="fa-solid fa-building-circle-check" aria-hidden="true"></i></div>
+                    <div class="bh-trust-card" tabindex="0" role="article" aria-label="B2B Tender Desk: Volume wholesale pricing, FBR tax invoices &amp; dedicated account managers">
+                        <div class="bh-trust-card__icon" aria-hidden="true"><i class="fa-solid fa-building-circle-check"></i></div>
                         <div class="bh-trust-card__body">
                             <strong>B2B Tender Desk</strong>
                             <p>Volume wholesale pricing, FBR tax invoices &amp; dedicated account managers.</p>
@@ -839,9 +839,10 @@ const hardwareFamilies = [
     margin: 0 !important;
     background: #FFFFFF !important;
     border: none !important;
+    border-top: 1px solid #E2E8F0 !important;
     border-bottom: 1px solid #E2E8F0 !important;
     border-radius: 0 !important;
-    padding: 28px 0 !important;
+    padding: 14px 0 !important;
     box-shadow: none !important;
 }
 
@@ -872,13 +873,22 @@ const hardwareFamilies = [
     transition: background 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Desktop: Dynamic Viewport Fold - Topbars (158px) + Hero = 100vh */
+/* Desktop: Dynamic Viewport Fold - Topbars (158px) + Hero + Trust Rail (84px) = 100vh */
 @media (min-width: 992px) {
     .bh-hero-showcase.bh-equipment-hero,
     .bh-hero-showcase {
-        min-height: calc(100vh - 158px) !important;
-        min-height: calc(100dvh - 158px) !important;
-        padding: clamp(16px, 2.5vh, 44px) 0 clamp(20px, 3vh, 44px) !important;
+        min-height: calc(100vh - 242px) !important;
+        min-height: calc(100dvh - 242px) !important;
+        padding: clamp(10px, 1.8vh, 24px) 0 clamp(14px, 2vh, 28px) !important;
+    }
+
+    .bh-trust-rail.bh-buying-strip,
+    .bh-trust-rail {
+        min-height: 84px !important;
+        padding: 12px 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        box-sizing: border-box !important;
     }
 }
 
@@ -1320,8 +1330,8 @@ const hardwareFamilies = [
 
 @media (min-width: 992px) {
     .bh-stage-power-render {
-        max-height: min(480px, calc(100dvh - 230px));
-        max-width: 620px;
+        max-height: min(420px, calc(100dvh - 310px));
+        max-width: 580px;
     }
 }
 
@@ -1464,8 +1474,10 @@ const hardwareFamilies = [
 /* ========================================================================= */
 .bh-trust-rail {
     background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
     border-bottom: 1px solid #E2E8F0;
-    padding: 20px 0;
+    padding: 14px 0;
+    width: 100%;
 }
 
 .bh-trust-rail__grid {
@@ -1473,17 +1485,28 @@ const hardwareFamilies = [
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0;
     align-items: center;
+    width: 100%;
 }
 
 .bh-trust-card {
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 14px 22px;
-    border-radius: 8px;
+    padding: 10px 18px;
+    border-radius: var(--bh-radius-md, 8px);
     position: relative;
-    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    outline: none;
     cursor: default;
+    user-select: none;
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.2s ease;
+}
+
+/* Accessible Keyboard Focus Ring */
+.bh-trust-card:focus-visible {
+    outline: 2px solid #b81768;
+    outline-offset: 2px;
 }
 
 /* Subtle light vertical divider between rail sections */
@@ -1491,8 +1514,8 @@ const hardwareFamilies = [
     content: '';
     position: absolute;
     right: 0;
-    top: 18%;
-    height: 64%;
+    top: 20%;
+    height: 60%;
     width: 1px;
     background: #E2E8F0;
     pointer-events: none;
@@ -1503,7 +1526,7 @@ const hardwareFamilies = [
 .bh-trust-card:hover {
     background: #F8FAFC;
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px -4px rgba(8, 27, 51, 0.08);
+    box-shadow: 0 4px 14px -2px rgba(8, 27, 51, 0.06);
 }
 
 .bh-trust-card:hover::after {
@@ -1520,7 +1543,10 @@ const hardwareFamilies = [
     place-items: center;
     font-size: 18px;
     flex-shrink: 0;
-    transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s ease, box-shadow 0.2s ease;
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.2s ease;
 }
 
 .bh-trust-card__icon i {
@@ -1529,31 +1555,48 @@ const hardwareFamilies = [
     transition: color 0.2s ease;
 }
 
-/* On hover: Icon container becomes Berry, icon turns pure WHITE */
-.bh-trust-card:hover .bh-trust-card__icon {
-    background: #b81768 !important;
+/* On hover / focus: Icon container becomes Berry, icon turns pure WHITE */
+.bh-trust-card:hover .bh-trust-card__icon,
+.bh-trust-card:focus-visible .bh-trust-card__icon {
+    background: var(--bh-gradient-action, linear-gradient(135deg, #b81768 0%, #9e1357 52%, #820d44 100%)) !important;
     color: #FFFFFF !important;
     box-shadow: 0 4px 14px rgba(184, 23, 104, 0.32);
     transform: scale(1.06);
 }
 
-.bh-trust-card:hover .bh-trust-card__icon i {
+.bh-trust-card:hover .bh-trust-card__icon i,
+.bh-trust-card:focus-visible .bh-trust-card__icon i {
     color: #FFFFFF !important;
+}
+
+.bh-trust-card__body {
+    min-width: 0;
 }
 
 .bh-trust-card__body strong {
     display: block;
+    font-family: var(--bh-font-heading, 'Plus Jakarta Sans', sans-serif);
     font-size: 13.5px;
     font-weight: 750;
     color: #0F172A;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
+    letter-spacing: -0.01em;
 }
 
 .bh-trust-card__body p {
     margin: 0;
-    font-size: 12px;
+    font-family: var(--bh-font-interface, 'Inter', sans-serif);
+    font-size: 11.5px;
     line-height: 1.45;
     color: #64748B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bh-trust-card,
+    .bh-trust-card__icon {
+        transition: none !important;
+        transform: none !important;
+    }
 }
 
 /* ========================================================================= */
@@ -2117,7 +2160,9 @@ const hardwareFamilies = [
         display: none;
     }
     .bh-trust-card {
-        padding: 12px 14px;
+        padding: 10px 14px;
+        background: #F8FAFC;
+        border: 1px solid #F1F5F9;
     }
     .bh-stage-power-render {
         max-width: 100%;
