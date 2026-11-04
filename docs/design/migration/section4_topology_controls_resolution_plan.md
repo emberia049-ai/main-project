@@ -87,3 +87,4 @@ Once Section 4 is resolved, Section 5 (.bh-catalog-section / .bh-catalog-grid) w
 ### Visual Verification
 - Capture desktop and mobile screenshots of Section 4 showing zero control collision.
 - Test tab switching across Residential, Commercial, and Industrial scales.
+

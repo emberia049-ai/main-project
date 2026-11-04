@@ -67,3 +67,4 @@ Currently, Section 4 suffers from:
 - [x] Zero Raster Artifacts: No cut-off or pixelated text banners.
 - [x] Reduced Motion: Fallbacks for @media (prefers-reduced-motion: reduce).
 - [x] Mobile Responsiveness: Tab grid stacks fluidly; BOM chips remain touch-friendly (> 44px touch targets).
+
