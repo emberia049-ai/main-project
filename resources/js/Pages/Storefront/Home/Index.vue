@@ -984,32 +984,88 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
         </section>
 
         <!-- ========================================================================= -->
-        <!-- SECTION 6: HIGH-CONTRAST MIDNIGHT NAVY B2B PROCUREMENT DESK               -->
+        <!-- SECTION 6: THE EPC CONTRACTING COMMAND DECK (OPTION A)                    -->
         <!-- ========================================================================= -->
         <section class="bh-b2b-desk" aria-labelledby="bh-b2b-desk-title">
-            <div class="bh-container">
-                <div class="bh-b2b-desk__inner">
-                    <div class="bh-b2b-desk__copy">
-                        <div class="bh-b2b-badge">
+            <!-- Subtle background ambient grid & glow -->
+            <div class="bh-b2b-mesh" aria-hidden="true"></div>
+
+            <div class="bh-container bh-b2b-container">
+                <div class="bh-b2b-deck">
+                    <!-- Left: Project Context & Contractor Trust Signals -->
+                    <div class="bh-b2b-deck__context">
+                        <div class="bh-b2b-kicker">
                             <span class="bh-pulse-dot" aria-hidden="true"></span>
                             <span>Enterprise &amp; EPC Contracting Desk</span>
                         </div>
+
                         <h2 id="bh-b2b-desk-title" class="bh-b2b-title">
-                            Supplying a Commercial Solar Project, Factory or Housing Society?
+                            Supplying an Industrial Solar Project, Factory or Housing Development?
                         </h2>
+
                         <p class="bh-b2b-lead">
                             Connect directly with authorized manufacturer distribution channels. Submit your Bill of Quantities (BOQ) for wholesale tier pricing, verified FBR sales tax invoices, and priority container logistics.
                         </p>
+
+                        <!-- 3 Contractor Trust Credentials Grid -->
+                        <div class="bh-b2b-credentials" role="list" aria-label="Commercial procurement guarantees">
+                            <div class="bh-b2b-cred" role="listitem">
+                                <div class="bh-cred-icon"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i></div>
+                                <div class="bh-cred-body">
+                                    <strong class="bh-cred-title">FBR Active Sales Tax Invoicing</strong>
+                                    <span class="bh-cred-sub">100% compliant corporate tax credits &amp; input adjustments</span>
+                                </div>
+                            </div>
+
+                            <div class="bh-b2b-cred" role="listitem">
+                                <div class="bh-cred-icon"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></div>
+                                <div class="bh-cred-body">
+                                    <strong class="bh-cred-title">Container &amp; Pallet Logistics</strong>
+                                    <span class="bh-cred-sub">Direct ex-warehouse dispatch from Karachi &amp; Lahore bonded hubs</span>
+                                </div>
+                            </div>
+
+                            <div class="bh-b2b-cred" role="listitem">
+                                <div class="bh-cred-icon"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></div>
+                                <div class="bh-cred-body">
+                                    <strong class="bh-cred-title">PEC Engineering Signoff Assistance</strong>
+                                    <span class="bh-cred-sub">Single-line diagrams (SLD) &amp; DISCO net-metering technical vetting</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="bh-b2b-desk__actions">
-                        <a :href="cardRoutes.sellers || '/seller/login'" class="bh-hero-btn bh-hero-btn--primary">
-                            <span>Submit BOQ &amp; Request Tender Pricing</span>
-                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                        </a>
-                        <a :href="cardRoutes.support || '/support'" class="bh-hero-btn bh-hero-btn--secondary">
-                            <span>B2B Engineering Assistance</span>
-                        </a>
+                    <!-- Right: High-Contrast Tender Procurement Action Deck -->
+                    <div class="bh-b2b-action-deck" role="region" aria-label="Tender submission">
+                        <div class="bh-action-deck__glow" aria-hidden="true"></div>
+                        <div class="bh-action-deck__inner">
+                            <div class="bh-action-deck__header">
+                                <span class="bh-sla-pill">
+                                    <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                                    <span>Fast Turnaround: Within 2 Hours</span>
+                                </span>
+                                <h3 class="bh-action-deck__title">Submit BOQ for Official Tender Pricing</h3>
+                                <p class="bh-action-deck__lead">Upload your equipment schedule or schedule a technical project consultation with a commercial solar engineer.</p>
+                            </div>
+
+                            <div class="bh-action-deck__buttons">
+                                <a :href="cardRoutes.sellers || '/seller/login'" class="bh-hero-btn bh-hero-btn--primary bh-btn--wide">
+                                    <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+                                    <span>Submit BOQ / Request Tender</span>
+                                </a>
+                                <a :href="cardRoutes.support || '/support'" class="bh-hero-btn bh-hero-btn--secondary bh-btn--wide">
+                                    <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                                    <span>B2B Engineering Consultation</span>
+                                </a>
+                            </div>
+
+                            <div class="bh-action-deck__footer">
+                                <span class="bh-deck-guarantee">
+                                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                                    <span>Authorized Distributor Direct Pricing</span>
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -2835,45 +2891,56 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
 }
 
 /* ========================================================================= */
-/* 6. HIGH-CONTRAST B2B PROCUREMENT DESK                                     */
+/* 6. THE EPC CONTRACTING COMMAND DECK (OPTION A)                            */
 /* ========================================================================= */
 .bh-b2b-desk {
-    background: #081B33;
-    color: #FFFFFF;
-    padding: 56px 0;
     position: relative;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    background: radial-gradient(ellipse 100% 90% at 50% 50%, #0d2847 0%, #081B33 60%, #040e1c 100%);
+    color: #FFFFFF;
+    padding: 64px 0;
+    border-top: 1px solid rgba(56, 189, 248, 0.2);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.15);
 }
 
-.bh-b2b-desk__inner {
-    display: flex;
+.bh-b2b-mesh {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.bh-b2b-container {
+    position: relative;
+    z-index: 2;
+}
+
+.bh-b2b-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 48px;
     align-items: center;
-    justify-content: space-between;
-    gap: 40px;
-    flex-wrap: wrap;
 }
 
-.bh-b2b-desk__copy {
-    max-width: 680px;
-}
-
-.bh-b2b-badge {
+.bh-b2b-kicker {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    padding: 4px 12px;
-    border-radius: 9999px;
     font-size: 11.5px;
     font-weight: 700;
-    color: #E2E8F0;
-    margin-bottom: 14px;
+    color: #00F2FE;
+    background: rgba(0, 242, 254, 0.08);
+    border: 1px solid rgba(0, 242, 254, 0.25);
+    padding: 4px 12px;
+    border-radius: 9999px;
+    margin-bottom: 16px;
 }
 
 .bh-b2b-title {
-    margin: 0 0 12px;
-    font-family: var(--bh-font-heading, 'Plus Jakarta Sans', 'Inter', sans-serif);
+    margin: 0 0 14px;
+    font-family: var(--bh-font-heading, 'Plus Jakarta Sans', sans-serif);
     font-size: clamp(22px, 2.3vw, 32px);
     font-weight: 800;
     line-height: 1.25;
@@ -2881,17 +2948,152 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
 }
 
 .bh-b2b-lead {
-    margin: 0;
+    margin: 0 0 24px;
     font-size: 14.5px;
     line-height: 1.6;
     color: #94A3B8;
+    max-width: 620px;
 }
 
-.bh-b2b-desk__actions {
+/* 3 Contractor Trust Credentials Grid */
+.bh-b2b-credentials {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
+}
+
+.bh-b2b-cred {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.bh-cred-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: rgba(14, 165, 233, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #38BDF8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
     flex-shrink: 0;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.bh-b2b-cred:hover .bh-cred-icon {
+    transform: scale(1.05);
+    border-color: #00F2FE;
+    color: #00F2FE;
+}
+
+.bh-cred-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.bh-cred-title {
+    font-size: 13.5px;
+    font-weight: 750;
+    color: #F1F5F9;
+    line-height: 1.3;
+}
+
+.bh-cred-sub {
+    font-size: 12px;
+    color: #94A3B8;
+    line-height: 1.4;
+}
+
+/* Right: High-Contrast Tender Procurement Action Deck */
+.bh-b2b-action-deck {
+    position: relative;
+    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(15, 44, 78, 0.85) 0%, rgba(8, 27, 51, 0.95) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    padding: 28px 26px;
+    overflow: hidden;
+}
+
+.bh-action-deck__glow {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    top: -50px;
+    right: -50px;
+    background: radial-gradient(circle, rgba(0, 242, 254, 0.15) 0%, transparent 70%);
+    filter: blur(30px);
+    pointer-events: none;
+}
+
+.bh-action-deck__inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.bh-sla-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #10B981;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 3px 10px;
+    border-radius: 6px;
+    align-self: flex-start;
+}
+
+.bh-action-deck__title {
+    font-family: var(--bh-font-heading, 'Plus Jakarta Sans', sans-serif);
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.3;
+    margin: 8px 0 6px;
+}
+
+.bh-action-deck__lead {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #94A3B8;
+    margin: 0;
+}
+
+.bh-action-deck__buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.bh-btn--wide {
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+}
+
+.bh-action-deck__footer {
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+}
+
+.bh-deck-guarantee {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #94A3B8;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 /* ========================================================================= */
@@ -3120,10 +3322,9 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
     .bh-catalog-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .bh-b2b-desk__actions {
-        width: 100%;
-        flex-direction: row;
-        flex-wrap: wrap;
+    .bh-b2b-deck {
+        grid-template-columns: 1fr;
+        gap: 36px;
     }
     .bh-brand-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3210,11 +3411,16 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
     .bh-hero-btn {
         width: 100%;
     }
-    .bh-b2b-desk__actions {
-        flex-direction: column;
+    .bh-b2b-desk {
+        padding: 44px 0;
     }
-    .bh-b2b-desk__actions .bh-hero-btn {
-        width: 100%;
+    .bh-b2b-action-deck {
+        padding: 22px 18px;
+    }
+    .bh-cred-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
     }
 }
 </style>
