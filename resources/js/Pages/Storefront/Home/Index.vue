@@ -415,6 +415,101 @@ const hardwareFamilies = [
         ]
     }
 ]
+
+// =========================================================================
+// SECTION 5: THE UNIFIED POWER EQUIPMENT HUB COMPUTED LOGIC (OPTION 1)
+// =========================================================================
+const activeCatalogTab = ref('all')
+
+const allCatalogProducts = computed(() => {
+    const list = [...props.featuredProducts]
+    const seen = new Set(list.map(p => p.id))
+    for (const p of props.bestSellingProducts) {
+        if (!seen.has(p.id)) {
+            list.push(p)
+            seen.add(p.id)
+        }
+    }
+    return list
+})
+
+const storageProducts = computed(() => {
+    return allCatalogProducts.value.filter(p => {
+        const name = (p.name || '').toLowerCase()
+        const isBattery = name.includes('battery') || name.includes('luna') || name.includes('lifepo4') || name.includes('ess') || name.includes('lynx') || name.includes('lfp')
+        return isBattery && !name.includes('inverter')
+    })
+})
+
+const inverterProducts = computed(() => {
+    return allCatalogProducts.value.filter(p => {
+        const name = (p.name || '').toLowerCase()
+        const isBattery = (name.includes('battery') || name.includes('luna') || name.includes('lifepo4') || name.includes('ess') || name.includes('lynx') || name.includes('lfp')) && !name.includes('inverter')
+        if (isBattery) return false
+        return name.includes('inverter') || name.includes('spe ') || name.includes('sun2000') || name.includes('gw') || name.includes('solis') || name.includes('growatt')
+    })
+})
+
+const solarPanelProducts = computed(() => {
+    return allCatalogProducts.value.filter(p => {
+        const name = (p.name || '').toLowerCase()
+        return name.includes('panel') || name.includes('bifacial') || name.includes('topcon') || name.includes('canadian')
+    })
+})
+
+const dealProducts = computed(() => {
+    if (props.todayProducts.length) return props.todayProducts
+    return allCatalogProducts.value.filter(p => (p.discountPercent && p.discountPercent > 0) || p.isWholesale)
+})
+
+const catalogTabs = computed(() => {
+    const tabs = [
+        { id: 'all', label: 'All Equipment', count: allCatalogProducts.value.length },
+    ]
+    if (props.todayProducts.length > 0 || dealProducts.value.length > 0) {
+        tabs.push({
+            id: 'deals',
+            label: "⚡ Today's Deals",
+            count: dealProducts.value.length,
+            isHot: true
+        })
+    }
+    if (inverterProducts.value.length > 0) {
+        tabs.push({ id: 'inverters', label: 'Inverters & Drives', count: inverterProducts.value.length })
+    }
+    if (storageProducts.value.length > 0) {
+        tabs.push({ id: 'storage', label: 'Battery ESS Storage', count: storageProducts.value.length })
+    }
+    if (solarPanelProducts.value.length > 0) {
+        tabs.push({ id: 'panels', label: 'Solar Modules', count: solarPanelProducts.value.length })
+    }
+    if (props.bestSellingProducts.length > 0) {
+        tabs.push({ id: 'commercial', label: 'High-Demand Commercial', count: props.bestSellingProducts.length })
+    }
+    return tabs
+})
+
+const displayedCatalogProducts = computed(() => {
+    if (activeCatalogTab.value === 'deals') {
+        return dealProducts.value.slice(0, 12)
+    }
+    if (activeCatalogTab.value === 'inverters') {
+        return inverterProducts.value.slice(0, 12)
+    }
+    if (activeCatalogTab.value === 'storage') {
+        return storageProducts.value.slice(0, 12)
+    }
+    if (activeCatalogTab.value === 'panels') {
+        return solarPanelProducts.value.slice(0, 12)
+    }
+    if (activeCatalogTab.value === 'commercial') {
+        return props.bestSellingProducts.slice(0, 12)
+    }
+    return allCatalogProducts.value.slice(0, 12)
+})
+
+const hasCatalogProducts = computed(() => allCatalogProducts.value.length > 0)
+const totalCatalogCount = computed(() => allCatalogProducts.value.length)
 </script>
 
 <template>
@@ -823,26 +918,47 @@ const hardwareFamilies = [
         </section>
 
         <!-- ========================================================================= -->
-        <!-- SECTION 5: CURATED POWER EQUIPMENT (FEATURED & TODAY'S DEALS)              -->
+        <!-- SECTION 5: THE UNIFIED POWER EQUIPMENT HUB (OPTION 1)                     -->
         <!-- ========================================================================= -->
-        <section v-if="featuredProducts.length || todayProducts.length" class="bh-catalog-section" aria-labelledby="bh-catalog-title">
+        <section v-if="hasCatalogProducts" class="bh-catalog-section" aria-labelledby="bh-catalog-title">
             <div class="bh-container">
+                <!-- Section Head -->
                 <div class="bh-section-head">
                     <div>
-                        <div class="bh-kicker">Marketplace Catalog</div>
-                        <h2 id="bh-catalog-title" class="bh-section-title">{{ labels.featuredProducts || 'Certified Equipment Catalog' }}</h2>
-                        <p class="bh-section-lead">{{ labels.featuredDescription || 'High-efficiency inverters, storage batteries, and solar hardware available for immediate order.' }}</p>
+                        <span class="bh-dept-kicker">Verified Commercial Hardware</span>
+                        <h2 id="bh-catalog-title" class="bh-section-title">Curated Power Equipment &amp; Systems</h2>
+                        <p class="bh-section-lead">Certified hybrid inverters, modular LiFePO4 battery banks, and high-efficiency solar hardware available for verified project dispatch.</p>
                     </div>
-                    <a :href="cardRoutes.search" class="bh-section-link">
-                        <span>{{ labels.exploreProducts || 'Explore All Products' }}</span>
+                    <a :href="cardRoutes.search || '/shop'" class="bh-section-link">
+                        <span>Explore Full Catalog</span>
                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
+                </div>
+
+                <!-- Interactive Filter Segment Bar -->
+                <div class="bh-catalog-tabs-bar" role="tablist" aria-label="Product categories">
+                    <button
+                        v-for="tab in catalogTabs"
+                        :key="tab.id"
+                        type="button"
+                        role="tab"
+                        :aria-selected="activeCatalogTab === tab.id"
+                        class="bh-catalog-tab-btn"
+                        :class="{
+                            'bh-catalog-tab-btn--active': activeCatalogTab === tab.id,
+                            'bh-catalog-tab-btn--hot': tab.isHot
+                        }"
+                        @click="activeCatalogTab = tab.id"
+                    >
+                        <span>{{ tab.label }}</span>
+                        <span class="bh-catalog-tab-count">{{ tab.count }}</span>
+                    </button>
                 </div>
 
                 <!-- Products Grid -->
-                <div class="bh-catalog-grid">
+                <div class="bh-catalog-grid" role="tabpanel">
                     <ProductCard
-                        v-for="product in (featuredProducts.length ? featuredProducts : todayProducts)"
+                        v-for="product in displayedCatalogProducts"
                         :key="product.id"
                         :product="product"
                         :routes="cardRoutes"
@@ -853,36 +969,16 @@ const hardwareFamilies = [
                         @notice="notice = $event"
                     />
                 </div>
-            </div>
-        </section>
 
-        <!-- Best Selling Section (if available) -->
-        <section v-if="bestSellingProducts.length" class="bh-catalog-section bh-catalog-section--alt" aria-labelledby="bh-best-selling-title">
-            <div class="bh-container">
-                <div class="bh-section-head">
-                    <div>
-                        <div class="bh-kicker">High-Demand Equipment</div>
-                        <h2 id="bh-best-selling-title" class="bh-section-title">{{ labels.bestSelling || 'Top Performing Commercial Hardware' }}</h2>
-                        <p class="bh-section-lead">High-yield solar equipment trusted by commercial contractors and EPC installers across Pakistan.</p>
-                    </div>
-                    <a :href="`${cardRoutes.search || '/shop'}?sort_by=popular`" class="bh-section-link">
-                        <span>View All High-Yield Hardware</span>
+                <!-- Catalog Footer Action Strip -->
+                <div class="bh-catalog-foot">
+                    <p class="bh-catalog-foot__text">
+                        Showing <strong>{{ displayedCatalogProducts.length }}</strong> of {{ totalCatalogCount }} verified power systems
+                    </p>
+                    <a :href="cardRoutes.search || '/shop'" class="bh-catalog-foot__link">
+                        <span>Browse complete wholesale inventory</span>
                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
-                </div>
-
-                <div class="bh-catalog-grid">
-                    <ProductCard
-                        v-for="product in bestSellingProducts"
-                        :key="product.id"
-                        :product="product"
-                        :routes="cardRoutes"
-                        :labels="labels"
-                        :user="user"
-                        :csrf-token="csrfToken"
-                        @quick-view="quickViewProductId = $event"
-                        @notice="notice = $event"
-                    />
                 </div>
             </div>
         </section>
@@ -2592,21 +2688,150 @@ const hardwareFamilies = [
 }
 
 /* ========================================================================= */
-/* 5. CATALOG GRIDS                                                          */
+/* 5. THE UNIFIED POWER EQUIPMENT HUB                                        */
 /* ========================================================================= */
 .bh-catalog-section {
     padding: 56px 0;
 }
 
-.bh-catalog-section--alt {
+.bh-catalog-tabs-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    padding-bottom: 4px;
+}
+
+.bh-catalog-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 650;
     background: #FFFFFF;
-    border-top: 1px solid #E2E8F0;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bh-catalog-tab-btn:hover {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    color: #081B33;
+}
+
+.bh-catalog-tab-btn:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 2px;
+}
+
+.bh-catalog-tab-btn--active {
+    background: #081B33;
+    color: #FFFFFF;
+    border-color: #081B33;
+    box-shadow: 0 4px 12px rgba(8, 27, 51, 0.14);
+}
+
+.bh-catalog-tab-btn--active:hover {
+    background: #0F2C4E;
+    border-color: #0F2C4E;
+    color: #FFFFFF;
+}
+
+.bh-catalog-tab-btn--hot {
+    background: #FFF1F2;
+    border-color: #FECDD3;
+    color: #BE123C;
+}
+
+.bh-catalog-tab-btn--hot:hover {
+    background: #FFE4E6;
+    border-color: #FDA4AF;
+    color: #9F1239;
+}
+
+.bh-catalog-tab-btn--hot.bh-catalog-tab-btn--active {
+    background: #BE123C;
+    border-color: #BE123C;
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(190, 18, 60, 0.25);
+}
+
+.bh-catalog-tab-count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: #64748B;
+}
+
+.bh-catalog-tab-btn--active .bh-catalog-tab-count {
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+}
+
+.bh-catalog-tab-btn--hot .bh-catalog-tab-count {
+    background: rgba(244, 63, 94, 0.15);
+    color: #BE123C;
+}
+
+.bh-catalog-tab-btn--hot.bh-catalog-tab-btn--active .bh-catalog-tab-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #FFFFFF;
 }
 
 .bh-catalog-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
+}
+
+.bh-catalog-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid #E2E8F0;
+    flex-wrap: wrap;
+}
+
+.bh-catalog-foot__text {
+    margin: 0;
+    font-size: 13px;
+    color: #64748B;
+}
+
+.bh-catalog-foot__text strong {
+    color: #0F172A;
+    font-weight: 700;
+}
+
+.bh-catalog-foot__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #081B33;
+    text-decoration: none;
+    transition: color 0.15s ease, gap 0.15s ease;
+}
+
+.bh-catalog-foot__link:hover {
+    color: var(--bh-brand, #a91560);
+    gap: 12px;
+}
+
+.bh-catalog-foot__link:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 2px;
 }
 
 /* ========================================================================= */
@@ -2963,8 +3188,20 @@ const hardwareFamilies = [
         width: 100%;
         justify-content: center;
     }
+    .bh-catalog-tabs-bar {
+        gap: 6px;
+    }
+    .bh-catalog-tab-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
     .bh-catalog-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .bh-catalog-foot {
+        flex-direction: column;
+        align-items: flex-start;
         gap: 10px;
     }
     .bh-hero-actions {
