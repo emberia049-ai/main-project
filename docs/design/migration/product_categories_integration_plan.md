@@ -138,3 +138,4 @@ php artisan test tests/Isolated/BladeRetirementGateTest.php
 ### Visual Verification (CDP Headless Chrome)
 - Desktop (1440px): Full homepage scroll capture highlighting category rendering.
 - Mobile (390px): Mobile viewport verification ensuring clean touch targets, no text clipping, and seamless horizontal scrolling or wrapping.
+

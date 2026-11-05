@@ -90,7 +90,7 @@ class HomeController extends Controller
             $todayProducts = filter_products(Product::where('todays_deal', '1'))->orderBy('id', 'desc')->get();
             $bestSellingProducts = get_setting('best_selling') == 1 ? get_best_selling_products(20) : collect();
 
-        $discoveryCategories = Category::where('level', 0)->orderBy('order_level', 'desc')->get();
+        $discoveryCategories = Category::where('level', 0)->with(['childrenCategories'])->orderBy('order_level', 'desc')->get();
         $inverterCategory = $discoveryCategories->first(static fn ($c) => str_contains(strtolower($c->name), 'inverter'));
         $inverterUrl = $inverterCategory ? route('products.category', $inverterCategory->slug) : route('search', ['keyword' => 'inverter']);
 
@@ -102,6 +102,12 @@ class HomeController extends Controller
                 'slug' => $c->slug,
                 'href' => route('products.category', $c->slug),
                 'iconUrl' => $c->icon ? uploaded_asset($c->icon) : null,
+                'subcategories' => $c->childrenCategories->map(static fn ($sc): array => [
+                    'id' => $sc->id,
+                    'name' => $sc->getTranslation('name'),
+                    'slug' => $sc->slug,
+                    'href' => route('products.category', $sc->slug),
+                ])->values(),
             ])->values(),
             'precisionImages' => [
                 'inverter' => static_asset('assets/img/precision/growatt_6kw.webp'),
