@@ -510,6 +510,30 @@ const displayedCatalogProducts = computed(() => {
 
 const hasCatalogProducts = computed(() => allCatalogProducts.value.length > 0)
 const totalCatalogCount = computed(() => allCatalogProducts.value.length)
+
+// =========================================================================
+// SECTION 7: AUTHORIZED TIER-1 MANUFACTURER BRAND HUB METADATA
+// =========================================================================
+const brandMetaMap = {
+    'Trina Solar': { domain: 'Tier-1 PV Modules & Cells', badge: 'Tier-1 Module OEM' },
+    'Solis': { domain: 'String & Commercial Inverters', badge: 'Authorized Partner' },
+    'SolarMax': { domain: 'Hybrid Inverters & PV Solutions', badge: 'Verified Partner' },
+    'Pakistan Cables': { domain: '99.9% Electrolytic Copper Cables', badge: 'Certified Cable Partner' },
+    'Jinko Solar': { domain: 'N-Type TOPCon Bifacial Panels', badge: 'Tier-1 Solar OEM' },
+    'Inverex': { domain: 'Hybrid Inverters & Energy Storage', badge: 'Authorized Partner' },
+    'Growatt': { domain: 'Hybrid & Commercial Inverters', badge: 'Direct Partner' },
+    'GoodWe': { domain: 'Smart Inverters & ESS Storage', badge: 'Authorized Partner' },
+    'Fox': { domain: 'Modular ESS & High-Voltage Batteries', badge: 'ESS Systems Partner' },
+    'CanadianSolar': { domain: 'High-Efficiency Bifacial Modules', badge: 'Tier-1 Global OEM' },
+    'BYD': { domain: 'Premium LiFePO4 Energy Storage', badge: 'Official Battery Partner' }
+}
+
+const getBrandMeta = (name) => {
+    return brandMetaMap[name] || {
+        domain: 'Authorized Power Equipment Partner',
+        badge: 'Verified Partner'
+    }
+}
 </script>
 
 <template>
@@ -1076,14 +1100,33 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
         <!-- ========================================================================= -->
         <section v-if="brands.length" class="bh-brand-hub" aria-labelledby="bh-brand-hub-title">
             <div class="bh-container">
-                <div class="bh-section-head">
-                    <div>
-                        <div class="bh-kicker">Distribution Network</div>
-                        <h2 id="bh-brand-hub-title" class="bh-section-title">Authorized Manufacturer Partners</h2>
-                        <p class="bh-section-lead">Genuine global Tier-1 manufacturers with certified sales warranties and technical support in Pakistan.</p>
+                <div class="bh-section-head bh-brand-hub__head">
+                    <div class="bh-brand-hub__intro">
+                        <div class="bh-kicker bh-kicker--brand">
+                            <i class="fa-solid fa-certificate" aria-hidden="true"></i>
+                            <span>Authorized distribution network</span>
+                        </div>
+                        <h2 id="bh-brand-hub-title" class="bh-section-title">Tier-1 Manufacturer Partners & OEM Warranties</h2>
+                        <p class="bh-section-lead">Direct manufacturer procurement with verified factory warranties, local RMA claim centers, and certified engineering support across Pakistan.</p>
+
+                        <!-- Trust credential chips in header -->
+                        <div class="bh-brand-trust-chips" aria-label="Distribution standards">
+                            <span class="bh-trust-chip">
+                                <i class="fa-solid fa-boxes-packing" aria-hidden="true"></i>
+                                <span>100% Factory Direct</span>
+                            </span>
+                            <span class="bh-trust-chip">
+                                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                                <span>Official OEM Warranties</span>
+                            </span>
+                            <span class="bh-trust-chip">
+                                <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+                                <span>Local RMA Centers</span>
+                            </span>
+                        </div>
                     </div>
-                    <a :href="cardRoutes.brands" class="bh-section-link">
-                        <span>View All Brands</span>
+                    <a :href="cardRoutes.brands || '/brands'" class="bh-section-link bh-section-link--brand">
+                        <span>View complete directory</span>
                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
@@ -1095,15 +1138,42 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
                         :href="brand.href"
                         class="bh-brand-card"
                     >
-                        <div class="bh-brand-card__image">
+                        <div class="bh-brand-card__image-box">
                             <img :src="brand.imageUrl" :alt="brand.name" loading="lazy" decoding="async">
                         </div>
-                        <div class="bh-brand-card__meta">
-                            <span class="bh-brand-card__name">{{ brand.name }}</span>
-                            <span class="bh-brand-card__status">
-                                <i class="fa-solid fa-certificate" aria-hidden="true"></i>
-                                <span>Authorized Partner</span>
-                            </span>
+                        <div class="bh-brand-card__body">
+                            <div class="bh-brand-card__top">
+                                <span class="bh-brand-card__name">{{ brand.name }}</span>
+                                <span class="bh-brand-card__domain">{{ getBrandMeta(brand.name).domain }}</span>
+                            </div>
+                            <div class="bh-brand-card__footer">
+                                <span class="bh-brand-card__status">
+                                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                    <span>{{ getBrandMeta(brand.name).badge }}</span>
+                                </span>
+                                <span class="bh-brand-card__arrow" aria-hidden="true">
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 12th Card: Interactive Directory Portal (Completes 4x3 desktop grid) -->
+                    <a :href="cardRoutes.brands || '/brands'" class="bh-brand-card bh-brand-card--portal">
+                        <div class="bh-brand-portal__icon">
+                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                        </div>
+                        <div class="bh-brand-card__body">
+                            <div class="bh-brand-card__top">
+                                <span class="bh-brand-card__name bh-brand-card__name--portal">Explore Full Directory</span>
+                                <span class="bh-brand-card__domain bh-brand-card__domain--portal">50+ Certified Global Manufacturers & Components</span>
+                            </div>
+                            <div class="bh-brand-card__footer">
+                                <span class="bh-brand-portal__action">
+                                    <span>Browse all brands</span>
+                                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                </span>
+                            </div>
                         </div>
                     </a>
                 </div>
@@ -3097,12 +3167,84 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
 }
 
 /* ========================================================================= */
-/* 7. AUTHORIZED BRAND HUB                                                   */
+/* 7. AUTHORIZED TIER-1 MANUFACTURER BRAND HUB                               */
 /* ========================================================================= */
 .bh-brand-hub {
-    padding: 56px 0 64px;
+    padding: 64px 0 72px;
     background: #F8FAFC;
     border-top: 1px solid #E2E8F0;
+}
+
+.bh-kicker--brand {
+    color: #0369A1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.bh-brand-hub__head {
+    align-items: flex-start;
+}
+
+.bh-brand-hub__intro {
+    max-width: 820px;
+}
+
+.bh-brand-trust-chips {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+
+.bh-trust-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.bh-trust-chip i {
+    color: #0284C7;
+    font-size: 11px;
+}
+
+.bh-section-link--brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0F172A;
+    text-decoration: none;
+    padding: 9px 18px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    align-self: flex-start;
+}
+
+.bh-section-link--brand:hover {
+    border-color: #0F172A;
+    background: #F1F5F9;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px -2px rgba(15, 23, 42, 0.08);
+}
+
+.bh-section-link--brand:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 2px;
 }
 
 .bh-brand-grid {
@@ -3113,56 +3255,187 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
 
 .bh-brand-card {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 16px 20px;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px;
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 10px;
+    border-radius: 12px;
     text-decoration: none;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 1px 3px rgba(8, 27, 51, 0.04);
+    outline: none;
+    min-width: 0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .bh-brand-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(169, 21, 96, 0.35);
-    box-shadow: 0 8px 16px -4px rgba(8, 27, 51, 0.08);
+    transform: translateY(-3px);
+    border-color: #0F172A;
+    box-shadow: 0 12px 24px -4px rgba(15, 23, 42, 0.08);
 }
 
-.bh-brand-card__image {
-    width: 64px;
-    height: 48px;
-    display: grid;
-    place-items: center;
+.bh-brand-card:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 2px;
+}
+
+.bh-brand-card__image-box {
+    height: 56px;
+    background: #F8FAFC;
+    border: 1px solid #F1F5F9;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    margin-bottom: 14px;
     flex-shrink: 0;
 }
 
-.bh-brand-card__image img {
+.bh-brand-card__image-box img {
     max-width: 100%;
-    max-height: 100%;
+    max-height: 38px;
     object-fit: contain;
 }
 
-.bh-brand-card__meta {
+.bh-brand-card__body {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    justify-content: space-between;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.bh-brand-card__top {
+    min-width: 0;
 }
 
 .bh-brand-card__name {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 750;
     color: #0F172A;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bh-brand-card__domain {
+    font-size: 12px;
+    color: #64748B;
+    display: block;
+    margin-top: 3px;
+    margin-bottom: 12px;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bh-brand-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed #F1F5F9;
 }
 
 .bh-brand-card__status {
     font-size: 11px;
-    color: #10B981;
+    color: #047857;
     font-weight: 650;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+
+.bh-brand-card__status i {
+    font-size: 10px;
+    color: #059669;
+}
+
+.bh-brand-card__arrow {
+    color: #94A3B8;
+    font-size: 11px;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.bh-brand-card:hover .bh-brand-card__arrow {
+    color: #0F172A;
+    transform: translateX(3px);
+}
+
+/* 12th Card: Directory Portal */
+.bh-brand-card--portal {
+    background: #0F172A;
+    border-color: #1E293B;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+.bh-brand-card--portal:hover {
+    border-color: #00F2FE;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px -4px rgba(0, 242, 254, 0.22);
+}
+
+.bh-brand-portal__icon {
+    height: 56px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    font-size: 22px;
+    color: #00F2FE;
+    flex-shrink: 0;
+}
+
+.bh-brand-card__name--portal {
+    color: #FFFFFF;
+}
+
+.bh-brand-card__domain--portal {
+    color: #94A3B8;
+}
+
+.bh-brand-card--portal .bh-brand-card__footer {
+    border-top: 1px dashed rgba(255, 255, 255, 0.15);
+}
+
+.bh-brand-portal__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #00F2FE;
+}
+
+.bh-brand-portal__action i {
+    transition: transform 0.15s ease;
+}
+
+.bh-brand-card--portal:hover .bh-brand-portal__action i {
+    transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bh-brand-card,
+    .bh-brand-card__arrow,
+    .bh-section-link--brand,
+    .bh-brand-portal__action i {
+        transition: none !important;
+        transform: none !important;
+    }
 }
 
 /* ========================================================================= */
@@ -3326,8 +3599,14 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
         grid-template-columns: 1fr;
         gap: 36px;
     }
+    .bh-brand-hub__head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
     .bh-brand-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 }
 
@@ -3421,6 +3700,47 @@ const totalCatalogCount = computed(() => allCatalogProducts.value.length)
         width: 32px;
         height: 32px;
         font-size: 13px;
+    }
+    .bh-brand-hub {
+        padding: 44px 0 52px;
+    }
+    .bh-brand-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .bh-brand-card {
+        padding: 12px;
+        border-radius: 10px;
+    }
+    .bh-brand-card__image-box,
+    .bh-brand-portal__icon {
+        height: 46px;
+        margin-bottom: 10px;
+        padding: 4px 8px;
+    }
+    .bh-brand-card__image-box img {
+        max-height: 28px;
+    }
+    .bh-brand-portal__icon {
+        font-size: 18px;
+    }
+    .bh-brand-card__name {
+        font-size: 13.5px;
+    }
+    .bh-brand-card__domain {
+        font-size: 11px;
+        margin-bottom: 8px;
+    }
+    .bh-brand-card__status {
+        font-size: 10px;
+        padding: 1px 6px;
+    }
+    .bh-brand-trust-chips {
+        gap: 6px;
+    }
+    .bh-trust-chip {
+        font-size: 11px;
+        padding: 3px 8px;
     }
 }
 </style>
