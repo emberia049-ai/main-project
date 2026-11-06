@@ -542,6 +542,19 @@ const hardwareFamilies = computed(() => {
     return mapped
 })
 
+const sortedDiscoveryCategories = computed(() => {
+    const list = [...(props.discoveryCategories || [])]
+    const orderPriority = ['inverter', 'batter', 'solar', 'vfd', 'wire', 'structure', 'electrical', 'light', 'tool']
+    list.sort((a, b) => {
+        const aKey = (a.name || '').toLowerCase()
+        const bKey = (b.name || '').toLowerCase()
+        const aIdx = orderPriority.findIndex(k => aKey.includes(k))
+        const bIdx = orderPriority.findIndex(k => bKey.includes(k))
+        return (aIdx === -1 ? 99 : aIdx) - (bIdx === -1 ? 99 : bIdx)
+    })
+    return list
+})
+
 // =========================================================================
 // SECTION 5: THE UNIFIED POWER EQUIPMENT HUB COMPUTED LOGIC (OPTION 1)
 // =========================================================================
@@ -808,6 +821,51 @@ const getBrandMeta = (name) => {
         </section>
 
         <!-- ========================================================================= -->
+        <!-- IMMEDIATE CATEGORY ICON RAIL (DIRECT SHOP BY CATEGORY QUICK JUMP)         -->
+        <!-- ========================================================================= -->
+        <section v-if="sortedDiscoveryCategories.length" class="bh-category-rail" aria-label="Quick Category Directory">
+            <div class="bh-container">
+                <div class="bh-category-rail__header">
+                    <div class="bh-category-rail__title-group">
+                        <span class="bh-kicker bh-kicker--category-rail">
+                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                            <span>Product catalog taxonomy</span>
+                        </span>
+                        <h2 class="bh-category-rail__heading">Shop by Product Category</h2>
+                    </div>
+                    <a :href="cardRoutes.categories || '/categories'" class="bh-category-rail__link">
+                        <span>View All Categories ({{ sortedDiscoveryCategories.length }})</span>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <div class="bh-category-rail__grid" role="list">
+                    <a
+                        v-for="cat in sortedDiscoveryCategories"
+                        :key="cat.id"
+                        :href="cat.href"
+                        class="bh-category-rail__tile"
+                        role="listitem"
+                        :aria-label="`Browse ${cat.name}`"
+                    >
+                        <div class="bh-category-rail__icon-pod">
+                            <img
+                                v-if="cat.iconUrl"
+                                :src="cat.iconUrl"
+                                :alt="cat.name"
+                                loading="lazy"
+                                decoding="async"
+                                class="bh-category-rail__img"
+                            >
+                            <i v-else class="fa-solid fa-shapes" aria-hidden="true"></i>
+                        </div>
+                        <span class="bh-category-rail__name">{{ cat.name }}</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
         <!-- SECTION 2: HIGH-YIELD TRUST & TELEMETRY RAIL                              -->
         <!-- ========================================================================= -->
         <section class="bh-trust-rail bh-buying-strip" aria-label="Industrial Marketplace Pillars">
@@ -849,21 +907,21 @@ const getBrandMeta = (name) => {
         </section>
 
         <!-- ========================================================================= -->
-        <!-- SECTION 3: UNIVERSAL DYNAMIC EQUIPMENT CATEGORY MATRIX                     -->
+        <!-- SECTION 3: EXPLORE PRODUCT CATEGORIES (EQUIPMENT MATRIX)                   -->
         <!-- ========================================================================= -->
         <section class="bh-dept-matrix bh-discovery bh-family-section" aria-labelledby="bh-matrix-title">
             <div class="bh-container">
                 <div class="bh-section-head">
                     <div>
                         <span class="bh-kicker bh-kicker--dept">
-                            <i class="fa-solid fa-shapes" aria-hidden="true"></i>
-                            <span>Certified equipment classification</span>
+                            <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+                            <span>Verified product catalog taxonomy</span>
                         </span>
-                        <h2 id="bh-matrix-title" class="bh-section-title">Hardware Families &amp; Power Systems</h2>
-                        <p class="bh-section-lead">Procure certified solar generation, conversion, storage, and protection components across {{ hardwareFamilies.length }} core departments from verified distributors.</p>
+                        <h2 id="bh-matrix-title" class="bh-section-title">Explore Product Categories</h2>
+                        <p class="bh-section-lead">Procure certified solar generation, conversion, storage, and protection components across all {{ hardwareFamilies.length }} verified commercial categories.</p>
                     </div>
                     <a :href="cardRoutes.categories || '/categories'" class="bh-section-link bh-section-link--dept">
-                        <span>View All Departments ({{ hardwareFamilies.length }} Categories)</span>
+                        <span>View All Categories ({{ hardwareFamilies.length }})</span>
                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
@@ -912,7 +970,7 @@ const getBrandMeta = (name) => {
                             <!-- Footer Action Link -->
                             <div class="bh-dept-card__footer">
                                 <a :href="dept.href" class="bh-dept-card__action">
-                                    <span>Browse Models</span>
+                                    <span>Browse Category</span>
                                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                                 </a>
                             </div>
@@ -2132,6 +2190,204 @@ const getBrandMeta = (name) => {
         transform: none !important;
         filter: none !important;
         opacity: 1 !important;
+    }
+}
+
+/* ========================================================================= */
+/* IMMEDIATE CATEGORY ICON RAIL                                              */
+/* ========================================================================= */
+.bh-category-rail {
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 22px 0 24px;
+    width: 100%;
+}
+
+.bh-category-rail__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.bh-kicker--category-rail {
+    color: #0284C7;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.bh-category-rail__heading {
+    margin: 0;
+    font-family: var(--bh-font-heading, 'Plus Jakarta Sans', sans-serif);
+    font-size: 19px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+.bh-category-rail__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0284C7;
+    text-decoration: none;
+    transition: color 0.15s ease, transform 0.15s ease;
+    white-space: nowrap;
+    outline: none;
+}
+
+.bh-category-rail__link:hover {
+    color: #0369A1;
+    transform: translateX(2px);
+}
+
+.bh-category-rail__link:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 2px;
+}
+
+.bh-category-rail__grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.bh-category-rail__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 12px 6px 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    text-decoration: none;
+    position: relative;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    outline: none;
+}
+
+.bh-category-rail__tile:hover {
+    background: #FFFFFF;
+    border-color: #0284C7;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.08);
+}
+
+.bh-category-rail__tile:focus-visible {
+    outline: 2px solid #00F2FE;
+    outline-offset: 2px;
+}
+
+.bh-category-rail__icon-pod {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+    overflow: hidden;
+}
+
+.bh-category-rail__tile:hover .bh-category-rail__icon-pod {
+    border-color: #0284C7;
+    transform: scale(1.05);
+}
+
+.bh-category-rail__img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.bh-category-rail__icon-pod i {
+    font-size: 18px;
+    color: #0284C7;
+}
+
+.bh-category-rail__name {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1E293B;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 28px;
+}
+
+.bh-category-rail__tile:hover .bh-category-rail__name {
+    color: #0284C7;
+}
+
+@media (max-width: 1024px) {
+    .bh-category-rail__grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 6px;
+        gap: 10px;
+    }
+
+    .bh-category-rail__tile {
+        flex: 0 0 100px;
+        scroll-snap-align: start;
+    }
+}
+
+@media (max-width: 640px) {
+    .bh-category-rail {
+        padding: 16px 0 18px;
+    }
+
+    .bh-category-rail__heading {
+        font-size: 16px;
+    }
+
+    .bh-category-rail__tile {
+        flex: 0 0 88px;
+        padding: 10px 4px 8px;
+    }
+
+    .bh-category-rail__icon-pod {
+        width: 38px;
+        height: 38px;
+    }
+
+    .bh-category-rail__img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .bh-category-rail__name {
+        font-size: 10.5px;
+        min-height: 26px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bh-category-rail__tile,
+    .bh-category-rail__icon-pod,
+    .bh-category-rail__link {
+        transition: none !important;
+        transform: none !important;
     }
 }
 
