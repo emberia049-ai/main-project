@@ -20,10 +20,15 @@ const selected = ref([...props.importedProductIds])
 const importing = ref(false)
 const message = ref('')
 const prices = reactive({})
+const parentSkins = reactive({})
 const form = useForm({ product_ids: [], prices: {}, skin_codes: {} })
 function priceFor(productId) {
     if (!prices[productId]) prices[productId] = { upstream: '', store: '' }
     return prices[productId]
+}
+function parentSkinFor(productId) {
+    if (parentSkins[productId] === undefined) parentSkins[productId] = ''
+    return parentSkins[productId]
 }
 function moneyOk(value) {
     return /^\d+(\.\d{1,2})?$/.test(String(value ?? '').trim())
@@ -51,6 +56,7 @@ function importSelected() {
         return
     }
     const quoted = {}
+    const skins = {}
     for (const id of ids) {
         const row = priceFor(id)
         if (!moneyOk(row.upstream) || !moneyOk(row.store)) {
@@ -58,11 +64,14 @@ function importSelected() {
             return
         }
         quoted[id] = { upstream: String(row.upstream).trim(), store: String(row.store).trim() }
+        const pasted = String(parentSkinFor(id)).trim()
+        if (pasted) skins[id] = pasted
     }
     importing.value = true
     message.value = ''
     form.product_ids = ids
     form.prices = quoted
+    form.skin_codes = skins
     form.post(props.routes.import, {
         onSuccess: () => { message.value = 'ok' },
         onFinish: () => { importing.value = false },
@@ -97,6 +106,16 @@ function importSelected() {
                         <input :id="`bh-upstream-${product.id}`" v-model="priceFor(product.id).upstream" inputmode="decimal" autocomplete="off">
                         <label :for="`bh-store-${product.id}`" :htmlFor="`bh-store-${product.id}`">{{ labels.storePrice }}</label>
                         <input :id="`bh-store-${product.id}`" v-model="priceFor(product.id).store" inputmode="decimal" autocomplete="off">
+                        <label :for="`bh-parent-skin-${product.id}`" :htmlFor="`bh-parent-skin-${product.id}`">{{ labels.parentSkin }}</label>
+                        <input
+                            :id="`bh-parent-skin-${product.id}`"
+                            :value="parentSkinFor(product.id)"
+                            autocomplete="off"
+                            spellcheck="false"
+                            :aria-describedby="`bh-parent-skin-help-${product.id}`"
+                            @input="parentSkins[product.id] = $event.target.value"
+                        >
+                        <small :id="`bh-parent-skin-help-${product.id}`" class="bh-market-card__skin-help">{{ labels.parentSkinHelp }}</small>
                     </span>
                 </span>
             </article>

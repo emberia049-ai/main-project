@@ -1,0 +1,158 @@
+/* Bighouz storefront shell v1.6 — bundled via StorefrontLayout.vue + Home/Index.vue <style src> after scoped CSS (head <link> alone is overridden by the Vite CSS injection). */
+
+/* Cancel legacy design-system.css nav (it paints links var(--bh-ink) on a navy rail) */
+body.bh-inertia.bh-homepage .bh-primary-nav {
+  background: var(--bh-shell-nav-bg) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.2) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-primary-nav__list a,
+body.bh-inertia.bh-homepage .bh-primary-nav .bh-nav-link,
+body.bh-inertia.bh-homepage .bh-primary-nav__list .bh-nav-more-btn {
+  color: rgba(255, 255, 255, 0.94) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-primary-nav__list a:hover,
+body.bh-inertia.bh-homepage .bh-primary-nav .bh-nav-link:hover {
+  color: var(--bh-hero-accent) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-utility-bar,
+body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-storefront-shell__utility {
+  background: var(--bh-slate-100, #f1f5f9) !important;
+  border-bottom: 1px solid var(--bh-slate-200, #e2e8f0) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-marketplace-hero {
+  margin-top: 0;
+}
+
+body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-site-header {
+  background: var(--bh-shell-header-bg) !important;
+  border-bottom: 1px solid var(--bh-shell-utility-border) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-header-search {
+  background: var(--bh-surface) !important;
+  border: 1px solid var(--bh-slate-200) !important;
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--bh-slate-900) 4%, transparent);
+}
+
+body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-primary-nav {
+  background: var(--bh-shell-nav-bg) !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--bh-slate-950) 45%, transparent) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-primary-nav--scrolled {
+  background: var(--bh-shell-nav-bg-scrolled) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-nav-link {
+  color: color-mix(in srgb, var(--bh-surface) 94%, transparent) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-nav-link:hover,
+body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-nav-link--active {
+  color: var(--bh-hero-accent) !important;
+}
+
+/* Hero — preview depth: grid + wave + shorter fold so category rail peeks (mockup) */
+body.bh-inertia.bh-homepage .bh-hero-showcase {
+  position: relative;
+  isolation: isolate;
+}
+
+body.bh-inertia.bh-homepage .bh-hero-showcase::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--bh-hero-accent) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--bh-hero-accent) 8%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 20%, transparent 75%);
+}
+
+body.bh-inertia.bh-homepage .bh-hero-showcase .bh-container,
+body.bh-inertia.bh-homepage .bh-hero-showcase .bh-hero-stage {
+  position: relative;
+  z-index: 2;
+}
+
+body.bh-inertia.bh-homepage .bh-hero-showcase.bh-hero-theme--inverter {
+  background:
+    radial-gradient(ellipse 80% 70% at 75% 42%, color-mix(in srgb, var(--bh-hero-accent) 28%, transparent) 0%, transparent 75%),
+    var(--bh-hero-canvas-inverter) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-hero-showcase.bh-hero-theme--solar {
+  background:
+    radial-gradient(ellipse 80% 70% at 75% 42%, color-mix(in srgb, var(--bh-hero-glow) 32%, transparent) 0%, transparent 75%),
+    var(--bh-hero-canvas-solar) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-hero-showcase.bh-hero-theme--battery {
+  background:
+    radial-gradient(ellipse 80% 70% at 75% 42%, color-mix(in srgb, var(--bh-hero-accent) 32%, transparent) 0%, transparent 75%),
+    var(--bh-hero-canvas-battery) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-hero-showcase::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bh-hero-glow) 25%, transparent) 12%,
+    color-mix(in srgb, var(--bh-hero-accent) 75%, transparent) 50%,
+    color-mix(in srgb, var(--bh-hero-glow) 25%, transparent) 88%,
+    transparent 100%
+  ) !important;
+  box-shadow: 0 1px 12px color-mix(in srgb, var(--bh-hero-accent) 65%, transparent) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-hero-highlight {
+  color: var(--bh-hero-accent) !important;
+  text-shadow: 0 0 32px color-mix(in srgb, var(--bh-hero-accent) 45%, transparent);
+}
+
+body.bh-inertia.bh-homepage .bh-hero-btn--secondary {
+  border: 2px solid color-mix(in srgb, var(--bh-surface) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--bh-slate-950) 25%, transparent) !important;
+  color: var(--bh-surface) !important;
+}
+
+@media (min-width: 992px) {
+  body.bh-inertia.bh-homepage .bh-hero-showcase.bh-equipment-hero,
+  body.bh-inertia.bh-homepage .bh-hero-showcase {
+    height: auto !important;
+    min-height: 400px !important;
+    max-height: min(68vh, 540px) !important;
+    padding-block: var(--bh-space-6) !important;
+  }
+}
+
+body.bh-inertia.bh-homepage .bh-kicker--category-rail {
+  color: var(--bh-primitive-cyan-accent) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-category-rail__link {
+  color: var(--bh-primitive-cyan-accent) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-category-rail {
+  background: var(--bh-surface) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-category-rail__tile {
+  background: var(--bh-slate-50) !important;
+  border-radius: var(--bh-radius-md) !important;
+}
+
+body.bh-inertia.bh-homepage .bh-category-rail__tile:hover {
+  border-color: var(--bh-primitive-cyan-accent) !important;
+  box-shadow: var(--bh-shadow-md) !important;
+}

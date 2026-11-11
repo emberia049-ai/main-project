@@ -555,6 +555,63 @@ const sortedDiscoveryCategories = computed(() => {
     return list
 })
 
+// Marketplace story & SKIN visuals — drop transparent PNGs at these paths (see asset brief in mission notes).
+const marketplaceAssets = {
+    platformOrbit: '/assets/img/marketplace/platform-laptop-orbit.png',
+    skinChip: '/assets/img/marketplace/skin-chip-glow.png',
+}
+const marketplaceAssetMissing = ref({ platform: false, skin: false })
+const markMarketplaceAssetMissing = (key) => {
+    marketplaceAssetMissing.value[key] = true
+}
+
+/** Precision-industrial sections stay in code but off the fold until explicitly enabled. */
+const showIndustrialDepth = ref(false)
+
+const platformRibbon = [
+    { icon: 'fa-solid fa-sitemap', title: 'Structured Product Information', sub: 'SKIN™ catalog identity' },
+    { icon: 'fa-solid fa-network-wired', title: 'Connected Business Network', sub: 'Brands · sellers · stores' },
+    { icon: 'fa-solid fa-layer-group', title: 'Multi-Tier Commerce', sub: 'Retail & wholesale paths' },
+    { icon: 'fa-solid fa-chart-line', title: 'Business Growth for All', sub: 'More channels & customers' },
+]
+
+const growPartnerCards = computed(() => [
+    {
+        id: 'brands',
+        title: 'For Brands',
+        lead: 'Publish structured SKIN product lines, control lineage, and reach verified sellers nationwide.',
+        href: cardRoutes.value.becomePartner || cardRoutes.value.sellers || '/seller/login',
+        icon: 'fa-solid fa-award',
+    },
+    {
+        id: 'sellers',
+        title: 'For Sellers',
+        lead: 'Import upstream catalogs, set store pricing, and fulfill with transparent commission rules.',
+        href: cardRoutes.value.sellers || '/seller/login',
+        icon: 'fa-solid fa-store',
+    },
+    {
+        id: 'stores',
+        title: 'For Stores',
+        lead: 'Retail-ready storefronts with mapped inventory, delivery partners, and buyer trust signals.',
+        href: cardRoutes.value.stores || cardRoutes.value.search || '/shop',
+        icon: 'fa-solid fa-shop',
+    },
+])
+
+const skinChecklist = [
+    'Structured Product Information',
+    'Connected Product Lineage',
+    'Multi-Tier Commerce',
+    'Greater Trust & Efficiency',
+]
+
+const ecosystemCtaPillars = [
+    { icon: 'fa-solid fa-users', title: 'More Customers', sub: 'Reach verified buyers across Pakistan' },
+    { icon: 'fa-solid fa-share-nodes', title: 'More Channels', sub: 'Mapped sellers, stores, and brands' },
+    { icon: 'fa-solid fa-arrow-trend-up', title: 'More Growth', sub: 'Transparent SKIN-linked catalog margins' },
+]
+
 // =========================================================================
 // SECTION 5: THE UNIFIED POWER EQUIPMENT HUB COMPUTED LOGIC (OPTION 1)
 // =========================================================================
@@ -679,144 +736,64 @@ const getBrandMeta = (name) => {
     <Head :title="pageTitle"><meta v-if="pageDescription" head-key="description" name="description" :content="pageDescription"></Head>
     <main class="bh-page bh-home" id="main-content">
 
-        <!-- ========================================================================= -->
-        <!-- SECTION 1: 3D PRECISION INDUSTRIAL HERO SHOWCASE (3-SLIDE CAROUSEL)       -->
-        <!-- ========================================================================= -->
-        <section
-            class="bh-hero-showcase bh-equipment-hero"
-            :class="currentSlide.themeClass"
-            aria-labelledby="bh-home-title"
-            @mouseenter="pauseHero"
-            @mouseleave="resumeHero"
-            @focusin="pauseHero"
-            @focusout="resumeHero"
-            @touchstart.passive="onHeroTouchStart"
-            @touchend.passive="onHeroTouchEnd"
-        >
-            <!-- Ambient Atmospheric & Energy Backdrop Effects -->
-            <div class="bh-hero-backdrop-effects" aria-hidden="true">
-                <div class="bh-hero-grid-mesh"></div>
-                <div class="bh-hero-ambient-beam"></div>
-                <svg class="bh-hero-energy-svg" viewBox="0 0 1440 600" fill="none" preserveAspectRatio="none">
-                    <defs>
-                        <linearGradient id="bhEnergyGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#00F2FE" stop-opacity="0" />
-                            <stop offset="35%" stop-color="#00F2FE" stop-opacity="0.32" />
-                            <stop offset="70%" stop-color="#38BDF8" stop-opacity="0.40" />
-                            <stop offset="100%" stop-color="#0284C7" stop-opacity="0" />
-                        </linearGradient>
-                        <linearGradient id="bhEnergyGrad2" x1="10%" y1="0%" x2="90%" y2="100%">
-                            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
-                            <stop offset="50%" stop-color="#00F2FE" stop-opacity="0.22" />
-                            <stop offset="100%" stop-color="#0369A1" stop-opacity="0" />
-                        </linearGradient>
-                    </defs>
-                    <path d="M-100,520 C320,480 660,560 1100,380 C1300,300 1460,210 1540,150" stroke="url(#bhEnergyGrad1)" stroke-width="2.5" />
-                    <path d="M-80,450 C360,420 710,510 1150,330 C1320,260 1470,170 1560,120" stroke="url(#bhEnergyGrad2)" stroke-width="1.5" stroke-dasharray="6 6" />
-                </svg>
-            </div>
-
-            <div class="bh-container bh-hero-showcase__grid">
-                <!-- Left: Headline, Authority & CTAs (Decoupled Kinetic Animation Layer) -->
-                <div class="bh-hero-showcase__copy" :key="`copy-${activeSlideIndex}`">
-                    <div class="bh-hero-badge bh-anim-badge">
-                        <span class="bh-pulse-dot" :class="currentSlide.badgeDotClass" aria-hidden="true"></span>
-                        <span>{{ currentSlide.badge }}</span>
-                    </div>
-
-                    <h1 id="bh-home-title" class="bh-hero-title bh-anim-title">
-                        {{ currentSlide.titlePrefix }}<span class="bh-hero-highlight">{{ currentSlide.titleHighlight }}</span>{{ currentSlide.titleSuffix }}
+        <!-- PRIMARY HERO — marketplace story (design mockup) -->
+        <section class="bh-marketplace-hero bh-platform-story" aria-labelledby="bh-home-title">
+            <div class="bh-marketplace-hero__waves" aria-hidden="true"></div>
+            <div class="bh-container bh-platform-story__grid">
+                <div class="bh-platform-story__copy">
+                    <h1 id="bh-home-title" class="bh-platform-story__title bh-marketplace-hero__title">
+                        One Platform. <span class="bh-platform-story__accent">Multiple Opportunities.</span>
                     </h1>
-
-                    <p class="bh-hero-lead bh-anim-lead">
-                        {{ currentSlide.lead }}
+                    <p class="bh-platform-story__lead bh-marketplace-hero__lead">
+                        Connecting Brands, Sellers, Stores and Buyers through a smarter, more connected commerce ecosystem.
                     </p>
-
-                    <div class="bh-hero-actions bh-anim-actions">
-                        <a :href="currentSlide.primaryCtaHref" class="bh-hero-btn bh-hero-btn--primary">
-                            <span>{{ currentSlide.primaryCtaText }}</span>
-                            <i :class="currentSlide.primaryCtaIcon" aria-hidden="true"></i>
+                    <div class="bh-platform-story__ctas">
+                        <a :href="cardRoutes.search || '/shop'" class="bh-hero-btn bh-hero-btn--magenta">
+                            <span>Explore Marketplace</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </a>
-                        <a :href="currentSlide.secondaryCtaHref" class="bh-hero-btn bh-hero-btn--secondary">
-                            <i :class="currentSlide.secondaryCtaIcon" aria-hidden="true"></i>
-                            <span>{{ currentSlide.secondaryCtaText }}</span>
+                        <a :href="cardRoutes.sellerJoin || cardRoutes.becomePartner || '/shops/create'" class="bh-hero-btn bh-hero-btn--magenta-outline">
+                            <span>Become a Partner</span>
                         </a>
-                    </div>
-
-                    <!-- Fast Telemetry Specs & Guidance (3-Column Structured Strip) -->
-                    <div class="bh-hero-pillars bh-anim-pillars" aria-label="Buying guidance">
-                        <template v-for="(pillar, pIdx) in currentSlide.pillars" :key="pIdx">
-                            <div class="bh-pillar-col">
-                                <i :class="[pillar.icon, 'bh-pillar-icon']" aria-hidden="true"></i>
-                                <div class="bh-pillar-text">
-                                    <strong>{{ pillar.title }}</strong>
-                                    <small>{{ pillar.sub }}</small>
-                                </div>
-                            </div>
-                            <div v-if="pIdx < currentSlide.pillars.length - 1" class="bh-pillar-sep" aria-hidden="true"></div>
-                        </template>
                     </div>
                 </div>
-
-                <!-- Right: 3D Ambient Hardware Stage with Live Telemetry Badges (Decoupled 3D Bloom Animation Layer) -->
-                <div class="bh-hero-showcase__visual" :key="`visual-${activeSlideIndex}`" role="img" :aria-label="currentSlide.imageAlt">
-                    <div class="bh-hero-stage">
-                        <div
-                            class="bh-stage-glow bh-anim-glow"
-                            :style="{ background: `radial-gradient(ellipse at center 68%, ${currentSlide.glowColor} 0%, rgba(14, 165, 233, 0.22) 42%, rgba(14, 38, 72, 0) 74%)` }"
-                        ></div>
-                        <!-- Physical Under-Pedestal Floor Reflection Bloom -->
-                        <div
-                            class="bh-pedestal-floor-bloom"
-                            :style="{ background: `radial-gradient(ellipse 72% 28% at 50% 92%, ${currentSlide.pedestalGlow || currentSlide.glowColor} 0%, rgba(14, 165, 233, 0.18) 46%, transparent 74%)` }"
-                        ></div>
-                        <img
-                            class="bh-stage-power-render bh-anim-render"
-                            :class="`bh-render--${currentSlide.imageBlend}`"
-                            :src="currentSlide.image"
-                            :alt="currentSlide.imageAlt"
-                            :width="currentSlide.imageWidth"
-                            :height="currentSlide.imageHeight"
-                            loading="eager"
-                            fetchpriority="high"
-                        >
+                <div class="bh-platform-story__visual">
+                    <div
+                        v-if="marketplaceAssetMissing.platform"
+                        class="bh-visual-placeholder"
+                        role="img"
+                        aria-label="Placeholder for marketplace orbit artwork"
+                    >
+                        <span class="bh-visual-placeholder__tag">PNG needed</span>
+                        <p class="bh-visual-placeholder__title">platform-laptop-orbit.png</p>
                     </div>
+                    <img
+                        v-else
+                        class="bh-platform-story__img"
+                        :src="marketplaceAssets.platformOrbit"
+                        width="1024"
+                        height="720"
+                        alt="Laptop on a glowing platform surrounded by brand, seller, store, and buyer nodes"
+                        loading="eager"
+                        fetchpriority="high"
+                        decoding="async"
+                        @error="markMarketplaceAssetMissing('platform')"
+                    />
                 </div>
             </div>
+        </section>
 
-            <!-- Unified Carousel Controls (Desktop: Side Gutters | Mobile: Bottom Unified Bar) -->
-            <div class="bh-hero-carousel-controls" role="region" aria-label="Slide navigation">
-                <button
-                    type="button"
-                    class="bh-hero-arrow bh-hero-arrow--prev"
-                    aria-label="Previous slide"
-                    @click="prevSlide"
-                >
-                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-                </button>
-                <div class="bh-hero-pagination" role="tablist" aria-label="Slide indicators">
-                    <button
-                        v-for="(slide, sIdx) in carouselSlides"
-                        :key="slide.id"
-                        type="button"
-                        class="bh-hero-dot"
-                        :class="{ 'bh-hero-dot--active': activeSlideIndex === sIdx }"
-                        :aria-label="`Go to slide ${sIdx + 1}: ${slide.badge}`"
-                        :aria-selected="activeSlideIndex === sIdx"
-                        role="tab"
-                        @click="goToSlide(sIdx)"
-                    >
-                        <span class="sr-only">Slide {{ sIdx + 1 }}</span>
-                    </button>
-                </div>
-                <button
-                    type="button"
-                    class="bh-hero-arrow bh-hero-arrow--next"
-                    aria-label="Next slide"
-                    @click="nextSlide"
-                >
-                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                </button>
+        <section class="bh-marketplace-ribbon bh-marketplace-ribbon--hero" aria-label="Platform value pillars">
+            <div class="bh-container">
+                <ul class="bh-marketplace-ribbon__list">
+                    <li v-for="(item, idx) in platformRibbon" :key="idx" class="bh-marketplace-ribbon__item">
+                        <span class="bh-marketplace-ribbon__icon" aria-hidden="true"><i :class="item.icon"></i></span>
+                        <div class="bh-marketplace-ribbon__body">
+                            <strong>{{ item.title }}</strong>
+                            <span>{{ item.sub }}</span>
+                        </div>
+                    </li>
+                </ul>
             </div>
         </section>
 
@@ -827,11 +804,7 @@ const getBrandMeta = (name) => {
             <div class="bh-container">
                 <div class="bh-category-rail__header">
                     <div class="bh-category-rail__title-group">
-                        <span class="bh-kicker bh-kicker--category-rail">
-                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-                            <span>Product catalog taxonomy</span>
-                        </span>
-                        <h2 class="bh-category-rail__heading">Shop by Product Category</h2>
+                        <h2 class="bh-category-rail__heading">Explore Product Categories</h2>
                     </div>
                     <a :href="cardRoutes.categories || '/categories'" class="bh-category-rail__link">
                         <span>View All Categories ({{ sortedDiscoveryCategories.length }})</span>
@@ -865,10 +838,8 @@ const getBrandMeta = (name) => {
             </div>
         </section>
 
-        <!-- ========================================================================= -->
-        <!-- SECTION 2: HIGH-YIELD TRUST & TELEMETRY RAIL                              -->
-        <!-- ========================================================================= -->
-        <section class="bh-trust-rail bh-buying-strip" aria-label="Industrial Marketplace Pillars">
+        <!-- Industrial depth (off by default — mockup is marketplace-first) -->
+        <section v-if="showIndustrialDepth" class="bh-trust-rail bh-buying-strip" aria-label="Industrial Marketplace Pillars">
             <div class="bh-container">
                 <div class="bh-trust-rail__grid">
                     <div class="bh-trust-card" tabindex="0" role="article" aria-label="Hardware Integrity: 100% genuine Tier-1 solar equipment with verifiable manufacturer warranties">
@@ -906,10 +877,7 @@ const getBrandMeta = (name) => {
             </div>
         </section>
 
-        <!-- ========================================================================= -->
-        <!-- SECTION 3: EXPLORE PRODUCT CATEGORIES (EQUIPMENT MATRIX)                   -->
-        <!-- ========================================================================= -->
-        <section class="bh-dept-matrix bh-discovery bh-family-section" aria-labelledby="bh-matrix-title">
+        <section v-if="showIndustrialDepth" class="bh-dept-matrix bh-discovery bh-family-section" aria-labelledby="bh-matrix-title">
             <div class="bh-container">
                 <div class="bh-section-head">
                     <div>
@@ -980,10 +948,107 @@ const getBrandMeta = (name) => {
             </div>
         </section>
 
-        <!-- ========================================================================= -->
-        <!-- SECTION 4: INTERACTIVE APPLICATION & SYSTEM SIZING HUB                     -->
-        <!-- ========================================================================= -->
-        <section class="bh-app-hub bh-application-section" aria-labelledby="bh-app-hub-title">
+        <section class="bh-grow-partner" aria-labelledby="bh-grow-partner-title">
+            <div class="bh-container">
+                <div class="bh-grow-partner__head">
+                    <div>
+                        <span class="bh-kicker bh-kicker--grow">
+                            <i class="fa-solid fa-seedling" aria-hidden="true"></i>
+                            <span>Partner programs</span>
+                        </span>
+                        <h2 id="bh-grow-partner-title" class="bh-section-title">Grow Your Business with Bighouz</h2>
+                        <p class="bh-section-lead">Choose the role that fits your operation — each path uses the same SKIN-structured catalog and mapped commercial rules.</p>
+                    </div>
+                </div>
+                <ul class="bh-grow-partner__grid">
+                    <li v-for="card in growPartnerCards" :key="card.id" class="bh-grow-card">
+                        <div class="bh-grow-card__icon" aria-hidden="true"><i :class="card.icon"></i></div>
+                        <h3 class="bh-grow-card__title">{{ card.title }}</h3>
+                        <p class="bh-grow-card__lead">{{ card.lead }}</p>
+                        <a :href="card.href" class="bh-grow-card__cta" :aria-label="`Learn more: ${card.title}`">
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="bh-skin-spotlight" aria-labelledby="bh-skin-spotlight-title">
+            <div class="bh-container bh-skin-spotlight__grid">
+                <div class="bh-skin-spotlight__visual">
+                    <div
+                        v-if="marketplaceAssetMissing.skin"
+                        class="bh-visual-placeholder bh-visual-placeholder--dark"
+                        role="img"
+                        aria-label="Placeholder for SKIN chip artwork"
+                    >
+                        <span class="bh-visual-placeholder__tag">PNG needed</span>
+                        <p class="bh-visual-placeholder__title">skin-chip-glow.png</p>
+                        <p class="bh-visual-placeholder__spec">880 × 640 px · transparent · glowing SKIN block on circuit board, purple rim light</p>
+                    </div>
+                    <img
+                        v-else
+                        class="bh-skin-spotlight__img"
+                        :src="marketplaceAssets.skinChip"
+                        width="880"
+                        height="640"
+                        alt="Glowing SKIN structured product identity chip on a digital circuit board"
+                        loading="lazy"
+                        decoding="async"
+                        @error="markMarketplaceAssetMissing('skin')"
+                    />
+                </div>
+                <div class="bh-skin-spotlight__copy">
+                    <span class="bh-kicker bh-kicker--skin">
+                        <i class="fa-solid fa-fingerprint" aria-hidden="true"></i>
+                        <span>Structured Product Identity</span>
+                    </span>
+                    <h2 id="bh-skin-spotlight-title" class="bh-skin-spotlight__title">
+                        The Technology Behind Bighouz: <span>SKIN™</span>
+                    </h2>
+                    <p class="bh-skin-spotlight__lead">
+                        Every listing can carry verifiable lineage — who published it, how it maps upstream, and how store pricing inherits commission rules.
+                    </p>
+                    <ul class="bh-skin-spotlight__list">
+                        <li v-for="(line, sIdx) in skinChecklist" :key="sIdx">
+                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                            <span>{{ line }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="hasCatalogProducts" class="bh-catalog-section bh-featured-products" aria-labelledby="bh-catalog-title">
+            <div class="bh-container">
+                <div class="bh-section-head">
+                    <div>
+                        <h2 id="bh-catalog-title" class="bh-section-title">Featured Products</h2>
+                        <p class="bh-section-lead">Trending picks from verified sellers across the Bighouz marketplace.</p>
+                    </div>
+                    <a :href="cardRoutes.search || '/shop'" class="bh-section-link">
+                        <span>View all products</span>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+                <div class="bh-catalog-grid bh-featured-products__track" role="list">
+                    <ProductCard
+                        v-for="product in displayedCatalogProducts.slice(0, 8)"
+                        :key="product.id"
+                        :product="product"
+                        :routes="cardRoutes"
+                        :labels="labels"
+                        :user="user"
+                        :csrf-token="csrfToken"
+                        role="listitem"
+                        @quick-view="quickViewProductId = $event"
+                        @notice="notice = $event"
+                    />
+                </div>
+            </div>
+        </section>
+
+        <section v-if="showIndustrialDepth" class="bh-app-hub bh-application-section" aria-labelledby="bh-app-hub-title">
             <div class="bh-container">
                 <div class="bh-section-head">
                     <div>
@@ -1188,76 +1253,7 @@ const getBrandMeta = (name) => {
             </div>
         </section>
 
-        <!-- ========================================================================= -->
-        <!-- SECTION 5: THE UNIFIED POWER EQUIPMENT HUB (OPTION 1)                     -->
-        <!-- ========================================================================= -->
-        <section v-if="hasCatalogProducts" class="bh-catalog-section" aria-labelledby="bh-catalog-title">
-            <div class="bh-container">
-                <!-- Section Head -->
-                <div class="bh-section-head">
-                    <div>
-                        <span class="bh-dept-kicker">Verified Commercial Hardware</span>
-                        <h2 id="bh-catalog-title" class="bh-section-title">Curated Power Equipment &amp; Systems</h2>
-                        <p class="bh-section-lead">Certified hybrid inverters, modular LiFePO4 battery banks, and high-efficiency solar hardware available for verified project dispatch.</p>
-                    </div>
-                    <a :href="cardRoutes.search || '/shop'" class="bh-section-link">
-                        <span>Explore Full Catalog</span>
-                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </div>
-
-                <!-- Interactive Filter Segment Bar -->
-                <div class="bh-catalog-tabs-bar" role="tablist" aria-label="Product categories">
-                    <button
-                        v-for="tab in catalogTabs"
-                        :key="tab.id"
-                        type="button"
-                        role="tab"
-                        :aria-selected="activeCatalogTab === tab.id"
-                        class="bh-catalog-tab-btn"
-                        :class="{
-                            'bh-catalog-tab-btn--active': activeCatalogTab === tab.id,
-                            'bh-catalog-tab-btn--hot': tab.isHot
-                        }"
-                        @click="activeCatalogTab = tab.id"
-                    >
-                        <span>{{ tab.label }}</span>
-                        <span class="bh-catalog-tab-count">{{ tab.count }}</span>
-                    </button>
-                </div>
-
-                <!-- Products Grid -->
-                <div class="bh-catalog-grid" role="tabpanel">
-                    <ProductCard
-                        v-for="product in displayedCatalogProducts"
-                        :key="product.id"
-                        :product="product"
-                        :routes="cardRoutes"
-                        :labels="labels"
-                        :user="user"
-                        :csrf-token="csrfToken"
-                        @quick-view="quickViewProductId = $event"
-                        @notice="notice = $event"
-                    />
-                </div>
-
-                <!-- Catalog Footer Action Strip -->
-                <div class="bh-catalog-foot">
-                    <p class="bh-catalog-foot__text">
-                        Showing <strong>{{ displayedCatalogProducts.length }}</strong> of {{ totalCatalogCount }} verified power systems
-                    </p>
-                    <a :href="cardRoutes.search || '/shop'" class="bh-catalog-foot__link">
-                        <span>Browse complete wholesale inventory</span>
-                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================================= -->
-        <!-- SECTION 6: THE EPC CONTRACTING COMMAND DECK (OPTION A)                    -->
-        <!-- ========================================================================= -->
-        <section class="bh-b2b-desk" aria-labelledby="bh-b2b-desk-title">
+        <section v-if="showIndustrialDepth" class="bh-b2b-desk" aria-labelledby="bh-b2b-desk-title">
             <!-- Subtle background ambient grid & glow -->
             <div class="bh-b2b-mesh" aria-hidden="true"></div>
 
@@ -1353,8 +1349,8 @@ const getBrandMeta = (name) => {
                             <i class="fa-solid fa-certificate" aria-hidden="true"></i>
                             <span>Authorized distribution network</span>
                         </div>
-                        <h2 id="bh-brand-hub-title" class="bh-section-title">Tier-1 Manufacturer Partners & OEM Warranties</h2>
-                        <p class="bh-section-lead">Direct manufacturer procurement with verified factory warranties, local RMA claim centers, and certified engineering support across Pakistan.</p>
+                        <h2 id="bh-brand-hub-title" class="bh-section-title">Trusted Brands</h2>
+                        <p class="bh-section-lead">Shop authorized partners across solar, electrical, and industrial categories.</p>
 
                         <!-- Trust credential chips in header -->
                         <div class="bh-brand-trust-chips" aria-label="Distribution standards">
@@ -1424,6 +1420,30 @@ const getBrandMeta = (name) => {
                         </div>
                     </a>
                 </div>
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- ECOSYSTEM FOOTER CTA (PREVIEW 2)                                          -->
+        <!-- ========================================================================= -->
+        <section class="bh-ecosystem-cta" aria-labelledby="bh-ecosystem-cta-title">
+            <div class="bh-container bh-ecosystem-cta__inner">
+                <div class="bh-ecosystem-cta__copy">
+                    <h2 id="bh-ecosystem-cta-title" class="bh-ecosystem-cta__title">Be Part of a Connected Commerce Ecosystem</h2>
+                    <ul class="bh-ecosystem-cta__pillars">
+                        <li v-for="(pillar, pIdx) in ecosystemCtaPillars" :key="pIdx">
+                            <i :class="pillar.icon" aria-hidden="true"></i>
+                            <div class="bh-ecosystem-cta__pillar-text">
+                                <strong>{{ pillar.title }}</strong>
+                                <span>{{ pillar.sub }}</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <a :href="cardRoutes.becomePartner || cardRoutes.sellerJoin || '/seller/login'" class="bh-hero-btn bh-hero-btn--ecosystem">
+                    <span>Get Started Today</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
             </div>
         </section>
 
@@ -2191,6 +2211,462 @@ const getBrandMeta = (name) => {
         filter: none !important;
         opacity: 1 !important;
     }
+}
+
+/* ========================================================================= */
+/* MARKETPLACE STORY + SKIN (PREVIEW 2 ALIGNMENT)                              */
+/* ========================================================================= */
+.bh-marketplace-ribbon {
+    background: linear-gradient(180deg, var(--bh-slate-50) 0%, var(--bh-surface) 100%);
+    border-bottom: 1px solid var(--bh-slate-200);
+    padding: var(--bh-space-5) 0;
+}
+
+.bh-marketplace-ribbon__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--bh-space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+@media (max-width: 960px) {
+    .bh-marketplace-ribbon__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .bh-marketplace-ribbon__list {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bh-marketplace-ribbon__item {
+    display: flex;
+    gap: var(--bh-space-3);
+    align-items: flex-start;
+    padding: var(--bh-space-3) var(--bh-space-4);
+    border-radius: var(--bh-card-radius);
+    background: var(--bh-surface);
+    border: 1px solid var(--bh-slate-100);
+    box-shadow: var(--bh-shadow-sm);
+}
+
+.bh-marketplace-ribbon__icon {
+    width: var(--bh-control-height);
+    height: var(--bh-control-height);
+    border-radius: var(--bh-radius-md);
+    display: grid;
+    place-items: center;
+    background: var(--bh-brand-soft);
+    color: var(--bh-brand);
+    flex-shrink: 0;
+}
+
+.bh-marketplace-ribbon__body strong {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--bh-slate-900);
+    margin-bottom: var(--bh-space-1);
+}
+
+.bh-marketplace-ribbon__body span {
+    font-size: 0.75rem;
+    color: var(--bh-slate-500);
+    line-height: 1.4;
+}
+
+.bh-marketplace-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2.25rem, 5vw, 4rem) 0 clamp(4.5rem, 9vw, 6.5rem);
+    background: linear-gradient(128deg, #fce7f3 0%, #fdf2f8 28%, #f5e0ff 58%, #ffffff 100%);
+}
+
+.bh-marketplace-hero__waves {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 85% 65% at 12% 35%, color-mix(in srgb, var(--bh-brand) 24%, transparent), transparent 58%),
+        radial-gradient(ellipse 70% 55% at 88% 18%, color-mix(in srgb, #9333ea 20%, transparent), transparent 52%),
+        radial-gradient(ellipse 90% 40% at 50% 100%, color-mix(in srgb, var(--bh-brand) 12%, transparent), transparent 70%);
+}
+
+.bh-marketplace-hero__title {
+    font-size: clamp(2rem, 4.2vw, 3rem);
+}
+
+.bh-marketplace-hero__lead {
+    font-size: 1.0625rem;
+    max-width: 46ch;
+}
+
+.bh-marketplace-ribbon--hero {
+    position: relative;
+    z-index: 4;
+    margin-top: -2.75rem;
+    padding: 1.35rem 0 1.5rem;
+    background: #ffffff;
+    border-top: 1px solid var(--bh-slate-100);
+    box-shadow: 0 -10px 40px color-mix(in srgb, var(--bh-slate-900) 6%, transparent);
+}
+
+.bh-featured-products {
+    padding: var(--bh-space-10) 0;
+    background: var(--bh-surface);
+}
+
+.bh-featured-products__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(14.5rem, 16.5rem);
+    gap: var(--bh-space-4);
+    overflow-x: auto;
+    padding-bottom: var(--bh-space-2);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+}
+
+.bh-featured-products__track > * {
+    scroll-snap-align: start;
+}
+
+.bh-platform-story {
+    position: relative;
+    overflow: hidden;
+    padding: var(--bh-space-12) 0 var(--bh-space-16);
+    background: linear-gradient(125deg, var(--bh-brand-soft) 0%, var(--bh-surface) 42%, var(--bh-slate-50) 100%);
+}
+
+.bh-platform-story__ambient {
+    position: absolute;
+    inset: -20% -10% auto -10%;
+    height: 70%;
+    background: radial-gradient(ellipse at 30% 40%, color-mix(in srgb, var(--bh-brand) 18%, transparent), transparent 62%),
+        radial-gradient(ellipse at 80% 20%, color-mix(in srgb, var(--bh-brand) 12%, transparent), transparent 55%);
+    pointer-events: none;
+}
+
+.bh-platform-story__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: var(--bh-space-8);
+    align-items: center;
+}
+
+@media (max-width: 960px) {
+    .bh-platform-story__grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bh-kicker--platform,
+.bh-kicker--grow,
+.bh-kicker--skin {
+    color: var(--bh-brand);
+}
+
+.bh-platform-story__title {
+    margin: var(--bh-space-3) 0 var(--bh-space-4);
+    font-family: var(--bh-font-heading);
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--bh-slate-900);
+    letter-spacing: -0.02em;
+}
+
+.bh-platform-story__accent {
+    color: var(--bh-brand);
+}
+
+.bh-platform-story__lead {
+    margin: 0 0 var(--bh-space-6);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--bh-slate-600);
+    max-width: 52ch;
+}
+
+.bh-platform-story__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bh-space-3);
+}
+
+.bh-hero-btn--magenta {
+    background: var(--bh-gradient-action);
+    border: none;
+    color: var(--bh-surface);
+    box-shadow: var(--bh-shadow-md);
+}
+
+.bh-hero-btn--magenta-outline {
+    background: transparent;
+    border: 2px solid color-mix(in srgb, var(--bh-brand) 45%, transparent);
+    color: var(--bh-brand);
+}
+
+.bh-platform-story__visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 17.5rem;
+}
+
+.bh-platform-story__img,
+.bh-skin-spotlight__img {
+    width: 100%;
+    height: auto;
+    max-width: 35rem;
+    object-fit: contain;
+    filter: drop-shadow(0 var(--bh-space-6) var(--bh-space-12) color-mix(in srgb, var(--bh-slate-900) 12%, transparent));
+}
+
+.bh-visual-placeholder {
+    width: 100%;
+    max-width: 30rem;
+    min-height: 15rem;
+    border-radius: var(--bh-radius-lg);
+    border: 2px dashed color-mix(in srgb, var(--bh-brand) 35%, transparent);
+    background: color-mix(in srgb, var(--bh-surface) 70%, transparent);
+    padding: var(--bh-space-5);
+    text-align: center;
+}
+
+.bh-visual-placeholder--dark {
+    background: color-mix(in srgb, var(--bh-slate-900) 35%, transparent);
+    border-color: color-mix(in srgb, var(--bh-surface) 35%, transparent);
+    color: var(--bh-slate-200);
+}
+
+.bh-visual-placeholder__tag {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: var(--bh-space-1) var(--bh-space-3);
+    border-radius: var(--bh-radius-pill);
+    background: var(--bh-brand-soft);
+    color: var(--bh-brand);
+}
+
+.bh-visual-placeholder__title {
+    margin: var(--bh-space-3) 0 var(--bh-space-2);
+    font-weight: 800;
+    font-size: var(--bh-space-4);
+}
+
+.bh-visual-placeholder__spec {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    opacity: 0.85;
+}
+
+.bh-grow-partner {
+    padding: var(--bh-space-12) 0;
+    background: var(--bh-surface);
+}
+
+.bh-grow-partner__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--bh-space-5);
+    list-style: none;
+    margin: var(--bh-space-6) 0 0;
+    padding: 0;
+}
+
+@media (max-width: 900px) {
+    .bh-grow-partner__grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bh-grow-card {
+    position: relative;
+    padding: var(--bh-space-6) var(--bh-space-6) var(--bh-space-12);
+    border-radius: var(--bh-radius-lg);
+    border: 1px solid var(--bh-slate-200);
+    background: var(--bh-surface);
+    box-shadow: var(--bh-shadow-md);
+}
+
+.bh-grow-card__icon {
+    width: var(--bh-space-12);
+    height: var(--bh-space-12);
+    border-radius: var(--bh-radius-md);
+    display: grid;
+    place-items: center;
+    background: var(--bh-brand-soft);
+    color: var(--bh-brand);
+    margin-bottom: var(--bh-space-4);
+}
+
+.bh-grow-card__title {
+    margin: 0 0 var(--bh-space-2);
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: var(--bh-slate-900);
+}
+
+.bh-grow-card__lead {
+    margin: 0;
+    font-size: 0.84375rem;
+    line-height: 1.55;
+    color: var(--bh-slate-500);
+}
+
+.bh-grow-card__cta {
+    position: absolute;
+    right: var(--bh-space-5);
+    bottom: var(--bh-space-5);
+    width: var(--bh-control-height);
+    height: var(--bh-control-height);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--bh-brand);
+    color: var(--bh-surface);
+    text-decoration: none;
+    box-shadow: var(--bh-shadow-md);
+}
+
+.bh-skin-spotlight {
+    padding: var(--bh-space-16) 0;
+    background: linear-gradient(135deg, var(--bh-indigo-700) 0%, var(--bh-brand) 48%, var(--bh-slate-950) 100%);
+    color: var(--bh-slate-50);
+}
+
+.bh-skin-spotlight__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--bh-space-8);
+    align-items: center;
+}
+
+@media (max-width: 960px) {
+    .bh-skin-spotlight__grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bh-skin-spotlight__title {
+    margin: var(--bh-space-3) 0 var(--bh-space-4);
+    font-size: clamp(1.5rem, 2.8vw, 2.125rem);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.bh-skin-spotlight__title span {
+    color: var(--bh-brand-soft);
+}
+
+.bh-skin-spotlight__lead {
+    margin: 0 0 var(--bh-space-5);
+    font-size: 0.90625rem;
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--bh-slate-50) 82%, transparent);
+    max-width: 48ch;
+}
+
+.bh-skin-spotlight__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--bh-space-3);
+}
+
+.bh-skin-spotlight__list li {
+    display: flex;
+    align-items: center;
+    gap: var(--bh-space-3);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.bh-skin-spotlight__list i {
+    color: var(--bh-brand-soft);
+}
+
+.bh-ecosystem-cta {
+    padding: var(--bh-space-10) 0;
+    background: var(--bh-gradient-action);
+    color: var(--bh-surface);
+}
+
+.bh-ecosystem-cta__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bh-space-6);
+}
+
+.bh-ecosystem-cta__title {
+    margin: 0 0 var(--bh-space-4);
+    font-family: var(--bh-font-heading);
+    font-size: clamp(1.375rem, 2.5vw, 1.875rem);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.bh-ecosystem-cta__pillars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bh-space-6);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.bh-ecosystem-cta__pillars li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--bh-space-3);
+    max-width: 14rem;
+}
+
+.bh-ecosystem-cta__pillars i {
+    margin-top: var(--bh-space-1);
+    opacity: 0.9;
+}
+
+.bh-ecosystem-cta__pillar-text strong {
+    display: block;
+    font-size: 0.875rem;
+}
+
+.bh-ecosystem-cta__pillar-text span {
+    display: block;
+    font-size: 0.75rem;
+    opacity: 0.85;
+    margin-top: var(--bh-space-1);
+}
+
+.bh-hero-btn--ecosystem {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bh-space-3);
+    padding: var(--bh-space-4) var(--bh-space-6);
+    border-radius: var(--bh-radius-pill);
+    background: var(--bh-surface);
+    color: var(--bh-brand);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--bh-shadow-md);
+    white-space: nowrap;
+}
+
+.bh-hero-btn--ecosystem:hover {
+    background: var(--bh-slate-50);
 }
 
 /* ========================================================================= */
@@ -4507,3 +4983,4 @@ const getBrandMeta = (name) => {
     }
 }
 </style>
+<style src="../../../../../public/assets/css/bighouz-storefront-shell.css"></style>

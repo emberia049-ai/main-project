@@ -41,10 +41,12 @@ $websiteSchema = json_encode([
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-tokens.css?v=20261102.01')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-components.css?v=20261102.01')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-system.css?v=20261102.01')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-tokens.css?v=20261111.05')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-components.css?v=20261111.05')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-system.css?v=20261111.05')) ?>">
     <?= app(\Illuminate\Foundation\Vite::class)(['resources/js/inertia.js']) ?>
+    <!-- Prefetch shell before hydration; authoritative overrides ship in the Vue bundle after scoped layout CSS. -->
+    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-storefront-shell.css?v=20261111.05')) ?>">
     <style>
         :root {
             --bh-font-interface: 'Inter', system-ui, -apple-system, sans-serif !important;
@@ -89,22 +91,27 @@ $websiteSchema = json_encode([
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14) !important;
         }
 
-        /* Midnight Navy Primary Navigation Rail Synchronization */
-        .bh-primary-nav {
-            background: #081b33 !important;
-            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.35) !important;
+        /* Storefront shell v2 — global wins over scoped Vue (preview: precision industrial) */
+        body.bh-homepage .bh-storefront-shell--v2 .bh-utility-bar,
+        body.bh-homepage .bh-storefront-shell--v2.bh-storefront-shell__utility {
+            background: #f1f5f9 !important;
+            border-bottom: 1px solid var(--bh-slate-200) !important;
         }
-        .bh-primary-nav .bh-nav-link,
-        .bh-homepage .bh-primary-nav__list a,
-        .bh-primary-nav__list a {
-            color: rgba(255, 255, 255, 0.92) !important;
+        body.bh-homepage .bh-storefront-shell--v2 .bh-primary-nav {
+            background: var(--bh-primitive-precision-900, #001d4a) !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.2) !important;
+            min-height: 3rem !important;
         }
-        .bh-primary-nav .bh-nav-link:hover,
-        .bh-homepage .bh-primary-nav__list a:hover,
-        .bh-primary-nav__list a:hover {
-            color: #FFFFFF !important;
-            background: rgba(255, 255, 255, 0.12) !important;
+        body.bh-homepage .bh-primary-nav .bh-nav-link,
+        body.bh-homepage .bh-primary-nav__list a {
+            color: rgba(255, 255, 255, 0.94) !important;
+            font-weight: 600 !important;
+        }
+        body.bh-homepage .bh-primary-nav .bh-nav-link:hover,
+        body.bh-homepage .bh-primary-nav__list a:hover {
+            color: var(--bh-primitive-cyan-accent, #00d1ff) !important;
+            background: rgba(255, 255, 255, 0.08) !important;
         }
         .bh-primary-nav .bh-nav-categories {
             color: #FFFFFF !important;

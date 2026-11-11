@@ -29,6 +29,15 @@ let searchTimer = null
 let searchController = null
 
 // Logical department order matching reference template
+const marketingNavLinks = computed(() => [
+    { label: labels.value.products || 'Products', href: routes.value.search || '/shop', menu: true },
+    { label: labels.value.brands || 'Brands', href: routes.value.brands, menu: true },
+    { label: 'Seller Offers', href: routes.value.deals || '/flash-deals', menu: false },
+    { label: labels.value.stores || 'Stores', href: routes.value.sellers || '/sellers', menu: false },
+    { label: 'Business Partners', href: routes.value.sellerJoin || routes.value.becomePartner || '/shops/create', menu: true },
+    { label: 'About Bighouz', href: routes.value.terms || routes.value.home || '/', menu: true },
+])
+
 const preferredCategoryOrder = [
     'inverter',
     'batter',
@@ -343,7 +352,7 @@ function closeDialogOnBackdrop(event) {
 </script>
 
 <template>
-    <div class="bh-storefront-shell">
+    <div class="bh-storefront-shell bh-storefront-shell--v2">
         <a class="bh-storefront-shell__skip" href="#main-content">{{ labels.skipToContent || 'Skip to main content' }}</a>
 
         <!-- Focus Dimming Backdrop Overlay -->
@@ -370,20 +379,12 @@ function closeDialogOnBackdrop(event) {
 
                 <!-- Clean Reference Utility Links -->
                 <nav class="nsd-topbar-util bh-utility-bar__links" :aria-label="labels.utilityNavigation || 'Utility navigation'">
+                    <a :href="routes.sellerJoin || routes.becomePartner" class="bh-utility-bar__link">
+                        <span>Become a Partner</span>
+                    </a>
+
                     <a href="tel:+923333120595" class="bh-utility-bar__link">
-                        <span>Help Center</span>
-                    </a>
-
-                    <a :href="routes.sellerJoin" class="bh-utility-bar__link">
-                        <span>For Business</span>
-                    </a>
-
-                    <a :href="routes.sellerJoin" class="bh-utility-bar__link">
-                        <span>Partner Program</span>
-                    </a>
-
-                    <a :href="routes.trackOrder" class="bh-utility-bar__link">
-                        <span>Investor Opportunities</span>
+                        <span>Help &amp; Support</span>
                     </a>
 
                     <!-- Hairline Divider -->
@@ -418,7 +419,7 @@ function closeDialogOnBackdrop(event) {
                                 <span class="bh-brand-amp">&amp;</span>
                                 <span class="bh-brand-text">
                                     <strong>BIGHOUZ</strong>
-                                    <small>PRECISION INDUSTRIAL</small>
+                                    <small>MARKETPLACE</small>
                                 </span>
                             </span>
                         </a>
@@ -446,7 +447,7 @@ function closeDialogOnBackdrop(event) {
                                 type="search"
                                 name="keyword"
                                 :value="searchKeyword"
-                                placeholder="Search products, brands, models or SKUs... e.g. Growatt 6kW, solar panel, lithium battery"
+                                placeholder="Search products, brands, stores..."
                                 autocomplete="off"
                                 aria-controls="bh-header-search-suggestions"
                                 :aria-expanded="searchSuggestionsOpen"
@@ -492,7 +493,7 @@ function closeDialogOnBackdrop(event) {
                             <details ref="accountDetails" class="bh-header-account">
                                 <summary class="bh-header-tool bh-header-tool--account">
                                     <i class="fa-regular fa-user bh-tool-ico" aria-hidden="true"></i>
-                                    <span class="bh-tool-lbl">{{ user ? user.name.split(' ')[0] : (labels.account || 'Account') }}</span>
+                                    <span class="bh-tool-lbl">{{ user ? user.name.split(' ')[0] : 'Sign In' }}</span>
                                     <i class="fa-solid fa-chevron-down bh-chevron" aria-hidden="true"></i>
                                 </summary>
                                 <div class="bh-header-account-menu">
@@ -593,98 +594,25 @@ function closeDialogOnBackdrop(event) {
                 <!-- Department Navigation Links with Smooth Overflow -->
                 <div class="bh-primary-nav__track">
                     <ul class="bh-primary-nav__list">
-                        <!-- Sticky Mode: Show 5 Core Categories + Sleek More Dropdown -->
-                        <template v-if="isScrolled">
-                            <li v-for="category in coreCategories" :key="category.id">
-                                <a
-                                    :href="category.href"
-                                    class="bh-nav-link"
-                                    :class="{ 'bh-nav-link--active': currentPath === category.href }"
-                                >
-                                    <span>{{ category.displayName || category.name }}</span>
-                                </a>
-                            </li>
-
-                            <!-- Sleek "More" Dropdown in Sticky Mode -->
-                            <li ref="moreMenuRef" class="bh-nav-more-item-wrapper">
-                                <button
-                                    type="button"
-                                    class="bh-nav-link bh-nav-more-btn"
-                                    :class="{ 'bh-nav-link--active': moreMenuOpen }"
-                                    :aria-expanded="moreMenuOpen"
-                                    aria-haspopup="true"
-                                    @click="toggleMoreMenu"
-                                >
-                                    <span>More</span>
-                                    <i class="fa-solid fa-chevron-down bh-nav-more-chevron" :class="{ 'bh-chevron--open': moreMenuOpen }" aria-hidden="true"></i>
-                                </button>
-                                <transition name="fade">
-                                    <div v-if="moreMenuOpen" class="bh-nav-more-menu" role="menu">
-                                        <a
-                                            v-for="category in secondaryCategories"
-                                            :key="category.id"
-                                            :href="category.href"
-                                            class="bh-nav-more-link"
-                                            :class="{ 'bh-nav-more-link--active': currentPath === category.href }"
-                                            role="menuitem"
-                                            @click="closeMoreMenu"
-                                        >
-                                            <span>{{ category.displayName || category.name }}</span>
-                                        </a>
-                                        <div class="bh-nav-more-divider"></div>
-                                        <a
-                                            :href="routes.brands"
-                                            class="bh-nav-more-link bh-nav-more-link--brand"
-                                            :class="{ 'bh-nav-more-link--active': currentPath === routes.brands }"
-                                            role="menuitem"
-                                            @click="closeMoreMenu"
-                                        >
-                                            <i class="fa-solid fa-award"></i>
-                                            <span>{{ labels.brands || 'Brands' }}</span>
-                                        </a>
-                                    </div>
-                                </transition>
-                            </li>
-                        </template>
-
-                        <!-- Normal Mode: Render All Categories + Brands Showcase -->
-                        <template v-else>
-                            <li v-for="category in orderedCategories" :key="category.id">
-                                <a
-                                    :href="category.href"
-                                    class="bh-nav-link"
-                                    :class="{ 'bh-nav-link--active': currentPath === category.href }"
-                                >
-                                    <span>{{ category.displayName || category.name }}</span>
-                                </a>
-                            </li>
-
-                            <!-- Brands Showcase Link -->
-                            <li class="bh-primary-nav__utility">
-                                <a
-                                    :href="routes.brands"
-                                    class="bh-nav-link bh-nav-link--brand"
-                                    :class="{ 'bh-nav-link--active': currentPath === routes.brands }"
-                                >
-                                    <span>{{ labels.brands || 'Brands' }}</span>
-                                </a>
-                            </li>
-                        </template>
+                        <li v-for="item in marketingNavLinks" :key="item.label">
+                            <a
+                                :href="item.href"
+                                class="bh-nav-link"
+                                :class="{ 'bh-nav-link--active': currentPath === item.href }"
+                            >
+                                <span>{{ item.label }}</span>
+                                <i
+                                    v-if="item.menu"
+                                    class="fa-solid fa-chevron-down bh-nav-more-chevron"
+                                    aria-hidden="true"
+                                ></i>
+                            </a>
+                        </li>
                     </ul>
                 </div>
 
                 <!-- Dedicated Right Action Zone (Deals + Sticky Quick Actions) -->
                 <div class="bh-primary-nav__actions">
-                    <!-- Symmetrical Solid Berry Deals Button (Always anchored on right) -->
-                    <a
-                        :href="routes.deals"
-                        class="bh-nav-link bh-nav-link--deals bh-primary-nav__deal"
-                        :class="{ 'bh-nav-link--active': currentPath === (routes.deals || '/flash-deals') }"
-                    >
-                        <i class="fa-solid fa-bolt bh-nav-deal-bolt" aria-hidden="true"></i>
-                        <span>{{ labels.deals || 'Deals' }}</span>
-                    </a>
-
                     <!-- Sticky Quick Actions (Reveals alongside Deals on scroll, never overlapping) -->
                     <transition name="fade">
                         <div v-if="isScrolled" class="bh-sticky-actions">
@@ -1131,12 +1059,12 @@ function closeDialogOnBackdrop(event) {
 .bh-utility-bar,
 .nsd-topbar,
 .bh-storefront-shell__utility {
-    background: #F1F5F9 !important;
+    background: var(--bh-shell-utility-bg, #ffffff) !important;
     color: var(--bh-slate-600) !important;
     font-family: var(--bh-font-interface);
     font-size: 12px;
     letter-spacing: 0.01em;
-    border-bottom: 1px solid #E2E8F0 !important;
+    border-bottom: 1px solid var(--bh-shell-utility-border, #e2e8f0) !important;
     position: relative;
     z-index: 30;
 }
@@ -1727,7 +1655,7 @@ details[open] .bh-chevron {
     width: 100%;
     height: 48px !important;
     min-height: 48px !important;
-    background: #081b33 !important;
+    background: var(--bh-shell-nav-bg, #001d4a) !important;
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
     padding: 0 !important;
@@ -1738,7 +1666,7 @@ details[open] .bh-chevron {
 
 .bh-primary-nav--scrolled {
     z-index: 50 !important;
-    background: rgba(8, 27, 51, 0.96) !important;
+    background: var(--bh-shell-nav-bg-scrolled, rgba(0, 29, 74, 0.96)) !important;
     backdrop-filter: blur(16px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
     border-bottom-color: rgba(255, 255, 255, 0.20) !important;
@@ -3212,3 +3140,4 @@ details[open] .bh-chevron {
     to { opacity: 1; transform: translateY(0); }
 }
 </style>
+<style src="../../../public/assets/css/bighouz-storefront-shell.css"></style>
