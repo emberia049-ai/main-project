@@ -46,7 +46,7 @@
         @endphp
         <a href="{{ url('/') }}" class="bh-site-header__logo" aria-label="{{ env('APP_NAME') }} home">
             @if ($header_logo != null)
-                <img src="{{ $logo_url }}" alt="{{ env('APP_NAME') }}" class="img-fluid">
+                <img src="{{ $logo_url }}" alt="{{ env('APP_NAME') }}" class="img-fluid" width="180" height="48">
             @else
                 <img src="{{ static_asset('assets/img/logo.png') }}" alt="{{ env('APP_NAME') }}"
                      class="mw-100 h-30px h-md-40px" height="40" width="50">
@@ -57,7 +57,7 @@
     <!-- Search Bar -->
     <div class="bh-site-header__search">
                 <form action="{{ route('search') }}" method="GET" class="bh-header-search" role="search">
-                    <label class="sr-only" for="search">{{ translate('Search products') }}</label>
+                    <label class="sr-only" for="search" htmlFor="search">{{ translate('Search products') }}</label>
                     <i class="fa-solid fa-magnifying-glass bh-header-search__lead" aria-hidden="true"></i>
                     <input type="search" class="bh-header-search__input" id="search" name="keyword" placeholder="Search products, brands, models or SKUs..." autocomplete="off">
                     <button class="bh-header-search__submit" type="submit" aria-label="{{ translate('Search') }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
@@ -151,7 +151,7 @@
             
             <button class="bh-icon-button menu-icon me-2 category-drawer-toggle-btn" type="button" aria-label="{{ translate('Open all categories') }}"><i class="fa-solid fa-bars fs-20" aria-hidden="true"></i></button>
             <a href="{{ url('/') }}" class="bh-mobile-header__logo" aria-label="{{ env('APP_NAME') }} home">
-                <img src="{{ $logo_url }}" alt="{{ env('APP_NAME') }}" class="img-fluid">
+                <img src="{{ $logo_url }}" alt="{{ env('APP_NAME') }}" class="img-fluid" width="180" height="48">
             </a>
             
         </div>
@@ -174,7 +174,7 @@
         </div>
         <div class="col-12 mt-2">
             <form action="{{ route('search') }}" method="GET" role="search" class="bh-mobile-search">
-                <label class="sr-only" for="mobile-search">{{ translate('Search products') }}</label>
+                <label class="sr-only" for="mobile-search" htmlFor="mobile-search">{{ translate('Search products') }}</label>
                 <input type="search" id="mobile-search" name="keyword" class="form-control fs-18 border-none search" placeholder="Search products...">
                 <button type="submit" class="bh-icon-button" aria-label="{{ translate('Search') }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
             </form>
@@ -494,7 +494,7 @@
 
             <a href="{{ get_setting('topbar_banner_link') }}" class="d-block text-reset">
 
-                <img src="{{ $topbar_banner_asset }}" class="d-none d-xl-block img-fit" alt="{{ translate('topbar_banner') }}">
+                <img src="{{ $topbar_banner_asset }}" class="d-none d-xl-block img-fit" alt="{{ translate('topbar_banner') }}" width="1200" height="80">
 
                 <!-- For Large device -->
 
@@ -521,6 +521,33 @@
     @endif
 
     
+
+<div id="bh-import-price" class="modal fade" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="bh-import-price-title" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="bh-import-price-title">{{ translate('Set merchandise prices') }}</h2>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">{{ translate('Upstream is the price of the listing you are importing. Store is your merchandise price. Amounts are saved in paisa.') }}</p>
+                <div class="form-group">
+                    <label for="bh-import-upstream" htmlFor="bh-import-upstream">{{ translate('Upstream merchandise price') }}</label>
+                    <input id="bh-import-upstream" class="form-control" inputmode="decimal" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="bh-import-store" htmlFor="bh-import-store">{{ translate('Store merchandise price') }}</label>
+                    <input id="bh-import-store" class="form-control" inputmode="decimal" autocomplete="off">
+                </div>
+                <p id="bh-import-price-error" class="text-danger" role="alert" hidden></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ translate('Cancel') }}</button>
+                <button type="button" class="btn btn-primary" id="bh-import-price-confirm">{{ translate('Import') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script>
 
@@ -609,13 +636,33 @@ $(document).ready(function(){
         });
     });
     // Import to Seller
+    let bhImportButton = null;
     $(document).on('click', '.g-import-to-seller', function () {
-        const productId = $(this).data('id');
-        const prev_text = $(this).html();
-
-        var elm = $(this);
-        elm.attr("disabled", "disabled");
-        $(this).html('<i class="fa fa-spinner fa-spin d-block fs-20 "></i>');
+        bhImportButton = $(this);
+        $('#bh-import-upstream, #bh-import-store').val('');
+        $('#bh-import-price-error').attr('hidden', true).text('');
+        $('#bh-import-price').modal('show');
+        setTimeout(function () { $('#bh-import-upstream').trigger('focus'); }, 200);
+    });
+    $('#bh-import-price-confirm').on('click', function () {
+        const upstream = $('#bh-import-upstream').val().trim();
+        const storePrice = $('#bh-import-store').val().trim();
+        const money = /^\d+(\.\d{1,2})?$/;
+        if (!money.test(upstream) || !money.test(storePrice)) {
+            $('#bh-import-price-error').removeAttr('hidden').text('{{ translate('Enter rupees with up to 2 decimal places.') }}');
+            return;
+        }
+        const productId = bhImportButton.data('id');
+        const skin = bhImportButton.data('skin_code') || '';
+        const prices = {};
+        const skinCodes = {};
+        prices[productId] = { upstream: upstream, store: storePrice };
+        if (skin) skinCodes[productId] = skin;
+        const elm = bhImportButton;
+        const prev_text = elm.html();
+        elm.attr('disabled', 'disabled');
+        elm.html('<i class="fa fa-spinner fa-spin d-block fs-20 "></i>');
+        $('#bh-import-price').modal('hide');
 
         $.ajax({
             url: '{{ url("/product/import-to-seller") }}',
@@ -623,6 +670,8 @@ $(document).ready(function(){
             data: {
                 _token: $('meta[name="csrf-token"]').attr('content'),
                 product_ids: [productId],
+                prices: prices,
+                skin_codes: skinCodes,
             },
             success: function (response) {
                 if (response.success) {
@@ -746,7 +795,7 @@ $(document).ready(function(){
                         </div>
                         
                         <div class="position-relative ms-2 me-4" style="width: 100%;height: auto;aspect-ratio: 1 / 1;min-width: 20px;background: #eee;border-radius: 10px;" >
-                            <img src="${item.image}" alt="${item.name}" class="rounded-2 w-100 h-100 " style="object-fit: contain;">
+                            <img src="${item.image}" alt="${item.name}" class="rounded-2 w-100 h-100 " width="64" height="64" style="object-fit: contain;">
                             <span class="cart-item-count">${item.quantity}</span>
                         </div>
                         
@@ -825,7 +874,7 @@ $(document).ready(function(){
                     <div class="grid_sidecart_suggested">
                         
                         <div class="position-relative ms-2 me-4" style="width: 100%;height: auto;aspect-ratio: 1 / 1;min-width: 15px;" >
-                            <img src="${item.image}" alt="${item.name}" class="rounded-2 w-100 h-100 " style="object-fit: cover;">
+                            <img src="${item.image}" alt="${item.name}" class="rounded-2 w-100 h-100 " width="64" height="64" style="object-fit: cover;">
                            
                         </div>
                         

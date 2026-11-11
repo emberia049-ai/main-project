@@ -7,6 +7,7 @@ use App\Models\BusinessSetting;
 use App\Models\PaymentMethod;
 use Artisan;
 use CoreComponentRepository;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\URL;
 use Str;
@@ -391,6 +392,23 @@ class BusinessSettingsController extends Controller
 
     public function update(Request $request)
     {
+        $types = is_array($request->types) ? $request->types : [];
+        $commissionKeys = array_intersect($types, ['seller_commission_type', 'vendor_commission']);
+        if ($commissionKeys !== [] && !$this->canConfigureCommission()) {
+            abort(403);
+        }
+        if (in_array('seller_commission_type', $types, true) && !in_array((string) $request->seller_commission_type, ['category_based', 'product_based'], true)) {
+            flash(translate('Choose category plus seller, or product-wise commission.'))->error();
+            return back();
+        }
+        if (in_array('vendor_commission', $types, true)) {
+            $fallback = $request->vendor_commission;
+            if (!is_numeric($fallback) || (float) $fallback < 0 || (float) $fallback > 100) {
+                flash(translate('Fallback commission must be a percentage from 0 to 100.'))->error();
+                return back();
+            }
+        }
+
         foreach ($request->types as $key => $type) {
             if ($type == 'site_name') {
                 $this->overWriteEnvFile('APP_NAME', $request[$type]);
@@ -408,6 +426,7 @@ class BusinessSettingsController extends Controller
                 }
 
                 if ($business_settings != null) {
+                    $previous = $business_settings->value;
                     if (gettype($request[$type]) == 'array') {
                         $business_settings->value = json_encode($request[$type]);
                     } else {
@@ -415,6 +434,7 @@ class BusinessSettingsController extends Controller
                     }
                     $business_settings->lang = $lang;
                     $business_settings->save();
+                    $this->auditCommissionSetting($type, $previous, $business_settings->value);
                 } else {
                     $business_settings = new BusinessSetting;
                     $business_settings->type = $type;
@@ -425,6 +445,7 @@ class BusinessSettingsController extends Controller
                     }
                     $business_settings->lang = $lang;
                     $business_settings->save();
+                    $this->auditCommissionSetting($type, null, $business_settings->value);
                 }
             }
         }
@@ -447,6 +468,10 @@ class BusinessSettingsController extends Controller
             return $this->updateActivationSettingsInEnv($request);
         }
 
+        if ($request->type === 'vendor_commission_activation' && !$this->canConfigureCommission()) {
+            abort(403);
+        }
+
         $business_settings = BusinessSetting::where('type', $request->type)->first();
         if ($business_settings != null) {
             if ($request->type == 'maintenance_mode' && $request->value == '1') {
@@ -458,17 +483,44 @@ class BusinessSettingsController extends Controller
                     Artisan::call('up');
                 }
             }
+            $previous = $business_settings->value;
             $business_settings->value = $request->value;
             $business_settings->save();
+            $this->auditCommissionSetting($request->type, $previous, $business_settings->value);
         } else {
             $business_settings = new BusinessSetting;
             $business_settings->type = $request->type;
             $business_settings->value = $request->value;
             $business_settings->save();
+            $this->auditCommissionSetting($request->type, null, $business_settings->value);
         }
 
         Artisan::call('cache:clear');
         return 1;
+    }
+
+    private function canConfigureCommission(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && $user->can('seller_commission_configuration');
+    }
+
+    private function auditCommissionSetting(string $type, $previous, $value): void
+    {
+        if (!in_array($type, ['seller_commission_type', 'vendor_commission', 'vendor_commission_activation'], true)) {
+            return;
+        }
+        if ((string) $previous === (string) $value) {
+            return;
+        }
+
+        Log::info('commission.setting.changed', [
+            'type' => $type,
+            'previous' => $previous,
+            'value' => $value,
+            'actor_id' => auth()->id(),
+        ]);
     }
 
     public function updatePaymentActivationSettings(Request $request)

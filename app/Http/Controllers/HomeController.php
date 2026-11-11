@@ -996,6 +996,8 @@ class HomeController extends Controller
                     'otherQuestions' => translate('Other questions'), 'noQuestions' => translate('No questions have been asked yet.'), 'questionPages' => translate('Question pages'),
                     'queryLogin' => translate('Log in or register to ask the seller.'), 'previous' => translate('Previous'), 'next' => translate('Next'),
                     'importProduct' => translate('Import product'), 'alreadyImported' => translate('Already imported'),
+                    'upstreamPrice' => translate('Upstream merchandise price'), 'storePrice' => translate('Store merchandise price'),
+                    'priceInvalid' => translate('Enter upstream and store prices in rupees, with up to 2 decimals.'),
                     'newListing' => translate('New listing'), 'importFailed' => translate('Product could not be imported.'), 'listingFailed' => translate('Product could not be added.'),
                     'importUnavailable' => translate('This offer is missing a seller SKU.'),
                     'listingAdded' => translate('Product added to your listing cart.'), 'questionLoadFailed' => translate('Could not load questions.'),

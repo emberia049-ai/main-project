@@ -235,7 +235,8 @@ class OrderController extends Controller
 
                 
 
-                $item_price =discount_in_percentage($product) > 0 ? home_discounted_base_price($product, false)  * $cartItem['quantity'] : home_base_price($product, false) * $cartItem['quantity'] ;
+                $unit_price = discount_in_percentage($product) > 0 ? (float) home_discounted_base_price($product, false) : (float) home_base_price($product, false);
+                $item_price = $unit_price * $cartItem['quantity'];
                 $subtotal += $item_price;
                 $tax +=  cart_product_tax($cartItem, $product, false) * $cartItem['quantity'];
                 $coupon_discount += $cartItem['discount'];
@@ -261,126 +262,33 @@ class OrderController extends Controller
                 if (addon_is_activated('club_point')) {
                     $order_detail->earn_point = $product->earn_point;
                 }
-                $product_seller_map = ProductSellerMap::where('original_skin', $cartItem['skin_code'])->first();
-                if( $product_seller_map ) {
 
+                $product_seller_map = !empty($cartItem['skin_code'])
+                    ? ProductSellerMap::where('original_skin', $cartItem['skin_code'])->first()
+                    : null;
+
+                if ($product_seller_map) {
                     $order_detail->item_skin = $product_seller_map->original_skin;
                     $order_detail->item_enc_skin = $product_seller_map->encrypted_hash;
-
-
-                    
-                    $source_seller_id = $product_seller_map->source_seller_id ?? null;
-                    $seller_id = $product_seller_map->seller_id ?? null;
-                    $admin_user = User::where('email', 'admin@bighouz.com')->first();
-                    $admin_id = $admin_user->id;
-
-                    $target_cat = Category::where("id",$product->category_id)->first();
-                    // dd($target_cat);
-                    $admin_commission_type = null;
-                    $seller_commission_type = null;
-                    
-                    $admin_commission_rate = null;
-                    $seller_commission_rate = null;
-                    $seller_profit_per_amount = null;
-
-                    $brand_profit_amount = null;
-                    $seller_profit = null;
-                    $admin_profit_per_amount = null;
-                    $admin_profit_final_amount = null;
-                    $commission = 0;
-
-                    if($target_cat->commission == 1){
-                        $commission = 1;
-                        $admin_commission_type = $target_cat->commission_rate_type;
-                        $seller_commission_type = $target_cat->seller_commission_rate_type;
-
-                        $admin_commission_rate = (float) $target_cat->commision_rate;
-                        $seller_commission_rate = (float)  $target_cat->seller_commission_rate;
-
-                    } else {
-
-                        if($product->commission == 1){
-                            $commission = 1;
-                            $admin_commission_type = $product->admin_commission_type;
-                            $seller_commission_type = $product->seller_commission_type;
-                            
-                            $admin_commission_rate = (float)  $product->admin_commission_rate;
-                            $seller_commission_rate = (float)  $product->seller_commission_rate;
-                        }
-                        
-
-                    }
-                    
-                    $order_detail->source_seller_id = $source_seller_id;
-                    $order_detail->seller_id = $seller_id;
-            
-
-                    if($commission ) {
-                        
-                        if( !empty($admin_commission_type) && !empty($admin_commission_rate)  ){
-
-                            // Calculate admin profit per amount depending on the commission type (percentage or fixed amount)
-                            if ($admin_commission_type === 'percentage') {
-                                $admin_profit_per_amount = $cartItem['quantity'] *  get_percentage_amount($admin_commission_rate, $item_price);
-                            } else {
-                                // If it's an amount, use it directly
-                                $admin_profit_per_amount =  $cartItem['quantity'] *  $admin_commission_rate;
-                            }
-                            
-                            $brand_profit_amount = $item_price - $admin_profit_per_amount ;
-                          
-                            // if( $source_seller_id != $seller_id   ){
-                                $order_detail->source_seller_profit_per = null ;
-                            // }
-                            
-                            $order_detail->source_seller_profit_amount = $brand_profit_amount;
-                            
-                            
-                            $seller_profit = 0;
-                            if ($source_seller_id != $seller_id) {
-
-                                if( !empty($seller_commission_type) && !empty($seller_commission_rate)  ){
-                                    // Handle seller commission
-                                    if ($seller_commission_type === 'percentage') {
-                                        $seller_profit_per_amount = get_percentage_amount($seller_commission_rate, $admin_profit_per_amount);
-                                        $seller_profit = (int) ($seller_commission_rate / 100) * $admin_profit_per_amount;
-                                    } else {
-                                        // If it's a fixed amount, use the fixed value
-                                        $seller_profit_per_amount = $seller_commission_rate;
-                                        $seller_profit =  (int) $cartItem['quantity'] * $seller_commission_rate; // Fixed amount, so no percentage calculation needed
-                                    }
-                                }
-                            } 
-                            
-                            // Final admin profit after subtracting seller's profit
-                            $admin_profit_final_amount = $admin_profit_per_amount - $seller_profit;
-
-                            //   echo $admin_profit_per_amount." - ".$seller_profit." = ".$admin_profit_final_amount;
-                            
-                            // Assign final admin profit to order detail
-                            $order_detail->admin_profit_per = $admin_commission_type === 'percentage' ? $admin_commission_rate : null;
-                            $order_detail->admin_profit_amount = $admin_profit_final_amount;
-                            
-                            
-                            
-
-                        } 
-                    }
-                    // dd($item_price, $cartItem['quantity'], $brand_profit_amount, $admin_profit_per_amount, $seller_profit, $admin_profit_final_amount, $product_seller_map);
-                    
-
-                    // No profit for the seller if they are the same
-                    if ($source_seller_id != $seller_id) {
-                        $order_detail->seller_profit_per = $seller_commission_type === 'percentage' ? $seller_profit_per_amount  : null;
-                        $order_detail->seller_profit_amount = $seller_profit ;
-                    }
+                    $product_seller_map->applyCommercialSnapshot($order_detail);
                 }
-                // echo "<pre>";
 
-                // print_r($product_seller_map->toArray());
-                // print_r($order_detail->toArray());
-                
-                // echo "</pre>";
+                $split = app(\App\Services\CommissionResolverService::class)->calculateOrderDetailSplit(
+                    $product,
+                    $product_seller_map,
+                    $unit_price,
+                    (int) $cartItem['quantity']
+                );
+
+                $order_detail->source_seller_id = $split['source_seller_id'];
+                $order_detail->seller_id = $split['seller_id'];
+                $order_detail->admin_profit_per = $split['admin_profit_per'];
+                $order_detail->admin_profit_amount = $split['admin_profit_amount'];
+                $order_detail->seller_profit_per = $split['seller_profit_per'];
+                $order_detail->seller_profit_amount = $split['seller_profit_amount'];
+                $order_detail->source_seller_profit_per = null;
+                $order_detail->source_seller_profit_amount = $split['source_seller_profit_amount'];
+                $order_detail->commission_unconfigured = !empty($split['commission_unconfigured']) ? 1 : 0;
                 $order_detail->save();
 
                 $product->num_of_sale += $cartItem['quantity'];
@@ -718,78 +626,21 @@ class OrderController extends Controller
             NotificationUtility::sendFirebaseNotification($request);
         }
 
-        foreach ($order->orderDetails as $key => $orderDetail) {
-           
-            // $orderDetail->save();
-
-            if($order->payment_status == 'paid'){
-                if ($orderDetail->delivery_status == 'delivered' && $orderDetail->payment_status != 'paid') {
-                    // Credit Seller Wallet
-                    $seller = \App\Models\User::find($orderDetail->seller_id);
-                    if ($seller && $orderDetail->seller_profit_amount > 0) {
-                        $seller_Wallet = $seller->wallets()->firstOrCreate([], [
-                            'user_id' => $seller->id,
-                            'amount' => 0,
-                        ]);
-                        if ($seller_Wallet) {
-                            \App\Models\Wallet::credit([
-                                'amount' => ($orderDetail->seller_profit_amount),
-                                'user_id' => $seller->id,
-                                'wallet_id' => $seller_Wallet->id,
-                                'source' => 'system',
-                                'description' => 'Seller profit from order detail #' . $orderDetail->id,
-                                'sourceUserId' => auth()->id(),
-                            ]);
-                        }
-                    }
-
-                    // Credit Seller Wallet
-                    $source_seller = \App\Models\User::find($orderDetail->source_seller_id);
-                    if ($source_seller && $orderDetail->source_seller_profit_amount > 0) {
-                    
-                        $source_seller_Wallet = $source_seller->wallets()->firstOrCreate([], [
-                            'user_id' => $source_seller->id,
-                            'amount' => 0,
-                        ]);
-                        if ($source_seller_Wallet) {
-                            \App\Models\Wallet::credit([
-                                'amount' => $orderDetail->source_seller_profit_amount,
-                                'user_id' => $source_seller->id,
-                                'wallet_id' => $source_seller_Wallet->id,
-                                'source' => 'system',
-                                'description' => 'Brand Sale from order detail #' . $orderDetail->id,
-                                'sourceUserId' => auth()->id(),
-                            ]);
-                        }
-                    }
-
-                    // Credit Admin Wallet
-                    $admin = \App\Models\User::where('user_type', 'admin')->where('email', 'admin@bighouz.com')->first(); // Adjust this condition as needed
-                    if ($admin && $orderDetail->admin_profit_amount > 0) {
-                        $adminWallet = $admin->wallets()->firstOrCreate([], [
-                            'user_id' => $admin->id,
-                            'amount' => 0,
-                        ]);
-
-                        if ($adminWallet) {
-                            \App\Models\Wallet::credit([
-                                'amount' => floatval($orderDetail->admin_profit_amount),
-                                'user_id' => $admin->id,
-                                'wallet_id' => $adminWallet->id,
-                                'source' => 'order#' . $order->id,
-                                'description' => 'Admin profit from order detail #' . $orderDetail->id,
-                                'sourceUserId' => auth()->id(),
-                            ]);
-                        }
-                    }
-
-                    // Mark as paid to avoid reprocessing
-                    $orderDetail->payment_status = 'paid';
-                    
+        foreach ($order->orders as $child) {
+            $child->payment_status = $order->payment_status;
+            $child->save();
+            if ($order->payment_status !== 'paid' || !Auth::user()) {
+                continue;
+            }
+            foreach ($child->orderDetails as $orderDetail) {
+                if ($orderDetail->delivery_status === 'delivered') {
+                    app(\App\Services\DeliveryEarning::class)->releaseDetail(
+                        (int) $child->id,
+                        (int) $orderDetail->id,
+                        Auth::user()
+                    );
                 }
             }
-            
-            $orderDetail->save();
         }
 
 

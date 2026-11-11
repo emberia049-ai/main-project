@@ -114,15 +114,31 @@
                         </div>
                     </div>
                   
-                        <div class="form-group row">
-                            <label class="col-md-3 col-form-label">{{translate('Commission Rate')}}</label>
-                            <div class="col-md-9 input-group">
-                                <input type="number" lang="en" min="0" step="0.01" placeholder="{{translate('Commission Rate')}}" id="commision_rate" name="commision_rate" class="form-control">
-                                <div class="input-group-append">
-                                    <span class="input-group-text">%</span>
-                                </div>
-                            </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label">{{translate('Admin Commission')}}</label>
+                        <div class="col-md-4">
+                            <select class="form-control aiz-selectpicker" name="commission_rate_type" id="commission_rate_type">
+                                <option value="percentage">{{translate('Percentage (%)')}}</option>
+                                <option value="flat">{{translate('Flat Amount')}}</option>
+                            </select>
                         </div>
+                        <div class="col-md-5">
+                            <input type="number" lang="en" min="0" step="0.01" placeholder="{{translate('Admin Commission Rate')}}" id="commision_rate" name="commision_rate" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label">{{translate('Reseller Profit Split')}}</label>
+                        <div class="col-md-4">
+                            <select class="form-control aiz-selectpicker" name="seller_commission_rate_type" id="seller_commission_rate_type">
+                                <option value="percentage">{{translate('Percentage of Platform Commission (%)')}}</option>
+                                <option value="flat">{{translate('Flat Amount Per Unit')}}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <input type="number" lang="en" min="0" step="0.01" placeholder="{{translate('Reseller Commission Rate')}}" id="seller_commission_rate" name="seller_commission_rate" class="form-control">
+                        </div>
+                    </div>
                   
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label">{{translate('Filtering Attributes')}}</label>

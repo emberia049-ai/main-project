@@ -17,6 +17,7 @@ Route::group(['prefix' => 'v2/auth', 'middleware' => ['app_language']], function
     });
 
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('seller/import-products', [\App\Http\Controllers\Seller\SellerMarketController::class, 'store']);
         Route::controller(AuthController::class)->group(function () {
             Route::get('logout', 'logout');
             Route::get('user', 'user');

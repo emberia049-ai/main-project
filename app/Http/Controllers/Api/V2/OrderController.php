@@ -15,6 +15,7 @@ use App\Models\User;
 use DB;
 use \App\Utility\NotificationUtility;
 use App\Models\CombinedOrder;
+use App\Models\ProductSellerMap;
 use App\Http\Controllers\AffiliateController;
 use App\Services\CheckoutStock;
 use App\Exceptions\StockUnavailable;
@@ -136,6 +137,34 @@ class OrderController extends Controller
                 }
 
                 $order_detail->quantity = $cartItem['quantity'];
+
+                $unit_price = discount_in_percentage($product) > 0
+                    ? (float) home_discounted_base_price($product, false)
+                    : (float) home_base_price($product, false);
+                $skin = $cartItem['skin_code'] ?? null;
+                $product_seller_map = !empty($skin)
+                    ? ProductSellerMap::where('original_skin', $skin)->first()
+                    : null;
+                if ($product_seller_map) {
+                    $order_detail->item_skin = $product_seller_map->original_skin;
+                    $order_detail->item_enc_skin = $product_seller_map->encrypted_hash;
+                    $product_seller_map->applyCommercialSnapshot($order_detail);
+                }
+                $split = app(\App\Services\CommissionResolverService::class)->calculateOrderDetailSplit(
+                    $product,
+                    $product_seller_map,
+                    $unit_price,
+                    (int) $cartItem['quantity']
+                );
+                $order_detail->source_seller_id = $split['source_seller_id'];
+                $order_detail->seller_id = $split['seller_id'];
+                $order_detail->admin_profit_per = $split['admin_profit_per'];
+                $order_detail->admin_profit_amount = $split['admin_profit_amount'];
+                $order_detail->seller_profit_per = $split['seller_profit_per'];
+                $order_detail->seller_profit_amount = $split['seller_profit_amount'];
+                $order_detail->source_seller_profit_per = null;
+                $order_detail->source_seller_profit_amount = $split['source_seller_profit_amount'];
+                $order_detail->commission_unconfigured = !empty($split['commission_unconfigured']) ? 1 : 0;
                 $order_detail->save();
 
                 $product->num_of_sale = $product->num_of_sale + $cartItem['quantity'];

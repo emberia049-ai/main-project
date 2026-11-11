@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Notifications\ShopVerificationNotification;
 use App\Utility\EmailUtility;
 use Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
 class SellerController extends Controller
@@ -29,6 +30,7 @@ class SellerController extends Controller
         $this->middleware(['permission:delete_seller'])->only('destroy');
         $this->middleware(['permission:ban_seller'])->only('ban');
         $this->middleware(['permission:edit_seller_custom_followers'])->only('editSellerCustomFollowers');
+        $this->middleware(['permission:seller_commission_configuration'])->only('setSellerBasedCommission');
     }
 
     /**
@@ -393,11 +395,37 @@ class SellerController extends Controller
 
     // Seller Based Commission
     public function setSellerBasedCommission(Request $request){
-        if($request->seller_ids != null){
-            foreach (explode(",",$request->seller_ids) as $shop) {
+        $validated = $request->validate([
+            'seller_ids' => 'required|string',
+            'commission_type' => 'required|in:percentage,flat',
+            'commission_percentage' => 'required|numeric|min:0',
+        ]);
+        if ($validated['commission_type'] === 'percentage' && (float) $validated['commission_percentage'] > 100) {
+            flash(translate('Percentage commission cannot exceed 100.'))->error();
+            return back();
+        }
+        if($validated['seller_ids'] != null){
+            $type = $validated['commission_type'];
+            foreach (explode(",",$validated['seller_ids']) as $shop) {
                 $shop = Shop::where('id', $shop)->first();
-                $shop->commission_percentage = $request->commission_percentage;
-                $shop->save();
+                if ($shop) {
+                    $previousType = $shop->commission_type;
+                    $previousRate = $shop->commission_percentage;
+                    $shop->commission_type = $type;
+                    $shop->commission_percentage = $validated['commission_percentage'];
+                    $shop->save();
+                    if ((string) $previousType !== (string) $type || (string) $previousRate !== (string) $shop->commission_percentage) {
+                        Log::info('commission.seller.changed', [
+                            'shop_id' => $shop->id,
+                            'user_id' => $shop->user_id,
+                            'previous_type' => $previousType,
+                            'previous_rate' => $previousRate,
+                            'type' => $type,
+                            'rate' => $shop->commission_percentage,
+                            'actor_id' => auth()->id(),
+                        ]);
+                    }
+                }
             }
             flash(translate('Seller commission is added successfully.'))->success();
         }

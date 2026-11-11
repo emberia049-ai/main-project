@@ -1,0 +1,43 @@
+{
+  "contract_version": 1,
+  "project_id": "main-project",
+  "source_request": {
+    "source_id": "SRC-MISSION-03",
+    "raw_request": "One platform ledger releases store margin, upstream net, and platform fee only when paid and delivered",
+    "items": [
+      {
+        "id": "SRC-MISSION-03-A",
+        "text": "Release merchandise exactly once, only when the line is paid and delivered, and only through DeliveryEarning. Payment status must not credit wallets. Store margin is customer merchandise minus upstream merchandise. The platform fee is calculated on the upstream price. Upstream net is upstream minus that fee. Discount reduces store margin, then upstream net, then the platform fee. Tax and shipping stay outside the split.",
+        "mandatory": true
+      }
+    ]
+  },
+  "research_inventory": [],
+  "requirements": [
+    {
+      "id": "REQ-MISSION-03",
+      "source_item_id": "SRC-MISSION-03-A",
+      "title": "Platform ledger settlement",
+      "expected_behavior": "A paid and delivered line credits store margin, upstream net, and platform fee exactly once. The fee uses the upstream merchandise price. A later payment or delivery call does not credit again.",
+      "acceptance_test": "test_platform_ledger_releases_paid_delivered_once",
+      "mandatory": true,
+      "plan_task_id": "MISSION-03",
+      "status": "APPROVED"
+    }
+  ],
+  "plan": {
+    "tasks": [
+      {
+        "id": "MISSION-03",
+        "requirement_id": "REQ-MISSION-03",
+        "title": "Platform ledger settlement",
+        "status": "PENDING"
+      }
+    ]
+  },
+  "human_review": {
+    "status": "DEVELOPER_AUTHORIZED",
+    "reviewed_by": "developer_task_request",
+    "reviewed_at": "2026-11-11T08:30:00Z"
+  }
+}

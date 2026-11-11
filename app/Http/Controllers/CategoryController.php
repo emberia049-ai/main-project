@@ -9,6 +9,7 @@ use App\Models\CategoryTranslation;
 use App\Models\User;
 use App\Utility\CategoryUtility;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 use Cache;
 
 class CategoryController extends Controller
@@ -16,8 +17,8 @@ class CategoryController extends Controller
     public function __construct() {
         // Staff Permission Check
         $this->middleware(['permission:view_product_categories'])->only('index');
-        $this->middleware(['permission:add_product_category'])->only('create');
-        $this->middleware(['permission:edit_product_category'])->only('edit');
+        $this->middleware(['permission:add_product_category'])->only('create', 'store');
+        $this->middleware(['permission:edit_product_category'])->only('edit', 'update');
         $this->middleware(['permission:delete_product_category'])->only('destroy');
     }
 
@@ -87,11 +88,19 @@ class CategoryController extends Controller
         else {
             $category->slug = preg_replace('/[^A-Za-z0-9\-]/', '', str_replace(' ', '-', $request->name)).'-'.Str::random(5);
         }
-        if ($request->commision_rate != null) {
-            $category->commision_rate = $request->commision_rate;
+        $commission = $this->validatedCommission($request);
+        if ($commission === null) {
+            flash(translate('Commission rate is invalid'))->error();
+            return back();
         }
+        $category->commision_rate = $commission['rate'];
+        $category->commission_rate_type = $commission['type'];
+        $category->seller_commission_rate = $commission['seller_rate'];
+        $category->seller_commission_rate_type = $commission['seller_type'];
+        $category->commission = $commission['rate'] > 0 ? 1 : 0;
 
         $category->save();
+        $this->auditCategoryCommission($category, null);
 
         $category->attributes()->sync($request->filtering_attributes);
 
@@ -189,11 +198,25 @@ class CategoryController extends Controller
         }
 
 
-        if ($request->commision_rate != null) {
-            $category->commision_rate = $request->commision_rate;
+        $commission = $this->validatedCommission($request);
+        if ($commission === null) {
+            flash(translate('Commission rate is invalid'))->error();
+            return back();
         }
+        $previous = [
+            'rate' => $category->commision_rate,
+            'type' => $category->commission_rate_type,
+            'seller_rate' => $category->seller_commission_rate,
+            'seller_type' => $category->seller_commission_rate_type,
+        ];
+        $category->commision_rate = $commission['rate'];
+        $category->commission_rate_type = $commission['type'];
+        $category->seller_commission_rate = $commission['seller_rate'];
+        $category->seller_commission_rate_type = $commission['seller_type'];
+        $category->commission = $commission['rate'] > 0 ? 1 : 0;
 
         $category->save();
+        $this->auditCategoryCommission($category, $previous);
 
         //Updating childer categories level
         CategoryUtility::update_child_level($category->id);
@@ -265,5 +288,50 @@ class CategoryController extends Controller
         }
         $categories = $categories->paginate(15);
         return view('backend.product.category_wise_discount.set_discount', compact('categories', 'sort_search'));
+    }
+
+    private function validatedCommission(Request $request): ?array
+    {
+        $type = (string) $request->input('commission_rate_type', 'percentage');
+        $sellerType = (string) $request->input('seller_commission_rate_type', 'percentage');
+        if (!in_array($type, ['percentage', 'flat'], true) || !in_array($sellerType, ['percentage', 'flat'], true)) {
+            return null;
+        }
+
+        $rate = (float) $request->input('commision_rate', 0);
+        $sellerRate = (float) $request->input('seller_commission_rate', 0);
+        if ($rate < 0 || $sellerRate < 0) {
+            return null;
+        }
+        if (($type === 'percentage' && $rate > 100) || ($sellerType === 'percentage' && $sellerRate > 100)) {
+            return null;
+        }
+
+        return [
+            'type' => $type,
+            'rate' => $rate,
+            'seller_type' => $sellerType,
+            'seller_rate' => $sellerRate,
+        ];
+    }
+
+    private function auditCategoryCommission(Category $category, ?array $previous): void
+    {
+        $current = [
+            'rate' => $category->commision_rate,
+            'type' => $category->commission_rate_type,
+            'seller_rate' => $category->seller_commission_rate,
+            'seller_type' => $category->seller_commission_rate_type,
+        ];
+        if ($previous !== null && $previous == $current) {
+            return;
+        }
+
+        Log::info('commission.category.changed', [
+            'category_id' => $category->id,
+            'previous' => $previous,
+            'value' => $current,
+            'actor_id' => auth()->id(),
+        ]);
     }
 }

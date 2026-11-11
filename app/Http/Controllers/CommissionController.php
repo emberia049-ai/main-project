@@ -116,22 +116,23 @@ class CommissionController extends Controller
 
             if ($seller != null) {
                 $seller = $seller->fresh();
-                $commission_percentage = 0;
-                // getting commission percentage
-                if(get_setting('vendor_commission_activation')){
-                    if(get_setting('seller_commission_type') == 'fixed_rate'){
-                        $commission_percentage = get_setting('vendor_commission');
+                if ($orderDetail->admin_profit_amount !== null && $orderDetail->admin_profit_amount !== '') {
+                    $admin_commission = round((float) $orderDetail->admin_profit_amount, 2);
+                } else {
+                    $commission_percentage = 0;
+                    if (get_setting('vendor_commission_activation')) {
+                        if (get_setting('seller_commission_type') == 'fixed_rate') {
+                            $commission_percentage = get_setting('vendor_commission');
+                        } elseif (get_setting('seller_commission_type') == 'seller_based') {
+                            $commission_percentage = $seller->commission_percentage;
+                        } elseif (get_setting('seller_commission_type') == 'category_based') {
+                            $commission_percentage = $orderDetail->product->main_category->commision_rate;
+                        }
                     }
-                    elseif(get_setting('seller_commission_type') == 'seller_based'){
-                        $commission_percentage = $seller->commission_percentage;
-                    }
-                    elseif(get_setting('seller_commission_type') == 'category_based'){
-                        $commission_percentage = $orderDetail->product->main_category->commision_rate;
-                    }
-                }
-                // calculate commission
-                if($commission_percentage > 0){
                     $admin_commission = ($orderDetail->price * $commission_percentage) / 100;
+                }
+
+                if ($admin_commission > 0) {
 
                     if (get_setting('product_manage_by_admin') == 1) {
                         $seller_earning = ($orderDetail->tax + $orderDetail->price) - $admin_commission;

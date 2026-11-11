@@ -444,12 +444,21 @@
                     <div class="modal-body">
                         <input type="hidden" name="seller_ids" value="" id="seller_ids">
                         <div class="form-group row">
-                            <label class="col-md-3 col-from-label">{{translate('Selle Commission')}}</label>
+                            <label class="col-md-3 col-from-label">{{translate('Commission Type')}}</label>
+                            <div class="col-md-9">
+                                <select class="form-control" name="commission_type" id="seller_commission_type_select" onchange="toggleSellerCommissionType(this.value)">
+                                    <option value="percentage">{{translate('Percentage (%)')}}</option>
+                                    <option value="flat">{{translate('Flat Amount Per Unit')}}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-from-label">{{translate('Commission Rate')}}</label>
                             <div class="col-md-9">
                                 <div class="input-group">
-                                    <input type="number" lang="en" min="0" max="100" step="0.01" placeholder="{{translate('Commission Percentage')}}" name="commission_percentage" class="form-control" required>
+                                    <input type="number" lang="en" min="0" max="100" step="0.01" placeholder="{{translate('Commission Rate')}}" name="commission_percentage" id="seller_commission_rate_input" class="form-control" required>
                                     <div class="input-group-append">
-                                        <span class="input-group-text">%</span>
+                                        <span class="input-group-text" id="seller_commission_symbol">%</span>
                                     </div>
                                 </div>
                             </div>
@@ -633,6 +642,16 @@
                     }
                 }
             });
+        }
+
+        function toggleSellerCommissionType(type){
+            if (type === 'flat') {
+                $('#seller_commission_rate_input').removeAttr('max');
+                $('#seller_commission_symbol').text('Flat');
+            } else {
+                $('#seller_commission_rate_input').attr('max', '100');
+                $('#seller_commission_symbol').text('%');
+            }
         }
 
         // Set Commission

@@ -121,10 +121,23 @@ async function loadPage(kind, number) {
     }
 }
 
+const importUpstream = ref('')
+const importStorePrice = ref('')
+function moneyOk(value) {
+    return /^\d+(\.\d{1,2})?$/.test(String(value ?? '').trim())
+}
 async function importProduct() {
+    if (!moneyOk(importUpstream.value) || !moneyOk(importStorePrice.value)) {
+        actionError.value = props.labels.priceInvalid || 'Enter upstream and store prices in rupees, with up to 2 decimals.'
+        return
+    }
     const body = new FormData()
+    const productId = String(props.product.id)
     body.append('_token', document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '')
-    body.append('product_ids[]', String(props.product.id))
+    body.append('product_ids[]', productId)
+    body.append(`prices[${productId}][upstream]`, importUpstream.value.trim())
+    body.append(`prices[${productId}][store]`, importStorePrice.value.trim())
+    if (props.product.productSkin) body.append(`skin_codes[${productId}]`, props.product.productSkin)
     actionError.value = ''
     try {
         const response = await fetch(page.props.routes?.productImport, {
@@ -226,7 +239,13 @@ async function shareProduct() {
 
                 <a v-if="product.externalUrl" class="bh-product-detail__primary" :href="product.externalUrl" target="_blank" rel="noopener noreferrer">{{ product.externalLabel || labels.externalAction }}</a>
                 <div v-else-if="sellerActions && page.props.showCart === false" class="bh-product-detail__seller-actions">
-                    <button v-if="sellerActions.canImport && !sellerActions.alreadyImported && sellerActions.canGenerateSkin" class="bh-product-detail__primary" type="button" @click="importProduct">{{ labels.importProduct }}</button>
+                    <template v-if="sellerActions.canImport && !sellerActions.alreadyImported && sellerActions.canGenerateSkin">
+                        <label :for="`bh-import-upstream-${product.id}`" :htmlFor="`bh-import-upstream-${product.id}`">{{ labels.upstreamPrice }}</label>
+                        <input :id="`bh-import-upstream-${product.id}`" v-model="importUpstream" inputmode="decimal" autocomplete="off">
+                        <label :for="`bh-import-store-${product.id}`" :htmlFor="`bh-import-store-${product.id}`">{{ labels.storePrice }}</label>
+                        <input :id="`bh-import-store-${product.id}`" v-model="importStorePrice" inputmode="decimal" autocomplete="off">
+                        <button class="bh-product-detail__primary" type="button" @click="importProduct">{{ labels.importProduct }}</button>
+                    </template>
                     <button v-else-if="sellerActions.canImport && sellerActions.alreadyImported" class="bh-product-detail__primary" type="button" disabled>{{ labels.alreadyImported }}</button>
                     <button v-else-if="sellerActions.canImport" class="bh-product-detail__primary" type="button" disabled>{{ labels.importUnavailable }}</button>
                     <button v-if="sellerActions.canAddListing" class="bh-product-detail__secondary-action" type="button" @click="addSellerListing">{{ labels.newListing }}</button>

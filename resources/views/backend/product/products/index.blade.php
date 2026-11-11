@@ -284,7 +284,7 @@
                                 <span class="slider round"></span>
                             </label>
                         </td>
-                        @if(!empty($product->admin_commission_rate))
+                        @if(app(\App\Services\CommissionResolverService::class)->hasValidCommissionForApproval($product))
                             <td>
                                 <label class="aiz-switch aiz-switch-success mb-0">
                                     <input onchange="update_published(this)" value="{{ $product->id }}" type="checkbox" <?php if ($product->published == 1) echo "checked"; ?> >

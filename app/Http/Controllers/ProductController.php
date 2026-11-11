@@ -24,6 +24,7 @@ use App\Services\ProductTaxService;
 use App\Services\ProductFlashDealService;
 use App\Services\ProductStockService;
 use App\Services\FrequentlyBoughtProductService;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\URL;
@@ -209,6 +210,10 @@ class ProductController extends Controller
      */
     public function store(ProductRequest $request)
     {
+        if ($message = $this->invalidProductCommission($request)) {
+            flash(translate($message))->error();
+            return back();
+        }
         $product = $this->productService->store($request->except([
             '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type'
         ]));
@@ -245,6 +250,7 @@ class ProductController extends Controller
             'lang', 'name', 'unit', 'description', 'product_id'
         ]));
         
+        $this->auditProductCommission($product, $request);
         flash(translate('Product has been inserted successfully'))->success();
 
         Artisan::call('view:clear');
@@ -353,6 +359,11 @@ class ProductController extends Controller
 
         
 
+        if ($message = $this->invalidProductCommission($request)) {
+            flash(translate($message))->error();
+            return back();
+        }
+
         //Product
         $product = $this->productService->update($request->except([
             '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type'
@@ -399,6 +410,7 @@ class ProductController extends Controller
             ])
         );
 
+        $this->auditProductCommission($product, $request);
         flash(translate('Product has been updated successfully'))->success();
 
         Artisan::call('view:clear');
@@ -513,6 +525,10 @@ class ProductController extends Controller
         $product = Product::findOrFail($request->id);
         $product->published = $request->status;
 
+        if ((int) $request->status === 1 && !app(\App\Services\CommissionResolverService::class)->hasValidCommissionForApproval($product)) {
+            return 0;
+        }
+
         if ($product->added_by == 'seller' && addon_is_activated('seller_subscription') && $request->status == 1) {
             $shop = $product->user->shop;
             if (
@@ -535,6 +551,10 @@ class ProductController extends Controller
     {
         $product = Product::findOrFail($request->id);
         $product->approved = $request->approved;
+
+        if ((int) $request->approved === 1 && !app(\App\Services\CommissionResolverService::class)->hasValidCommissionForApproval($product)) {
+            return 0;
+        }
 
         if ($product->added_by == 'seller' && addon_is_activated('seller_subscription')) {
             $shop = $product->user->shop;
@@ -654,5 +674,49 @@ class ProductController extends Controller
     public function setProductDiscount(Request $request)
     {
         return $this->productService->setCategoryWiseDiscount($request->except(['_token']));
+    }
+
+    private function invalidProductCommission(Request $request): ?string
+    {
+        foreach ([
+            'admin_commission_type' => 'admin_commission_rate',
+            'seller_commission_type' => 'seller_commission_rate',
+        ] as $typeKey => $rateKey) {
+            if (!$request->exists($typeKey) && !$request->exists($rateKey)) {
+                continue;
+            }
+            $type = (string) $request->input($typeKey, '');
+            if ($type !== '' && !in_array($type, ['percentage', 'amount', 'flat'], true)) {
+                return 'Commission type is invalid.';
+            }
+            $rate = $request->input($rateKey, 0);
+            if ($rate === null || $rate === '') {
+                $rate = 0;
+            }
+            if (!is_numeric($rate) || (float) $rate < 0) {
+                return 'Commission rate is invalid.';
+            }
+            if ($type === 'percentage' && (float) $rate > 100) {
+                return 'Percentage commission cannot exceed 100.';
+            }
+        }
+
+        return null;
+    }
+
+    private function auditProductCommission(Product $product, Request $request): void
+    {
+        if (!$request->exists('admin_commission_rate') && !$request->exists('seller_commission_rate')) {
+            return;
+        }
+
+        Log::info('commission.product.changed', [
+            'product_id' => $product->id,
+            'admin_type' => $request->input('admin_commission_type'),
+            'admin_rate' => $request->input('admin_commission_rate'),
+            'seller_type' => $request->input('seller_commission_type'),
+            'seller_rate' => $request->input('seller_commission_rate'),
+            'actor_id' => auth()->id(),
+        ]);
     }
 }

@@ -896,7 +896,7 @@
                                     </div>
                                     <div class="col-md-3 col-8">
                                         
-                                        <input type="number" class="form-control" name="admin_commission_rate" value="{{ $product->admin_commission_rate }}">
+                                        <input type="number" class="form-control" name="admin_commission_rate" min="0" step="0.01" value="{{ $product->admin_commission_rate }}">
                                     </div>
                                 </div>
                                 <br>
@@ -912,7 +912,7 @@
                                     </div>
                                     <div class="col-md-3 col-8">
                                         
-                                        <input type="number" class="form-control"  name="seller_commission_rate" value="{{ $product->seller_commission_rate }}">
+                                        <input type="number" class="form-control" name="seller_commission_rate" min="0" step="0.01" value="{{ $product->seller_commission_rate }}">
                                     </div>
                                 </div>
                             </div>
