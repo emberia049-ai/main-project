@@ -33,3 +33,15 @@ export function trackFeaturedProduct(id, name) {
 export function trackBrandTile(name, href) {
     pushDataLayer('brand_tile_click', { name, href })
 }
+
+export function trackHowItWorksView() {
+    pushDataLayer('how_it_works_view')
+}
+
+export function trackCompareHintClick(href) {
+    pushDataLayer('compare_hint_click', { href })
+}
+
+export function trackCompareHeaderClick(href) {
+    pushDataLayer('compare_header_click', { href })
+}

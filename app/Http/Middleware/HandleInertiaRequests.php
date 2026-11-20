@@ -76,6 +76,8 @@ class HandleInertiaRequests extends Middleware
                 'wishlist' => route('wishlists.index'),
                 'wishlistStore' => route('wishlists.store'),
                 'compareAdd' => route('compare.addToCompare'),
+                'compare' => route('compare'),
+                'compareReset' => route('compare.reset'),
                 'cartShowModal' => route('cart.showCartModal'),
                 'cartAdd' => route('cart.addToCart'),
                 'customCartAdd' => url('/cart/add'),

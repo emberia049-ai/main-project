@@ -12,12 +12,22 @@
 | S08 SKIN | `components/home/HomeTechnology.vue` + `/how-skin-works` |
 | S09 Featured | `HomePageResource` + `HomeFeaturedOffers.vue` + `ProductCard` `offerType` |
 | S10 Brands | `components/home/HomeBrandRail.vue` |
+| S11 How it works | `components/home/HomeHowItWorks.vue` + `config/bighouz_homepage.php` `how_it_works` |
+| S12 Trust strip | `components/home/HomeTrustStrip.vue` + `config/bighouz_homepage.php` `trust_strip` |
+| S13 Compare hint | `components/home/HomeCompareHint.vue` + `config/bighouz_homepage.php` `compare_hint` |
 | S14 Final CTA | `components/home/HomeFinalCta.vue` |
 | S15 Footer | `StorefrontFooter.vue` |
 | §9 Analytics | `resources/js/lib/homeAnalytics.js` |
 | §7 DTO | `app/Http/Resources/Storefront/HomePageResource.php` |
 
 Feature flags: `config/bighouz_homepage.php`, shared as `homeFeatureFlags` in `HandleInertiaRequests`.
+
+## M7 narrative pack
+
+- `docs/design/m7/M7_NARRATIVE_SPEC_v1.md`
+- `docs/design/m7/M7_SECTION_STORYBOARD.md`
+- `docs/design/m7/M7_DISCOVERY_CONTRACT.md`
+- `docs/design/m7/M7_VISUAL_QA_CHECKLIST.md`
 
 ## Related docs (commerce + patent)
 

@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3'
 import SearchSuggestions from '../components/catalog/SearchSuggestions.vue'
 import NotificationDrawer from '../components/NotificationDrawer.vue'
 import StorefrontFooter from '../components/StorefrontFooter.vue'
+import { trackCompareHeaderClick } from '../lib/homeAnalytics'
 
 const page = usePage()
 const app = computed(() => page.props.app || {})
@@ -11,6 +12,10 @@ const appName = computed(() => page.props.app?.name || 'Bighouz')
 const logoUrl = computed(() => page.props.app?.logo)
 const labels = computed(() => page.props.labels || {})
 const routes = computed(() => page.props.routes || {})
+
+function onCompareHeader() {
+    trackCompareHeaderClick(routes.value.compare || '/compare')
+}
 const user = computed(() => page.props.auth?.user || null)
 const currentPath = computed(() => page.url.split('?')[0])
 const searchKeyword = ref(new URLSearchParams(page.url.split('?')[1] || '').get('keyword') || '')
@@ -561,6 +566,16 @@ function closeDialogOnBackdrop(event) {
                             <a class="bh-header-tool" :href="routes.wishlist" :aria-label="labels.wishlist || 'Wishlist'">
                                 <i class="fa-regular fa-heart bh-tool-ico" aria-hidden="true"></i>
                                 <span class="bh-tool-lbl">{{ labels.wishlist || 'Wishlist' }}</span>
+                            </a>
+
+                            <a
+                                class="bh-header-tool"
+                                :href="routes.compare || '/compare'"
+                                :aria-label="labels.compare || 'Compare'"
+                                @click="onCompareHeader"
+                            >
+                                <i class="fa-solid fa-code-compare bh-tool-ico" aria-hidden="true"></i>
+                                <span class="bh-tool-lbl">{{ labels.compare || 'Compare' }}</span>
                             </a>
 
                             <!-- Cart Tool with Badge -->

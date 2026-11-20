@@ -13,7 +13,7 @@ Business rules: `docs/BIGHOUZ_LOCKED_BUSINESS_RULES.md`.
 | M4 | Dual storefront + QR + paste SKIN in Inertia | **~20%** |
 | M5 | Patent SKIN pipeline (deterministic) | **~5%** |
 | M6 | Security: Google hack remediation | **0%** (runbook only) |
-| M7 | Homepage/marketplace visual spec parity | **~60%** (parallel track) |
+| M7 | Homepage/marketplace visual spec parity | **~85%** (M7 v1 narrative + Inertia slim + S11–S13; PDP polish later) |
 
 ## Refactor / create / update plan
 

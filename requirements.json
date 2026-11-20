@@ -2,12 +2,12 @@
   "contract_version": 1,
   "project_id": "main-project",
   "source_request": {
-    "source_id": "SRC-MISSION-03",
-    "raw_request": "One platform ledger releases store margin, upstream net, and platform fee only when paid and delivered",
+    "source_id": "SRC-MISSION-07",
+    "raw_request": "All-in-one marketplace homepage: first-visit clarity, compare and discovery, premium shell (M7)",
     "items": [
       {
-        "id": "SRC-MISSION-03-A",
-        "text": "Release merchandise exactly once, only when the line is paid and delivered, and only through DeliveryEarning. Payment status must not credit wallets. Store margin is customer merchandise minus upstream merchandise. The platform fee is calculated on the upstream price. Upstream net is upstream minus that fee. Discount reduces store margin, then upstream net, then the platform fee. Tax and shipping stay outside the split.",
+        "id": "SRC-MISSION-07-A",
+        "text": "Upgrade design tokens and storefront shell CSS so utility bar, brand header, primary nav, and hero use a single tokenized system matching previews. Homepage section flow and visuals follow precision-first then marketplace story without placeholder-only work.",
         "mandatory": true
       }
     ]
@@ -15,22 +15,22 @@
   "research_inventory": [],
   "requirements": [
     {
-      "id": "REQ-MISSION-03",
-      "source_item_id": "SRC-MISSION-03-A",
-      "title": "Platform ledger settlement",
-      "expected_behavior": "A paid and delivered line credits store margin, upstream net, and platform fee exactly once. The fee uses the upstream merchandise price. A later payment or delivery call does not credit again.",
-      "acceptance_test": "test_platform_ledger_releases_paid_delivered_once",
+      "id": "REQ-MISSION-07",
+      "source_item_id": "SRC-MISSION-07-A",
+      "title": "Storefront design system upgrade",
+      "expected_behavior": "Storefront utility bar, header, nav, and home hero render from shared CSS tokens; homepage loads with coherent preview-aligned hierarchy.",
+      "acceptance_test": "test_homepage_inertia_storefront_loads",
       "mandatory": true,
-      "plan_task_id": "MISSION-03",
+      "plan_task_id": "MISSION-07",
       "status": "APPROVED"
     }
   ],
   "plan": {
     "tasks": [
       {
-        "id": "MISSION-03",
-        "requirement_id": "REQ-MISSION-03",
-        "title": "Platform ledger settlement",
+        "id": "MISSION-07",
+        "requirement_id": "REQ-MISSION-07",
+        "title": "Storefront design system upgrade",
         "status": "PENDING"
       }
     ]
@@ -38,6 +38,6 @@
   "human_review": {
     "status": "DEVELOPER_AUTHORIZED",
     "reviewed_by": "developer_task_request",
-    "reviewed_at": "2026-11-11T08:30:00Z"
+    "reviewed_at": "2026-11-11T10:00:00Z"
   }
 }

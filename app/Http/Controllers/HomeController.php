@@ -97,9 +97,6 @@ class HomeController extends Controller
             ->withCount(['products' => static fn ($query) => $query->where('published', 1)])
             ->orderBy('order_level', 'desc')
             ->get();
-        $inverterCategory = $discoveryCategories->first(static fn ($c) => str_contains(strtolower($c->name), 'inverter'));
-        $inverterUrl = $inverterCategory ? route('products.category', $inverterCategory->slug) : route('search', ['keyword' => 'inverter']);
-
         $discoveryMapped = $discoveryCategories
             ->filter(static fn (Category $c): bool => $c->products_count > 0)
             ->map(static fn (Category $c): array => [
@@ -131,13 +128,7 @@ class HomeController extends Controller
 
         return Inertia::render('Storefront/Home/Index', [
             'home' => $home,
-            'inverterUrl' => $inverterUrl,
             'discoveryCategories' => $discoveryMapped,
-            'precisionImages' => [
-                'inverter' => static_asset('assets/img/precision/growatt_6kw.webp'),
-                'battery' => static_asset('assets/img/precision/huawei_battery.webp'),
-                'solarHero' => static_asset('assets/img/precision/solar_hero.webp'),
-            ],
                 'pageTitle' => get_setting('meta_title') ?: translate('Bighouz marketplace'),
                 'pageDescription' => get_setting('meta_description'),
                 'homeLabels' => [
