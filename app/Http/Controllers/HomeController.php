@@ -37,6 +37,7 @@ use App\Models\ProductSellerMap;
 use App\Models\DeliveryBoy;
 use App\Models\SellerCategoryPreference;
 use Inertia\Inertia;
+use App\Http\Resources\Storefront\HomePageResource;
 
 class HomeController extends Controller
 {
@@ -64,6 +65,7 @@ class HomeController extends Controller
                     'canCart' => show_global_cart(),
                     'isWholesale' => (bool) $product->wholesale_product,
                     'discountPercent' => (int) discount_in_percentage($product),
+                    'offerType' => $product->auction_product == 1 ? 'auction' : ($product->wholesale_product ? 'b2b_inquiry' : 'b2c'),
                     'basePrice' => $product->auction_product == 1 ? null : html_entity_decode(strip_tags((string) home_base_price($product)), ENT_QUOTES, 'UTF-8'),
                     'price' => $product->auction_product == 1
                         ? html_entity_decode(strip_tags((string) single_price($product->starting_bid)), ENT_QUOTES, 'UTF-8')
@@ -90,25 +92,47 @@ class HomeController extends Controller
             $todayProducts = filter_products(Product::where('todays_deal', '1'))->orderBy('id', 'desc')->get();
             $bestSellingProducts = get_setting('best_selling') == 1 ? get_best_selling_products(20) : collect();
 
-        $discoveryCategories = Category::where('level', 0)->with(['childrenCategories'])->orderBy('order_level', 'desc')->get();
+        $discoveryCategories = Category::where('level', 0)
+            ->with(['childrenCategories', 'bannerImage'])
+            ->withCount(['products' => static fn ($query) => $query->where('published', 1)])
+            ->orderBy('order_level', 'desc')
+            ->get();
         $inverterCategory = $discoveryCategories->first(static fn ($c) => str_contains(strtolower($c->name), 'inverter'));
         $inverterUrl = $inverterCategory ? route('products.category', $inverterCategory->slug) : route('search', ['keyword' => 'inverter']);
 
-        return Inertia::render('Storefront/Home/Index', [
-            'inverterUrl' => $inverterUrl,
-            'discoveryCategories' => $discoveryCategories->map(static fn (Category $c): array => [
+        $discoveryMapped = $discoveryCategories
+            ->filter(static fn (Category $c): bool => $c->products_count > 0)
+            ->map(static fn (Category $c): array => [
                 'id' => $c->id,
                 'name' => $c->getTranslation('name'),
                 'slug' => $c->slug,
                 'href' => route('products.category', $c->slug),
+                'orderLevel' => (int) $c->order_level,
+                'productCount' => (int) $c->products_count,
                 'iconUrl' => $c->icon ? uploaded_asset($c->icon) : null,
+                'imageUrl' => isset($c->bannerImage->file_name) ? my_asset($c->bannerImage->file_name) : ($c->icon ? uploaded_asset($c->icon) : null),
                 'subcategories' => $c->childrenCategories->map(static fn ($sc): array => [
                     'id' => $sc->id,
                     'name' => $sc->getTranslation('name'),
                     'slug' => $sc->slug,
                     'href' => route('products.category', $sc->slug),
                 ])->values(),
-            ])->values(),
+            ])->values();
+
+        $featuredOffers = get_featured_products()->take(12)->map($productCard)->values();
+        $brandsMapped = $brands->map(static fn (Brand $brand): array => [
+            'id' => $brand->id,
+            'name' => $brand->getTranslation('name'),
+            'href' => route('products.brand', $brand->slug),
+            'imageUrl' => $brand->logo ? uploaded_asset($brand->logo) : static_asset('assets/img/placeholder.jpg'),
+        ])->values();
+
+        $home = HomePageResource::make($featuredOffers, $brandsMapped, $discoveryMapped);
+
+        return Inertia::render('Storefront/Home/Index', [
+            'home' => $home,
+            'inverterUrl' => $inverterUrl,
+            'discoveryCategories' => $discoveryMapped,
             'precisionImages' => [
                 'inverter' => static_asset('assets/img/precision/growatt_6kw.webp'),
                 'battery' => static_asset('assets/img/precision/huawei_battery.webp'),
@@ -117,9 +141,9 @@ class HomeController extends Controller
                 'pageTitle' => get_setting('meta_title') ?: translate('Bighouz marketplace'),
                 'pageDescription' => get_setting('meta_description'),
                 'homeLabels' => [
-                    'heroEyebrow' => translate('Solar · Energy · Electrical'),
-                    'heroTitle' => translate('The right equipment for every project.'),
-                    'heroDescription' => translate('Explore solar panels, inverters, batteries and electrical equipment. Browse available brands, product details and seller offers in one place.'),
+                    'heroEyebrow' => translate(config('bighouz_homepage.hero.eyebrow', 'Connected Commerce for Everyone')),
+                    'heroTitle' => translate('One Platform. Multiple Opportunities.'),
+                    'heroDescription' => translate(config('bighouz_homepage.hero.lead')),
                     'search' => translate('Search products and categories'), 'searchPlaceholder' => translate('What are you looking for?'),
                     'searchButton' => translate('Search'), 'exploreCategories' => translate('Explore categories'), 'meetSellers' => translate('Meet our sellers'),
                     'marketplaceHighlights' => translate('Marketplace highlights'), 'fallbackTitle' => translate('One marketplace. More useful choices.'),
@@ -171,18 +195,23 @@ class HomeController extends Controller
                     'imageUrl' => isset($category->bannerImage->file_name) ? my_asset($category->bannerImage->file_name) : static_asset('assets/img/placeholder.jpg'),
                 ])->values(),
                 'flashDeal' => $flashDeal ? ['href' => route('flash-deal-details', $flashDeal->slug), 'products' => $flashProducts] : null,
-                'featuredProducts' => get_featured_products()->take(12)->map($productCard)->values(),
+                'featuredProducts' => $featuredOffers,
                 'todayProducts' => $todayProducts->take(12)->map($productCard)->values(),
                 'bestSellingProducts' => $bestSellingProducts->take(20)->map($productCard)->values(),
                 'categoryCollections' => $categoryCollections,
-                'brands' => $brands->map(static fn (Brand $brand): array => [
-                    'id' => $brand->id, 'name' => $brand->getTranslation('name'), 'href' => route('products.brand', $brand->slug),
-                    'imageUrl' => $brand->logo ? uploaded_asset($brand->logo) : static_asset('assets/img/placeholder.jpg'),
-                ])->values(),
+                'brands' => $brandsMapped,
         ]);
 
 
 
+    }
+
+    public function skinExplain()
+    {
+        return Inertia::render('Storefront/Skin/Explain', [
+            'pageTitle' => translate('Understand SKIN'),
+            'skin' => config('bighouz_homepage.skin'),
+        ]);
     }
 
     public function load_todays_deal_section()

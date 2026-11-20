@@ -2,8 +2,16 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
 import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue'
-import ProductCard from '../../../components/catalog/ProductCard.vue'
 import QuickViewDialog from '../../../components/catalog/QuickViewDialog.vue'
+import HomeHero from '../../../components/home/HomeHero.vue'
+import HomeBenefitsCard from '../../../components/home/HomeBenefitsCard.vue'
+import HomeCategoryGrid from '../../../components/home/HomeCategoryGrid.vue'
+import HomePartnerPaths from '../../../components/home/HomePartnerPaths.vue'
+import HomeTechnology from '../../../components/home/HomeTechnology.vue'
+import HomeFeaturedOffers from '../../../components/home/HomeFeaturedOffers.vue'
+import HomeBrandRail from '../../../components/home/HomeBrandRail.vue'
+import HomeFinalCta from '../../../components/home/HomeFinalCta.vue'
+import { trackHomeView } from '../../../lib/homeAnalytics.js'
 
 defineOptions({ layout: StorefrontLayout })
 
@@ -23,6 +31,7 @@ const props = defineProps({
     bestSellingProducts: { type: Array, default: () => [] },
     categoryCollections: { type: Array, default: () => [] },
     brands: { type: Array, default: () => [] },
+    home: { type: Object, default: () => ({}) },
 })
 
 const labels = computed(() => props.homeLabels || {})
@@ -169,6 +178,8 @@ const onHeroTouchEnd = (e) => {
 }
 
 onMounted(() => {
+    trackHomeView()
+    window.dataLayer = window.dataLayer || []
     heroTimer = setInterval(() => {
         if (!isPaused.value) {
             nextSlide()
@@ -542,74 +553,59 @@ const hardwareFamilies = computed(() => {
     return mapped
 })
 
+const skinChecklist = [
+    'Structured product information',
+    'Connected product lineage',
+    'Multi-tier commerce readiness',
+]
+
+const growPartnerCards = computed(() => {
+    const base = cardRoutes.value.sellerJoin || cardRoutes.value.becomePartner || '/shops/create'
+    return [
+        { id: 'brand', title: 'For Brands', lead: 'Publish structured product lines on one mapped catalog.', href: `${base}?role=brand`, icon: 'fa-solid fa-award' },
+        { id: 'seller', title: 'For Sellers', lead: 'Import catalogs, set pricing, and fulfill with clear rules.', href: `${base}?role=seller`, icon: 'fa-solid fa-store' },
+        { id: 'store', title: 'For Stores', lead: 'Retail-ready storefronts with mapped inventory.', href: `${base}?role=store`, icon: 'fa-solid fa-shop' },
+    ]
+})
+
+const homeBundle = computed(() => props.home || {})
+const featureFlags = computed(() => homeBundle.value.featureFlags || page.props.homeFeatureFlags || {})
+const heroContent = computed(() => homeBundle.value.hero || {
+    eyebrow: props.homeLabels?.heroEyebrow,
+    title: 'One Platform.',
+    titleAccent: 'Multiple Opportunities.',
+    lead: props.homeLabels?.heroDescription,
+    primaryCta: 'Explore Marketplace',
+    secondaryCta: 'Become a Partner',
+})
+const benefitsContent = computed(() => (homeBundle.value.benefits?.length ? homeBundle.value.benefits : []))
+const partnerRoles = computed(() => (homeBundle.value.partnerRoles?.length ? homeBundle.value.partnerRoles : growPartnerCards.value))
+const skinContent = computed(() => homeBundle.value.skin || {
+    title: 'Smarter Product Identity with SKIN',
+    lead: 'Listings can carry structured lineage across the marketplace.',
+    bullets: skinChecklist,
+})
+const brandList = computed(() => (homeBundle.value.brands?.length ? homeBundle.value.brands : props.brands))
+
 const sortedDiscoveryCategories = computed(() => {
-    const list = [...(props.discoveryCategories || [])]
-    const orderPriority = ['inverter', 'batter', 'solar', 'vfd', 'wire', 'structure', 'electrical', 'light', 'tool']
-    list.sort((a, b) => {
-        const aKey = (a.name || '').toLowerCase()
-        const bKey = (b.name || '').toLowerCase()
-        const aIdx = orderPriority.findIndex(k => aKey.includes(k))
-        const bIdx = orderPriority.findIndex(k => bKey.includes(k))
-        return (aIdx === -1 ? 99 : aIdx) - (bIdx === -1 ? 99 : bIdx)
-    })
-    return list
+    const list = [...(homeBundle.value.categories?.length ? homeBundle.value.categories : props.discoveryCategories || [])]
+    return list.sort((a, b) => (b.orderLevel ?? 0) - (a.orderLevel ?? 0))
 })
 
 // Marketplace story & SKIN visuals — drop transparent PNGs at these paths (see asset brief in mission notes).
-const marketplaceAssets = {
-    platformOrbit: '/assets/img/marketplace/platform-laptop-orbit.png',
-    skinChip: '/assets/img/marketplace/skin-chip-glow.png',
-}
-const marketplaceAssetMissing = ref({ platform: false, skin: false })
-const markMarketplaceAssetMissing = (key) => {
-    marketplaceAssetMissing.value[key] = true
+/** Optional mockup PNGs — leave empty until files exist under public/assets/img/marketplace/ */
+const marketplaceArtwork = {
+    platform: '',
+    skin: '',
 }
 
 /** Precision-industrial sections stay in code but off the fold until explicitly enabled. */
-const showIndustrialDepth = ref(false)
-
-const platformRibbon = [
-    { icon: 'fa-solid fa-sitemap', title: 'Structured Product Information', sub: 'SKIN™ catalog identity' },
-    { icon: 'fa-solid fa-network-wired', title: 'Connected Business Network', sub: 'Brands · sellers · stores' },
-    { icon: 'fa-solid fa-layer-group', title: 'Multi-Tier Commerce', sub: 'Retail & wholesale paths' },
-    { icon: 'fa-solid fa-chart-line', title: 'Business Growth for All', sub: 'More channels & customers' },
-]
-
-const growPartnerCards = computed(() => [
-    {
-        id: 'brands',
-        title: 'For Brands',
-        lead: 'Publish structured SKIN product lines, control lineage, and reach verified sellers nationwide.',
-        href: cardRoutes.value.becomePartner || cardRoutes.value.sellers || '/seller/login',
-        icon: 'fa-solid fa-award',
-    },
-    {
-        id: 'sellers',
-        title: 'For Sellers',
-        lead: 'Import upstream catalogs, set store pricing, and fulfill with transparent commission rules.',
-        href: cardRoutes.value.sellers || '/seller/login',
-        icon: 'fa-solid fa-store',
-    },
-    {
-        id: 'stores',
-        title: 'For Stores',
-        lead: 'Retail-ready storefronts with mapped inventory, delivery partners, and buyer trust signals.',
-        href: cardRoutes.value.stores || cardRoutes.value.search || '/shop',
-        icon: 'fa-solid fa-shop',
-    },
-])
-
-const skinChecklist = [
-    'Structured Product Information',
-    'Connected Product Lineage',
-    'Multi-Tier Commerce',
-    'Greater Trust & Efficiency',
-]
+const showIndustrialDepth = computed(() => Boolean(featureFlags.value.show_industrial_depth))
 
 const ecosystemCtaPillars = [
-    { icon: 'fa-solid fa-users', title: 'More Customers', sub: 'Reach verified buyers across Pakistan' },
+    { icon: 'fa-solid fa-users', title: 'More Customers', sub: 'Reach buyers across Pakistan' },
     { icon: 'fa-solid fa-share-nodes', title: 'More Channels', sub: 'Mapped sellers, stores, and brands' },
-    { icon: 'fa-solid fa-arrow-trend-up', title: 'More Growth', sub: 'Transparent SKIN-linked catalog margins' },
+    { icon: 'fa-solid fa-arrow-trend-up', title: 'More Growth', sub: 'Structured catalog and clear commercial paths' },
 ]
 
 // =========================================================================
@@ -707,6 +703,14 @@ const displayedCatalogProducts = computed(() => {
 const hasCatalogProducts = computed(() => allCatalogProducts.value.length > 0)
 const totalCatalogCount = computed(() => allCatalogProducts.value.length)
 
+const featuredForHome = computed(() => {
+    const fromDto = homeBundle.value.featuredOffers
+    if (fromDto?.length) return fromDto.slice(0, 8)
+    return displayedCatalogProducts.value.slice(0, 8)
+})
+
+const skinLearnHref = computed(() => cardRoutes.value.skinExplain || '/how-skin-works')
+
 // =========================================================================
 // SECTION 7: AUTHORIZED TIER-1 MANUFACTURER BRAND HUB METADATA
 // =========================================================================
@@ -736,107 +740,19 @@ const getBrandMeta = (name) => {
     <Head :title="pageTitle"><meta v-if="pageDescription" head-key="description" name="description" :content="pageDescription"></Head>
     <main class="bh-page bh-home" id="main-content">
 
-        <!-- PRIMARY HERO — marketplace story (design mockup) -->
-        <section class="bh-marketplace-hero bh-platform-story" aria-labelledby="bh-home-title">
-            <div class="bh-marketplace-hero__waves" aria-hidden="true"></div>
-            <div class="bh-container bh-platform-story__grid">
-                <div class="bh-platform-story__copy">
-                    <h1 id="bh-home-title" class="bh-platform-story__title bh-marketplace-hero__title">
-                        One Platform. <span class="bh-platform-story__accent">Multiple Opportunities.</span>
-                    </h1>
-                    <p class="bh-platform-story__lead bh-marketplace-hero__lead">
-                        Connecting Brands, Sellers, Stores and Buyers through a smarter, more connected commerce ecosystem.
-                    </p>
-                    <div class="bh-platform-story__ctas">
-                        <a :href="cardRoutes.search || '/shop'" class="bh-hero-btn bh-hero-btn--magenta">
-                            <span>Explore Marketplace</span>
-                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                        </a>
-                        <a :href="cardRoutes.sellerJoin || cardRoutes.becomePartner || '/shops/create'" class="bh-hero-btn bh-hero-btn--magenta-outline">
-                            <span>Become a Partner</span>
-                        </a>
-                    </div>
-                </div>
-                <div class="bh-platform-story__visual">
-                    <div
-                        v-if="marketplaceAssetMissing.platform"
-                        class="bh-visual-placeholder"
-                        role="img"
-                        aria-label="Placeholder for marketplace orbit artwork"
-                    >
-                        <span class="bh-visual-placeholder__tag">PNG needed</span>
-                        <p class="bh-visual-placeholder__title">platform-laptop-orbit.png</p>
-                    </div>
-                    <img
-                        v-else
-                        class="bh-platform-story__img"
-                        :src="marketplaceAssets.platformOrbit"
-                        width="1024"
-                        height="720"
-                        alt="Laptop on a glowing platform surrounded by brand, seller, store, and buyer nodes"
-                        loading="eager"
-                        fetchpriority="high"
-                        decoding="async"
-                        @error="markMarketplaceAssetMissing('platform')"
-                    />
-                </div>
-            </div>
-        </section>
+        <HomeHero
+            :hero="heroContent"
+            :routes="cardRoutes"
+            :platform-src="marketplaceArtwork.platform"
+        />
 
-        <section class="bh-marketplace-ribbon bh-marketplace-ribbon--hero" aria-label="Platform value pillars">
-            <div class="bh-container">
-                <ul class="bh-marketplace-ribbon__list">
-                    <li v-for="(item, idx) in platformRibbon" :key="idx" class="bh-marketplace-ribbon__item">
-                        <span class="bh-marketplace-ribbon__icon" aria-hidden="true"><i :class="item.icon"></i></span>
-                        <div class="bh-marketplace-ribbon__body">
-                            <strong>{{ item.title }}</strong>
-                            <span>{{ item.sub }}</span>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-        </section>
+        <HomeBenefitsCard v-if="benefitsContent.length" :benefits="benefitsContent" />
 
-        <!-- ========================================================================= -->
-        <!-- IMMEDIATE CATEGORY ICON RAIL (DIRECT SHOP BY CATEGORY QUICK JUMP)         -->
-        <!-- ========================================================================= -->
-        <section v-if="sortedDiscoveryCategories.length" class="bh-category-rail" aria-label="Quick Category Directory">
-            <div class="bh-container">
-                <div class="bh-category-rail__header">
-                    <div class="bh-category-rail__title-group">
-                        <h2 class="bh-category-rail__heading">Explore Product Categories</h2>
-                    </div>
-                    <a :href="cardRoutes.categories || '/categories'" class="bh-category-rail__link">
-                        <span>View All Categories ({{ sortedDiscoveryCategories.length }})</span>
-                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </div>
-
-                <div class="bh-category-rail__grid" role="list">
-                    <a
-                        v-for="cat in sortedDiscoveryCategories"
-                        :key="cat.id"
-                        :href="cat.href"
-                        class="bh-category-rail__tile"
-                        role="listitem"
-                        :aria-label="`Browse ${cat.name}`"
-                    >
-                        <div class="bh-category-rail__icon-pod">
-                            <img
-                                v-if="cat.iconUrl"
-                                :src="cat.iconUrl"
-                                :alt="cat.name"
-                                loading="lazy"
-                                decoding="async"
-                                class="bh-category-rail__img"
-                            >
-                            <i v-else class="fa-solid fa-shapes" aria-hidden="true"></i>
-                        </div>
-                        <span class="bh-category-rail__name">{{ cat.name }}</span>
-                    </a>
-                </div>
-            </div>
-        </section>
+        <HomeCategoryGrid
+            v-if="sortedDiscoveryCategories.length"
+            :categories="sortedDiscoveryCategories"
+            :routes="cardRoutes"
+        />
 
         <!-- Industrial depth (off by default — mockup is marketplace-first) -->
         <section v-if="showIndustrialDepth" class="bh-trust-rail bh-buying-strip" aria-label="Industrial Marketplace Pillars">
@@ -948,105 +864,26 @@ const getBrandMeta = (name) => {
             </div>
         </section>
 
-        <section class="bh-grow-partner" aria-labelledby="bh-grow-partner-title">
-            <div class="bh-container">
-                <div class="bh-grow-partner__head">
-                    <div>
-                        <span class="bh-kicker bh-kicker--grow">
-                            <i class="fa-solid fa-seedling" aria-hidden="true"></i>
-                            <span>Partner programs</span>
-                        </span>
-                        <h2 id="bh-grow-partner-title" class="bh-section-title">Grow Your Business with Bighouz</h2>
-                        <p class="bh-section-lead">Choose the role that fits your operation — each path uses the same SKIN-structured catalog and mapped commercial rules.</p>
-                    </div>
-                </div>
-                <ul class="bh-grow-partner__grid">
-                    <li v-for="card in growPartnerCards" :key="card.id" class="bh-grow-card">
-                        <div class="bh-grow-card__icon" aria-hidden="true"><i :class="card.icon"></i></div>
-                        <h3 class="bh-grow-card__title">{{ card.title }}</h3>
-                        <p class="bh-grow-card__lead">{{ card.lead }}</p>
-                        <a :href="card.href" class="bh-grow-card__cta" :aria-label="`Learn more: ${card.title}`">
-                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </section>
+        <HomePartnerPaths :roles="partnerRoles" />
 
-        <section class="bh-skin-spotlight" aria-labelledby="bh-skin-spotlight-title">
-            <div class="bh-container bh-skin-spotlight__grid">
-                <div class="bh-skin-spotlight__visual">
-                    <div
-                        v-if="marketplaceAssetMissing.skin"
-                        class="bh-visual-placeholder bh-visual-placeholder--dark"
-                        role="img"
-                        aria-label="Placeholder for SKIN chip artwork"
-                    >
-                        <span class="bh-visual-placeholder__tag">PNG needed</span>
-                        <p class="bh-visual-placeholder__title">skin-chip-glow.png</p>
-                        <p class="bh-visual-placeholder__spec">880 × 640 px · transparent · glowing SKIN block on circuit board, purple rim light</p>
-                    </div>
-                    <img
-                        v-else
-                        class="bh-skin-spotlight__img"
-                        :src="marketplaceAssets.skinChip"
-                        width="880"
-                        height="640"
-                        alt="Glowing SKIN structured product identity chip on a digital circuit board"
-                        loading="lazy"
-                        decoding="async"
-                        @error="markMarketplaceAssetMissing('skin')"
-                    />
-                </div>
-                <div class="bh-skin-spotlight__copy">
-                    <span class="bh-kicker bh-kicker--skin">
-                        <i class="fa-solid fa-fingerprint" aria-hidden="true"></i>
-                        <span>Structured Product Identity</span>
-                    </span>
-                    <h2 id="bh-skin-spotlight-title" class="bh-skin-spotlight__title">
-                        The Technology Behind Bighouz: <span>SKIN™</span>
-                    </h2>
-                    <p class="bh-skin-spotlight__lead">
-                        Every listing can carry verifiable lineage — who published it, how it maps upstream, and how store pricing inherits commission rules.
-                    </p>
-                    <ul class="bh-skin-spotlight__list">
-                        <li v-for="(line, sIdx) in skinChecklist" :key="sIdx">
-                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                            <span>{{ line }}</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </section>
+        <HomeTechnology
+            :skin="skinContent"
+            :skin-src="marketplaceArtwork.skin"
+            :skin-missing="!marketplaceArtwork.skin"
+            :learn-href="skinLearnHref"
+            :show-trademark="Boolean(featureFlags.skin_trademark)"
+        />
 
-        <section v-if="hasCatalogProducts" class="bh-catalog-section bh-featured-products" aria-labelledby="bh-catalog-title">
-            <div class="bh-container">
-                <div class="bh-section-head">
-                    <div>
-                        <h2 id="bh-catalog-title" class="bh-section-title">Featured Products</h2>
-                        <p class="bh-section-lead">Trending picks from verified sellers across the Bighouz marketplace.</p>
-                    </div>
-                    <a :href="cardRoutes.search || '/shop'" class="bh-section-link">
-                        <span>View all products</span>
-                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </div>
-                <div class="bh-catalog-grid bh-featured-products__track" role="list">
-                    <ProductCard
-                        v-for="product in displayedCatalogProducts.slice(0, 8)"
-                        :key="product.id"
-                        :product="product"
-                        :routes="cardRoutes"
-                        :labels="labels"
-                        :user="user"
-                        :csrf-token="csrfToken"
-                        role="listitem"
-                        @quick-view="quickViewProductId = $event"
-                        @notice="notice = $event"
-                    />
-                </div>
-            </div>
-        </section>
+        <HomeFeaturedOffers
+            v-if="featuredForHome.length"
+            :products="featuredForHome"
+            :routes="cardRoutes"
+            :labels="labels"
+            :user="user"
+            :csrf-token="csrfToken"
+            @quick-view="quickViewProductId = $event"
+            @notice="notice = $event"
+        />
 
         <section v-if="showIndustrialDepth" class="bh-app-hub bh-application-section" aria-labelledby="bh-app-hub-title">
             <div class="bh-container">
@@ -1341,111 +1178,9 @@ const getBrandMeta = (name) => {
         <!-- ========================================================================= -->
         <!-- SECTION 7: AUTHORIZED TIER-1 MANUFACTURER BRAND HUB                        -->
         <!-- ========================================================================= -->
-        <section v-if="brands.length" class="bh-brand-hub" aria-labelledby="bh-brand-hub-title">
-            <div class="bh-container">
-                <div class="bh-section-head bh-brand-hub__head">
-                    <div class="bh-brand-hub__intro">
-                        <div class="bh-kicker bh-kicker--brand">
-                            <i class="fa-solid fa-certificate" aria-hidden="true"></i>
-                            <span>Authorized distribution network</span>
-                        </div>
-                        <h2 id="bh-brand-hub-title" class="bh-section-title">Trusted Brands</h2>
-                        <p class="bh-section-lead">Shop authorized partners across solar, electrical, and industrial categories.</p>
+        <HomeBrandRail v-if="brandList.length" :brands="brandList" :routes="cardRoutes" />
 
-                        <!-- Trust credential chips in header -->
-                        <div class="bh-brand-trust-chips" aria-label="Distribution standards">
-                            <span class="bh-trust-chip">
-                                <i class="fa-solid fa-boxes-packing" aria-hidden="true"></i>
-                                <span>100% Factory Direct</span>
-                            </span>
-                            <span class="bh-trust-chip">
-                                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-                                <span>Official OEM Warranties</span>
-                            </span>
-                            <span class="bh-trust-chip">
-                                <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
-                                <span>Local RMA Centers</span>
-                            </span>
-                        </div>
-                    </div>
-                    <a :href="cardRoutes.brands || '/brands'" class="bh-section-link bh-section-link--brand">
-                        <span>View complete directory</span>
-                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </div>
-
-                <div class="bh-brand-grid">
-                    <a
-                        v-for="brand in brands"
-                        :key="brand.id"
-                        :href="brand.href"
-                        class="bh-brand-card"
-                    >
-                        <div class="bh-brand-card__image-box">
-                            <img :src="brand.imageUrl" :alt="brand.name" loading="lazy" decoding="async">
-                        </div>
-                        <div class="bh-brand-card__body">
-                            <div class="bh-brand-card__top">
-                                <span class="bh-brand-card__name">{{ brand.name }}</span>
-                                <span class="bh-brand-card__domain">{{ getBrandMeta(brand.name).domain }}</span>
-                            </div>
-                            <div class="bh-brand-card__footer">
-                                <span class="bh-brand-card__status">
-                                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                                    <span>{{ getBrandMeta(brand.name).badge }}</span>
-                                </span>
-                                <span class="bh-brand-card__arrow" aria-hidden="true">
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </a>
-
-                    <!-- 12th Card: Interactive Directory Portal (Completes 4x3 desktop grid) -->
-                    <a :href="cardRoutes.brands || '/brands'" class="bh-brand-card bh-brand-card--portal">
-                        <div class="bh-brand-portal__icon">
-                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-                        </div>
-                        <div class="bh-brand-card__body">
-                            <div class="bh-brand-card__top">
-                                <span class="bh-brand-card__name bh-brand-card__name--portal">Explore Full Directory</span>
-                                <span class="bh-brand-card__domain bh-brand-card__domain--portal">50+ Certified Global Manufacturers & Components</span>
-                            </div>
-                            <div class="bh-brand-card__footer">
-                                <span class="bh-brand-portal__action">
-                                    <span>Browse all brands</span>
-                                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================================= -->
-        <!-- ECOSYSTEM FOOTER CTA (PREVIEW 2)                                          -->
-        <!-- ========================================================================= -->
-        <section class="bh-ecosystem-cta" aria-labelledby="bh-ecosystem-cta-title">
-            <div class="bh-container bh-ecosystem-cta__inner">
-                <div class="bh-ecosystem-cta__copy">
-                    <h2 id="bh-ecosystem-cta-title" class="bh-ecosystem-cta__title">Be Part of a Connected Commerce Ecosystem</h2>
-                    <ul class="bh-ecosystem-cta__pillars">
-                        <li v-for="(pillar, pIdx) in ecosystemCtaPillars" :key="pIdx">
-                            <i :class="pillar.icon" aria-hidden="true"></i>
-                            <div class="bh-ecosystem-cta__pillar-text">
-                                <strong>{{ pillar.title }}</strong>
-                                <span>{{ pillar.sub }}</span>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-                <a :href="cardRoutes.becomePartner || cardRoutes.sellerJoin || '/seller/login'" class="bh-hero-btn bh-hero-btn--ecosystem">
-                    <span>Get Started Today</span>
-                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                </a>
-            </div>
-        </section>
+        <HomeFinalCta :routes="cardRoutes" :pillars="ecosystemCtaPillars" />
 
     </main>
 
@@ -4984,3 +4719,4 @@ const getBrandMeta = (name) => {
 }
 </style>
 <style src="../../../../../public/assets/css/bighouz-storefront-shell.css"></style>
+<style src="../../../../../public/assets/css/bighouz-home-marketplace.css"></style>

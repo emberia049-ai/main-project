@@ -24,6 +24,7 @@ $websiteSchema = json_encode([
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
+    <script>window.dataLayer = window.dataLayer || [];</script>
     <?php if ($pageDescription): ?>
         <meta name="description" content="<?= e($pageDescription) ?>">
     <?php endif; ?>
@@ -41,18 +42,19 @@ $websiteSchema = json_encode([
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-tokens.css?v=20261111.05')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-components.css?v=20261111.05')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-system.css?v=20261111.05')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-tokens.css?v=20261111.08')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-components.css?v=20261111.08')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-design-system.css?v=20261111.08')) ?>">
     <?= app(\Illuminate\Foundation\Vite::class)(['resources/js/inertia.js']) ?>
     <!-- Prefetch shell before hydration; authoritative overrides ship in the Vue bundle after scoped layout CSS. -->
-    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-storefront-shell.css?v=20261111.05')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-storefront-shell.css?v=20261111.08')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-home-marketplace.css?v=20261111.08')) ?>">
     <style>
         :root {
             --bh-font-interface: 'Inter', system-ui, -apple-system, sans-serif !important;
             --bh-font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
-            --bh-gradient-action: linear-gradient(135deg, #b81768 0%, #9e1357 52%, #820d44 100%) !important;
-            --bh-gradient-action-hover: linear-gradient(135deg, #c41a70 0%, #a8145d 52%, #8d0e4a 100%) !important;
+            --bh-gradient-action: linear-gradient(135deg, #b00860 0%, #9a0754 52%, #742b70 100%) !important;
+            --bh-gradient-action-hover: linear-gradient(135deg, #c40a6a 0%, #b00860 52%, #8d0648 100%) !important;
         }
         .bh-storefront-shell__primary-inner, .bh-primary-nav__inner, .bh-primary-nav__list, .bh-primary-nav__track { overflow: visible !important; scrollbar-width: none !important; -ms-overflow-style: none !important; }
         .bh-storefront-shell__primary-inner::-webkit-scrollbar, .bh-primary-nav__inner::-webkit-scrollbar, .bh-primary-nav__list::-webkit-scrollbar, .bh-primary-nav__track::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
@@ -94,7 +96,7 @@ $websiteSchema = json_encode([
         /* Storefront shell v2 — global wins over scoped Vue (preview: precision industrial) */
         body.bh-homepage .bh-storefront-shell--v2 .bh-utility-bar,
         body.bh-homepage .bh-storefront-shell--v2.bh-storefront-shell__utility {
-            background: #f1f5f9 !important;
+            background: #f6f2fb !important;
             border-bottom: 1px solid var(--bh-slate-200) !important;
         }
         body.bh-homepage .bh-storefront-shell--v2 .bh-primary-nav {

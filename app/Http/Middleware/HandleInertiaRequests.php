@@ -92,6 +92,8 @@ class HandleInertiaRequests extends Middleware
                 'register' => route('user.registration'),
                 'trackOrder' => url('/track-order'),
                 'sellerJoin' => route('shops.create'),
+                'becomePartner' => route('shops.create'),
+                'skinExplain' => route('skin.explain'),
                 'sellers' => route('sellers'),
                 'brands' => route('brands.all'),
                 'deals' => route('flash-deals'),
@@ -146,6 +148,7 @@ class HandleInertiaRequests extends Middleware
             'showCart' => show_global_cart(),
             'navigationCategories' => $navigationCategories,
             'navigationCategoryTree' => $navigationTree,
+            'homeFeatureFlags' => config('bighouz_homepage.features', []),
         ]);
     }
 }

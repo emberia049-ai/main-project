@@ -28,15 +28,26 @@ const searchSuggestionsFailed = ref(false)
 let searchTimer = null
 let searchController = null
 
-// Logical department order matching reference template
 const marketingNavLinks = computed(() => [
-    { label: labels.value.products || 'Products', href: routes.value.search || '/shop', menu: true },
-    { label: labels.value.brands || 'Brands', href: routes.value.brands, menu: true },
-    { label: 'Seller Offers', href: routes.value.deals || '/flash-deals', menu: false },
-    { label: labels.value.stores || 'Stores', href: routes.value.sellers || '/sellers', menu: false },
-    { label: 'Business Partners', href: routes.value.sellerJoin || routes.value.becomePartner || '/shops/create', menu: true },
-    { label: 'About Bighouz', href: routes.value.terms || routes.value.home || '/', menu: true },
+    { id: 'products', label: labels.value.products || 'Products', href: routes.value.search || '/shop', mega: 'products' },
+    { id: 'brands', label: labels.value.brands || 'Brands', href: routes.value.brands || '/brands' },
+    { id: 'stores', label: labels.value.stores || 'Stores', href: routes.value.sellers || '/sellers' },
+    { id: 'partner', label: 'Partner', href: routes.value.sellerJoin || routes.value.becomePartner || '/shops/create', mega: 'partner' },
+    { id: 'about', label: 'About Bighouz', href: routes.value.terms || routes.value.home || '/' },
 ])
+
+const categoryTree = computed(() => page.props.navigationCategoryTree || [])
+const activeMega = ref(null)
+const megaNavRef = ref(null)
+
+const partnerMegaLinks = computed(() => {
+    const base = routes.value.sellerJoin || routes.value.becomePartner || '/shops/create'
+    return [
+        { title: 'Explore Brand Partnership', href: `${base}?role=brand` },
+        { title: 'Explore Seller Partnership', href: `${base}?role=seller` },
+        { title: 'Explore Store Partnership', href: `${base}?role=store` },
+    ]
+})
 
 const preferredCategoryOrder = [
     'inverter',
@@ -69,18 +80,9 @@ function formatCategoryName(name) {
 
 const orderedCategories = computed(() => {
     const list = [...(page.props.navigationCategories || [])]
-    return list.sort((a, b) => {
-        const nameA = (a.name || '').toLowerCase()
-        const nameB = (b.name || '').toLowerCase()
-        const indexA = preferredCategoryOrder.findIndex(k => nameA.includes(k))
-        const indexB = preferredCategoryOrder.findIndex(k => nameB.includes(k))
-        if (indexA !== -1 && indexB !== -1) return indexA - indexB
-        if (indexA !== -1) return -1
-        if (indexB !== -1) return 1
-        return 0
-    }).map(cat => ({
+    return list.map(cat => ({
         ...cat,
-        displayName: formatCategoryName(cat.name)
+        displayName: formatCategoryName(cat.name),
     }))
 })
 
@@ -226,6 +228,8 @@ onMounted(() => {
     document.addEventListener('pointerdown', closeSearchOnOutside)
     document.addEventListener('pointerdown', closeAccountOnOutside)
     document.addEventListener('pointerdown', closeMoreOnOutside)
+    document.addEventListener('pointerdown', closeMegaOnOutside)
+    document.addEventListener('keydown', onMegaKeydown)
     window.addEventListener('scroll', handleScroll, { passive: true })
     window.addEventListener('resize', checkMobile, { passive: true })
     if (mobileCategoryStripRef.value) {
@@ -240,6 +244,8 @@ onBeforeUnmount(() => {
     document.removeEventListener('pointerdown', closeSearchOnOutside)
     document.removeEventListener('pointerdown', closeAccountOnOutside)
     document.removeEventListener('pointerdown', closeMoreOnOutside)
+    document.removeEventListener('pointerdown', closeMegaOnOutside)
+    document.removeEventListener('keydown', onMegaKeydown)
     window.removeEventListener('scroll', handleScroll)
     window.removeEventListener('resize', checkMobile)
     if (mobileCategoryStripRef.value) {
@@ -342,6 +348,35 @@ function openCategoryDialog() {
     categoryDialog.value?.showModal?.()
 }
 
+function toggleMega(id) {
+    activeMega.value = activeMega.value === id ? null : id
+}
+
+function closeMega() {
+    activeMega.value = null
+}
+
+function closeMegaOnOutside(event) {
+    if (!activeMega.value || !megaNavRef.value) return
+    if (!megaNavRef.value.contains(event.target)) {
+        closeMega()
+    }
+}
+
+function openAllCategories() {
+    if (isMobile.value) {
+        openCategoryDialog()
+        return
+    }
+    toggleMega('categories')
+}
+
+function onMegaKeydown(event) {
+    if (event.key === 'Escape') {
+        closeMega()
+    }
+}
+
 function closeCategoryDialog() {
     categoryDialog.value?.close?.()
 }
@@ -380,27 +415,16 @@ function closeDialogOnBackdrop(event) {
                 <!-- Clean Reference Utility Links -->
                 <nav class="nsd-topbar-util bh-utility-bar__links" :aria-label="labels.utilityNavigation || 'Utility navigation'">
                     <a :href="routes.sellerJoin || routes.becomePartner" class="bh-utility-bar__link">
-                        <span>Become a Partner</span>
+                        <span>For Business</span>
                     </a>
 
-                    <a href="tel:+923333120595" class="bh-utility-bar__link">
+                    <a :href="routes.support || '/support-policy'" class="bh-utility-bar__link">
                         <span>Help &amp; Support</span>
                     </a>
 
-                    <!-- Hairline Divider -->
-                    <span class="bh-utility-divider" aria-hidden="true">|</span>
-
-                    <!-- Currency Selector -->
-                    <div class="bh-utility-dropdown">
-                        <span>PKR</span>
-                        <i class="fa-solid fa-chevron-down bh-util-chevron" aria-hidden="true"></i>
-                    </div>
-
-                    <!-- Language Selector -->
-                    <div class="bh-utility-dropdown">
-                        <span>EN</span>
-                        <i class="fa-solid fa-chevron-down bh-util-chevron" aria-hidden="true"></i>
-                    </div>
+                    <a :href="routes.sellerJoin || routes.becomePartner" class="bh-utility-bar__link">
+                        <span>Become a Partner</span>
+                    </a>
                 </nav>
             </div>
         </div>
@@ -564,8 +588,9 @@ function closeDialogOnBackdrop(event) {
         <!-- TIER 3: Modern Sticky Primary Navbar (Desktop >= 992px)                   -->
         <!-- ========================================================================= -->
         <nav
+            ref="megaNavRef"
             class="bh-primary-nav bh-storefront-shell__primary"
-            :class="{ 'bh-primary-nav--sticky': true, 'bh-primary-nav--scrolled': isScrolled }"
+            :class="{ 'bh-primary-nav--sticky': true, 'bh-primary-nav--scrolled': isScrolled, 'bh-primary-nav--mega-open': activeMega && !isMobile }"
             aria-label="Primary navigation"
         >
             <div class="bh-header-shell bh-primary-nav__inner">
@@ -584,7 +609,9 @@ function closeDialogOnBackdrop(event) {
                     type="button"
                     class="bh-nav-categories"
                     :aria-label="labels.allCategories || 'Open all categories'"
-                    @click="openCategoryDialog"
+                    :aria-expanded="activeMega === 'categories'"
+                    aria-haspopup="true"
+                    @click="openAllCategories"
                 >
                     <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     <span>{{ labels.allCategories || 'All Categories' }}</span>
@@ -594,18 +621,25 @@ function closeDialogOnBackdrop(event) {
                 <!-- Department Navigation Links with Smooth Overflow -->
                 <div class="bh-primary-nav__track">
                     <ul class="bh-primary-nav__list">
-                        <li v-for="item in marketingNavLinks" :key="item.label">
+                        <li v-for="item in marketingNavLinks" :key="item.id" class="bh-nav-item">
+                            <button
+                                v-if="item.mega"
+                                type="button"
+                                class="bh-nav-link bh-nav-link--trigger"
+                                :aria-expanded="activeMega === item.mega"
+                                aria-haspopup="true"
+                                @click="toggleMega(item.mega)"
+                            >
+                                <span>{{ item.label }}</span>
+                                <i class="fa-solid fa-chevron-down bh-nav-more-chevron" aria-hidden="true"></i>
+                            </button>
                             <a
+                                v-else
                                 :href="item.href"
                                 class="bh-nav-link"
                                 :class="{ 'bh-nav-link--active': currentPath === item.href }"
                             >
                                 <span>{{ item.label }}</span>
-                                <i
-                                    v-if="item.menu"
-                                    class="fa-solid fa-chevron-down bh-nav-more-chevron"
-                                    aria-hidden="true"
-                                ></i>
                             </a>
                         </li>
                     </ul>
@@ -639,6 +673,35 @@ function closeDialogOnBackdrop(event) {
                     </transition>
                 </div>
             </div>
+            <div
+                v-if="activeMega && !isMobile"
+                class="bh-mega-panel"
+                role="region"
+                :aria-label="activeMega === 'partner' ? 'Partner programs' : 'Browse categories'"
+            >
+                <div class="bh-header-shell bh-mega-panel__inner">
+                    <template v-if="activeMega === 'categories' || activeMega === 'products'">
+                        <div class="bh-mega-panel__grid">
+                            <div v-for="cat in categoryTree" :key="cat.id" class="bh-mega-panel__column">
+                                <a :href="cat.href" class="bh-mega-panel__parent">{{ cat.name }}</a>
+                                <ul v-if="cat.children?.length" class="bh-mega-panel__children">
+                                    <li v-for="child in cat.children.slice(0, 6)" :key="child.id">
+                                        <a :href="child.href">{{ child.name }}</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <a :href="routes.categories || '/categories'" class="bh-mega-panel__footer-link">View all categories</a>
+                    </template>
+                    <template v-else-if="activeMega === 'partner'">
+                        <ul class="bh-mega-panel__partner-list">
+                            <li v-for="link in partnerMegaLinks" :key="link.href">
+                                <a :href="link.href">{{ link.title }}</a>
+                            </li>
+                        </ul>
+                    </template>
+                </div>
+            </div>
         </nav>
 
         <!-- ========================================================================= -->
@@ -661,7 +724,7 @@ function closeDialogOnBackdrop(event) {
                             <span class="bh-brand-amp">&amp;</span>
                             <span class="bh-brand-text">
                                 <strong>BIGHOUZ</strong>
-                                <small>PRECISION INDUSTRIAL</small>
+                                <small>MARKETPLACE</small>
                             </span>
                         </span>
                     </a>
@@ -1059,7 +1122,7 @@ function closeDialogOnBackdrop(event) {
 .bh-utility-bar,
 .nsd-topbar,
 .bh-storefront-shell__utility {
-    background: var(--bh-shell-utility-bg, #ffffff) !important;
+    background: var(--bh-shell-utility-bg, #f6f2fb) !important;
     color: var(--bh-slate-600) !important;
     font-family: var(--bh-font-interface);
     font-size: 12px;

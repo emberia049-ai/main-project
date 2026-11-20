@@ -67,6 +67,8 @@ class SellerMarketController extends Controller
                 'importSelected' => translate('Import Selected'),
                 'upstreamPrice' => translate('Upstream merchandise price'),
                 'storePrice' => translate('Store merchandise price'),
+                'parentSkin' => translate('Upstream parent SKIN (paste)'),
+                'parentSkinHelp' => translate('Optional. Paste the upstream seller SKIN token or 10-character hash for lineage.'),
                 'profit' => translate('Profit'),
                 'empty' => translate('No products found'),
                 'pagination' => translate('Pagination'),
@@ -175,7 +177,11 @@ class SellerMarketController extends Controller
                 'skin' => $skin,
                 'upstream' => $upstream,
                 'store' => $store,
-                'parent_id' => $this->parentMapId($product->id, $seller_id, $request->input('skin_codes.'.$product->id)),
+                'parent_id' => $this->parentMapId(
+                    $product->id,
+                    $seller_id,
+                    $this->normalizePastedParentSkin($request->input('skin_codes.'.$product->id))
+                ),
             ];
         }
         foreach ($pending as $row) {
@@ -234,9 +240,22 @@ class SellerMarketController extends Controller
         return ((int) $whole) * 100 + (int) str_pad($frac, 2, '0');
     }
 
-    private function parentMapId(int $productId, int $sellerId, $skin): ?int
+    private function normalizePastedParentSkin($value): ?string
     {
-        if (!is_string($skin) || $skin === '') {
+        if ($value === null || is_array($value) || is_object($value)) {
+            return null;
+        }
+        $text = trim((string) $value);
+        if ($text === '' || strlen($text) > 160 || preg_match('/[\x00-\x1F\x7F]/', $text)) {
+            return null;
+        }
+
+        return $text;
+    }
+
+    private function parentMapId(int $productId, int $sellerId, ?string $skin): ?int
+    {
+        if ($skin === null || $skin === '') {
             return null;
         }
         $parent = ProductSellerMap::query()

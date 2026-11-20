@@ -422,9 +422,10 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="{{ static_asset('assets/css/bighouz-design-tokens.css') }}?v=20261030.1">
-    <link rel="stylesheet" href="{{ static_asset('assets/css/bighouz-design-system.css') }}?v=20261030.1">
-    <link rel="stylesheet" href="{{ static_asset('assets/css/bighouz-design-components.css') }}?v=20261030.1">
+    <link rel="stylesheet" href="{{ static_asset('assets/css/bighouz-design-tokens.css') }}?v=20261111.06">
+    <link rel="stylesheet" href="{{ static_asset('assets/css/bighouz-design-system.css') }}?v=20261111.06">
+    <link rel="stylesheet" href="{{ static_asset('assets/css/bighouz-design-components.css') }}?v=20261111.06">
+    <link rel="stylesheet" href="{{ static_asset('assets/css/bighouz-storefront-shell.css') }}?v=20261111.06">
 
     @if (get_setting('google_analytics') == 1)
         <!-- Global site tag (gtag.js) - Google Analytics -->

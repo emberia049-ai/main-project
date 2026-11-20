@@ -66,11 +66,20 @@ const technicalBadges = computed(() => {
         badges.push('48V Low-Voltage')
     }
 
-    if (badges.length === 0) {
-        badges.push('Tier-1 Certified')
-    }
-
     return badges.slice(0, 2)
+})
+
+const offerType = computed(() => {
+    if (props.product.offerType) return props.product.offerType
+    if (props.product.isAuction) return 'auction'
+    if (props.product.isWholesale) return 'b2b_inquiry'
+    return 'b2c'
+})
+
+const primaryCtaLabel = computed(() => {
+    if (offerType.value === 'auction') return props.labels.viewAuction
+    if (offerType.value === 'b2b_inquiry') return props.labels.enquiryReady || 'Send inquiry'
+    return props.labels.chooseOptions
 })
 
 async function postAction(action) {
@@ -157,7 +166,7 @@ function addToWishlist() {
             <!-- Unified Compact Action Row (34px height discipline) -->
             <div class="bh-product-card__footer">
                 <a class="bh-product-card__primary" :href="product.href">
-                    <span>{{ product.isAuction ? labels.viewAuction : labels.chooseOptions }}</span>
+                    <span>{{ primaryCtaLabel }}</span>
                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </a>
                 <div class="bh-product-card__micro-actions">

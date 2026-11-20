@@ -539,6 +539,11 @@
                     <label for="bh-import-store" htmlFor="bh-import-store">{{ translate('Store merchandise price') }}</label>
                     <input id="bh-import-store" class="form-control" inputmode="decimal" autocomplete="off">
                 </div>
+                <div class="form-group">
+                    <label for="bh-import-parent-skin" htmlFor="bh-import-parent-skin">{{ translate('Upstream parent SKIN (paste)') }}</label>
+                    <input id="bh-import-parent-skin" class="form-control" autocomplete="off" spellcheck="false" aria-describedby="bh-import-parent-skin-help">
+                    <small id="bh-import-parent-skin-help" class="form-text text-muted">{{ translate('Optional. Paste the upstream seller SKIN token or 10-character hash for lineage.') }}</small>
+                </div>
                 <p id="bh-import-price-error" class="text-danger" role="alert" hidden></p>
             </div>
             <div class="modal-footer">
@@ -639,7 +644,7 @@ $(document).ready(function(){
     let bhImportButton = null;
     $(document).on('click', '.g-import-to-seller', function () {
         bhImportButton = $(this);
-        $('#bh-import-upstream, #bh-import-store').val('');
+        $('#bh-import-upstream, #bh-import-store, #bh-import-parent-skin').val('');
         $('#bh-import-price-error').attr('hidden', true).text('');
         $('#bh-import-price').modal('show');
         setTimeout(function () { $('#bh-import-upstream').trigger('focus'); }, 200);
@@ -653,7 +658,8 @@ $(document).ready(function(){
             return;
         }
         const productId = bhImportButton.data('id');
-        const skin = bhImportButton.data('skin_code') || '';
+        const pastedParentSkin = $('#bh-import-parent-skin').val().trim();
+        const skin = pastedParentSkin || String(bhImportButton.data('skin_code') || '').trim();
         const prices = {};
         const skinCodes = {};
         prices[productId] = { upstream: upstream, store: storePrice };

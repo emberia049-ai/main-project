@@ -20,9 +20,11 @@ body.bh-inertia.bh-homepage .bh-primary-nav .bh-nav-link:hover {
 }
 
 body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-utility-bar,
-body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-storefront-shell__utility {
-  background: var(--bh-slate-100, #f1f5f9) !important;
-  border-bottom: 1px solid var(--bh-slate-200, #e2e8f0) !important;
+body.bh-inertia.bh-homepage .bh-storefront-shell.bh-storefront-shell--v2 .bh-storefront-shell__utility,
+body.bh-inertia.bh-homepage .bh-utility-bar,
+body.bh-inertia.bh-homepage .bh-storefront-shell__utility {
+  background: #f6f2fb !important;
+  border-bottom: 1px solid #e5e8f2 !important;
 }
 
 body.bh-inertia.bh-homepage .bh-marketplace-hero {
@@ -155,4 +157,79 @@ body.bh-inertia.bh-homepage .bh-category-rail__tile {
 body.bh-inertia.bh-homepage .bh-category-rail__tile:hover {
   border-color: var(--bh-primitive-cyan-accent) !important;
   box-shadow: var(--bh-shadow-md) !important;
+}
+
+.bh-primary-nav--mega-open {
+  position: relative;
+  z-index: 120;
+}
+
+.bh-mega-panel {
+  background: var(--bh-surface, #fff);
+  border-top: 1px solid color-mix(in srgb, var(--bh-shell-nav-bg) 12%, transparent);
+  box-shadow: var(--bh-shadow-lg);
+}
+
+.bh-mega-panel__inner {
+  padding: 1.25rem 1rem 1.5rem;
+}
+
+.bh-mega-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.bh-mega-panel__parent {
+  display: block;
+  font-weight: 700;
+  color: var(--bh-ink);
+  text-decoration: none;
+  margin-bottom: 0.5rem;
+}
+
+.bh-mega-panel__children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.bh-mega-panel__children a {
+  color: var(--bh-text-soft, #64748b);
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+
+.bh-mega-panel__children a:hover {
+  color: var(--bh-brand);
+}
+
+.bh-mega-panel__footer-link {
+  display: inline-flex;
+  margin-top: 1rem;
+  font-weight: 600;
+  color: var(--bh-commerce, #b00860);
+}
+
+.bh-mega-panel__partner-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bh-mega-panel__partner-list a {
+  font-weight: 600;
+  color: var(--bh-ink);
+  text-decoration: none;
+}
+
+.bh-nav-link--trigger {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
 }

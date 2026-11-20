@@ -62,8 +62,8 @@ html{scroll-behavior:smooth}body{background:var(--bh-bg);color:var(--bh-text);fo
 .bh-nav-categories:hover{background:var(--bh-gradient-action-hover)!important}
 .bh-primary-nav__list{display:flex;align-items:center;justify-content:space-between;flex:1;min-width:0;gap:16px;list-style:none;margin:0;padding:4px;overflow-x:auto;scrollbar-width:thin}
 .bh-primary-nav__list>li{flex:0 0 auto;margin:0!important;padding:0!important;font-family:Inter,system-ui,sans-serif!important}
-.bh-primary-nav__list a{display:flex;align-items:center;min-height:40px;padding:0;color:var(--bh-ink);white-space:nowrap;font:600 12px/1.4 Inter,system-ui,sans-serif;text-decoration:none}
-.bh-primary-nav__list a:hover,.bh-primary-nav__deal a{color:var(--bh-brand)}
+.bh-primary-nav__list a{display:flex;align-items:center;min-height:40px;padding:0;color:var(--bh-shell-nav-fg,var(--bh-surface));white-space:nowrap;font:600 12px/1.4 Inter,system-ui,sans-serif;text-decoration:none}
+.bh-primary-nav__list a:hover,.bh-primary-nav__deal a{color:var(--bh-hero-accent,var(--bh-commerce))}
 .bh-site-header .dropdown-item:hover{background:var(--bh-brand-soft);color:var(--bh-brand)}
 .bh-icon-button{min-width:44px;min-height:44px;display:inline-grid;place-items:center;border:0;background:transparent;color:var(--bh-ink)}
 .bh-mobile-header{position:fixed;inset:0 0 auto;z-index:30;width:100%;margin:0!important;background:white;border-bottom:1px solid var(--bh-border)}
