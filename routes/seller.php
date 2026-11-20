@@ -198,6 +198,8 @@ Route::controller(DashboardController::class)->group(function () {
     Route::controller(SellerMarketController::class)->group(function () {
         Route::get('/market', 'index')->name('market');
         Route::post('/store/imported/products', 'store')->name('imported.products.store');
+        Route::get('/imported-products/map/{id}/commercial', 'commercialShow')->name('imported.products.commercial.show');
+        Route::patch('/imported-products/map/{id}/commercial', 'updateCommercial')->name('imported.products.commercial.update');
     });
   
 

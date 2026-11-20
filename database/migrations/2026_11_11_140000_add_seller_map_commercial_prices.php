@@ -19,6 +19,15 @@ return new class extends Migration
                 if (!Schema::hasColumn('product_seller_map', 'store_merchandise_paisa')) {
                     $table->unsignedBigInteger('store_merchandise_paisa')->nullable();
                 }
+                if (!Schema::hasColumn('product_seller_map', 'commercial_stock')) {
+                    $table->unsignedInteger('commercial_stock')->nullable();
+                }
+                if (!Schema::hasColumn('product_seller_map', 'est_shipping_days')) {
+                    $table->unsignedSmallInteger('est_shipping_days')->nullable();
+                }
+                if (!Schema::hasColumn('product_seller_map', 'is_live')) {
+                    $table->boolean('is_live')->default(true);
+                }
             });
         }
 
@@ -44,7 +53,7 @@ return new class extends Migration
     {
         if (Schema::hasTable('product_seller_map')) {
             Schema::table('product_seller_map', function (Blueprint $table) {
-                foreach (['parent_map_id', 'upstream_merchandise_paisa', 'store_merchandise_paisa'] as $column) {
+                foreach (['parent_map_id', 'upstream_merchandise_paisa', 'store_merchandise_paisa', 'commercial_stock', 'est_shipping_days', 'is_live'] as $column) {
                     if (Schema::hasColumn('product_seller_map', $column)) {
                         $table->dropColumn($column);
                     }

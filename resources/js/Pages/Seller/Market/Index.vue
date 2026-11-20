@@ -21,10 +21,15 @@ const importing = ref(false)
 const message = ref('')
 const prices = reactive({})
 const parentSkins = reactive({})
-const form = useForm({ product_ids: [], prices: {}, skin_codes: {} })
+const commercial = reactive({})
+const form = useForm({ product_ids: [], prices: {}, skin_codes: {}, commercial: {} })
 function priceFor(productId) {
     if (!prices[productId]) prices[productId] = { upstream: '', store: '' }
     return prices[productId]
+}
+function commercialFor(productId) {
+    if (!commercial[productId]) commercial[productId] = { stock: '', est_shipping_days: '' }
+    return commercial[productId]
 }
 function parentSkinFor(productId) {
     if (parentSkins[productId] === undefined) parentSkins[productId] = ''
@@ -57,6 +62,7 @@ function importSelected() {
     }
     const quoted = {}
     const skins = {}
+    const commercialPayload = {}
     for (const id of ids) {
         const row = priceFor(id)
         if (!moneyOk(row.upstream) || !moneyOk(row.store)) {
@@ -66,12 +72,20 @@ function importSelected() {
         quoted[id] = { upstream: String(row.upstream).trim(), store: String(row.store).trim() }
         const pasted = String(parentSkinFor(id)).trim()
         if (pasted) skins[id] = pasted
+        const extra = commercialFor(id)
+        const payload = {}
+        const stock = String(extra.stock ?? '').trim()
+        const days = String(extra.est_shipping_days ?? '').trim()
+        if (stock !== '') payload.stock = stock
+        if (days !== '') payload.est_shipping_days = days
+        if (Object.keys(payload).length) commercialPayload[id] = payload
     }
     importing.value = true
     message.value = ''
     form.product_ids = ids
     form.prices = quoted
     form.skin_codes = skins
+    form.commercial = commercialPayload
     form.post(props.routes.import, {
         onSuccess: () => { message.value = 'ok' },
         onFinish: () => { importing.value = false },
@@ -116,6 +130,10 @@ function importSelected() {
                             @input="parentSkins[product.id] = $event.target.value"
                         >
                         <small :id="`bh-parent-skin-help-${product.id}`" class="bh-market-card__skin-help">{{ labels.parentSkinHelp }}</small>
+                        <label :for="`bh-stock-${product.id}`" :htmlFor="`bh-stock-${product.id}`">{{ labels.commercialStock }}</label>
+                        <input :id="`bh-stock-${product.id}`" v-model="commercialFor(product.id).stock" inputmode="numeric" autocomplete="off">
+                        <label :for="`bh-ship-${product.id}`" :htmlFor="`bh-ship-${product.id}`">{{ labels.estShippingDays }}</label>
+                        <input :id="`bh-ship-${product.id}`" v-model="commercialFor(product.id).est_shipping_days" inputmode="numeric" autocomplete="off">
                     </span>
                 </span>
             </article>

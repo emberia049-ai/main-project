@@ -69,6 +69,8 @@ class SellerMarketController extends Controller
                 'storePrice' => translate('Store merchandise price'),
                 'parentSkin' => translate('Upstream parent SKIN (paste)'),
                 'parentSkinHelp' => translate('Optional. Paste the upstream seller SKIN token or 10-character hash for lineage.'),
+                'commercialStock' => translate('Your stock quantity'),
+                'estShippingDays' => translate('Est. shipping (days)'),
                 'profit' => translate('Profit'),
                 'empty' => translate('No products found'),
                 'pagination' => translate('Pagination'),
@@ -137,6 +139,7 @@ class SellerMarketController extends Controller
             'product_ids.*' => 'required|integer|distinct|exists:products,id',
             'prices' => 'required|array',
             'skin_codes' => 'nullable|array',
+            'commercial' => 'nullable|array',
         ]);
         $productIds = $validated['product_ids'];
         $seller_id = $user->id;
@@ -172,11 +175,17 @@ class SellerMarketController extends Controller
             if ($upstream === null || $store === null) {
                 return response()->json(['success' => false, 'message' => translate('Enter upstream and store merchandise prices in rupees, with up to 2 decimals.')], 422);
             }
+            $commercial = $request->input('commercial.'.$product->id);
+            $stock = is_array($commercial) ? $this->commercialStock($commercial['stock'] ?? null) : null;
+            $shipDays = is_array($commercial) ? $this->shippingDays($commercial['est_shipping_days'] ?? null) : null;
+
             $pending[] = [
                 'product' => $product,
                 'skin' => $skin,
                 'upstream' => $upstream,
                 'store' => $store,
+                'commercial_stock' => $stock,
+                'est_shipping_days' => $shipDays,
                 'parent_id' => $this->parentMapId(
                     $product->id,
                     $seller_id,
@@ -196,6 +205,9 @@ class SellerMarketController extends Controller
                 'parent_map_id' => $row['parent_id'],
                 'upstream_merchandise_paisa' => $row['upstream'],
                 'store_merchandise_paisa' => $row['store'],
+                'commercial_stock' => $row['commercial_stock'],
+                'est_shipping_days' => $row['est_shipping_days'],
+                'is_live' => true,
                 'original_skin' => $skin,
                 'encrypted_hash' => $encryptedHash,
                 'encrypted_value' => $encrypted,
@@ -251,6 +263,95 @@ class SellerMarketController extends Controller
         }
 
         return $text;
+    }
+
+    public function commercialShow(Request $request, int $id)
+    {
+        $user = $request->user();
+        abort_unless($user && $user->user_type === 'seller', 403);
+
+        $map = ProductSellerMap::whereKey($id)
+            ->where('seller_id', $user->id)
+            ->where('imported', 1)
+            ->firstOrFail();
+
+        return response()->json(['success' => true, 'map' => [
+            'id' => $map->id,
+            'upstream' => $map->upstreamUnitPriceRupees(),
+            'store' => $map->customerUnitPriceRupees(),
+            'commercial_stock' => $map->commercial_stock,
+            'est_shipping_days' => $map->est_shipping_days,
+            'is_live' => (bool) $map->is_live,
+        ]]);
+    }
+
+    public function updateCommercial(Request $request, int $id)
+    {
+        $user = $request->user();
+        abort_unless($user && $user->user_type === 'seller', 403);
+
+        $map = ProductSellerMap::whereKey($id)->where('seller_id', $user->id)->where('imported', 1)->firstOrFail();
+
+        $validated = $request->validate([
+            'upstream' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'store' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'commercial_stock' => 'nullable|integer|min:0|max:999999',
+            'est_shipping_days' => 'nullable|integer|min:0|max:365',
+            'is_live' => 'nullable|boolean',
+        ]);
+
+        if (array_key_exists('upstream', $validated) && $validated['upstream'] !== null) {
+            $map->upstream_merchandise_paisa = $this->merchandisePaisa($validated['upstream']);
+        }
+        if (array_key_exists('store', $validated) && $validated['store'] !== null) {
+            $map->store_merchandise_paisa = $this->merchandisePaisa($validated['store']);
+        }
+        if (array_key_exists('commercial_stock', $validated)) {
+            $map->commercial_stock = $validated['commercial_stock'];
+        }
+        if (array_key_exists('est_shipping_days', $validated)) {
+            $map->est_shipping_days = $validated['est_shipping_days'];
+        }
+        if (array_key_exists('is_live', $validated)) {
+            $map->is_live = (bool) $validated['is_live'];
+        }
+
+        $map->save();
+
+        return response()->json(['success' => true, 'map' => [
+            'id' => $map->id,
+            'upstream' => $map->upstreamUnitPriceRupees(),
+            'store' => $map->customerUnitPriceRupees(),
+            'commercial_stock' => $map->commercial_stock,
+            'est_shipping_days' => $map->est_shipping_days,
+            'is_live' => (bool) $map->is_live,
+        ]]);
+    }
+
+    private function commercialStock($value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_numeric($value)) {
+            return null;
+        }
+        $stock = (int) $value;
+
+        return $stock >= 0 ? $stock : null;
+    }
+
+    private function shippingDays($value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_numeric($value)) {
+            return null;
+        }
+        $days = (int) $value;
+
+        return ($days >= 0 && $days <= 365) ? $days : null;
     }
 
     private function parentMapId(int $productId, int $sellerId, ?string $skin): ?int

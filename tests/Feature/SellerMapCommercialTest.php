@@ -80,6 +80,9 @@ class SellerMapCommercialTest extends TestCase
                 'skin_codes' => [
                     $productId => 'PARENT-SKIN-' . $productId,
                 ],
+                'commercial' => [
+                    $productId => ['stock' => '42', 'est_shipping_days' => '5'],
+                ],
             ]);
 
             $response->assertOk();
@@ -90,6 +93,9 @@ class SellerMapCommercialTest extends TestCase
             $this->assertSame($parentMapId, (int) $map->parent_map_id);
             $this->assertSame(1000000, (int) $map->upstream_merchandise_paisa);
             $this->assertSame(1150050, (int) $map->store_merchandise_paisa);
+            $this->assertSame(42, (int) $map->commercial_stock);
+            $this->assertSame(5, (int) $map->est_shipping_days);
+            $this->assertTrue((bool) $map->is_live);
 
             $orderId = DB::table('orders')->insertGetId([
                 'user_id' => $sellerId,
@@ -127,6 +133,169 @@ class SellerMapCommercialTest extends TestCase
             $userIds = array_filter([$brandId, $sellerId, $parentSellerId]);
             if ($userIds) {
                 DB::table('users')->whereIn('id', $userIds)->delete();
+            }
+        }
+    }
+
+    public function test_map_resolves_store_price_from_skin_token(): void
+    {
+        $map = new ProductSellerMap([
+            'original_skin' => 'SKIN-ABC',
+            'encrypted_hash' => 'short10chr',
+            'store_merchandise_paisa' => 12345,
+        ]);
+
+        $this->assertSame(123.45, $map->customerUnitPriceRupees());
+        $this->assertNull(ProductSellerMap::resolveByCartSkin(null));
+    }
+
+    public function test_cart_uses_store_merchandise_price_for_skin(): void
+    {
+        $brandId = null;
+        $customerId = null;
+        $productId = null;
+        $mapId = null;
+        $skin = 'CART-SKIN-' . uniqid();
+        try {
+            $brandId = DB::table('users')->insertGetId([
+                'name' => 'Cart Brand',
+                'email' => 'cart_brand_' . uniqid() . '@test.com',
+                'user_type' => 'seller',
+                'seller_type' => 'brand_partner',
+                'serial_no' => 31,
+                'banned' => 0,
+            ]);
+            $customerId = DB::table('users')->insertGetId([
+                'name' => 'Cart Customer',
+                'email' => 'cart_cust_' . uniqid() . '@test.com',
+                'user_type' => 'customer',
+                'banned' => 0,
+            ]);
+            $productId = DB::table('products')->insertGetId([
+                'name' => 'Cart Priced Offer ' . uniqid(),
+                'slug' => 'cart-priced-' . uniqid(),
+                'user_id' => $brandId,
+                'added_by' => 'seller',
+                'unit_price' => 10000,
+                'approved' => 1,
+                'published' => 1,
+                'auction_product' => 0,
+                'digital' => 0,
+            ]);
+            DB::table('product_stocks')->insert([
+                'product_id' => $productId,
+                'sku' => 'CARTSKU',
+                'price' => 10000,
+                'qty' => 20,
+            ]);
+            $mapId = DB::table('product_seller_map')->insertGetId([
+                'product_id' => $productId,
+                'seller_id' => $brandId + 1,
+                'source_seller_id' => $brandId,
+                'original_skin' => $skin,
+                'store_merchandise_paisa' => 22250,
+                'upstream_merchandise_paisa' => 20000,
+                'commercial_stock' => 10,
+                'is_live' => 1,
+                'imported' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $add = $this->actingAs(User::find($customerId))->postJson('/cart/add', [
+                'product_id' => $productId,
+                'skin_code' => $skin,
+                'quantity' => 1,
+            ]);
+            $add->assertOk();
+            $add->assertJson(['success' => true]);
+
+            $cart = $this->actingAs(User::find($customerId))->getJson('/ajax/cart');
+            $cart->assertOk();
+            $items = $cart->json('cart.items');
+            $this->assertNotEmpty($items);
+            $this->assertSame(222.5, (float) $items[0]['price_int']);
+        } finally {
+            if ($customerId) {
+                DB::table('carts')->where('user_id', $customerId)->delete();
+            }
+            if ($mapId) {
+                DB::table('product_seller_map')->where('id', $mapId)->delete();
+            }
+            if ($productId) {
+                DB::table('product_stocks')->where('product_id', $productId)->delete();
+                DB::table('products')->where('id', $productId)->delete();
+            }
+            if ($customerId) {
+                DB::table('users')->where('id', $customerId)->delete();
+            }
+            if ($brandId) {
+                DB::table('users')->where('id', $brandId)->delete();
+            }
+        }
+    }
+
+    public function test_seller_can_update_commercial_via_route(): void
+    {
+        $sellerId = null;
+        $productId = null;
+        $mapId = null;
+        try {
+            $sellerId = DB::table('users')->insertGetId([
+                'name' => 'Commercial Editor',
+                'email' => 'commercial_edit_' . uniqid() . '@test.com',
+                'user_type' => 'seller',
+                'seller_type' => 'store_partner',
+                'serial_no' => 41,
+                'banned' => 0,
+                'email_verified_at' => now(),
+            ]);
+            $productId = DB::table('products')->insertGetId([
+                'name' => 'Editable Map ' . uniqid(),
+                'slug' => 'editable-map-' . uniqid(),
+                'user_id' => $sellerId,
+                'added_by' => 'seller',
+                'unit_price' => 500,
+                'approved' => 1,
+                'published' => 1,
+                'auction_product' => 0,
+                'digital' => 0,
+            ]);
+            $mapId = DB::table('product_seller_map')->insertGetId([
+                'product_id' => $productId,
+                'seller_id' => $sellerId,
+                'source_seller_id' => $sellerId,
+                'store_merchandise_paisa' => 60000,
+                'upstream_merchandise_paisa' => 50000,
+                'imported' => 1,
+                'is_live' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $response = $this->actingAs(User::find($sellerId))->patchJson(
+                route('seller.imported.products.commercial.update', $mapId),
+                [
+                    'store' => '750.25',
+                    'commercial_stock' => 8,
+                    'est_shipping_days' => 3,
+                    'is_live' => true,
+                ]
+            );
+            $response->assertOk();
+            $response->assertJsonPath('map.store', 750.25);
+            $map = ProductSellerMap::find($mapId);
+            $this->assertSame(75025, (int) $map->store_merchandise_paisa);
+            $this->assertSame(8, (int) $map->commercial_stock);
+        } finally {
+            if ($mapId) {
+                DB::table('product_seller_map')->where('id', $mapId)->delete();
+            }
+            if ($productId) {
+                DB::table('products')->where('id', $productId)->delete();
+            }
+            if ($sellerId) {
+                DB::table('users')->where('id', $sellerId)->delete();
             }
         }
     }

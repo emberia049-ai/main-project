@@ -235,7 +235,15 @@ class OrderController extends Controller
 
                 
 
+                $product_seller_map = !empty($cartItem['skin_code'])
+                    ? ProductSellerMap::resolveByCartSkin($cartItem['skin_code'])
+                    : null;
+
                 $unit_price = discount_in_percentage($product) > 0 ? (float) home_discounted_base_price($product, false) : (float) home_base_price($product, false);
+                $mapUnit = $product_seller_map?->customerUnitPriceRupees();
+                if ($mapUnit !== null) {
+                    $unit_price = (float) $mapUnit;
+                }
                 $item_price = $unit_price * $cartItem['quantity'];
                 $subtotal += $item_price;
                 $tax +=  cart_product_tax($cartItem, $product, false) * $cartItem['quantity'];
@@ -262,10 +270,6 @@ class OrderController extends Controller
                 if (addon_is_activated('club_point')) {
                     $order_detail->earn_point = $product->earn_point;
                 }
-
-                $product_seller_map = !empty($cartItem['skin_code'])
-                    ? ProductSellerMap::where('original_skin', $cartItem['skin_code'])->first()
-                    : null;
 
                 if ($product_seller_map) {
                     $order_detail->item_skin = $product_seller_map->original_skin;

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
 import SellerLayout from '../../../Layouts/SellerLayout.vue'
 
@@ -15,6 +15,71 @@ const props = defineProps({
 const selected = ref([])
 const busyIds = ref([])
 const feedback = ref('')
+const commercialOpenId = ref(null)
+const commercialBusy = ref(false)
+const commercialForm = reactive({ upstream: '', store: '', commercial_stock: '', est_shipping_days: '', is_live: true })
+
+function commercialUrl(mapId, method = 'show') {
+    const base = `/seller/imported-products/map/${mapId}/commercial`
+    return method === 'show' ? base : base
+}
+
+async function openCommercial(mapId) {
+    if (commercialOpenId.value === mapId) {
+        commercialOpenId.value = null
+        return
+    }
+    commercialOpenId.value = mapId
+    commercialBusy.value = true
+    feedback.value = ''
+    try {
+        const response = await fetch(commercialUrl(mapId), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        const data = await response.json()
+        if (!response.ok || !data.success) throw new Error()
+        commercialForm.upstream = data.map.upstream != null ? String(data.map.upstream) : ''
+        commercialForm.store = data.map.store != null ? String(data.map.store) : ''
+        commercialForm.commercial_stock = data.map.commercial_stock != null ? String(data.map.commercial_stock) : ''
+        commercialForm.est_shipping_days = data.map.est_shipping_days != null ? String(data.map.est_shipping_days) : ''
+        commercialForm.is_live = Boolean(data.map.is_live)
+    } catch {
+        feedback.value = 'Could not load commercial settings for this import.'
+        commercialOpenId.value = null
+    } finally {
+        commercialBusy.value = false
+    }
+}
+
+async function saveCommercial(mapId) {
+    commercialBusy.value = true
+    feedback.value = ''
+    try {
+        const body = {
+            upstream: commercialForm.upstream.trim() || null,
+            store: commercialForm.store.trim() || null,
+            commercial_stock: commercialForm.commercial_stock === '' ? null : Number(commercialForm.commercial_stock),
+            est_shipping_days: commercialForm.est_shipping_days === '' ? null : Number(commercialForm.est_shipping_days),
+            is_live: commercialForm.is_live,
+        }
+        const response = await fetch(commercialUrl(mapId), {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf,
+            },
+            body: JSON.stringify(body),
+        })
+        const data = await response.json()
+        if (!response.ok || !data.success) throw new Error()
+        commercialOpenId.value = null
+        feedback.value = 'Commercial settings saved.'
+    } catch {
+        feedback.value = 'Could not save commercial settings. Check prices (up to 2 decimals).'
+    } finally {
+        commercialBusy.value = false
+    }
+}
 const allSelected = computed(() => props.products.length > 0 && selected.value.length === props.products.length)
 const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
 
@@ -135,7 +200,17 @@ function removeImport(url) {
                                 <td><div class="bh-seller-products__row-actions"><a class="bh-btn bh-btn--secondary" :href="product.importHistoryUrl">{{ labels.trackImports }}</a><a class="bh-btn bh-btn--secondary" :href="product.editUrl">{{ labels.edit }}</a><a class="bh-btn bh-btn--secondary" :href="product.duplicateUrl">{{ labels.duplicate }}</a><button class="bh-btn bh-btn--danger" type="button" @click="removeImport(product.deleteUrl)">{{ labels.delete }}</button></div></td>
                             </template>
                             <template v-else-if="mode === 'imported'">
-                                <td><a class="bh-seller-products__product-link" :href="product.url" target="_blank" rel="noopener">{{ product.name }}</a></td><td>{{ product.category || '—' }}</td><td>{{ product.sellerProfit }}</td><td><button class="bh-btn bh-btn--danger" type="button" @click="removeImport(product.deleteUrl)">{{ labels.delete }}</button></td>
+                                <td><a class="bh-seller-products__product-link" :href="product.url" target="_blank" rel="noopener">{{ product.name }}</a></td>
+                                <td>{{ product.category || '—' }}</td>
+                                <td>{{ product.sellerProfit }}</td>
+                                <td>
+                                    <div class="bh-seller-products__row-actions">
+                                        <button class="bh-btn bh-btn--secondary" type="button" :disabled="commercialBusy" @click="openCommercial(product.id)">
+                                            {{ commercialOpenId === product.id ? 'Close commercial' : 'Commercial' }}
+                                        </button>
+                                        <button class="bh-btn bh-btn--danger" type="button" @click="removeImport(product.deleteUrl)">{{ labels.delete }}</button>
+                                    </div>
+                                </td>
                             </template>
                             <template v-else>
                                 <td><a class="bh-seller-products__product-link" :href="product.url" target="_blank" rel="noopener">{{ product.name }}</a><small class="bh-seller-products__identity">SKU identity · {{ product.skinHash || '—' }}</small></td><td>{{ product.category || '—' }}</td>
@@ -145,6 +220,21 @@ function removeImport(url) {
                         <tr v-if="!products.length"><td class="bh-seller-products__empty" :colspan="mode === 'products' ? (approvalEnabled ? 10 : 9) : 5">{{ labels.empty }}</td></tr>
                     </tbody>
                 </table>
+            </div>
+            <div v-if="mode === 'imported' && commercialOpenId" class="bh-seller-products__commercial bh-card">
+                <h3>Commercial Form 2</h3>
+                <p class="bh-kicker">Map #{{ commercialOpenId }}</p>
+                <form class="bh-seller-products__commercial-form" @submit.prevent="saveCommercial(commercialOpenId)">
+                    <label>Upstream price (INR)<input v-model="commercialForm.upstream" inputmode="decimal" autocomplete="off"></label>
+                    <label>Store price (INR)<input v-model="commercialForm.store" inputmode="decimal" autocomplete="off"></label>
+                    <label>Stock<input v-model="commercialForm.commercial_stock" inputmode="numeric" autocomplete="off"></label>
+                    <label>Est. shipping days<input v-model="commercialForm.est_shipping_days" inputmode="numeric" autocomplete="off"></label>
+                    <label class="bh-seller-products__toggle-inline"><input v-model="commercialForm.is_live" type="checkbox"> Live on storefront</label>
+                    <div class="bh-seller-products__tools">
+                        <button class="bh-btn bh-btn--primary" type="submit" :disabled="commercialBusy">Save</button>
+                        <button class="bh-btn bh-btn--secondary" type="button" :disabled="commercialBusy" @click="commercialOpenId = null">Cancel</button>
+                    </div>
+                </form>
             </div>
             <footer class="bh-seller-products__pagination">
                 <span>{{ labels.showing }} {{ pagination.from || 0 }}–{{ pagination.to || 0 }} {{ labels.of }} {{ pagination.total || 0 }}</span>

@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Cart;
 use App\Models\Country;
+use App\Models\ProductSellerMap;
 use Auth;
 use App\Utility\CartUtility;
 use Session;
@@ -43,6 +44,19 @@ class CustomCartController extends Controller
         $quantity = $request->quantity ?? 1;
        
         $product = Product::find($productId);
+        if (!$product) {
+            return response()->json(['error' => true, 'message' => 'Product not found.'], 404);
+        }
+
+        $sellerMap = $this->resolveSellerMap($skinCode);
+        if ($sellerMap !== null && $sellerMap->is_live === false) {
+            return response()->json([
+                'error' => true,
+                'cart' => $this->getCartData(),
+                'message' => translate('This store offer is not live.'),
+            ], 422);
+        }
+
         // Check if the same product with the same skin code exists
         $cartItem = Cart::where('product_id', $productId)
             ->where('skin_code', $skinCode)
@@ -55,42 +69,29 @@ class CustomCartController extends Controller
             })->first();
     
         $new_qty = $cartItem ?  $cartItem->quantity + $quantity : $quantity ;
-        $product_stock = null;
-        if(count($product->stocks) > 0){
-            $product_stock = $product->stocks[0]->qty ?? null;
-            
-            if( $new_qty >= $product_stock ){
+        $product_stock = $this->availableStock($product, $sellerMap);
+        if ($product_stock !== null) {
+            if ($new_qty > $product_stock) {
                 return response()->json([
                     'error' => true,
                     'cart' => $this->getCartData(),
                     'message' => 'The requested quantity is greater than the available quantity',
                 ]);
             }
-            // dd($cartItem->quantity, $product_stock);
         }
+        $unitPrice = $this->unitPriceRupees($product, $sellerMap);
         if ($cartItem) {
-            
-           
-
-            // If found, increase the quantity
             $cartItem->quantity += $quantity;
+            $cartItem->price = $unitPrice;
             $cartItem->save();
         
         } else {
-            
-    
-            // Calculate the subtotal considering discounts
-            $subtotal = discount_in_percentage($product) > 0 
-                ? (1 * home_discounted_base_price($product, false)) 
-                : (1 * home_base_price($product, false));
-    
-            // Create new cart entry
             Cart::create([
                 'product_id' => $product->id,
                 'skin_code' => $skinCode,  // Store unique skin code
                 'user_id' => $userId,
                 'temp_user_id' => $tempUserId,
-                'price' => home_base_price($product, false),
+                'price' => $unitPrice,
                 'quantity' => $quantity,
                 'status' => 'active',
                 'owner_id' => $userId ?? null,
@@ -156,21 +157,19 @@ class CustomCartController extends Controller
             if ($quantity == 0) {
                 $cartItem->delete();
             } else {
-                $product_stock = null;
-                if(count($product->stocks) > 0){
-                    $product_stock = $product->stocks[0]->qty ?? null;
-                
-                    if($quantity > $product_stock ){
-                        return response()->json([
-                            'error' => true,
-                            'cart' => $this->getCartData(),
-                            'message' => 'The requested quantity is greater than the available quantity',
-                        ]);
-                    }
-                    // dd($cartItem->quantity, $product_stock);
+                $sellerMap = $this->resolveSellerMap($cartItem->skin_code);
+                $product_stock = $this->availableStock($product, $sellerMap);
+                if ($product_stock !== null && $quantity > $product_stock) {
+                    return response()->json([
+                        'error' => true,
+                        'cart' => $this->getCartData(),
+                        'message' => 'The requested quantity is greater than the available quantity',
+                    ]);
                 }
-                // Update the quantity if it's greater than 0
                 $cartItem->quantity = $quantity;
+                if ($product) {
+                    $cartItem->price = $this->unitPriceRupees($product, $sellerMap);
+                }
                 $cartItem->save();
             }
         } else {
@@ -216,15 +215,20 @@ class CustomCartController extends Controller
                 'category_id',
                 'user_id',
                 'thumbnail_img'
-            )->find($item->product_id); 
-            // dd($product);
-            $item_total = discount_in_percentage($product) > 0 ? ($qty * home_discounted_base_price($product, false)) : ($qty * home_base_price($product, false));
+            )->find($item->product_id);
+            $sellerMap = $this->resolveSellerMap($item->skin_code);
+            $unitPrice = $product ? $this->unitPriceRupees($product, $sellerMap) : 0.0;
+            $usesMapPrice = $sellerMap !== null && $sellerMap->customerUnitPriceRupees() !== null;
+            $item_total = $qty * $unitPrice;
             $item->subtotal = format_price($item_total);
             $total += $item_total;
-            $items_subtotal = $qty * home_base_price($product, false);
+            $items_subtotal = $item_total;
             $subtotal += $items_subtotal;
-            $discount_amount = discount_in_percentage($product) > 0 ? home_base_price($product, false) - home_discounted_base_price($product, false) : 0;
-            $items_discount += ($qty * $discount_amount);
+            if (!$usesMapPrice && $product && discount_in_percentage($product) > 0) {
+                $base = home_base_price($product, false);
+                $discounted = home_discounted_base_price($product, false);
+                $items_discount += ($qty * ($base - $discounted));
+            }
             
             
             // Initialize ret as an object or array depending on your structure
@@ -234,15 +238,22 @@ class CustomCartController extends Controller
             $ret->id = $item->id;
             $ret->product_id = $product->id;
             $ret->name = $product->name;
-            $ret->price = home_base_price($product);
-            $ret->price_int = home_base_price($product, false);
+            $ret->price = format_price($unitPrice);
+            $ret->price_int = $unitPrice;
             $ret->image = $product->thumbnail ? my_asset($product->thumbnail->file_name) : static_asset('assets/img/placeholder.jpg');
             $ret->quantity = $qty;
-            $ret->discounted_price = home_discounted_base_price($product);
-            $ret->discounted_price_int = home_discounted_base_price($product, false);
+            if ($usesMapPrice) {
+                $ret->discounted_price = format_price($unitPrice);
+                $ret->discounted_price_int = $unitPrice;
+                $ret->discount = false;
+                $ret->discounted_percentage = 0;
+            } else {
+                $ret->discounted_price = home_discounted_base_price($product);
+                $ret->discounted_price_int = home_discounted_base_price($product, false);
+                $ret->discount = discount_in_percentage($product) > 0;
+                $ret->discounted_percentage = discount_in_percentage($product);
+            }
             $ret->subtotal = format_price($items_subtotal);
-            $ret->discount = discount_in_percentage($product) > 0;
-            $ret->discounted_percentage = discount_in_percentage($product);
             $ret->user_id = $userId;
             $ret->temp_user_id = $tempUserId;
             $ret->product_skin = get_product_seller_map_skin($product);
@@ -347,6 +358,58 @@ class CustomCartController extends Controller
             'items_discount' => format_price($items_discount),
             'suggested_products' => $suggestedProducts
         ];
+    }
+
+    private function resolveSellerMap(?string $skinCode): ?ProductSellerMap
+    {
+        if ($skinCode === null || $skinCode === '') {
+            return null;
+        }
+
+        return ProductSellerMap::resolveByCartSkin($skinCode);
+    }
+
+    private function unitPriceRupees(Product $product, ?ProductSellerMap $map): float
+    {
+        if ($map !== null) {
+            $store = $map->customerUnitPriceRupees();
+            if ($store !== null) {
+                return (float) $store;
+            }
+        }
+
+        if (discount_in_percentage($product) > 0) {
+            return (float) home_discounted_base_price($product, false);
+        }
+
+        return (float) home_base_price($product, false);
+    }
+
+    private function availableStock(?Product $product, ?ProductSellerMap $map): ?int
+    {
+        if (!$product) {
+            return null;
+        }
+        $catalog = null;
+        if (count($product->stocks) > 0) {
+            $catalog = $product->stocks[0]->qty ?? null;
+            $catalog = $catalog !== null ? (int) $catalog : null;
+        }
+        $commercial = null;
+        if ($map !== null && $map->commercial_stock !== null) {
+            $commercial = (int) $map->commercial_stock;
+        }
+        if ($catalog === null && $commercial === null) {
+            return null;
+        }
+        if ($catalog === null) {
+            return $commercial;
+        }
+        if ($commercial === null) {
+            return $catalog;
+        }
+
+        return min($catalog, $commercial);
     }
     
 }
