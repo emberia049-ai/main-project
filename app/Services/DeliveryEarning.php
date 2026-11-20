@@ -97,8 +97,9 @@ class DeliveryEarning
             $this->ledgerApplied = true;
         }
 
+        $storeBeneficiary = (int) ($detail->store_partner_id ?: $detail->seller_id);
         $entries = [
-            ['kind' => 'seller', 'user_id' => (int) $detail->seller_id, 'amount' => $detail->seller_profit_amount],
+            ['kind' => 'seller', 'user_id' => $storeBeneficiary, 'amount' => $detail->seller_profit_amount],
             ['kind' => 'source_seller', 'user_id' => (int) $detail->source_seller_id, 'amount' => $detail->source_seller_profit_amount],
         ];
 

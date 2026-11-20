@@ -28,6 +28,12 @@ return new class extends Migration
                 if (!Schema::hasColumn('product_seller_map', 'is_live')) {
                     $table->boolean('is_live')->default(true);
                 }
+                if (!Schema::hasColumn('product_seller_map', 'lineage_depth')) {
+                    $table->unsignedTinyInteger('lineage_depth')->default(0);
+                }
+                if (!Schema::hasColumn('product_seller_map', 'store_partner_id')) {
+                    $table->unsignedBigInteger('store_partner_id')->nullable()->index();
+                }
             });
         }
 
@@ -45,6 +51,12 @@ return new class extends Migration
                 if (!Schema::hasColumn('order_details', 'store_merchandise_paisa')) {
                     $table->unsignedBigInteger('store_merchandise_paisa')->nullable();
                 }
+                if (!Schema::hasColumn('order_details', 'lineage_depth')) {
+                    $table->unsignedTinyInteger('lineage_depth')->nullable();
+                }
+                if (!Schema::hasColumn('order_details', 'store_partner_id')) {
+                    $table->unsignedBigInteger('store_partner_id')->nullable()->index();
+                }
             });
         }
     }
@@ -53,7 +65,7 @@ return new class extends Migration
     {
         if (Schema::hasTable('product_seller_map')) {
             Schema::table('product_seller_map', function (Blueprint $table) {
-                foreach (['parent_map_id', 'upstream_merchandise_paisa', 'store_merchandise_paisa', 'commercial_stock', 'est_shipping_days', 'is_live'] as $column) {
+                foreach (['parent_map_id', 'upstream_merchandise_paisa', 'store_merchandise_paisa', 'commercial_stock', 'est_shipping_days', 'is_live', 'lineage_depth', 'store_partner_id'] as $column) {
                     if (Schema::hasColumn('product_seller_map', $column)) {
                         $table->dropColumn($column);
                     }
@@ -63,7 +75,7 @@ return new class extends Migration
 
         if (Schema::hasTable('order_details')) {
             Schema::table('order_details', function (Blueprint $table) {
-                foreach (['seller_map_id', 'parent_map_id', 'upstream_merchandise_paisa', 'store_merchandise_paisa'] as $column) {
+                foreach (['seller_map_id', 'parent_map_id', 'upstream_merchandise_paisa', 'store_merchandise_paisa', 'lineage_depth', 'store_partner_id'] as $column) {
                     if (Schema::hasColumn('order_details', $column)) {
                         $table->dropColumn($column);
                     }
