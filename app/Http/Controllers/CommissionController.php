@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\CommissionHistory;
+use App\Models\ProductSellerMap;
+use App\Services\CommissionResolverService;
 use Illuminate\Http\Request;
 use App\Models\SellerWithdrawRequest;
 use App\Models\Payment;
@@ -119,17 +121,21 @@ class CommissionController extends Controller
                 if ($orderDetail->admin_profit_amount !== null && $orderDetail->admin_profit_amount !== '') {
                     $admin_commission = round((float) $orderDetail->admin_profit_amount, 2);
                 } else {
-                    $commission_percentage = 0;
-                    if (get_setting('vendor_commission_activation')) {
-                        if (get_setting('seller_commission_type') == 'fixed_rate') {
-                            $commission_percentage = get_setting('vendor_commission');
-                        } elseif (get_setting('seller_commission_type') == 'seller_based') {
-                            $commission_percentage = $seller->commission_percentage;
-                        } elseif (get_setting('seller_commission_type') == 'category_based') {
-                            $commission_percentage = $orderDetail->product->main_category->commision_rate;
-                        }
+                    $map = null;
+                    if (!empty($orderDetail->item_skin)) {
+                        $map = ProductSellerMap::where('original_skin', $orderDetail->item_skin)->first();
                     }
-                    $admin_commission = ($orderDetail->price * $commission_percentage) / 100;
+
+                    $product = $orderDetail->product;
+                    $qty = max(1, (int) $orderDetail->quantity);
+                    $unitPrice = (float) $orderDetail->price;
+                    $split = app(CommissionResolverService::class)->calculateOrderDetailSplit(
+                        $product,
+                        $map,
+                        $unitPrice,
+                        $qty
+                    );
+                    $admin_commission = round((float) $split['admin_profit_amount'], 2);
                 }
 
                 if ($admin_commission > 0) {

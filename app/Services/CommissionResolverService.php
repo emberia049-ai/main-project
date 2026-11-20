@@ -245,5 +245,66 @@ class CommissionResolverService
 
         return $gross;
     }
+
+    /**
+     * Seller portal list: platform fee, owner net, and optional reseller cut using order-time rules.
+     */
+    public function sellerListingEconomics(Product $product, ?ProductSellerMap $map, float $unitPrice): array
+    {
+        $split = $this->calculateOrderDetailSplit($product, $map, $unitPrice, 1);
+
+        return [
+            'platform_fee' => (float) $split['admin_profit_amount'],
+            'seller_payout' => (float) $split['source_seller_profit_amount'],
+            'reseller_commission' => (float) ($split['seller_profit_amount'] ?? 0),
+        ];
+    }
+
+    /**
+     * In category/seller additive mode, persist an effective commission snapshot on the product row
+     * so legacy reports and fallbacks stay aligned with CommissionResolverService.
+     */
+    public function applyResolvedCommissionSnapshot(Product $product, float $unitPrice): void
+    {
+        if ($this->isProductWiseMode()) {
+            return;
+        }
+
+        $unitPrice = max(0.0, $unitPrice);
+        if ($unitPrice <= 0) {
+            $unitPrice = (float) $product->unit_price;
+        }
+        if ($unitPrice <= 0) {
+            return;
+        }
+
+        $split = $this->calculateOrderDetailSplit($product, null, $unitPrice, 1);
+        $gross = (float) $split['admin_profit_amount'];
+
+        if ($gross <= 0 && !empty($split['commission_unconfigured'])) {
+            $product->commission = 0;
+            $product->save();
+
+            return;
+        }
+
+        $product->commission = 1;
+
+        if (!empty($split['admin_profit_per'])) {
+            $product->admin_commission_type = 'percentage';
+            $product->admin_commission_rate = (string) $split['admin_profit_per'];
+        } else {
+            $product->admin_commission_type = 'flat';
+            $product->admin_commission_rate = (string) $gross;
+        }
+
+        $catNode = $this->resolveCategoryCommissionNode($product->category_id);
+        if ($catNode && (float) $catNode->seller_commission_rate > 0) {
+            $product->seller_commission_type = $catNode->seller_commission_rate_type ?: 'percentage';
+            $product->seller_commission_rate = (string) $catNode->seller_commission_rate;
+        }
+
+        $product->save();
+    }
 }
 

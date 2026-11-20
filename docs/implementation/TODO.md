@@ -79,6 +79,19 @@ Evidence reports:
 | Invoice correctness | PARTIAL | Download access and selected rendering work. Monetary formulas, supplier history, accepted terms, visual parity and fiscal/business decisions remain. |
 | Design system adoption | PARTIAL | Shared tokens/buttons/cards load in storefront, seller and admin shells. Equipment-family and identity Vue components use the shared layer; the patent-to-UI map is in `docs/design/PATENT_TO_PRODUCT_UI.md`. A Vite config and isolated Inertia client entry now exist. Adapter/root integration, dependency-lock resolution, route-backed pages and rendered parity remain. |
 
+## Commerce & patent Phase-1 (parallel track)
+
+Business rules and gap matrix: `docs/BIGHOUZ_LOCKED_BUSINESS_RULES.md`, `docs/BIGHOUZ_REQUIREMENTS_GAP_MATRIX.md`, `docs/COMMERCE_PATENT_ROADMAP.md`. EL5 visual QA: `docs/BIGHOUZ_MASTER_REQUIREMENTS_EL5.md`.
+
+- [x] **M1 core:** `CommissionResolverService`, category additive + tree walk, approve gate in category mode, `OrderController` split, PHPUnit `CommissionResolverTest`.
+- [x] **M1 finish:** Seller product list preview math; auto-snapshot commission on product create; `CommissionController` fallback uses `CommissionResolverService`.
+- [ ] **M2:** Commercial Form 2 on `product_seller_map` + seller/store edit UI.
+- [ ] **M3:** 3-tier store settlement + `PlatformLedger` margin wallet completeness.
+- [ ] **M4:** B2B vs B2C product routes; QR generator; Inertia paste-SKIN import parity.
+- [ ] **M5:** Deterministic SKIN v2 behind feature flag (non-breaking).
+- [ ] **M6:** Google hack runbook execution (`docs/BIGHOUZ_SECURITY_GOOGLE_HACK_RUNBOOK.md`).
+- [ ] **M7:** Homepage spec parity (see `docs/homepage-spec-traceability.md`).
+
 ## Next implementation work
 
 Keep each item bounded, reproduce the defect with synthetic fixtures, apply its fix, and run the relevant negative and legitimate-path tests.

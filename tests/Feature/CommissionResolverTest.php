@@ -386,4 +386,70 @@ class CommissionResolverTest extends TestCase
         DB::table('users')->where('id', $ids['userId'])->delete();
         DB::table('categories')->where('id', $ids['categoryId'])->delete();
     }
+
+    public function test_apply_resolved_commission_snapshot_writes_effective_rate(): void
+    {
+        $ids = $this->makeSellerWithCategory(8, 'percentage', 2, 'percentage');
+        try {
+            $this->withCommissionMode('1', 'category_based', function () use ($ids) {
+                $product = Product::create([
+                    'name' => 'Snapshot Product',
+                    'slug' => 'snapshot-' . uniqid(),
+                    'user_id' => $ids['userId'],
+                    'category_id' => $ids['categoryId'],
+                    'unit_price' => 10000,
+                    'published' => 0,
+                    'approved' => 0,
+                    'added_by' => 'seller',
+                ]);
+
+                $this->service->applyResolvedCommissionSnapshot($product, 10000.0);
+                $product->refresh();
+
+                $this->assertSame(1, (int) $product->commission);
+                $this->assertSame('percentage', $product->admin_commission_type);
+                $this->assertSame('10', (string) $product->admin_commission_rate);
+            });
+        } finally {
+            Product::where('user_id', $ids['userId'])->delete();
+            $this->cleanupSeller($ids);
+        }
+    }
+
+    public function test_seller_listing_economics_uses_float_percentage_not_int_cast(): void
+    {
+        $ids = $this->makeSellerWithCategory(10, 'percentage', 0, 'percentage');
+        DB::table('categories')->where('id', $ids['categoryId'])->update([
+            'seller_commission_rate' => 20,
+            'seller_commission_rate_type' => 'percentage',
+        ]);
+
+        $resellerId = DB::table('users')->insertGetId([
+            'name' => 'Reseller',
+            'email' => 'reseller_' . uniqid() . '@test.com',
+            'user_type' => 'seller',
+        ]);
+        $map = new ProductSellerMap([
+            'product_id' => 0,
+            'seller_id' => $resellerId,
+            'source_seller_id' => $ids['userId'],
+        ]);
+
+        try {
+            $this->withCommissionMode('1', 'category_based', function () use ($ids, $map, $resellerId) {
+                $product = new Product();
+                $product->category_id = $ids['categoryId'];
+                $product->user_id = $ids['userId'];
+                $map->seller_id = $resellerId;
+
+                $economics = $this->service->sellerListingEconomics($product, $map, 10000.0);
+                // Gross category fee 1,000; reseller takes 20% of that → net platform 800 (not the old int-cast zero).
+                $this->assertSame(800.0, $economics['platform_fee']);
+                $this->assertSame(200.0, $economics['reseller_commission']);
+            });
+        } finally {
+            DB::table('users')->where('id', $resellerId)->delete();
+            $this->cleanupSeller($ids);
+        }
+    }
 }

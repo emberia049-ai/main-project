@@ -18,13 +18,14 @@ use App\Models\ProductCategory;
 use App\Models\ProductTranslation;
 use App\Models\Wishlist;
 use App\Models\User;
+use App\Models\ProductSellerMap;
 use App\Models\SellerCategoryPreference;
+use App\Services\CommissionResolverService;
 use App\Models\Tax;
 use App\Models\Warranty;
 use App\Notifications\ShopProductNotification;
 use Artisan;
 use Auth;
-use App\Models\ProductSellerMap;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Crypt;
 
@@ -74,23 +75,21 @@ class ProductController extends Controller
             $price = discount_in_percentage($product) > 0
                 ? home_discounted_base_price($product, false)
                 : home_base_price($product, false);
-            $category = $product->main_category;
-            $commissionSource = $category && (int) $category->commission === 1 ? $category : $product;
-            $commissionEnabled = (int) ($commissionSource->commission ?? 0) === 1;
-            $adminType = $commissionEnabled ? ($commissionSource->commission_rate_type ?? $commissionSource->admin_commission_type) : null;
-            $sellerType = $commissionEnabled ? ($commissionSource->seller_commission_rate_type ?? $commissionSource->seller_commission_type) : null;
-            $adminRate = (float) ($commissionEnabled ? ($commissionSource->commision_rate ?? $commissionSource->admin_commission_rate) : 0);
-            $sellerRate = (float) ($commissionEnabled ? ($commissionSource->seller_commission_rate ?? 0) : 0);
-            $adminFee = $adminType === 'percentage' ? get_percentage_amount($adminRate, $price) : ($adminRate ?: 0);
-            $sellerProfit = $sellerType === 'percentage' ? (int) ($sellerRate / 100) * $adminFee : (int) $sellerRate;
             $map = ProductSellerMap::where('source_seller_id', $product->user_id)->where('product_id', $product->id)->first();
+            $economics = app(CommissionResolverService::class)->sellerListingEconomics(
+                $product,
+                $map,
+                (float) $price
+            );
+            $adminFee = $economics['platform_fee'];
+            $sellerPayout = $economics['seller_payout'];
 
             return [
                 'id' => $product->id, 'name' => $product->getTranslation('name'), 'skuHash' => $map->encrypted_hash ?? '',
                 'url' => url('/product/' . $product->slug . '/' . ($map->encrypted_hash ?? '')),
                 'quantity' => (int) $product->stocks->sum('qty'), 'price' => single_price($product->unit_price),
                 'platformFee' => $adminFee > 0 ? single_price($adminFee) : '',
-                'sellerSale' => ($price - $adminFee) > 0 ? single_price($price - $adminFee) : '',
+                'sellerSale' => $sellerPayout > 0 ? single_price($sellerPayout) : '',
                 'approved' => (int) $product->approved === 1, 'published' => (int) $product->published === 1,
                 'featured' => (int) $product->seller_featured === 1,
                 'importHistoryUrl' => route('seller.import_history', ['id' => $product->id]),
@@ -186,18 +185,16 @@ class ProductController extends Controller
                 ? home_discounted_base_price($product, false)
                 : home_base_price($product, false);
             $category = $product->main_category;
-            $source = $category && (int) $category->commission === 1 ? $category : $product;
-            $enabled = (int) ($source->commission ?? 0) === 1;
-            $adminType = $enabled ? ($source->commission_rate_type ?? $source->admin_commission_type) : null;
-            $sellerType = $enabled ? ($source->seller_commission_rate_type ?? $source->seller_commission_type) : null;
-            $adminRate = (float) ($enabled ? ($source->commision_rate ?? $source->admin_commission_rate) : 0);
-            $sellerRate = (float) ($enabled ? ($source->seller_commission_rate ?? 0) : 0);
-            $adminFee = $adminType === 'percentage' ? get_percentage_amount($adminRate, $price) : ($adminRate ?: 0);
-            $sellerProfit = $sellerType === 'percentage' ? (int) ($sellerRate / 100) * $adminFee : (int) $sellerRate;
+            $economics = app(CommissionResolverService::class)->sellerListingEconomics(
+                $product,
+                $mapping,
+                (float) $price
+            );
 
             return [
                 'id' => $mapping->id, 'productId' => $product->id, 'name' => $product->getTranslation('name'),
-                'category' => $category?->getTranslation('name'), 'sellerProfit' => single_price($sellerProfit),
+                'category' => $category?->getTranslation('name'),
+                'sellerProfit' => single_price($economics['reseller_commission']),
                 'url' => route('product.skin_url', [$product->slug, $mapping->encrypted_hash]),
                 'deleteUrl' => route('seller.imported_products.destroy', $mapping->id),
             ];
@@ -437,6 +434,8 @@ class ProductController extends Controller
 
         ///Product categories
         $product->categories()->attach($request->category_ids);
+        $this->syncProductPrimaryCategory($product, $request);
+        $this->productService->syncCommissionSnapshotFromCatalog($product);
 
         //VAT & Tax
         if ($request->tax_id) {
@@ -883,5 +882,18 @@ class ProductController extends Controller
     {   
         $response = $this->productService->setCategoryWiseDiscount($request->except(['_token']));
         return $response;
+    }
+
+    private function syncProductPrimaryCategory(Product $product, Request $request): void
+    {
+        if ($request->filled('category_id')) {
+            $product->category_id = (int) $request->category_id;
+        } elseif (is_array($request->category_ids) && count($request->category_ids) > 0) {
+            $product->category_id = (int) $request->category_ids[0];
+        }
+
+        if ($product->isDirty('category_id')) {
+            $product->save();
+        }
     }
 }

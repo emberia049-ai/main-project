@@ -9,6 +9,7 @@ use App\Models\Color;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Wishlist;
+use App\Services\CommissionResolverService;
 use App\Utility\ProductUtility;
 use Combinations;
 use Illuminate\Support\Str;
@@ -167,7 +168,29 @@ class ProductService
             'short_description'
         ))->toArray();
 
-        return Product::create($data);
+        $product = Product::create($data);
+
+        if (!empty($data['category_id']) && (float) ($data['unit_price'] ?? 0) > 0) {
+            app(CommissionResolverService::class)->applyResolvedCommissionSnapshot(
+                $product,
+                (float) $data['unit_price']
+            );
+        }
+
+        return $product;
+    }
+
+    public function syncCommissionSnapshotFromCatalog(Product $product): void
+    {
+        $product->refresh();
+        if ((float) $product->unit_price <= 0 || !$product->category_id) {
+            return;
+        }
+
+        app(CommissionResolverService::class)->applyResolvedCommissionSnapshot(
+            $product,
+            (float) $product->unit_price
+        );
     }
 
     public function update(array $data, Product $product)

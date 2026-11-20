@@ -3,6 +3,13 @@
 Updated: 31 October 2026  
 Status: implementation reference; claims and runtime capability remain subject to engineering, legal and product verification.
 
+## Business rules (commission, approval, additive fees)
+
+Implementation and QA must follow **`docs/BIGHOUZ_LOCKED_BUSINESS_RULES.md`** and the one-page checklist **`docs/BIGHOUZ_MASTER_REQUIREMENTS_EL5.md`**.  
+Gap tracking: **`docs/BIGHOUZ_REQUIREMENTS_GAP_MATRIX.md`**. Execution order: **`docs/COMMERCE_PATENT_ROADMAP.md`**.
+
+Early client wording suggested “category first, seller second override”; the **locked rule is additive** (category amount + seller shop amount). Admin **quality approval** remains required in category commission mode.
+
 ## Source order
 
 The [provisional patent specification dated 31 March 2026](../../../Bighouz-Idea-Patent.pdf) defines the product-system concept: canonical product records, SKIN identity, authorization-gated D-SKIN derivation, parent-child lineage, canonical/variable attribute governance, transaction events and graph-based settlement. It does not prescribe visual styling.
