@@ -54,6 +54,13 @@ class HomeInertiaMarketplaceTest extends TestCase
         self::assertStringContainsString("'compare' => route('compare')", $source);
     }
 
+    public function test_homepage_config_exposes_section_copy(): void
+    {
+        $config = require $this->root.'/config/bighouz_homepage.php';
+        self::assertArrayHasKey('sections', $config);
+        self::assertArrayHasKey('featured', $config['sections']);
+    }
+
     public function test_home_marketplace_css_covers_m7_sections(): void
     {
         $css = file_get_contents($this->root.'/public/assets/css/bighouz-home-marketplace.css');

@@ -48,7 +48,7 @@ $websiteSchema = json_encode([
     <?= app(\Illuminate\Foundation\Vite::class)(['resources/js/inertia.js']) ?>
     <!-- Prefetch shell before hydration; authoritative overrides ship in the Vue bundle after scoped layout CSS. -->
     <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-storefront-shell.css?v=20261111.08')) ?>">
-    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-home-marketplace.css?v=20261120.m7')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/bighouz-home-marketplace.css?v=20261120.m7p1')) ?>">
     <style>
         :root {
             --bh-font-interface: 'Inter', system-ui, -apple-system, sans-serif !important;

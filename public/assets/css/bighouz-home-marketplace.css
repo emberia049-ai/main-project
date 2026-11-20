@@ -789,3 +789,53 @@ body.bh-inertia.bh-homepage .bh-header-tool {
   min-width: 44px;
   min-height: 44px;
 }
+
+/* Section rhythm polish */
+body.bh-inertia.bh-homepage .bh-how-it-works + .bh-marketplace-ribbon--card {
+  margin-top: -0.5rem;
+}
+
+body.bh-inertia.bh-homepage .bh-product-rail--soft {
+  background: color-mix(in srgb, var(--bh-spec-lavender) 55%, #fff);
+  border-block: 1px solid var(--bh-spec-border);
+}
+
+body.bh-inertia.bh-homepage .bh-featured-products {
+  background: #fff;
+}
+
+body.bh-inertia.bh-homepage .bh-category-grid__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+body.bh-inertia.bh-homepage .bh-category-grid__lead {
+  margin-top: 0.35rem;
+  max-width: 36rem;
+}
+
+body.bh-inertia.bh-homepage .bh-grow-card {
+  transition: transform 0.2s var(--bh-ease), box-shadow 0.2s var(--bh-ease);
+}
+
+body.bh-inertia.bh-homepage .bh-grow-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--bh-spec-industrial-navy) 12%, transparent);
+}
+
+body.bh-inertia.bh-homepage .bh-compare-hint .bh-hero-btn--magenta-outline {
+  border-color: var(--bh-brand);
+  color: var(--bh-brand);
+  font-weight: 700;
+}
+
+body.bh-inertia.bh-homepage .bh-hero-btn:focus-visible,
+body.bh-inertia.bh-homepage .bh-category-grid__tile:focus-visible,
+body.bh-inertia.bh-homepage .bh-grow-card__cta:focus-visible {
+  outline: 2px solid var(--bh-brand);
+  outline-offset: 3px;
+}

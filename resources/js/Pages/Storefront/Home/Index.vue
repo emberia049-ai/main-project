@@ -11,6 +11,7 @@ import HomeCompareHint from '../../../components/home/HomeCompareHint.vue'
 import HomePartnerPaths from '../../../components/home/HomePartnerPaths.vue'
 import HomeTechnology from '../../../components/home/HomeTechnology.vue'
 import HomeFeaturedOffers from '../../../components/home/HomeFeaturedOffers.vue'
+import HomeProductRail from '../../../components/home/HomeProductRail.vue'
 import HomeTrustStrip from '../../../components/home/HomeTrustStrip.vue'
 import HomeBrandRail from '../../../components/home/HomeBrandRail.vue'
 import HomeFinalCta from '../../../components/home/HomeFinalCta.vue'
@@ -25,6 +26,7 @@ const props = defineProps({
     discoveryCategories: { type: Array, default: () => [] },
     homeLabels: { type: Object, default: () => ({}) },
     featuredProducts: { type: Array, default: () => [] },
+    todayProducts: { type: Array, default: () => [] },
     brands: { type: Array, default: () => [] },
     home: { type: Object, default: () => ({}) },
 })
@@ -61,6 +63,8 @@ const featuredForHome = computed(() => {
 })
 
 const compareHref = computed(() => cardRoutes.value.compare || '/compare')
+const sectionCopy = computed(() => homeBundle.value.sections || {})
+const popularProducts = computed(() => (props.todayProducts || []).slice(0, 4))
 
 const ecosystemCtaPillars = [
     { icon: 'fa-solid fa-users', title: 'More customers', sub: 'Reach buyers across Pakistan' },
@@ -95,6 +99,7 @@ onMounted(() => {
         <HomeCategoryGrid
             v-if="sortedDiscoveryCategories.length"
             :categories="sortedDiscoveryCategories"
+            :section="sectionCopy.categories || {}"
             :routes="cardRoutes"
         />
 
@@ -102,6 +107,20 @@ onMounted(() => {
 
         <HomeFeaturedOffers
             :products="featuredForHome"
+            :section="sectionCopy.featured || {}"
+            :routes="cardRoutes"
+            :labels="labels"
+            :user="user"
+            :csrf-token="csrfToken"
+            @quick-view="quickViewProductId = $event"
+            @notice="notice = $event"
+        />
+
+        <HomeProductRail
+            v-if="popularProducts.length"
+            :products="popularProducts"
+            :section="sectionCopy.popular || {}"
+            variant="soft"
             :routes="cardRoutes"
             :labels="labels"
             :user="user"

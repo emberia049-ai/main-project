@@ -48,8 +48,25 @@ return [
     ],
     'compare_hint' => [
         'title' => 'Compare before you buy',
-        'lead' => 'Use compare on product cards, then open your list from the header to review details in one place.',
+        'lead' => 'Tap the compare icon on any product card, then open your list from the header to review side by side.',
         'cta' => 'Open compare list',
+    ],
+    'sections' => [
+        'categories' => [
+            'eyebrow' => 'Start browsing',
+            'title' => 'Shop by category',
+            'lead' => 'Jump into the departments shoppers browse most.',
+        ],
+        'featured' => [
+            'eyebrow' => 'Curated for you',
+            'title' => 'Featured products',
+            'lead' => 'Hand-picked listings from across the marketplace—with compare and quick view on every card.',
+        ],
+        'popular' => [
+            'eyebrow' => 'Trending now',
+            'title' => "Today's popular picks",
+            'lead' => 'Deals and listings buyers are viewing right now.',
+        ],
     ],
     'benefits' => [
         ['icon' => 'fa-solid fa-sitemap', 'title' => 'Multiple commerce roles', 'sub' => 'Brands, sellers, stores & buyers'],

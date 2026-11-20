@@ -5,6 +5,7 @@ import { trackCategoryTile } from '../../lib/homeAnalytics'
 const props = defineProps({
     categories: { type: Array, default: () => [] },
     routes: { type: Object, default: () => ({}) },
+    section: { type: Object, default: () => ({}) },
     maxVisible: { type: Number, default: 6 },
 })
 
@@ -21,7 +22,11 @@ function onTile(cat) {
     <section v-if="categories.length" class="bh-category-grid" aria-labelledby="bh-category-grid-title">
         <div class="bh-container">
             <div class="bh-category-grid__head">
-                <h2 id="bh-category-grid-title" class="bh-category-grid__title">Shop by Category</h2>
+                <div>
+                    <p v-if="section.eyebrow" class="bh-kicker">{{ section.eyebrow }}</p>
+                    <h2 id="bh-category-grid-title" class="bh-category-grid__title">{{ section.title || 'Shop by category' }}</h2>
+                    <p v-if="section.lead" class="bh-section-lead bh-category-grid__lead">{{ section.lead }}</p>
+                </div>
                 <a :href="moreHref" class="bh-category-grid__more">
                     View all
                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>

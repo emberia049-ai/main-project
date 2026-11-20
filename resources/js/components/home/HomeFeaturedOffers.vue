@@ -3,6 +3,7 @@ import ProductCard from '../catalog/ProductCard.vue'
 
 defineProps({
     products: { type: Array, default: () => [] },
+    section: { type: Object, default: () => ({}) },
     routes: { type: Object, required: true },
     labels: { type: Object, default: () => ({}) },
     user: { type: Object, default: null },
@@ -17,8 +18,9 @@ defineEmits(['quick-view', 'notice'])
         <div class="bh-container">
             <div class="bh-section-head">
                 <div>
-                    <h2 id="bh-catalog-title" class="bh-section-title">Featured Products</h2>
-                    <p class="bh-section-lead">A focused selection from across the marketplace.</p>
+                    <p v-if="section.eyebrow" class="bh-kicker">{{ section.eyebrow }}</p>
+                    <h2 id="bh-catalog-title" class="bh-section-title">{{ section.title || 'Featured products' }}</h2>
+                    <p class="bh-section-lead">{{ section.lead || 'A focused selection from across the marketplace.' }}</p>
                 </div>
                 <a :href="routes.search || '/shop'" class="bh-section-link">
                     <span>Explore products</span>

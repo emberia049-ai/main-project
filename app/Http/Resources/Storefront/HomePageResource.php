@@ -23,6 +23,7 @@ class HomePageResource
             'howItWorks' => $config['how_it_works'] ?? [],
             'trustStrip' => $config['trust_strip'] ?? [],
             'compareHint' => $config['compare_hint'] ?? [],
+            'sections' => $config['sections'] ?? [],
             'benefits' => $config['benefits'] ?? [],
             'skin' => $config['skin'] ?? [],
             'partnerRoles' => self::partnerRolesWithUrls($config['partner_roles'] ?? []),
