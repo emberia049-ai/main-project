@@ -178,6 +178,12 @@ function updateCartCount(count) {
     window.dispatchEvent(new CustomEvent('bighouz:cart-count', { detail: count }))
 }
 
+function startB2bInquiry() {
+    activeTab.value = 'queries'
+    queryNotice.value = props.labels.b2bInquiryHint || ''
+    requestAnimationFrame(() => document.getElementById('product-queries')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+}
+
 async function shareProduct() {
     try {
         if (navigator.share) {
@@ -250,6 +256,8 @@ async function shareProduct() {
                     <button v-else-if="sellerActions.canImport" class="bh-product-detail__primary" type="button" disabled>{{ labels.importUnavailable }}</button>
                     <button v-if="sellerActions.canAddListing" class="bh-product-detail__secondary-action" type="button" @click="addSellerListing">{{ labels.newListing }}</button>
                 </div>
+                <button v-else-if="product.offerType === 'b2b_inquiry'" class="bh-product-detail__primary" type="button" @click="startB2bInquiry">{{ labels.sendInquiry }}</button>
+                <a v-else-if="product.skinQrUrl" class="bh-product-detail__secondary-action" :href="product.skinQrUrl" download>{{ labels.downloadSkinQr }}</a>
                 <button v-else-if="page.props.showCart !== false" class="bh-product-detail__primary" type="button" :disabled="product.stock <= 0 && !product.digital" @click="quickViewProductId = product.id">{{ labels.chooseOptions }}</button>
                 <p v-else class="bh-product-detail__cart-note">{{ labels.cartAccountRequired || 'Sign in with a customer account to purchase.' }}</p>
                 <p v-if="actionError" class="bh-product-detail__form-error" role="alert">{{ actionError }}</p>

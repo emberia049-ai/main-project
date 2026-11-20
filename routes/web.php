@@ -53,6 +53,7 @@ use App\Http\Controllers\WalletController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\SizeChartController;
 use App\Http\Controllers\CustomCartController;
+use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\Seller\SellerMarketController;
 use App\Http\Controllers\TransferPaymentMethodController;
 
@@ -531,6 +532,8 @@ Route::controller(ContactController::class)->group(function () {
 });
 
 
+
+Route::get('/product/{slug}/skin/{token}/qr', [QrCodeController::class, 'productSkin'])->name('product.skin.qr');
 
 Route::post('/cart/add', [CustomCartController::class, 'addToCart']);
 Route::post('/cart/remove', [CustomCartController::class, 'removeFromCart']);

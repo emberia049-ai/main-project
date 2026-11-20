@@ -60,7 +60,7 @@ class SellerMarketController extends Controller
             'currencyCode' => optional(get_system_default_currency())->code,
             'routes' => [
                 'index' => route('seller.market'),
-                'import' => route('seller.imported.products.store'),
+                'import' => route('home.product.import'),
             ],
             'labels' => [
                 'searchPlaceholder' => translate('Search products by name'),
@@ -198,11 +198,14 @@ class SellerMarketController extends Controller
             $skin = $row['skin'];
             $encrypted = Crypt::encryptString($skin);
             $encryptedHash = Str::limit(base64_encode(hash('sha256', $encrypted)), 10, '');
+            $lineage = ProductSellerMap::lineageFromImport($seller_id, $row['parent_id']);
             $map = ProductSellerMap::create([
                 'product_id' => $product->id,
                 'seller_id' => $seller_id,
                 'source_seller_id' => $product->user_id,
                 'parent_map_id' => $row['parent_id'],
+                'lineage_depth' => $lineage['lineage_depth'],
+                'store_partner_id' => $lineage['store_partner_id'],
                 'upstream_merchandise_paisa' => $row['upstream'],
                 'store_merchandise_paisa' => $row['store'],
                 'commercial_stock' => $row['commercial_stock'],

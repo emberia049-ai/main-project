@@ -757,9 +757,10 @@ class HomeController extends Controller
 
         $seller_map = null;
         if (!empty($skin)) {
-            $seller_map = ProductSellerMap::where('encrypted_hash', $skin)
-                ->where('product_id', $detailedProduct->id)
-                ->firstOrFail();
+            $seller_map = ProductSellerMap::resolveByCartSkin($skin);
+            if (!$seller_map || (int) $seller_map->product_id !== (int) $detailedProduct->id) {
+                abort(404);
+            }
         }
 
         $detailpage_skin = $seller_map?->original_skin
@@ -881,6 +882,26 @@ class HomeController extends Controller
             })->values();
             $metaTitle = $detailedProduct->meta_title ?: $detailedProduct->getTranslation('name');
             $metaDescription = $detailedProduct->meta_description ?: $shortDescription;
+            $offerType = 'b2c';
+            if ($seller_map) {
+                $offerType = 'b2c';
+            } elseif ($detailedProduct->wholesale_product) {
+                $offerType = 'b2b_inquiry';
+            } elseif ($detailedProduct->user?->seller_type === 'brand_partner') {
+                $offerType = 'b2b_inquiry';
+            }
+            $displayPrice = html_entity_decode(strip_tags((string) home_discounted_base_price($detailedProduct)), ENT_QUOTES, 'UTF-8');
+            $displayBase = html_entity_decode(strip_tags((string) home_base_price($detailedProduct)), ENT_QUOTES, 'UTF-8');
+            $displayDiscount = (int) discount_in_percentage($detailedProduct);
+            $mapUnit = $seller_map?->customerUnitPriceRupees();
+            if ($mapUnit !== null) {
+                $displayPrice = html_entity_decode(strip_tags((string) single_price($mapUnit)), ENT_QUOTES, 'UTF-8');
+                $displayBase = $displayPrice;
+                $displayDiscount = 0;
+            }
+            $canonicalProductUrl = $seller_map && $seller_map->encrypted_hash
+                ? route('product.skin_url', [$detailedProduct->slug, $seller_map->encrypted_hash])
+                : route('product', $detailedProduct->slug);
             $safeExternalUrl = $detailedProduct->external_link && (($detailedProduct->added_by !== 'seller') || get_setting('product_external_link_for_seller') == 1)
                 && in_array(strtolower((string) parse_url($detailedProduct->external_link, PHP_URL_SCHEME)), ['http', 'https'], true)
                 ? $detailedProduct->external_link : null;
@@ -947,9 +968,15 @@ class HomeController extends Controller
                     'unit' => $detailedProduct->getTranslation('unit'),
                     'photos' => $photos,
                     'imageUrl' => get_image($detailedProduct->thumbnail),
-                    'price' => html_entity_decode(strip_tags((string) home_discounted_base_price($detailedProduct)), ENT_QUOTES, 'UTF-8'),
-                    'basePrice' => html_entity_decode(strip_tags((string) home_base_price($detailedProduct)), ENT_QUOTES, 'UTF-8'),
-                    'discountPercent' => (int) discount_in_percentage($detailedProduct),
+                    'price' => $displayPrice,
+                    'basePrice' => $displayBase,
+                    'discountPercent' => $displayDiscount,
+                    'offerType' => $offerType,
+                    'cartSkin' => $seller_map?->original_skin,
+                    'storeOffer' => (bool) $seller_map,
+                    'skinQrUrl' => ($seller_map && $seller_map->encrypted_hash)
+                        ? route('product.skin.qr', [$detailedProduct->slug, $seller_map->encrypted_hash])
+                        : null,
                     'description' => $description,
                     'shortDescription' => $shortDescription,
                     'specifications' => $specifications,
@@ -1000,7 +1027,7 @@ class HomeController extends Controller
                     'description' => $metaDescription,
                     'keywords' => $detailedProduct->tags,
                     'image' => uploaded_asset($detailedProduct->meta_img),
-                    'url' => route('product', $detailedProduct->slug),
+                    'url' => $canonicalProductUrl,
                 ],
                 'labels' => [
                     'home' => translate('Home'), 'description' => translate('Description'), 'specifications' => translate('Specifications'),
@@ -1040,6 +1067,9 @@ class HomeController extends Controller
                     'customerForWishlist' => translate('Wishlist is available to customer accounts.'),
                     'topSellingProducts' => translate('Top Selling Products'),
                     'recommendationEyebrow' => translate('More from this seller'),
+                    'sendInquiry' => translate('Send B2B inquiry'),
+                    'b2bInquiryHint' => translate('This catalog listing is inquiry-only until you open a store SKIN link.'),
+                    'downloadSkinQr' => translate('Download SKIN QR'),
                 ],
                 'sellerActions' => $sellerActions,
                 'topSellingProducts' => $topSellingItems,
