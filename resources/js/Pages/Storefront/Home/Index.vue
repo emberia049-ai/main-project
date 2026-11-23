@@ -129,9 +129,13 @@ onMounted(() => {
             @notice="notice = $event"
         />
 
-        <HomePartnerPaths :roles="partnerRoles" />
+        <HomePartnerPaths
+            class="bh-grow-partner"
+            :roles="partnerRoles"
+        />
 
         <HomeTechnology
+            class="bh-platform-story bh-skin-spotlight"
             :skin="skinContent"
             skin-src=""
             :learn-href="cardRoutes.skinExplain || '/how-skin-works'"
@@ -141,7 +145,11 @@ onMounted(() => {
 
         <HomeBrandRail v-if="brandList.length" :brands="brandList" :routes="cardRoutes" />
 
-        <HomeFinalCta :routes="cardRoutes" :pillars="ecosystemCtaPillars" />
+        <HomeFinalCta
+            class="bh-ecosystem-cta"
+            :routes="cardRoutes"
+            :pillars="ecosystemCtaPillars"
+        />
     </main>
 
     <QuickViewDialog
