@@ -1,6 +1,6 @@
 # Bighouz implementation TODO
 
-Updated: 31 October 2026.
+Updated: 23 November 2026 for the commerce milestone list only. Security increment history below is unchanged. Commerce status is qualitative and is not a production-readiness percentage. Evidence: `docs/audit/PHASE_1_EVIDENCE_PACK.md`.
 
 Project: `G:\.web-projects\naveed-bhi\main-project`
 
@@ -83,14 +83,14 @@ Evidence reports:
 
 Business rules and gap matrix: `docs/BIGHOUZ_LOCKED_BUSINESS_RULES.md`, `docs/BIGHOUZ_REQUIREMENTS_GAP_MATRIX.md`, `docs/COMMERCE_PATENT_ROADMAP.md`. EL5 visual QA: `docs/BIGHOUZ_MASTER_REQUIREMENTS_EL5.md`.
 
-- [x] **M1 core:** `CommissionResolverService`, category additive + tree walk, approve gate in category mode, `OrderController` split, PHPUnit `CommissionResolverTest`.
+- [x] **M1 core:** `CommissionResolverService`, category additive + tree walk, approve gate in category mode, `OrderController` split, PHPUnit `CommissionResolverTest`. Implemented. Full PHPUnit suite passed on 2026-11-24: 42 tests, 189 assertions, exit code 0.
 - [x] **M1 finish:** Seller product list preview math; auto-snapshot commission on product create; `CommissionController` fallback uses `CommissionResolverService`.
-- [ ] **M2:** Commercial Form 2 on `product_seller_map` + seller/store edit UI.
-- [ ] **M3:** 3-tier store settlement + `PlatformLedger` margin wallet completeness.
-- [ ] **M4:** B2B vs B2C product routes; QR generator; Inertia paste-SKIN import parity.
-- [ ] **M5:** Deterministic SKIN v2 behind feature flag (non-breaking).
-- [ ] **M6:** Google hack runbook execution (`docs/BIGHOUZ_SECURITY_GOOGLE_HACK_RUNBOOK.md`).
-- [ ] **M7:** Homepage spec parity (see `docs/homepage-spec-traceability.md`).
+- [x] **M2 code:** Commercial fields, import, edit routes, and cart/checkout reads are on `master` (`0f9fa50e`). Tracked migration: `database/migrations/2026_11_11_140000_add_seller_map_commercial_prices.php`. Database application and the named test subset are still open. Do not re-implement.
+- [x] **M3 split math:** Lineage and `PlatformLedger` settlement math are on `master` (`f037683a`). Live wallet settlement on paid-and-delivered orders is not certified.
+- [x] **M4 SKIN flow:** Dual PDP, QR, and paste-SKIN code are on `master` (`523e5340`). The no-SKIN inquiry-versus-cart rule needs a human decision before any behavior change.
+- [ ] **M5:** Deterministic SKIN v2 behind a feature flag. Not started.
+- [ ] **M6:** Google hack runbook execution (`docs/BIGHOUZ_SECURITY_GOOGLE_HACK_RUNBOOK.md`). Not started.
+- [x] **M7 UI structure:** Slim marketplace `Index.vue` (157 lines) is on `master` (`57a9a8a5`, `0a930e21`). Unused homepage payloads and browser QA remain. See `docs/homepage-spec-traceability.md`.
 
 ## Next implementation work
 
@@ -151,6 +151,8 @@ Pending below means no completed remediation is recorded in the implementation i
 | AUD-25 | P1 | PDF dependency advisory | Pending: patched dependency compatibility and boundary/resource tests; renderer restrictions do not replace the dependency fix. |
 
 ## Remaining roadmap phases
+
+These M2–M7 labels are the audit roadmap in `docs/audit/03_FINDINGS_AND_ROADMAP.md`. They are not the commerce patent milestones in the section above. Do not use this list to rebuild seller-map, lineage, SKIN, or the M7 homepage.
 
 - [ ] **M2:** approved merchant, beneficiary, invoice, funding and exact allocation contracts.
 - [ ] **M3:** checkout, stock and payment recovery; depends on M1/M2 and provider/source decisions.
