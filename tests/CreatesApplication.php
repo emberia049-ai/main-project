@@ -15,6 +15,10 @@ trait CreatesApplication
     {
         $app = require __DIR__.'/../bootstrap/app.php';
 
+        if (function_exists('commerce_harness_attach')) {
+            commerce_harness_attach($app);
+        }
+
         $app->make(Kernel::class)->bootstrap();
 
         return $app;
