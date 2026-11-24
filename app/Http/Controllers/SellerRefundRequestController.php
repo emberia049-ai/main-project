@@ -40,10 +40,20 @@ class SellerRefundRequestController extends Controller
                 'product' => optional($refund->orderDetail?->product)->getTranslation('name'),
                 'customer' => optional($refund->user)->name, 'amount' => single_price($refund->amount ?? 0),
                 'status' => $refund->status, 'reason' => $refund->reason, 'rejectReason' => $refund->reject_reason,
+                'claimState' => match ((int) $refund->refund_status) {
+                    1 => translate('Approved'),
+                    2 => translate('Rejected'),
+                    default => translate('Pending review'),
+                },
+                'sellerReview' => match ((int) $refund->seller_approval) {
+                    1 => translate('Seller review recorded. This does not fund or pay the refund.'),
+                    2 => translate('Seller declined. The case stays open for review.'),
+                    default => translate('Awaiting seller review. Approval does not fund or pay the refund.'),
+                },
                 'createdAt' => optional($refund->created_at)->format('d M, Y h:i A'),
             ],
             'routes' => ['index' => route('seller.vendor_refund_request'), 'approve' => route('seller.request_approval_vendor'), 'reject' => route('seller.reject_refund_request')],
-            'labels' => array_map(static fn ($v): string => translate($v), ['back' => 'Back', 'order' => 'Order', 'product' => 'Product', 'customer' => 'Customer', 'amount' => 'Amount', 'status' => 'Status', 'reason' => 'Reason', 'rejectReason' => 'Reject Reason', 'date' => 'Date', 'approve' => 'Approve', 'reject' => 'Reject', 'rejectReasonPlaceholder' => 'Type reject reason']),
+            'labels' => array_map(static fn ($v): string => translate($v), ['back' => 'Back', 'order' => 'Order', 'product' => 'Product', 'customer' => 'Customer', 'amount' => 'Amount', 'status' => 'Status', 'claimState' => 'Claim state', 'reason' => 'Reason', 'rejectReason' => 'Reject Reason', 'date' => 'Date', 'approve' => 'Approve', 'reject' => 'Reject', 'rejectReasonPlaceholder' => 'Type reject reason']),
         ]);
     }
 

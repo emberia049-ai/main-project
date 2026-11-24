@@ -23,6 +23,9 @@ use App\Services\InvoicePdfRenderer;
 use App\Services\OrderDocumentAccess;
 use App\Services\AddressAccess;
 use App\Services\CartAddressBinding;
+use App\Services\WalletCheckout;
+use App\Models\Wallet;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class CheckoutController extends Controller
 {
@@ -335,7 +338,12 @@ class CheckoutController extends Controller
             ? app(AddressAccess::class)->owned($buyer, $request->selected_address_id) : null;
 
         // Retrieve session data
-        $payment_option = $request->payment_method ?? 'cash_on_delivery';
+        $payment_option = $request->input('payment_method', 'cash_on_delivery');
+        abort_unless(in_array($payment_option, ['cash_on_delivery', 'wallet'], true), 422, 'This checkout accepts cash on delivery or wallet only.');
+        $request->merge([
+            'payment_method' => $payment_option,
+            'payment_option' => $payment_option,
+        ]);
         $payment_data = $request->session()->get('payment_data');
         $user_id = $buyer->getAuthIdentifier();
         $auth_user = \App\Models\User::find($user_id);
@@ -450,12 +458,40 @@ class CheckoutController extends Controller
             return redirect()->route('home');
         }
 
-        // Finalize the order
-        $stored = (new OrderController)->store($request);
-        if ($stored !== true) {
-            // The order/stock transaction rolled back. Preserve the cart so the
-            // buyer can correct inventory or payment issues and retry safely.
-            return redirect()->back();
+        // Finalize the order. Wallet spend uses the canonical wallets.amount balance.
+        if ($payment_option === 'wallet') {
+            try {
+                app(WalletCheckout::class)->pay(
+                    $buyer,
+                    'webwallet:'.bin2hex(random_bytes(16)),
+                    null,
+                    function () use ($request) {
+                        $stored = (new OrderController)->store($request);
+                        if ($stored !== true) {
+                            throw new HttpResponseException(redirect()->back());
+                        }
+                        $combinedId = (int) $request->session()->get('combined_order_id');
+                        abort_unless($combinedId > 0, 409, 'Order writer did not return a combined order.');
+
+                        return [
+                            'result' => true,
+                            'combined_order_id' => $combinedId,
+                            'message' => 'Order placed successfully',
+                        ];
+                    },
+                    static function () {
+                    }
+                );
+            } catch (HttpResponseException $exception) {
+                return $exception->getResponse();
+            }
+        } else {
+            $stored = (new OrderController)->store($request);
+            if ($stored !== true) {
+                // The order/stock transaction rolled back. Preserve the cart so the
+                // buyer can correct inventory or payment issues and retry safely.
+                return redirect()->back();
+            }
         }
 
         // Redirect to the order confirmation page
@@ -837,6 +873,11 @@ class CheckoutController extends Controller
                 'couponDiscount' => single_price($couponDiscount),
                 'total' => single_price($total),
             ],
+            'paymentMethods' => [
+                ['value' => 'cash_on_delivery', 'label' => translate('Cash on delivery'), 'default' => true],
+                ['value' => 'wallet', 'label' => translate('Wallet'), 'default' => false],
+            ],
+            'walletBalance' => single_price((float) (Wallet::where('user_id', Auth::id())->orderByDesc('id')->value('amount') ?? 0)),
             'routes' => [
                 'payment' => route('payment.checkout'),
                 'cart' => route('cart'),

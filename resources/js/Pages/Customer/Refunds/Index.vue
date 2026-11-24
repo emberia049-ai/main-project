@@ -21,7 +21,7 @@ defineProps({
                 <tbody>
                     <tr v-for="refund in refunds" :key="refund.id">
                         <td>#{{ refund.id }}</td><td>{{ refund.orderCode }}</td><td>{{ refund.reason }}</td>
-                        <td><Link v-if="refund.rejectReasonUrl" :href="refund.rejectReasonUrl">{{ labels.viewRejection }}</Link><template v-else-if="refund.status === 1">{{ labels.approvedLegacy }}</template><template v-else>{{ labels.underReview }}</template></td>
+                        <td>{{ refund.claimState || labels.underReview }}<template v-if="refund.rejectReasonUrl"> · <Link :href="refund.rejectReasonUrl">{{ labels.viewRejection }}</Link></template></td>
                         <td>{{ refund.progressLabel }}</td>
                     </tr>
                     <tr v-if="!refunds.length"><td colspan="5">{{ labels.empty }}</td></tr>

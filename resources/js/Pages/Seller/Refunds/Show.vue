@@ -25,7 +25,8 @@ function reject() { rejectForm.post(props.routes.reject) }
             <div><dt>{{ labels.product }}</dt><dd>{{ refund.product }}</dd></div>
             <div><dt>{{ labels.customer }}</dt><dd>{{ refund.customer }}</dd></div>
             <div><dt>{{ labels.amount }}</dt><dd>{{ refund.amount }}</dd></div>
-            <div><dt>{{ labels.status }}</dt><dd>{{ refund.status }}</dd></div>
+            <div><dt>{{ labels.claimState || labels.status }}</dt><dd>{{ refund.claimState || refund.status }}</dd></div>
+            <div v-if="refund.sellerReview"><dt>{{ labels.status }}</dt><dd>{{ refund.sellerReview }}</dd></div>
             <div><dt>{{ labels.reason }}</dt><dd>{{ refund.reason }}</dd></div>
             <div v-if="refund.rejectReason"><dt>{{ labels.rejectReason }}</dt><dd>{{ refund.rejectReason }}</dd></div>
             <div><dt>{{ labels.date }}</dt><dd>{{ refund.createdAt }}</dd></div>

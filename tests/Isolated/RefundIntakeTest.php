@@ -8,6 +8,7 @@ use App\Models\OrderDetail;
 use App\Models\RefundRequest;
 use App\Models\User;
 use App\Services\RefundIntake;
+use App\Services\SellerRefundReview;
 use Illuminate\Config\Repository;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Eloquent\Model;
@@ -116,6 +117,7 @@ class RefundIntakeTest extends TestCase
         RefundRequest::retrieved(function ($claim) { $this->loaded[] = 'claim:'.$claim->id; });
         $this->intake = new RefundIntake();
         $this->actor(11);
+        \Illuminate\Pagination\PaginationState::resolveUsing($this->app);
     }
 
     protected function tearDown(): void
@@ -402,6 +404,37 @@ class RefundIntakeTest extends TestCase
             if (dirname(realpath($cache)) !== realpath(sys_get_temp_dir()) || !str_starts_with(basename($cache), 'bighouz-refund-view-')) { throw new \RuntimeException('Unsafe fixture cleanup'); }
             $files->deleteDirectory($cache);
         }
+    }
+
+    public function testSecondSubmitReturnsOriginalClaimAndSellerApprovalWritesNoPayment(): void
+    {
+        $schema = $this->db->getConnection()->getSchemaBuilder();
+        $schema->create('wallets', function (Blueprint $table) {
+            $table->increments('id');
+            $table->integer('user_id');
+            $table->decimal('amount', 19, 2);
+            $table->timestamps();
+        });
+        $schema->create('refund_operations', function (Blueprint $table) {
+            $table->increments('id');
+            $table->integer('refund_request_id')->nullable();
+            $table->string('state')->nullable();
+            $table->timestamps();
+        });
+
+        $first = $this->intake->submit($this->request->user(), 5001, 'Original reason');
+        $second = $this->intake->submit($this->request->user(), 5001, 'Changed reason');
+        self::assertFalse($second['created']);
+        self::assertSame($first['claim']->id, $second['claim']->id);
+        self::assertSame(0, (int) $second['claim']->refund_status);
+
+        $seller = (new User())->setRawAttributes(['id' => 33, 'user_type' => 'seller', 'banned' => false]);
+        (new SellerRefundReview())->decide($seller, $first['claim']->id, 'approve');
+
+        self::assertSame(0, $this->table('wallets')->count());
+        self::assertSame(0, $this->table('refund_operations')->count());
+        self::assertSame(0, (int) $this->table('refund_requests')->value('refund_status'));
+        self::assertSame(1, (int) $this->table('refund_requests')->value('seller_approval'));
     }
 
     private function actor(?int $id, bool $banned = false, string $role = 'customer'): void

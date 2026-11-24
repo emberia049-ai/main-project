@@ -388,9 +388,10 @@ class OrderController extends Controller
     }
 
     // Update Payment Status
-    public function update_payment_status(Request $request)
+    public function update_payment_status(Request $request, DeliveryEarning $deliveryEarning)
     {
         $order = Order::findOrFail($request->order_id);
+        $wasUnpaid = $order->payment_status !== 'paid';
         $order->payment_status_viewed = '0';
         $order->save();
 
@@ -411,6 +412,14 @@ class OrderController extends Controller
 
         if ($order->payment_status == 'paid' && $order->commission_calculated == 0) {
             calculateCommissionAffilationClubPoint($order);
+        }
+
+        if ($wasUnpaid && $order->payment_status === 'paid') {
+            foreach ($order->orderDetails->where('seller_id', Auth::user()->id) as $orderDetail) {
+                if ($orderDetail->delivery_status === 'delivered') {
+                    $deliveryEarning->releaseDetail((int) $order->id, (int) $orderDetail->id, Auth::user());
+                }
+            }
         }
 
         // Payment Status change email notification to Admin, seller, Customer

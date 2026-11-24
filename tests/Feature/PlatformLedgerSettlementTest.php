@@ -9,6 +9,7 @@ use App\Services\CommissionResolverService;
 use App\Services\DeliveryEarning;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class PlatformLedgerSettlementTest extends TestCase
@@ -71,6 +72,36 @@ class PlatformLedgerSettlementTest extends TestCase
             $this->assertSame(900000, $this->minor($ids['order'], $ids['source']));
             $this->assertSame(100000, $this->minor($ids['order'], $ids['admin']));
             $this->assertSame(3, DB::table('delivery_earning_operations')->where('order_id', $ids['order'])->count());
+        } finally {
+            $this->cleanup($ids);
+        }
+    }
+
+    public function test_seller_paid_mark_releases_delivered_unpaid_line_once(): void
+    {
+        $ids = $this->seedLine(0);
+        try {
+            DB::table('orders')->where('id', $ids['order'])->update(['payment_status' => 'unpaid']);
+            DB::table('order_details')->where('id', $ids['detail'])->update([
+                'delivery_status' => 'delivered',
+                'payment_status' => 'unpaid',
+            ]);
+            if (Schema::hasColumn('orders', 'commission_calculated')) {
+                DB::table('orders')->where('id', $ids['order'])->update(['commission_calculated' => 1]);
+            }
+            DB::table('users')->where('id', $ids['store'])->update(['email_verified_at' => now(), 'banned' => 0]);
+            $this->assertSame(0, DB::table('delivery_earning_operations')->where('order_id', $ids['order'])->count());
+
+            $seller = User::findOrFail($ids['store']);
+            $pay = fn () => $this->actingAs($seller)->post(route('seller.orders.update_payment_status'), [
+                'order_id' => $ids['order'],
+                'status' => 'paid',
+            ]);
+            $pay()->assertOk();
+            $count = DB::table('delivery_earning_operations')->where('order_id', $ids['order'])->count();
+            $this->assertGreaterThan(0, $count);
+            $pay()->assertOk();
+            $this->assertSame($count, DB::table('delivery_earning_operations')->where('order_id', $ids['order'])->count());
         } finally {
             $this->cleanup($ids);
         }

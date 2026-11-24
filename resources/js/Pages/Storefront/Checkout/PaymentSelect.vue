@@ -8,6 +8,8 @@ defineProps({
     carts: { type: Array, default: () => [] },
     shippingInfo: { type: Object, default: null },
     summary: { type: Object, required: true },
+    paymentMethods: { type: Array, default: () => [] },
+    walletBalance: { type: String, default: '' },
     routes: { type: Object, required: true },
     labels: { type: Object, required: true },
 })
@@ -25,7 +27,13 @@ defineProps({
                         <div class="bh-card-body">
                             <form :action="routes.payment" method="POST">
                                 <input type="hidden" name="_token" :value="$page.props.csrf_token">
-                                <div class="bh-mb" id="payment-actions"></div>
+                                <div class="bh-mb" id="payment-actions">
+                                    <label v-for="method in paymentMethods" :key="method.value" class="bh-check">
+                                        <input type="radio" name="payment_method" :value="method.value" :checked="method.default">
+                                        {{ method.label }}
+                                        <span v-if="method.value === 'wallet' && walletBalance"> ({{ walletBalance }})</span>
+                                    </label>
+                                </div>
                                 <button class="bh-btn bh-btn--primary" type="submit">{{ labels.payNow }}</button>
                             </form>
                         </div>

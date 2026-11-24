@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\RefundEntitlement;
 use App\Services\RefundIntake;
 use App\Services\RefundAllowance;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class BuyerRefundRequestController extends Controller
 {
@@ -49,9 +51,16 @@ class BuyerRefundRequestController extends Controller
         ]);
     }
 
-    public function request_store(Request $request, $id, RefundIntake $intake)
+    public function request_store(Request $request, $id, RefundIntake $intake, ?RefundAllowance $allowance = null)
     {
         $result = $intake->submit($request->user(), $id, $request->reason, $request->quantity, $request->input('reason_code', 'other'));
+        $allowance ??= app(RefundAllowance::class);
+        $claim = $result['claim'];
+        if ($result['created']
+            && Schema::hasTable('refund_entitlements')
+            && RefundEntitlement::query()->where('order_detail_id', $claim->order_detail_id)->exists()) {
+            $allowance->reserveClaim($claim);
+        }
 
         return redirect()->route('customer_refund_request')->with('success', $result['created'] ? 'Refund review request submitted.' : 'A request already exists for this order line.');
     }
@@ -79,6 +88,7 @@ class BuyerRefundRequestController extends Controller
                 'orderCode' => $refund->order->code ?? translate('Order unavailable'),
                 'reason' => $refund->reason,
                 'status' => (int) $refund->refund_status,
+                'claimState' => $this->claimStateLabel((int) $refund->refund_status),
                 'rejectReasonUrl' => (int) $refund->refund_status === 2 ? route('reject_reason_show', $refund->id) : null,
                 'progressState' => $progress['state'] ?? null,
                 'progressLabel' => $progressLabels[$progress['state'] ?? ''] ?? translate('Under investigation'),
@@ -103,6 +113,7 @@ class BuyerRefundRequestController extends Controller
                 'viewRejection' => translate('View rejection reason'),
                 'approvedLegacy' => translate('Approved in existing records'),
                 'underReview' => translate('Under review'),
+                'claimState' => translate('Claim state'),
                 'empty' => translate('You have no refund requests.'),
                 'pagination' => translate('Pagination'),
                 'note' => translate('Requests are reviewed before any refund can be approved, funded or paid.'),
@@ -127,6 +138,15 @@ class BuyerRefundRequestController extends Controller
                 'back' => translate('Back to my requests'),
             ],
         ]);
+    }
+
+    private function claimStateLabel(int $status): string
+    {
+        return match ($status) {
+            1 => translate('Approved'),
+            2 => translate('Rejected'),
+            default => translate('Pending review'),
+        };
     }
 
     private function links($paginator): array
