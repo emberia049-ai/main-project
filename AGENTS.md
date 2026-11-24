@@ -60,3 +60,12 @@
 - Database: migration `2026_11_24_160000_create_courier_cod_remittances` was applied to the app database in batch 8.
 - Validation: full PHPUnit suite passed with 56 tests, 269 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Admin Seller & Catalog Moderation (naveed-bhi)
+- Admin Seller & Catalog Moderation is on local `master` (commit `770b325a`, `feat: add admin seller and catalog moderation`). Do not re-implement it.
+- Scope: admin seller approval/rejection with required rejection reason; admin product approval/rejection with required rejection reason; approved-product publish/unpublish; seller-facing pending, approved, and rejected status.
+- Invariants: existing 0/1 verification and approval flags remain authoritative; rejection is the existing zero state plus a reason; every decision is appended to `moderation_actions`; Category/Seller mode uses `CommissionResolverService` and does not require `admin_commission_rate`; Product-Wise mode still requires a valid product commission rate.
+- Database: migration `2026_11_24_170000_add_catalog_moderation_reasons` was applied to the app database. It adds nullable `shops.profile_rejection_reason` and `products.catalog_rejection_reason`, plus `moderation_actions`.
+- Validation: targeted Admin Catalog Moderation suite passed with 7 tests, 50 assertions; full PHPUnit suite passed with 63 tests, 319 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: admin seller and product moderation screens, approval/rejection controls, required rejection reasons, publish/unpublish, commission-mode behavior, and seller status visibility were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
