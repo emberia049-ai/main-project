@@ -96,3 +96,12 @@
 - Validation: targeted CatalogImport suite passed with 6 tests, 75 assertions; existing paste-import and seller-map commercial tests also passed; full PHPUnit suite passed with 80 tests, 522 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: marketplace catalog, marketplace import, direct SKIN import, imported listing visibility, lineage depth and parent linkage, commercial attribute form and save, canonical read-only behavior, invalid SKIN rejection, duplicate import rejection, invalid commercial value rejection, and non-seller access prevention were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Customer Checkout & Order History (naveed-bhi)
+- Customer Checkout & Order History is on local `master` (commit `81d47223`, `feat: add customer checkout and order history`). Do not re-implement it.
+- Scope: customer add-to-cart for an imported store listing; cart quantity update and item removal; checkout form; pending cash-on-delivery order creation with unpaid payment status; customer order history and order detail; stock decrement on order placement.
+- Invariants: order creation validates the transacted SKIN against the exact ProductSellerMap lineage chain; order details snapshot product, seller map, lineage token, price, and quantity; invalid SKIN, unpublished or unapproved listing, invalid quantity, and out-of-stock quantity are rejected; customers can view and modify only their own cart and orders; no real payment gateway call, automatic paid status, wallet credit, seller earning, payout, or settlement entry is created; `CommissionResolverService` resolution math remains unchanged.
+- Database: no migration and no new table; existing cart, order, order-details, product-seller-map, and stock fields were reused.
+- Validation: targeted CustomerCheckout suite passed with 4 tests, 48 assertions; full PHPUnit suite passed with 84 tests, 570 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: add-to-cart, cart display, quantity update, item removal, checkout form, order creation, order history, order detail, invalid quantity rejection, invalid SKIN/listing rejection, and cross-customer access prevention were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
