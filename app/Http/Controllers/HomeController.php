@@ -11,6 +11,8 @@ use App\Models\Page;
 use App\Models\Shop;
 use App\Models\User;
 use App\Models\Brand;
+use App\Enums\DeliveryStatus;
+use App\Models\DeliveryHistory;
 use App\Models\Order;
 use App\Models\Coupon;
 use App\Models\Product;
@@ -694,6 +696,11 @@ class HomeController extends Controller
             $order = Order::where('code', $request->order_code)->first();
         }
         $shipping = $order ? json_decode($order->shipping_address) : null;
+        $history = collect();
+        if ($order) {
+            $history = DeliveryHistory::query()->where('order_id', $order->id)->orderBy('id')->get();
+        }
+        $status = $order ? DeliveryStatus::tryFromLoose((string) $order->delivery_status) : null;
         return Inertia::render('Storefront/TrackOrder', [
             'pageTitle' => translate('Track Order'),
             'order' => $order ? [
@@ -704,8 +711,19 @@ class HomeController extends Controller
                 'date' => date('d-m-Y H:i A', $order->date),
                 'totalAmount' => single_price($order->orderDetails->sum('price') + $order->orderDetails->sum('tax')),
                 'paymentType' => translate(ucfirst(str_replace('_', ' ', $order->payment_type))),
-                'deliveryStatus' => translate(ucfirst(str_replace('_', ' ', $order->delivery_status))),
+                'deliveryStatus' => $status
+                    ? translate($status->label())
+                    : translate(ucfirst(str_replace('_', ' ', (string) $order->delivery_status))),
                 'trackingCode' => $order->tracking_code,
+                'history' => $history->isEmpty() ? [] : $history->map(static function ($row): array {
+                    $rowStatus = DeliveryStatus::tryFromLoose((string) $row->delivery_status);
+                    return [
+                        'status' => $rowStatus
+                            ? translate($rowStatus->label())
+                            : translate(ucfirst(str_replace('_', ' ', (string) $row->delivery_status))),
+                        'createdAt' => optional($row->created_at)->format('d-m-Y H:i A'),
+                    ];
+                })->values(),
                 'items' => $order->orderDetails->filter(fn ($d) => $d->product != null)->map(static fn ($d) => [
                     'productName' => $d->product->getTranslation('name'),
                     'variation' => $d->variation,
@@ -730,6 +748,7 @@ class HomeController extends Controller
                 'paymentMethod' => translate('Payment method'),
                 'deliveryStatus' => translate('Delivery Status'),
                 'trackingCode' => translate('Tracking code'),
+                'deliveryHistory' => translate('Delivery history'),
                 'productName' => translate('Product Name'),
                 'quantity' => translate('Quantity'),
                 'shippedBy' => translate('Shipped By'),

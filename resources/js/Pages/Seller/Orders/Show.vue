@@ -1,15 +1,23 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3'
+import { Head, Link, router } from '@inertiajs/vue3'
 import SellerLayout from '../../../Layouts/SellerLayout.vue'
 
 defineOptions({ layout: SellerLayout })
-defineProps({
+const props = defineProps({
     pageTitle: { type: String, required: true },
     order: { type: Object, required: true },
     deliveryBoys: { type: Array, default: () => [] },
     routes: { type: Object, required: true },
     labels: { type: Object, required: true },
 })
+
+function advanceDelivery() {
+    if (!props.routes.updateDeliveryStatus || !props.order.nextDeliveryStatus) return
+    router.post(props.routes.updateDeliveryStatus, {
+        order_id: props.order.id,
+        status: props.order.nextDeliveryStatus,
+    }, { preserveScroll: true })
+}
 </script>
 
 <template>
@@ -23,7 +31,7 @@ defineProps({
         <div class="bh-grid bh-grid--3">
             <article class="bh-card"><h2>{{ labels.customer }}</h2><p>{{ order.customer }}</p><p v-if="order.email">{{ labels.email }}: {{ order.email }}</p><p v-if="order.phone">{{ labels.phone }}: {{ order.phone }}</p></article>
             <article class="bh-card"><h2>{{ labels.shippingAddress }}</h2><p>{{ order.shippingAddress }}</p><h2>{{ labels.billingAddress }}</h2><p>{{ order.billingAddress }}</p></article>
-            <article class="bh-card"><h2>{{ labels.paymentStatus }}</h2><p><span class="bh-badge" :class="order.paymentStatus === 'paid' ? 'bh-badge--success' : 'bh-badge--danger'">{{ order.paymentStatus === 'paid' ? labels.paid : labels.unpaid }}</span></p><h2>{{ labels.deliveryStatus }}</h2><p><span class="bh-badge bh-badge--warning">{{ labels[order.deliveryStatus] || order.deliveryStatus }}</span></p><p>{{ order.paymentMethod }}</p></article>
+            <article class="bh-card"><h2>{{ labels.paymentStatus }}</h2><p><span class="bh-badge" :class="order.paymentStatus === 'paid' ? 'bh-badge--success' : 'bh-badge--danger'">{{ order.paymentStatus === 'paid' ? labels.paid : labels.unpaid }}</span></p><h2>{{ labels.deliveryStatus }}</h2><p><span class="bh-badge bh-badge--warning">{{ labels[order.deliveryStatus] || order.deliveryStatus }}</span></p><p v-if="order.nextDeliveryStatus"><button type="button" class="bh-btn bh-btn--primary" @click="advanceDelivery">{{ labels.advanceDelivery }}: {{ labels[order.nextDeliveryStatus] || order.nextDeliveryStatus }}</button></p><p>{{ order.paymentMethod }}</p></article>
         </div>
 
         <div class="bh-grid bh-grid--2">

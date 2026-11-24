@@ -192,6 +192,7 @@ class DeliveryBoyController extends Controller
                 'itemsInOrder' => translate('Items in Parcel'),
                 'quantity' => translate('Qty'),
                 'unitPrice' => translate('Price'),
+                'markConfirmed' => translate('Confirm order'),
                 'markPickedUp' => translate('Mark as Picked Up'),
                 'markOnTheWay' => translate('Mark as On The Way'),
                 'markDelivered' => translate('Confirm Delivery'),

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Seller;
 
+use App\Enums\DeliveryStatus;
 use App\Models\Order;
 use App\Models\ProductStock;
 use App\Models\SmsTemplate;
@@ -126,6 +127,7 @@ class OrderController extends Controller
             'routes' => [
                 'orders' => route('seller.orders.index'),
                 'invoiceDownload' => route('seller.invoice.download', $order->id),
+                'updateDeliveryStatus' => route('seller.orders.update_delivery_status'),
             ],
             'labels' => array_map(static fn ($v): string => translate($v), [
                 'backToOrders' => 'Orders', 'customer' => 'Customer', 'email' => 'Email', 'phone' => 'Phone',
@@ -135,6 +137,7 @@ class OrderController extends Controller
                 'grandTotal' => 'Grand Total', 'subtotal' => 'Subtotal', 'tax' => 'Tax', 'shipping' => 'Shipping', 'discount' => 'Discount',
                 'product' => 'Product', 'quantity' => 'Quantity', 'price' => 'Price', 'total' => 'Total',
                 'orderSummary' => 'Order Summary', 'orderItems' => 'Order Items', 'guest' => 'Guest', 'emptyItems' => 'No items found',
+                'advanceDelivery' => 'Advance delivery',
                 'variation' => 'Variation', 'itemDeliveryStatus' => 'Delivery', 'itemPaymentStatus' => 'Payment',
             ]),
         ]);
@@ -229,6 +232,7 @@ class OrderController extends Controller
             'billingAddress' => $address,
             'paymentStatus' => $order->payment_status,
             'deliveryStatus' => $order->delivery_status,
+            'nextDeliveryStatus' => $this->nextForwardDeliveryStatus($order->delivery_status),
             'paymentMethod' => $order->payment_method,
             'grandTotal' => single_price($order->grand_total),
             'subtotal' => single_price($order->orderDetails->sum(fn ($detail) => $detail->price * $detail->quantity)),
@@ -251,6 +255,11 @@ class OrderController extends Controller
         $order = Order::query()
             ->whereHas('orderDetails', fn ($query) => $query->where('seller_id', $authUser->id))
             ->findOrFail($request->order_id);
+
+        $current = DeliveryStatus::tryFromLoose((string) $order->delivery_status);
+        if ($current === null || !$current->canTransitionTo((string) $request->status)) {
+            abort(422, 'This delivery status change is not allowed.');
+        }
 
         if($request->status == 'delivered'){
             $order = $deliveryEarning->deliver((int) $order->id, $authUser);
@@ -360,6 +369,22 @@ class OrderController extends Controller
         }
 
         return 1;
+    }
+
+    private function nextForwardDeliveryStatus(?string $status): ?string
+    {
+        $current = DeliveryStatus::tryFromLoose($status);
+        if ($current === null) {
+            return null;
+        }
+
+        foreach ($current->allowedTransitions() as $candidate) {
+            if ($candidate !== DeliveryStatus::Cancelled) {
+                return $candidate->value;
+            }
+        }
+
+        return null;
     }
 
     // Update Payment Status

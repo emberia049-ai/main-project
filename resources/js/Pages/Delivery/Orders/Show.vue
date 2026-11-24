@@ -24,6 +24,7 @@ const props = defineProps({
             itemsInOrder: 'Items in Parcel',
             quantity: 'Qty',
             unitPrice: 'Price',
+            markConfirmed: 'Confirm order',
             markPickedUp: 'Mark as Picked Up',
             markOnTheWay: 'Mark as On The Way',
             markDelivered: 'Confirm Delivery',
@@ -58,7 +59,16 @@ function updateStatus(status) {
                 </Link>
 
                 <button
-                    v-if="order.delivery_status === 'pending' || order.delivery_status === 'confirmed'"
+                    v-if="order.delivery_status === 'pending'"
+                    type="button"
+                    class="bh-btn bh-btn--primary"
+                    @click="updateStatus('confirmed')"
+                >
+                    {{ labels.markConfirmed }}
+                </button>
+
+                <button
+                    v-else-if="order.delivery_status === 'confirmed'"
                     type="button"
                     class="bh-btn bh-btn--primary"
                     @click="updateStatus('picked_up')"

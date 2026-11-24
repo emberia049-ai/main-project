@@ -53,6 +53,14 @@ defineProps({
                         </tbody></table>
                     </div>
                 </div>
+                <div v-if="order.history?.length" class="bh-card bh-mt">
+                    <div class="bh-card-head">{{ labels.deliveryHistory }}</div>
+                    <div class="bh-card-body">
+                        <table><tbody>
+                            <tr v-for="(row, i) in order.history" :key="i"><td>{{ row.status }}</td><td>{{ row.createdAt }}</td></tr>
+                        </tbody></table>
+                    </div>
+                </div>
                 <div v-for="(item, i) in order.items" :key="i" class="bh-card bh-mt">
                     <div class="bh-card-body">
                         <table><thead><tr><th>{{ labels.productName }}</th><th>{{ labels.quantity }}</th><th>{{ labels.shippedBy }}</th></tr></thead>

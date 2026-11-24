@@ -29,7 +29,9 @@ use App\Utility\EmailUtility;
 use App\Models\Wallet;
 use App\Models\ProductSellerMap;
 use App\Models\Category;
+use App\Enums\DeliveryStatus;
 use App\Services\CheckoutStock;
+use App\Services\DeliveryEarning;
 use App\Exceptions\StockUnavailable;
 use App\Exceptions\CheckoutRejected;
 
@@ -460,15 +462,26 @@ class OrderController extends Controller
         return view('seller.order_details_seller', compact('order'));
     }
 
-    public function update_delivery_status(Request $request)
+    public function update_delivery_status(Request $request, DeliveryEarning $deliveryEarning)
     {
         $order = Order::findOrFail($request->order_id);
-        $order->delivery_viewed = '0';
-        $order->delivery_status = $request->status;
-        $order->save();
+        $actor = Auth::user();
 
-        if($request->status == 'delivered'){
-            $order->delivered_date = date("Y-m-d H:i:s");
+        if ($actor && $actor->user_type === 'delivery_boy') {
+            if ((int) $order->assign_delivery_boy !== (int) $actor->id) {
+                abort(403);
+            }
+            $current = DeliveryStatus::tryFromLoose((string) $order->delivery_status);
+            if ($current === null || !$current->canTransitionTo((string) $request->status)) {
+                abort(422, 'This delivery status change is not allowed.');
+            }
+        }
+
+        if ($request->status == 'delivered') {
+            $order = $this->deliverEverySellerLine($order, $deliveryEarning);
+        } else {
+            $order->delivery_viewed = '0';
+            $order->delivery_status = $request->status;
             $order->save();
         }
         
@@ -488,8 +501,10 @@ class OrderController extends Controller
 
         if (Auth::user()->user_type == 'seller') {
             foreach ($order->orderDetails->where('seller_id', Auth::user()->id) as $key => $orderDetail) {
-                $orderDetail->delivery_status = $request->status;
-                $orderDetail->save();
+                if ($request->status != 'delivered') {
+                    $orderDetail->delivery_status = $request->status;
+                    $orderDetail->save();
+                }
 
                 if ($request->status == 'cancelled') {
                     product_restock($orderDetail);
@@ -498,8 +513,10 @@ class OrderController extends Controller
         } else {
             foreach ($order->orderDetails as $key => $orderDetail) {
 
-                $orderDetail->delivery_status = $request->status;
-                $orderDetail->save();
+                if ($request->status != 'delivered') {
+                    $orderDetail->delivery_status = $request->status;
+                    $orderDetail->save();
+                }
 
                 if ($request->status == 'cancelled') {
                     product_restock($orderDetail);
@@ -564,6 +581,31 @@ class OrderController extends Controller
         }
 
         return 1;
+    }
+
+    private function deliverEverySellerLine(Order $order, DeliveryEarning $deliveryEarning): Order
+    {
+        $sellerIds = OrderDetail::query()
+            ->where('order_id', $order->id)
+            ->where('seller_id', '>', 0)
+            ->distinct()
+            ->orderBy('seller_id')
+            ->pluck('seller_id');
+
+        if ($sellerIds->isEmpty()) {
+            abort(404);
+        }
+
+        $fresh = $order;
+        foreach ($sellerIds as $sellerId) {
+            $seller = User::query()->find($sellerId);
+            if (!$seller) {
+                abort(409, 'An earning beneficiary no longer exists.');
+            }
+            $fresh = $deliveryEarning->deliver((int) $order->id, $seller);
+        }
+
+        return $fresh;
     }
 
     public function update_tracking_code(Request $request)
