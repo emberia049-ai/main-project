@@ -87,3 +87,12 @@
 - Validation: targeted SellerOnboarding suite passed with 6 tests, 75 assertions; full PHPUnit suite passed with 74 tests, 447 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: seller registration, role/type, store setup guidance, store profile update, slug generation, profile completion, moderation status, rejection reason visibility, read-only commission view, self-approval prevention, admin commission access prevention, and non-seller access prevention were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Catalog Import (naveed-bhi)
+- Catalog Import is on local `master` (commit `9ee4f9db`, `feat: add catalog import and commercial attributes`). Do not re-implement it.
+- Scope: approved Seller Partner and Store Partner marketplace browsing; marketplace product import; direct SKIN/D-SKIN import; derivative token, parent linkage, and lineage depth; seller-owned commercial attribute creation and update for price, margin, stock, shipping days, and discount; read-only canonical attributes.
+- Invariants: only approved and published upstream products can be imported; invalid, unpublished, unapproved, duplicate, and unauthorized imports are rejected; sellers can update only their own listings; canonical product attributes remain read-only; `CommissionResolverService` resolution math remains unchanged; no wallet credits, seller earnings, payouts, or order settlement changes were introduced.
+- Database: migration `2026_11_24_180000_add_catalog_import_margin_discount` was applied to the app database. It adds nullable `product_seller_map.margin_amount`, `margin_type`, and `commercial_discount`.
+- Validation: targeted CatalogImport suite passed with 6 tests, 75 assertions; existing paste-import and seller-map commercial tests also passed; full PHPUnit suite passed with 80 tests, 522 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: marketplace catalog, marketplace import, direct SKIN import, imported listing visibility, lineage depth and parent linkage, commercial attribute form and save, canonical read-only behavior, invalid SKIN rejection, duplicate import rejection, invalid commercial value rejection, and non-seller access prevention were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
