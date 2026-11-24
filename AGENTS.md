@@ -44,3 +44,11 @@
 - Invariants: Safepay and legacy providers remain disabled; no refund funding or payout in this slice; `wallets.amount` is canonical wallet balance; `users.balance` remains legacy display only; seller refund approval does not fund or pay a refund; existing delivery earning reference prevents duplicate credit.
 - Validation: full PHPUnit suite passed with 50 tests, 234 assertions, exit 0; one pre-existing PHPUnit deprecation. No migration was required.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Courier Operations (naveed-bhi)
+- Courier Operations MVP is on local `master` (commit `ffbd5309`, `feat: implement courier operations mvp`). Do not re-implement it.
+- Scope: admin-only courier assignment storage; assigned-courier-only order detail and cancel request; existing one-step courier transitions; courier cannot mark an order paid; idempotent COD collection on delivered unpaid orders.
+- Invariants: COD collection does not change payment status and does not credit any wallet; courier payout, cancel-request schema, delivery proof, Safepay, and legacy API COD payment writer remain out of scope; `DeliveryEarning` remains the only seller earning path.
+- Database: migrations `2026_11_24_150000_add_courier_assignment_storage` and `2026_11_24_150100_create_courier_cod_collections` were applied to the app database in batch 7.
+- Validation: full PHPUnit suite passed with 54 tests, 255 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
