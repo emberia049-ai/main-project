@@ -78,3 +78,12 @@
 - Validation: targeted AdminCommissionConfiguration suite passed with 5 tests, 53 assertions; full PHPUnit suite passed with 68 tests, 372 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: global mode switch, category percentage/flat commission, category seller share percentage/flat, seller profile percentage/flat commission, invalid-value validation, non-admin access blocking, and both approval-mode behaviors were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Seller Onboarding (naveed-bhi)
+- Seller Onboarding is on local `master` (commit `d5af800d`, `feat: add seller onboarding and store setup`). Do not re-implement it.
+- Scope: guest seller registration with seller role/type; store setup guidance; seller-owned store profile creation and update; store URL slug generation and uniqueness validation; profile completion status; seller moderation status visibility including rejection reason; read-only seller commission view.
+- Invariants: a newly registered seller remains pending until admin moderation; seller cannot self-approve or change moderation or commission fields; seller can update only their own store; commission view is read-only; `CommissionResolverService` resolution math remains unchanged; no wallet credits, seller earnings, payouts, or order settlement changes were introduced.
+- Database: no migration and no new table; existing users, shops, moderation, and commission fields were reused.
+- Validation: targeted SellerOnboarding suite passed with 6 tests, 75 assertions; full PHPUnit suite passed with 74 tests, 447 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: seller registration, role/type, store setup guidance, store profile update, slug generation, profile completion, moderation status, rejection reason visibility, read-only commission view, self-approval prevention, admin commission access prevention, and non-seller access prevention were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
