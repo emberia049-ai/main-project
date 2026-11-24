@@ -3,6 +3,7 @@
 use App\Http\Controllers\AddonController;
 use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\OperationalDashboardController;
+use App\Http\Controllers\Admin\BrandPartnerPortalController as AdminBrandPartnerPortalController;
 use App\Http\Controllers\Admin\CustomerRefundWorkflowController as AdminCustomerRefundWorkflowController;
 use App\Http\Controllers\Admin\SellerPayoutController as AdminSellerPayoutController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
@@ -250,6 +251,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::post('/refund-requests/{refund}/approve', [AdminCustomerRefundWorkflowController::class, 'approve'])->name('admin.refund_requests.approve');
     Route::post('/refund-requests/{refund}/reject', [AdminCustomerRefundWorkflowController::class, 'reject'])->name('admin.refund_requests.reject');
     Route::post('/refund-requests/{refund}/processed', [AdminCustomerRefundWorkflowController::class, 'processed'])->name('admin.refund_requests.processed');
+
+    Route::get('/brand-partners', [AdminBrandPartnerPortalController::class, 'activity'])->name('admin.brand_partners.index');
+    Route::get('/brand-inquiries', [AdminBrandPartnerPortalController::class, 'inquiries'])->name('admin.brand_inquiries.index');
+    Route::get('/brand-inquiries/{inquiry}', [AdminBrandPartnerPortalController::class, 'showInquiry'])->name('admin.brand_inquiries.show');
 
     // Seller Payment
     Route::controller(PaymentController::class)->group(function () {

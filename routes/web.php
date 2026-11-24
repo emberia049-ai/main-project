@@ -10,6 +10,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerCheckoutController;
 use App\Http\Controllers\CustomerPaymentIntentController;
+use App\Http\Controllers\CustomerBrandInquiryController;
 use App\Http\Controllers\CustomerRefundWorkflowController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\ContactController;
@@ -336,6 +337,9 @@ Route::group(['middleware' => ['customer', 'verified', 'unbanned']], function ()
     Route::get('/customer/refunds/{refund}', [CustomerRefundWorkflowController::class, 'show'])->name('customer.refunds.show');
     Route::get('/customer/orders/{order}/refund', [CustomerRefundWorkflowController::class, 'create'])->name('customer.refunds.create');
     Route::post('/customer/orders/{order}/refund', [CustomerRefundWorkflowController::class, 'store'])->name('customer.refunds.store');
+    Route::get('/customer/brand-inquiries/create', [CustomerBrandInquiryController::class, 'create'])->name('customer.brand_inquiries.create');
+    Route::post('/customer/brand-inquiries', [CustomerBrandInquiryController::class, 'store'])->name('customer.brand_inquiries.store');
+    Route::get('/customer/brand-inquiries/{inquiry}', [CustomerBrandInquiryController::class, 'show'])->name('customer.brand_inquiries.show');
 
     // Purchase History
     Route::resource('purchase_history', PurchaseHistoryController::class);

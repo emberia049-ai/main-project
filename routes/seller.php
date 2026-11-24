@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AizUploadController;
+use App\Http\Controllers\Seller\BrandPartnerPortalController;
 use App\Http\Controllers\Seller\SellerMarketController;
 use App\Http\Controllers\Seller\SellerPayoutController;
 use App\Http\Controllers\Seller\BusinessDirectoryController as SellerBusinessDirectoryController;
@@ -216,6 +217,14 @@ Route::controller(DashboardController::class)->group(function () {
         Route::get('/imported-products/map/{id}/commercial', 'commercialShow')->name('imported.products.commercial.show');
         Route::patch('/imported-products/map/{id}/commercial', 'updateCommercial')->name('imported.products.commercial.update');
     });
+
+    Route::get('/brand/products', [BrandPartnerPortalController::class, 'products'])->name('brand.products.index');
+    Route::post('/brand/products', [BrandPartnerPortalController::class, 'storeProduct'])->name('brand.products.store');
+    Route::get('/brand/products/{product}/attributes', [BrandPartnerPortalController::class, 'attributes'])->name('brand.products.attributes');
+    Route::post('/brand/products/{product}/attributes', [BrandPartnerPortalController::class, 'updateAttributes'])->name('brand.products.attributes.update');
+    Route::get('/brand/inquiries', [BrandPartnerPortalController::class, 'inquiries'])->name('brand.inquiries.index');
+    Route::get('/brand/inquiries/{inquiry}', [BrandPartnerPortalController::class, 'showInquiry'])->name('brand.inquiries.show');
+    Route::post('/brand/inquiries/{inquiry}/reply', [BrandPartnerPortalController::class, 'reply'])->name('brand.inquiries.reply');
   
 
     
