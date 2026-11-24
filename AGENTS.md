@@ -21,9 +21,12 @@
 - Seller-map commercial implementation is already on local `master` (commit `0f9fa50e`). Do not start or re-implement `ship-seller-map-commercial`.
 - The tracked migration is `database/migrations/2026_11_11_140000_add_seller_map_commercial_prices.php`.
 - Remaining work:
-  1. Confirm that migration is applied to the target database.
-  2. Run the named test subset (`haq.toml` `test`, plus paste-SKIN, QR, and three-tier lineage tests). Do not run that subset unless the human asks.
-  3. Resolve the no-SKIN inquiry-versus-cart rule with the human before changing `HomeController::product`.
+  Completed:
+  1. Confirmed seller-map commercial schema; applied repair migration `2026_11_24_000000_add_missing_seller_map_commercial_lineage_columns`.
+  2. Ran the named commerce test subset: 34 tests, 164 assertions, 0 failures.
+  3. Implemented no-SKIN products as B2B inquiry-only; no cart price or Add to Cart; inquiry captures product, quantity, contact, and required date.
+
+  Ongoing guardrail:
   4. Do not rewrite the committed implementation unless a test proves a defect.
 - HAQ: check `haq status` before any SHIP. Do not run `haq abort`. Do not start a mission from this file. Stale ABORTED missions are a human ledger task.
 - Daily DRAFT: no `haq start` until the human says ship.
