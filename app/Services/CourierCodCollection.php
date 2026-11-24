@@ -43,6 +43,38 @@ class CourierCodCollection
         }
     }
 
+    public function remit(int $collectionId, User $admin): object
+    {
+        abort_unless(in_array($admin->user_type, ['admin', 'staff'], true), 403);
+        abort_unless(Schema::hasTable('courier_cod_collections') && Schema::hasTable('courier_cod_remittances'), 503);
+        abort_unless($collectionId > 0, 422);
+
+        $collection = DB::table('courier_cod_collections')->where('id', $collectionId)->first();
+        abort_unless($collection, 404);
+
+        $existing = DB::table('courier_cod_remittances')->where('collection_id', $collection->id)->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        try {
+            DB::table('courier_cod_remittances')->insert([
+                'collection_id' => $collection->id,
+                'admin_user_id' => $admin->id,
+                'amount' => $collection->amount,
+                'reference' => 'remit:'.$collection->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } catch (QueryException $exception) {
+            if (!$this->duplicate($exception)) {
+                throw $exception;
+            }
+        }
+
+        return DB::table('courier_cod_remittances')->where('collection_id', $collection->id)->first();
+    }
+
     public function stateLabel(Order $order): ?string
     {
         if ($order->payment_type !== 'cash_on_delivery' || !Schema::hasTable('courier_cod_collections')) {

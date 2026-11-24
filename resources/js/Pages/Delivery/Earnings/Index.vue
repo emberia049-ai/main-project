@@ -31,6 +31,9 @@ const props = defineProps({
             orderCode: 'Order Code',
             amount: 'Amount',
             type: 'Credit Type',
+            state: 'State',
+            remitted: 'Remitted',
+            open: 'Open',
             date: 'Timestamp',
         }),
     },
@@ -118,6 +121,7 @@ const props = defineProps({
                         <tr>
                             <th>{{ labels.orderCode }}</th>
                             <th>{{ labels.amount }}</th>
+                            <th>{{ labels.state }}</th>
                             <th>{{ labels.date }}</th>
                         </tr>
                     </thead>
@@ -125,6 +129,7 @@ const props = defineProps({
                         <tr v-for="item in collectionsHistory" :key="item.id">
                             <td><strong>{{ item.order_code }}</strong></td>
                             <td class="bh-amount">{{ item.amount }}</td>
+                            <td>{{ item.remitted ? labels.remitted : labels.open }}</td>
                             <td class="bh-date">{{ item.date }}</td>
                         </tr>
                     </tbody>

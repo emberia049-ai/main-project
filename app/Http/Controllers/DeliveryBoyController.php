@@ -226,12 +226,12 @@ class DeliveryBoyController extends Controller
     protected function renderEarningsOverview()
     {
         $userId = Auth::id();
-        $deliveryBoy = DeliveryBoy::where('user_id', $userId)->first();
         $deliveredCount = Order::where('assign_delivery_boy', $userId)->where('delivery_status', 'delivered')->count();
+        $collections = $this->courierCollections($userId);
 
         $stats = [
-            'totalEarningsFormatted' => function_exists('format_price') ? format_price(optional($deliveryBoy)->total_earning ?? 0) : '$' . number_format((float) (optional($deliveryBoy)->total_earning ?? 0), 2),
-            'totalCollectionsFormatted' => function_exists('format_price') ? format_price(optional($deliveryBoy)->total_collection ?? 0) : '$' . number_format((float) (optional($deliveryBoy)->total_collection ?? 0), 2),
+            'totalEarningsFormatted' => function_exists('format_price') ? format_price(0) : '$0.00',
+            'totalCollectionsFormatted' => function_exists('format_price') ? format_price($collections['total']) : number_format($collections['total'], 2),
             'deliveredOrdersCount' => $deliveredCount,
         ];
 
@@ -257,7 +257,7 @@ class DeliveryBoyController extends Controller
             'pageTitle' => translate('Earnings & Cash Collections'),
             'stats' => $stats,
             'earningsHistory' => $earningsHistory,
-            'collectionsHistory' => [],
+            'collectionsHistory' => $collections['rows'],
             'routes' => [
                 'dashboard' => Route::has('dashboard') ? route('dashboard') : '/dashboard',
             ],
@@ -273,6 +273,9 @@ class DeliveryBoyController extends Controller
                 'orderCode' => translate('Order Code'),
                 'amount' => translate('Amount'),
                 'type' => translate('Credit Type'),
+                'state' => translate('State'),
+                'remitted' => translate('Remitted'),
+                'open' => translate('Open'),
                 'date' => translate('Timestamp'),
             ],
         ]);
@@ -302,6 +305,43 @@ class DeliveryBoyController extends Controller
     /**
      * Store delivery history event.
      */
+    private function courierCollections(int $userId): array
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('courier_cod_collections')) {
+            return ['total' => 0.0, 'rows' => []];
+        }
+
+        $rows = DB::table('courier_cod_collections')
+            ->where('delivery_boy_id', $userId)
+            ->orderByDesc('id')
+            ->get();
+        $remittedIds = [];
+        if ($rows->isNotEmpty() && \Illuminate\Support\Facades\Schema::hasTable('courier_cod_remittances')) {
+            $remittedIds = DB::table('courier_cod_remittances')
+                ->whereIn('collection_id', $rows->pluck('id'))
+                ->pluck('collection_id')
+                ->map(static fn ($id): int => (int) $id)
+                ->all();
+        }
+
+        $total = 0.0;
+        $history = [];
+        foreach ($rows as $row) {
+            $total += (float) $row->amount;
+            $remitted = in_array((int) $row->id, $remittedIds, true);
+            $history[] = [
+                'id' => (int) $row->id,
+                'order_code' => 'ORD-'.$row->order_id,
+                'amount' => function_exists('format_price') ? format_price($row->amount) : number_format((float) $row->amount, 2),
+                'date' => $row->created_at,
+                'remitted' => $remitted,
+                'state' => $remitted ? 'remitted' : 'open',
+            ];
+        }
+
+        return ['total' => $total, 'rows' => $history];
+    }
+
     private function assignedOrder($id): Order
     {
         $order = Order::findOrFail($id);
@@ -407,7 +447,20 @@ class DeliveryBoyController extends Controller
 
     public function collection_from_delivery_boy(Request $request)
     {
-        return response()->json(['status' => 'ok']);
+        $admin = Auth::user();
+        abort_unless($admin && in_array($admin->user_type, ['admin', 'staff'], true), 403);
+        $collectionId = $request->input('collection_id');
+        abort_unless(is_numeric($collectionId) && (int) $collectionId > 0, 422);
+
+        $remittance = app(CourierCodCollection::class)->remit((int) $collectionId, $admin);
+
+        return response()->json([
+            'id' => $remittance->id,
+            'collection_id' => (int) $remittance->collection_id,
+            'admin_user_id' => (int) $remittance->admin_user_id,
+            'amount' => $remittance->amount,
+            'reference' => $remittance->reference,
+        ]);
     }
 
     public function delivery_earning_form(Request $request)
