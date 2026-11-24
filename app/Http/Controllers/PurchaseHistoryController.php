@@ -421,6 +421,7 @@ class PurchaseHistoryController extends Controller
             'shippingAddress' => translate('Shipping address'),
             'orderDate' => translate('Order date'),
             'orderStatus' => translate('Order status'),
+            'paymentStatus' => translate('Payment status'),
             'totalOrderAmount' => translate('Total order amount'),
             'shippingMethod' => translate('Shipping method'),
             'flatShippingRate' => translate('Flat shipping rate'),

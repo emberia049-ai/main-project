@@ -56,7 +56,8 @@ const refundStateLabel = (state) => ({ send: props.labels.send, pending: props.l
                 </tbody></table>
                 <table><tbody>
                     <tr><td class="bh-k">{{ labels.orderDate }}:</td><td>{{ order.date }}</td></tr>
-                    <tr><td class="bh-k">{{ labels.orderStatus }}:</td><td>{{ order.deliveryStatus }}</td></tr>
+                    <tr><td class="bh-k">{{ labels.orderStatus }}:</td><td><span class="bh-status" :data-state="order.deliveryStatus">{{ order.deliveryStatus }}</span></td></tr>
+                    <tr><td class="bh-k">{{ labels.paymentStatus }}:</td><td><span class="bh-status" :data-state="order.paymentStatus">{{ order.paymentStatus }}</span></td></tr>
                     <tr><td class="bh-k">{{ labels.totalOrderAmount }}:</td><td>{{ order.totalAmount }}</td></tr>
                     <tr><td class="bh-k">{{ labels.shippingMethod }}:</td><td>{{ labels.flatShippingRate }}</td></tr>
                     <tr><td class="bh-k">{{ labels.paymentMethod }}:</td><td>{{ order.paymentType }}</td></tr>
