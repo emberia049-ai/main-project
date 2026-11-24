@@ -20,6 +20,7 @@ use App\Models\Wishlist;
 use App\Models\User;
 use App\Models\ProductSellerMap;
 use App\Models\SellerCategoryPreference;
+use App\Services\CatalogModeration;
 use App\Services\CommissionResolverService;
 use App\Models\Tax;
 use App\Models\Warranty;
@@ -83,6 +84,8 @@ class ProductController extends Controller
             );
             $adminFee = $economics['platform_fee'];
             $sellerPayout = $economics['seller_payout'];
+            $moderation = app(CatalogModeration::class);
+            $approvalState = $moderation->productState($product);
 
             return [
                 'id' => $product->id, 'name' => $product->getTranslation('name'), 'skuHash' => $map->encrypted_hash ?? '',
@@ -90,7 +93,10 @@ class ProductController extends Controller
                 'quantity' => (int) $product->stocks->sum('qty'), 'price' => single_price($product->unit_price),
                 'platformFee' => $adminFee > 0 ? single_price($adminFee) : '',
                 'sellerSale' => $sellerPayout > 0 ? single_price($sellerPayout) : '',
-                'approved' => (int) $product->approved === 1, 'published' => (int) $product->published === 1,
+                'approved' => $approvalState === 'approved',
+                'approvalState' => $approvalState,
+                'rejectionReason' => $moderation->productReason($product),
+                'published' => (int) $product->published === 1,
                 'featured' => (int) $product->seller_featured === 1,
                 'importHistoryUrl' => route('seller.import_history', ['id' => $product->id]),
                 'editUrl' => route('seller.products.edit', ['id' => $product->id, 'lang' => env('DEFAULT_LANGUAGE')]),
@@ -99,8 +105,15 @@ class ProductController extends Controller
             ];
         });
 
+        $shop = Auth::user()->shop;
+        $profileModeration = app(CatalogModeration::class);
+
         return Inertia::render('Seller/Products/Index', [
             'pageTitle' => translate('Products'), 'mode' => 'products', 'products' => $rows,
+            'profile' => [
+                'state' => $shop ? $profileModeration->sellerState($shop) : 'pending',
+                'rejectionReason' => $shop ? $profileModeration->sellerReason($shop) : null,
+            ],
             'pagination' => $this->sellerPagination($products), 'search' => $search,
             'approvalEnabled' => (int) get_setting('product_approve_by_admin') === 1,
             'createUrl' => route('seller.products.create'), 'searchUrl' => route('seller.products'), 'routes' => $this->sellerProductRoutes(),
@@ -139,6 +152,7 @@ class ProductController extends Controller
             'name' => translate('Name'), 'quantity' => translate('Current Qty'), 'price' => translate('Listing Price'),
             'platformFee' => translate('Platform Fee'), 'yourSale' => translate('Your sale'),
             'approval' => translate('Approval'), 'approved' => translate('Approved'), 'pending' => translate('Pending'),
+            'rejected' => translate('Rejected'), 'profileStatus' => translate('Profile status'),
             'published' => translate('Published'), 'featured' => translate('Featured'), 'options' => translate('Options'),
             'trackImports' => translate('Track Imports'), 'view' => translate('View'), 'edit' => translate('Edit'),
             'duplicate' => translate('Duplicate'), 'delete' => translate('Delete'), 'category' => translate('Category'), 'brand' => translate('Brand'),

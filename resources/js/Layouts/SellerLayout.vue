@@ -31,7 +31,7 @@ function isCurrent(href) {
         <a class="bh-visually-hidden" href="#seller-main">{{ labels.skipToContent }}</a>
         <header class="bh-seller-workspace__header">
             <a class="bh-seller-workspace__brand" :href="routes.dashboard">
-                <img :src="seller.logoUrl" :alt="''"><span><strong>{{ seller.name }}</strong><small>{{ seller.type?.replaceAll('_', ' ') }}</small></span>
+                <img :src="seller.logoUrl" :alt="''"><span><strong>{{ seller.name }}</strong><small>{{ seller.type?.replaceAll('_', ' ') }}</small><small v-if="seller.profileState">{{ seller.profileState }}</small></span>
             </a>
             <form class="bh-seller-workspace__menu-search" role="search" @submit.prevent>
                 <label class="bh-visually-hidden" for="seller-menu-search">{{ labels.menuSearch }}</label>
@@ -43,7 +43,10 @@ function isCurrent(href) {
             <nav class="bh-seller-workspace__nav" :aria-label="labels.sellerNavigation">
                 <a v-for="item in visibleNavItems" :key="item.label" :href="item.disabled ? undefined : item.href" :aria-disabled="item.disabled ? 'true' : undefined" :title="item.disabled ? labels.verificationRequired : undefined" :aria-current="!item.disabled && isCurrent(item.href) ? 'page' : undefined">{{ item.label }}<span v-if="item.disabled" aria-hidden="true"> !</span></a>
             </nav>
-            <main id="seller-main" class="bh-seller-workspace__main" tabindex="-1"><slot /></main>
+            <main id="seller-main" class="bh-seller-workspace__main" tabindex="-1">
+                <p v-if="seller.profileRejectionReason" role="status">{{ seller.profileRejectionReason }}</p>
+                <slot />
+            </main>
         </div>
     </div>
 </template>

@@ -10,6 +10,7 @@ const props = defineProps({
     products: { type: Array, default: () => [] }, pagination: { type: Object, default: () => ({ links: [] }) },
     search: { type: String, default: '' }, approvalEnabled: { type: Boolean, default: false },
     createUrl: { type: String, default: '' }, searchUrl: { type: String, required: true }, routes: { type: Object, required: true },
+    profile: { type: Object, default: null },
     labels: { type: Object, required: true }, sourceProduct: { type: Object, default: null },
 })
 const selected = ref([])
@@ -164,6 +165,7 @@ function removeImport(url) {
             </article>
         </div>
 
+        <p v-if="profile?.state" class="bh-seller-products__feedback" role="status">{{ labels.profileStatus }}: {{ labels[profile.state] || profile.state }}<span v-if="profile.rejectionReason"> — {{ profile.rejectionReason }}</span></p>
         <p v-if="feedback" class="bh-seller-products__feedback" role="alert">{{ feedback }}</p>
         <article v-if="mode !== 'bulk-upload'" class="bh-seller-products__panel">
             <div class="bh-seller-products__toolbar">
@@ -194,7 +196,7 @@ function removeImport(url) {
                             <template v-if="mode === 'products'">
                                 <td><a class="bh-seller-products__product-link" :href="product.url" target="_blank" rel="noopener">{{ product.name }}</a><small class="bh-seller-products__identity">SKU identity · {{ product.skuHash || '—' }}</small></td>
                                 <td>{{ product.quantity }}</td><td>{{ product.price }}</td><td>{{ product.platformFee || '—' }}</td><td>{{ product.sellerSale || '—' }}</td>
-                                <td v-if="approvalEnabled"><span class="bh-seller-products__status" :class="product.approved ? 'is-approved' : 'is-pending'">{{ product.approved ? labels.approved : labels.pending }}</span></td>
+                                <td v-if="approvalEnabled"><span class="bh-seller-products__status" :class="product.approvalState === 'approved' ? 'is-approved' : 'is-pending'">{{ labels[product.approvalState] || (product.approved ? labels.approved : labels.pending) }}</span><small v-if="product.rejectionReason">{{ product.rejectionReason }}</small></td>
                                 <td><label class="bh-seller-products__toggle"><span class="bh-visually-hidden">{{ labels.published }} · {{ product.name }}</span><input type="checkbox" :checked="product.published" :disabled="busyIds.includes(product.id)" @change="updateFlag(product, 'published', $event)"><span aria-hidden="true"></span></label></td>
                                 <td><label class="bh-seller-products__toggle"><span class="bh-visually-hidden">{{ labels.featured }} · {{ product.name }}</span><input type="checkbox" :checked="product.featured" :disabled="busyIds.includes(product.id)" @change="updateFlag(product, 'featured', $event)"><span aria-hidden="true"></span></label></td>
                                 <td><div class="bh-seller-products__row-actions"><a class="bh-btn bh-btn--secondary" :href="product.importHistoryUrl">{{ labels.trackImports }}</a><a class="bh-btn bh-btn--secondary" :href="product.editUrl">{{ labels.edit }}</a><a class="bh-btn bh-btn--secondary" :href="product.duplicateUrl">{{ labels.duplicate }}</a><button class="bh-btn bh-btn--danger" type="button" @click="removeImport(product.deleteUrl)">{{ labels.delete }}</button></div></td>

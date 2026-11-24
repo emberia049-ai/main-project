@@ -10,6 +10,7 @@ use App\Notifications\ShopVerificationNotification;
 use Auth;
 use Illuminate\Support\Facades\Notification;
 use App\Models\Upload;
+use App\Services\CatalogModeration;
 use Inertia\Inertia;
 
 class ShopController extends Controller
@@ -208,10 +209,13 @@ class ShopController extends Controller
     {
         $user = Auth::user();
         $shop = $user?->shop;
+        $moderation = app(CatalogModeration::class);
         return [
             'name' => $shop?->name ?: $user?->name, 'email' => $user?->email,
             'logoUrl' => $shop?->logo ? uploaded_asset($shop->logo) : static_asset('assets/img/placeholder.jpg'),
             'type' => $user?->seller_type, 'verified' => (int) ($shop?->verification_status ?? 0) === 1,
+            'profileState' => $shop ? $moderation->sellerState($shop) : 'pending',
+            'profileRejectionReason' => $shop ? $moderation->sellerReason($shop) : null,
             'businessDirectoryEnabled' => (int) ($user?->business_directory_flag ?? 0) === 1,
         ];
     }

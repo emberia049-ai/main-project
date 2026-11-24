@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AddonController;
+use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AizUploadController;
@@ -224,6 +225,14 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/sellers/updatebusinessDirectoryFlag', 'updatebusinessDirectoryFlag')->name('sellers.updatebusinessDirectoryFlag');
         Route::post('/sellers/set-commission', 'setSellerBasedCommission')->name('set_seller_based_commission');
         Route::post('/sellers/edit-custom-followers', 'editSellerCustomFollowers')->name('edit_Seller_custom_followers');
+    });
+
+    Route::controller(ModerationController::class)->group(function () {
+        Route::get('/moderation/sellers', 'sellers')->name('admin.moderation.sellers');
+        Route::post('/moderation/sellers/{shop}', 'decideSeller')->name('admin.moderation.sellers.decide');
+        Route::get('/moderation/products', 'products')->name('admin.moderation.products');
+        Route::post('/moderation/products/{product}', 'decideProduct')->name('admin.moderation.products.decide');
+        Route::post('/moderation/products/{product}/visibility', 'visibility')->name('admin.moderation.products.visibility');
     });
 
     // Seller Payment
