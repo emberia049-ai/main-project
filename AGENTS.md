@@ -159,3 +159,12 @@
 - Validation: targeted StorefrontPolish suite passed with 4 tests and 50 assertions; full PHPUnit suite passed with 118 tests, 976 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: store partner pages, product listing page, cart page, checkout page, customer order history, customer order detail, order status visibility, payment status visibility, existing functionality preservation, and unauthorized access blocking were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Refund Workflow MVP (naveed-bhi)
+- Refund Workflow MVP is on local `master` (commit `ccb9d50d`, `feat: add customer refund requests and admin review`). Do not re-implement it.
+- Scope: customer refund request for a delivered order; customer refund history and status; admin refund request list, filters, search, and detail; admin approve, reject, and processed transitions; refund history and status visibility.
+- Invariants: a request covers one delivered order owned by the customer; it is not a partial line amount and does not write the legacy `refund_requests` table; pending, approved, and processed requests block a duplicate; a rejected request can be requested again; pending cannot be processed before approval; rejected cannot be processed; already processed cannot be processed again; only admin can approve, reject, or mark processed; no automatic wallet credit, seller earning, payout, or settlement entry is created; existing order, fulfillment, payment, wallet, delivery earning, courier COD, and payout flows are not written by this flow.
+- Database: created the `customer_refund_requests` table with id, customer_id, order_id, reason, note, status, history, and timestamps; additive migration, no destructive change.
+- Validation: targeted CustomerRefundWorkflow suite passed with 4 tests and 63 assertions; full PHPUnit suite passed with 122 tests, 1039 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: customer refund request creation, duplicate refund request rejection, customer refund history, admin refund request list, admin refund request detail, admin approve transition, admin reject transition, admin processed transition, invalid transition rejection, unauthorized access blocking, and no settlement side effects were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
