@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AddonController;
 use App\Http\Controllers\Admin\ModerationController;
+use App\Http\Controllers\Admin\OperationalDashboardController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
 use App\Http\Controllers\AdminController;
@@ -449,6 +450,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
         //Delivery Boy Assign
         Route::post('/orders/delivery-boy-assign', 'assign_delivery_boy')->name('orders.delivery-boy-assign');
+        Route::get('/operations/dashboard', [OperationalDashboardController::class, 'index'])->name('admin.operations.dashboard');
         Route::get('/fulfillment/orders', [OrderFulfillmentController::class, 'index'])->name('admin.fulfillment.orders');
         Route::get('/fulfillment/orders/{order}', [OrderFulfillmentController::class, 'show'])->name('admin.fulfillment.orders.show');
         Route::post('/fulfillment/orders/{order}/paid', [OrderFulfillmentController::class, 'markPaid'])->name('admin.fulfillment.orders.paid');
