@@ -168,3 +168,12 @@
 - Validation: targeted CustomerRefundWorkflow suite passed with 4 tests and 63 assertions; full PHPUnit suite passed with 122 tests, 1039 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: customer refund request creation, duplicate refund request rejection, customer refund history, admin refund request list, admin refund request detail, admin approve transition, admin reject transition, admin processed transition, invalid transition rejection, unauthorized access blocking, and no settlement side effects were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Documentation Cleanup (naveed-bhi)
+- Documentation Cleanup is on local `master` (commit `183a619b`, `docs: correct home audit and migration scorecard`). Do not re-implement it.
+- Scope: reviewed six pre-existing modified docs files; reverted four files to their committed text; corrected stale home-page audit facts and clarified the migration scorecard's historical status.
+- Invariants: home audit now reflects the current 165-line marketplace home; removed stale 157-line count and incorrect `precisionImages`/`inverterUrl` claims; clarified that `show_industrial_depth` remains configured but the current home page does not read it; migration scorecard no longer presents the historical 100% Vue cutover claim as current; home route is documented as rendering the M7 marketplace home; no application code, tests, migrations, routes, or configuration were changed; `AGENTS.md` was not modified in this commit.
+- Database: none.
+- Validation: no test run was required because this was a documentation-only cleanup; full suite remains at 122 tests, 1039 assertions, exit 0 from the prior Refund Workflow verification.
+- Visual verification: not applicable; documentation-only cleanup.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
