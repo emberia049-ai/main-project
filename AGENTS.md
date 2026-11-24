@@ -37,3 +37,10 @@
 - Invariants: unpaid deliveries create no wallet credit; delivered is credited once per seller line; multi-seller parent becomes delivered only when every line is delivered; customer cancel remains pending and unpaid only.
 - Validation: full PHPUnit suite passed with 49 tests, 229 assertions, exit 0; one pre-existing PHPUnit deprecation. No migration was required.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Payments & Refunds (naveed-bhi)
+- Payments & Refunds MVP is on local `master` (commit `af0f5343`, `feat: implement payments and refunds mvp`). Do not re-implement it.
+- Scope: storefront cash-on-delivery default and wallet checkout choice; seller unpaid-to-paid release for already-delivered lines; refund intake reservation only when entitlement exists; buyer and seller claim-state visibility; advisory seller refund review.
+- Invariants: Safepay and legacy providers remain disabled; no refund funding or payout in this slice; `wallets.amount` is canonical wallet balance; `users.balance` remains legacy display only; seller refund approval does not fund or pay a refund; existing delivery earning reference prevents duplicate credit.
+- Validation: full PHPUnit suite passed with 50 tests, 234 assertions, exit 0; one pre-existing PHPUnit deprecation. No migration was required.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
