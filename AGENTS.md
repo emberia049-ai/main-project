@@ -177,3 +177,12 @@
 - Validation: no test run was required because this was a documentation-only cleanup; full suite remains at 122 tests, 1039 assertions, exit 0 from the prior Refund Workflow verification.
 - Visual verification: not applicable; documentation-only cleanup.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Brand Partner Portal MVP (naveed-bhi)
+- Brand Partner Portal MVP is on local `master` (commit `343713de`, `feat: add brand partner portal and b2b inquiries`). Do not re-implement it.
+- Scope: brand partner product management; canonical attributes; customer B2B inquiries; brand inquiry response; admin brand partner activity and inquiry visibility.
+- Invariants: a brand product belongs to a seller whose `seller_type` is `brand_partner`; canonical fields are name, unit, description, and optional category; creating or editing a brand product sets it back to unapproved and unpublished with price 0; only an approved, published brand product can receive a B2B inquiry; a brand can reply only once; admin pages allow only `user_type` admin; product edits remain subject to existing moderation rules; no payment, wallet, earning, payout, or settlement path is created; existing order, fulfillment, payment, wallet, delivery earning, courier COD, and payout flows are not written by this flow.
+- Database: none; existing `products`, `product_translations`, and `product_queries` tables are reused; no migration and no new table.
+- Validation: targeted Brand Partner Portal suite passed with 4 tests and 67 assertions; full PHPUnit suite passed with 126 tests, 1106 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: brand partner product management, canonical attributes, B2B inquiries, inquiry creation, inquiry response, admin brand partner activity, admin inquiry visibility, moderation rules preservation, unauthorized access blocking, and existing functionality preservation were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
