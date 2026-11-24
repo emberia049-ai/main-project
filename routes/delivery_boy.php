@@ -14,6 +14,8 @@
 
 //Admin
 
+use App\Http\Controllers\Admin\CourierPayoutController as AdminCourierPayoutController;
+use App\Http\Controllers\CourierPayoutController;
 use App\Http\Controllers\DeliveryBoyController;
 use App\Http\Controllers\OrderController;
 
@@ -33,6 +35,12 @@ Route::group(['prefix' =>'admin', 'middleware' => ['auth', 'admin', 'prevent-bac
         Route::get('/delivery-boy/cancel-request', 'cancel_request_list')->name('delivery-boy.cancel-request');
         
     });
+
+    Route::get('/courier-payouts', [AdminCourierPayoutController::class, 'index'])->name('admin.courier_payouts.index');
+    Route::get('/courier-payouts/{payout}', [AdminCourierPayoutController::class, 'show'])->name('admin.courier_payouts.show');
+    Route::post('/courier-payouts/{payout}/approve', [AdminCourierPayoutController::class, 'approve'])->name('admin.courier_payouts.approve');
+    Route::post('/courier-payouts/{payout}/reject', [AdminCourierPayoutController::class, 'reject'])->name('admin.courier_payouts.reject');
+    Route::post('/courier-payouts/{payout}/paid', [AdminCourierPayoutController::class, 'paid'])->name('admin.courier_payouts.paid');
 });
 
 Route::group(['middleware' => ['user', 'verified', 'unbanned', 'prevent-back-history']], function() {
@@ -56,5 +64,9 @@ Route::group(['middleware' => ['user', 'verified', 'unbanned', 'prevent-back-his
     Route::controller(DeliveryBoyController::class)->group(function () {
         Route::get('/delivery-boy/order-detail/{id}', 'order_detail')->name('delivery-boy.order-detail');
     });
+
+    Route::get('/courier/commission-ledger', [CourierPayoutController::class, 'index'])->name('courier.payouts.ledger');
+    Route::get('/courier/payouts', [CourierPayoutController::class, 'index'])->name('courier.payouts.pending');
+    Route::post('/courier/payouts', [CourierPayoutController::class, 'store'])->name('courier.payouts.store');
     
 });
