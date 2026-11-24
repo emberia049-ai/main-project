@@ -9,13 +9,14 @@ const props = defineProps({
     pagination: { type: Object, default: () => ({ links: [] }) },
     labels: { type: Object, required: true },
     variant: { type: String, default: 'history' },
+    notice: { type: String, default: '' },
 })
 </script>
 
 <template>
     <Head :title="pageTitle" />
     <section class="bh-customer-orders" aria-labelledby="bh-orders-title">
-        <header class="bh-card"><h1 id="bh-orders-title" class="bh-heading">{{ pageTitle }}</h1></header>
+        <header class="bh-card"><h1 id="bh-orders-title" class="bh-heading">{{ pageTitle }}</h1><p v-if="notice" role="status">{{ notice }}</p></header>
         <div class="bh-card bh-table-wrap">
             <table>
                 <thead><tr>

@@ -10,7 +10,9 @@ use App\Models\Category;
 use App\Models\Cart;
 use App\Models\Country;
 use App\Models\ProductSellerMap;
+use App\Services\CustomerCheckout;
 use Auth;
+use Illuminate\Validation\ValidationException;
 use App\Utility\CartUtility;
 use Session;
 use Cookie;
@@ -41,20 +43,17 @@ class CustomCartController extends Controller
         $tempUserId = session('temp_user_id');
         session(['guest_cart_id' => $tempUserId]);
 
-        $quantity = $request->quantity ?? 1;
-       
-        $product = Product::find($productId);
+        $product = Product::with('stocks')->find($productId);
         if (!$product) {
             return response()->json(['error' => true, 'message' => 'Product not found.'], 404);
         }
 
-        $sellerMap = $this->resolveSellerMap($skinCode);
-        if ($sellerMap !== null && $sellerMap->is_live === false) {
-            return response()->json([
-                'error' => true,
-                'cart' => $this->getCartData(),
-                'message' => translate('This store offer is not live.'),
-            ], 422);
+        $checkout = app(CustomerCheckout::class);
+        try {
+            $quantity = $checkout->assertQuantity($request->input('quantity', 1));
+            $sellerMap = $checkout->assertPurchasable($product, $this->resolveSellerMap($skinCode));
+        } catch (ValidationException $exception) {
+            return $this->cartError($request, $exception);
         }
 
         // Check if the same product with the same skin code exists
@@ -69,15 +68,10 @@ class CustomCartController extends Controller
             })->first();
     
         $new_qty = $cartItem ?  $cartItem->quantity + $quantity : $quantity ;
-        $product_stock = $this->availableStock($product, $sellerMap);
-        if ($product_stock !== null) {
-            if ($new_qty > $product_stock) {
-                return response()->json([
-                    'error' => true,
-                    'cart' => $this->getCartData(),
-                    'message' => 'The requested quantity is greater than the available quantity',
-                ]);
-            }
+        try {
+            $checkout->assertStock($product, $sellerMap, (int) $new_qty);
+        } catch (ValidationException $exception) {
+            return $this->cartError($request, $exception);
         }
         $unitPrice = $this->unitPriceRupees($product, $sellerMap);
         if ($cartItem) {
@@ -121,7 +115,7 @@ class CustomCartController extends Controller
         $userId = Auth::id();
         $tempUserId = session('temp_user_id');
 
-        Cart::where('id', $id)
+        $deleted = Cart::where('id', $id)
             ->where(function ($query) use ($userId, $tempUserId) {
                 if ($userId) {
                     $query->where('user_id', $userId);
@@ -129,6 +123,17 @@ class CustomCartController extends Controller
                     $query->where('temp_user_id', $tempUserId);
                 }
             })->delete();
+        if (!$deleted) {
+            if (!$request->expectsJson() && !$request->ajax()) {
+                abort(404);
+            }
+
+            return response()->json(['success' => false, 'message' => 'Item not found in cart.'], 404);
+        }
+
+        if (!$request->expectsJson() && !$request->ajax()) {
+            return redirect()->back()->with('success', 'Item removed.');
+        }
 
         return response()->json([
             'success' => true,
@@ -138,8 +143,6 @@ class CustomCartController extends Controller
     public function updateCart(Request $request)
     {
         $id = $request->id;
-        $quantity = $request->quantity;
-        // dd($quantity);
         $userId = Auth::id();
         $tempUserId = session('temp_user_id');
     
@@ -153,33 +156,34 @@ class CustomCartController extends Controller
             })->first();
     
         if ($cartItem) {
-            $product = Product::find($cartItem->product_id);
-            if ($quantity == 0) {
-                $cartItem->delete();
-            } else {
-                $sellerMap = $this->resolveSellerMap($cartItem->skin_code);
-                $product_stock = $this->availableStock($product, $sellerMap);
-                if ($product_stock !== null && $quantity > $product_stock) {
-                    return response()->json([
-                        'error' => true,
-                        'cart' => $this->getCartData(),
-                        'message' => 'The requested quantity is greater than the available quantity',
-                    ]);
-                }
-                $cartItem->quantity = $quantity;
-                if ($product) {
-                    $cartItem->price = $this->unitPriceRupees($product, $sellerMap);
-                }
-                $cartItem->save();
+            $product = Product::with('stocks')->find($cartItem->product_id);
+            $checkout = app(CustomerCheckout::class);
+            try {
+                $quantity = $checkout->assertQuantity($request->quantity);
+                $sellerMap = $checkout->assertPurchasable($product, $this->resolveSellerMap($cartItem->skin_code));
+                $checkout->assertStock($product, $sellerMap, $quantity);
+            } catch (ValidationException $exception) {
+                return $this->cartError($request, $exception);
             }
+            $cartItem->quantity = $quantity;
+            if ($product) {
+                $cartItem->price = $this->unitPriceRupees($product, $sellerMap);
+            }
+            $cartItem->save();
         } else {
-            // Handle the case when the cart item doesn't exist (optional)
+            if (!$request->expectsJson() && !$request->ajax()) {
+                abort(404);
+            }
             return response()->json([
                 'success' => false,
                 'message' => 'Item not found in cart.'
-            ]);
+            ], 404);
         }
     
+        if (!$request->expectsJson() && !$request->ajax()) {
+            return redirect()->back()->with('success', 'Cart updated.');
+        }
+
         return response()->json([
             'success' => true,
             'cart' => $this->getCartData(),
@@ -385,31 +389,17 @@ class CustomCartController extends Controller
         return (float) home_base_price($product, false);
     }
 
-    private function availableStock(?Product $product, ?ProductSellerMap $map): ?int
+    private function cartError(Request $request, ValidationException $exception)
     {
-        if (!$product) {
-            return null;
-        }
-        $catalog = null;
-        if (count($product->stocks) > 0) {
-            $catalog = $product->stocks[0]->qty ?? null;
-            $catalog = $catalog !== null ? (int) $catalog : null;
-        }
-        $commercial = null;
-        if ($map !== null && $map->commercial_stock !== null) {
-            $commercial = (int) $map->commercial_stock;
-        }
-        if ($catalog === null && $commercial === null) {
-            return null;
-        }
-        if ($catalog === null) {
-            return $commercial;
-        }
-        if ($commercial === null) {
-            return $catalog;
+        $message = collect($exception->errors())->flatten()->first();
+        if (!$request->expectsJson() && !$request->ajax()) {
+            return redirect()->back()->withErrors($exception->errors())->with('error', $message);
         }
 
-        return min($catalog, $commercial);
+        return response()->json([
+            'error' => true,
+            'message' => $message,
+        ], 422);
     }
     
 }

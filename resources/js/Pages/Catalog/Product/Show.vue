@@ -274,6 +274,7 @@ async function shareProduct() {
                     </template>
                     <a v-else class="bh-product-detail__primary" :href="page.props.routes?.login">{{ labels.sendInquiry }}</a>
                 </form>
+                <button v-else-if="product.productSkin && page.props.showCart !== false" class="bh-product-detail__primary" type="button" @click="addSellerListing">Add to cart</button>
                 <a v-else-if="product.skinQrUrl" class="bh-product-detail__secondary-action" :href="product.skinQrUrl" download>{{ labels.downloadSkinQr }}</a>
                 <button v-else-if="page.props.showCart !== false" class="bh-product-detail__primary" type="button" :disabled="product.stock <= 0 && !product.digital" @click="quickViewProductId = product.id">{{ labels.chooseOptions }}</button>
                 <p v-else class="bh-product-detail__cart-note">{{ labels.cartAccountRequired || 'Sign in with a customer account to purchase.' }}</p>

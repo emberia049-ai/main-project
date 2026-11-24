@@ -1,0 +1,57 @@
+<script setup>
+import { computed } from 'vue'
+import { Head, usePage } from '@inertiajs/vue3'
+import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue'
+
+defineOptions({ layout: StorefrontLayout })
+
+const props = defineProps({
+    pageTitle: { type: String, required: true },
+    notice: { type: String, default: '' },
+    items: { type: Array, default: () => [] },
+    total: { type: String, default: '0.00' },
+    totalLabel: { type: String, default: '' },
+    routes: { type: Object, required: true },
+})
+
+const page = usePage()
+const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+const errorText = computed(() => Object.values(page.props.errors || {}).flat().filter(Boolean).join(' '))
+</script>
+
+<template>
+    <Head :title="pageTitle" />
+    <section class="bh-card" aria-labelledby="checkout-title">
+        <h1 id="checkout-title">{{ pageTitle }}</h1>
+        <p v-if="notice" role="status">{{ notice }}</p>
+        <p v-if="errorText" role="alert">{{ errorText }}</p>
+        <p v-if="!items.length">Your cart is empty.</p>
+        <article v-for="item in items" :key="item.id">
+            <h2>{{ item.name }}</h2>
+            <p>Quantity {{ item.quantity }}</p>
+            <p>Unit price {{ item.unitPrice }}</p>
+            <p>Line total {{ item.lineTotal }}</p>
+            <form :action="routes.update" method="POST" novalidate>
+                <input type="hidden" name="_token" :value="csrf">
+                <input type="hidden" name="id" :value="item.id">
+                <label>Quantity<input name="quantity" type="number" min="1" :value="item.quantity"></label>
+                <button type="submit">Update quantity</button>
+            </form>
+            <form :action="routes.remove" method="POST">
+                <input type="hidden" name="_token" :value="csrf">
+                <input type="hidden" name="id" :value="item.id">
+                <button type="submit">Remove</button>
+            </form>
+        </article>
+        <p>{{ totalLabel }}</p>
+        <form :action="routes.place" method="POST">
+            <h2>Checkout</h2>
+            <input type="hidden" name="_token" :value="csrf">
+            <label>Recipient name<input name="name" autocomplete="name"></label>
+            <label>Phone<input name="phone" autocomplete="tel"></label>
+            <label>Delivery address<textarea name="address"></textarea></label>
+            <button type="submit">Place order</button>
+        </form>
+        <p><a :href="routes.orders">Order history</a></p>
+    </section>
+</template>

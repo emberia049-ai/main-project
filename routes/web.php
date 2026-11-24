@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CustomerCheckoutController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ConversationController;
@@ -323,6 +324,9 @@ Route::group(['prefix' => 'checkout'], function () {
 });
 
 Route::group(['middleware' => ['customer', 'verified', 'unbanned']], function () {
+
+    Route::get('/customer/checkout', [CustomerCheckoutController::class, 'show'])->name('customer.checkout');
+    Route::post('/customer/checkout', [CustomerCheckoutController::class, 'store'])->name('customer.checkout.store');
 
     // Purchase History
     Route::resource('purchase_history', PurchaseHistoryController::class);

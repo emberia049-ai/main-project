@@ -42,6 +42,7 @@ class PurchaseHistoryController extends Controller
 
         return Inertia::render('Customer/Orders/Index', [
             'pageTitle' => translate('Orders'),
+            'notice' => session('success'),
             'orders' => $this->combinedOrderRows($combined_orders, true),
             'pagination' => ['links' => $this->paginationLinks($combined_orders)],
             'labels' => $this->orderListLabels(),
