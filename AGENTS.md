@@ -132,3 +132,12 @@
 - Validation: targeted AdminOperationalDashboard suite passed with 10 tests and 62 assertions; full PHPUnit suite passed with 104 tests, 751 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: admin dashboard access, seller metrics, product metrics, order metrics, payment metrics, moderation metrics, commission metrics, fulfillment metrics, filters and search, dashboard links, and unauthorized access blocking were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Courier Payout MVP (naveed-bhi)
+- Courier Payout MVP is on local `master` (commit `65301e8c`, `feat: add courier payout requests and ledger`). Do not re-implement it.
+- Scope: courier commission ledger; courier pending payouts; full eligible payout request; admin payout request list, filters, search, and detail; admin approve, reject, and paid transitions; payout history and status visibility.
+- Invariants: couriers can view and request payouts only for their own delivered-order commission; pending, approved, and paid amounts remain reserved; a rejected amount becomes eligible again; only one pending or approved payout request can be open at a time; duplicate payout requests are rejected; a pending request cannot be marked paid; an approved request cannot be rejected; an already-paid request cannot be paid again; only admin can approve, reject, or mark paid; no real payout gateway call, wallet credit, seller earning, payout, or settlement entry is created; courier COD collection and remittance behavior remains unchanged; `CommissionResolverService` resolution math remains unchanged.
+- Database: created the `courier_payout_requests` table with id, delivery_boy_id, amount, status, history, and timestamps; no destructive migration.
+- Validation: targeted CourierPayout suite passed with 5 tests and 89 assertions; full PHPUnit suite passed with 109 tests, 840 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: courier commission ledger, courier pending payouts, payout request creation, duplicate payout rejection, admin payout list, admin payout detail, admin approve transition, admin reject transition, admin paid transition, no settlement side effects, invalid transition rejection, and unauthorized action blocking were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
