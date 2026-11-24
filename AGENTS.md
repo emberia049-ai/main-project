@@ -123,3 +123,12 @@
 - Validation: targeted PaymentIntegration, CustomerCheckout, OrderFulfillment, and FulfillmentTransition suites passed with 18 tests and 184 assertions; full PHPUnit suite passed with 94 tests, 689 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: checkout payment method selection, payment intent creation, ownership authorization, status transitions, invalid transition rejection, duplicate paid rejection, admin payment intent visibility, admin payment history visibility, admin paid transition, admin failed and cancelled transitions, no settlement side effects, and unauthorized action blocking were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Admin Reporting MVP (naveed-bhi)
+- Admin Reporting MVP is on local `master` (commit `3102cf6a`, `feat: add admin operational dashboard`). Do not re-implement it.
+- Scope: read-only admin operational dashboard at `/admin/operations/dashboard`; seller, product, order, payment, moderation, commission, and fulfillment metrics; filters and search; links to existing admin screens.
+- Invariants: dashboard is admin-only; metrics are read-only counts of existing records; no new tables, wallet credits, earnings, payouts, or settlement rows are created; commission mode is read through the existing resolver and is not recalculated; missing payment-intent storage reports zeros instead of creating the table; invalid filters return to the dashboard with a clear error; non-admin users cannot access the dashboard; `CommissionResolverService` resolution math remains unchanged.
+- Database: no migration and no new table; existing seller, product, order, payment-intent, moderation, commission, fulfillment, and courier assignment fields were reused.
+- Validation: targeted AdminOperationalDashboard suite passed with 10 tests and 62 assertions; full PHPUnit suite passed with 104 tests, 751 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: admin dashboard access, seller metrics, product metrics, order metrics, payment metrics, moderation metrics, commission metrics, fulfillment metrics, filters and search, dashboard links, and unauthorized access blocking were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
