@@ -30,3 +30,10 @@
   4. Do not rewrite the committed implementation unless a test proves a defect.
 - HAQ: check `haq status` before any SHIP. Do not run `haq abort`. Do not start a mission from this file. Stale ABORTED missions are a human ledger task.
 - Daily DRAFT: no `haq start` until the human says ship.
+
+## Order Fulfillment (naveed-bhi)
+- Order Fulfillment MVP is on local `master` (commit `8ead3e7c`, `feat: implement guarded order fulfillment flow`). Do not re-implement it.
+- Scope: guarded seller and courier one-step transitions; admin operational delivered override; shared `DeliveryEarning::deliver()` path; customer tracking status, tracking code, and existing delivery history; seller order next-step UI; courier pending confirmation before pickup.
+- Invariants: unpaid deliveries create no wallet credit; delivered is credited once per seller line; multi-seller parent becomes delivered only when every line is delivered; customer cancel remains pending and unpaid only.
+- Validation: full PHPUnit suite passed with 49 tests, 229 assertions, exit 0; one pre-existing PHPUnit deprecation. No migration was required.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
