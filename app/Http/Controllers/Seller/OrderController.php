@@ -28,26 +28,10 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         $authUser = Auth::user();
-        $query = Order::with('orderdetails.product.main_category')->orderBy('id', 'desc');
-
-        if ($authUser->seller_type == 'brand_partner') {
-            $query->whereHas('orderdetails', function ($q) use ($authUser) {
-                $q->where('source_seller_id', $authUser->id);
-            });
-        }
-
-        if ($authUser->seller_type == 'seller_partner') {
-            $query->whereHas('orderdetails', function ($q) use ($authUser) {
-                $q->where('seller_id', $authUser->id)
-                ->orWhere('source_seller_id', $authUser->id);
-            });
-        }
-
-        if ($authUser->seller_type == 'store_partner') {
-            $query->whereHas('orderdetails', function ($q) use ($authUser) {
-                $q->where('seller_id', $authUser->id);
-            });
-        }
+        $query = $this->restrictToSeller(
+            Order::with('orderDetails.product.main_category')->orderBy('id', 'desc'),
+            $authUser
+        );
 
         if ($request->filled('payment_status')) {
             $query->where('payment_status', $request->payment_status);
@@ -86,7 +70,7 @@ class OrderController extends Controller
             'categories' => get_seller_category_preferences()->map(static fn ($category): array => [
                 'id' => $category->id, 'name' => $category->getTranslation('name'),
             ])->values()->all(),
-            'orders' => $orders->through(fn ($order): array => $this->serializeOrderRow($order, $authUser)),
+            'orders' => collect($orders->through(fn ($order): array => $this->serializeOrderRow($order, $authUser))->items())->values(),
             'pagination' => [
                 'links' => $orders->linkCollection()->map(static fn ($link): array => [
                     'label' => html_entity_decode(strip_tags((string) $link['label']), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
@@ -112,7 +96,7 @@ class OrderController extends Controller
 
     public function show($id)
     {
-        $order = Order::findOrFail(decrypt($id));
+        $order = $this->restrictToSeller(Order::query(), Auth::user())->findOrFail(decrypt($id));
         $order_shipping_address = json_decode($order->shipping_address);
         $delivery_boys = User::where('city', $order_shipping_address->city)
             ->where('user_type', 'delivery_boy')
@@ -137,7 +121,7 @@ class OrderController extends Controller
                 'grandTotal' => 'Grand Total', 'subtotal' => 'Subtotal', 'tax' => 'Tax', 'shipping' => 'Shipping', 'discount' => 'Discount',
                 'product' => 'Product', 'quantity' => 'Quantity', 'price' => 'Price', 'total' => 'Total',
                 'orderSummary' => 'Order Summary', 'orderItems' => 'Order Items', 'guest' => 'Guest', 'emptyItems' => 'No items found',
-                'advanceDelivery' => 'Advance delivery',
+                'advanceDelivery' => 'Advance delivery', 'markDelivered' => 'Mark delivered',
                 'variation' => 'Variation', 'itemDeliveryStatus' => 'Delivery', 'itemPaymentStatus' => 'Payment',
             ]),
         ]);
@@ -257,11 +241,12 @@ class OrderController extends Controller
             ->findOrFail($request->order_id);
 
         $current = DeliveryStatus::tryFromLoose((string) $order->delivery_status);
-        if ($current === null || !$current->canTransitionTo((string) $request->status)) {
+        $sellerMayDeliverConfirmed = $current === DeliveryStatus::Confirmed && $request->status === DeliveryStatus::Delivered->value;
+        if ($current === null || (!$current->canTransitionTo((string) $request->status) && !$sellerMayDeliverConfirmed)) {
             abort(422, 'This delivery status change is not allowed.');
         }
 
-        if($request->status == 'delivered'){
+        if($request->status == 'delivered' && !$sellerMayDeliverConfirmed){
             $order = $deliveryEarning->deliver((int) $order->id, $authUser);
         } else {
             $order->delivery_viewed = '0';
@@ -369,6 +354,23 @@ class OrderController extends Controller
         }
 
         return 1;
+    }
+
+    private function restrictToSeller($query, $authUser)
+    {
+        return $query->whereHas('orderDetails', function ($detail) use ($authUser) {
+            if ($authUser->seller_type === 'brand_partner') {
+                $detail->where('source_seller_id', $authUser->id);
+                return;
+            }
+            if ($authUser->seller_type === 'seller_partner') {
+                $detail->where(function ($owned) use ($authUser) {
+                    $owned->where('seller_id', $authUser->id)->orWhere('source_seller_id', $authUser->id);
+                });
+                return;
+            }
+            $detail->where('seller_id', $authUser->id);
+        });
     }
 
     private function nextForwardDeliveryStatus(?string $status): ?string

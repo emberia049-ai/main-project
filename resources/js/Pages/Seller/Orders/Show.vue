@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import SellerLayout from '../../../Layouts/SellerLayout.vue'
 
@@ -11,12 +12,30 @@ const props = defineProps({
     labels: { type: Object, required: true },
 })
 
+const deliveryError = ref('')
+
 function advanceDelivery() {
     if (!props.routes.updateDeliveryStatus || !props.order.nextDeliveryStatus) return
     router.post(props.routes.updateDeliveryStatus, {
         order_id: props.order.id,
         status: props.order.nextDeliveryStatus,
     }, { preserveScroll: true })
+}
+
+async function markDelivered() {
+    deliveryError.value = ''
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+    const response = await fetch(props.routes.updateDeliveryStatus, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest' },
+        body: new URLSearchParams({ order_id: String(props.order.id), status: 'delivered', _token: token }),
+    })
+    if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        deliveryError.value = data.message || 'This delivery status change is not allowed.'
+        return
+    }
+    window.location.reload()
 }
 </script>
 
@@ -31,7 +50,7 @@ function advanceDelivery() {
         <div class="bh-grid bh-grid--3">
             <article class="bh-card"><h2>{{ labels.customer }}</h2><p>{{ order.customer }}</p><p v-if="order.email">{{ labels.email }}: {{ order.email }}</p><p v-if="order.phone">{{ labels.phone }}: {{ order.phone }}</p></article>
             <article class="bh-card"><h2>{{ labels.shippingAddress }}</h2><p>{{ order.shippingAddress }}</p><h2>{{ labels.billingAddress }}</h2><p>{{ order.billingAddress }}</p></article>
-            <article class="bh-card"><h2>{{ labels.paymentStatus }}</h2><p><span class="bh-badge" :class="order.paymentStatus === 'paid' ? 'bh-badge--success' : 'bh-badge--danger'">{{ order.paymentStatus === 'paid' ? labels.paid : labels.unpaid }}</span></p><h2>{{ labels.deliveryStatus }}</h2><p><span class="bh-badge bh-badge--warning">{{ labels[order.deliveryStatus] || order.deliveryStatus }}</span></p><p v-if="order.nextDeliveryStatus"><button type="button" class="bh-btn bh-btn--primary" @click="advanceDelivery">{{ labels.advanceDelivery }}: {{ labels[order.nextDeliveryStatus] || order.nextDeliveryStatus }}</button></p><p>{{ order.paymentMethod }}</p></article>
+            <article class="bh-card"><h2>{{ labels.paymentStatus }}</h2><p><span class="bh-badge" :class="order.paymentStatus === 'paid' ? 'bh-badge--success' : 'bh-badge--danger'">{{ order.paymentStatus === 'paid' ? labels.paid : labels.unpaid }}</span></p><h2>{{ labels.deliveryStatus }}</h2><p><span class="bh-badge bh-badge--warning">{{ labels[order.deliveryStatus] || order.deliveryStatus }}</span></p><p v-if="order.nextDeliveryStatus"><button type="button" class="bh-btn bh-btn--primary" @click="advanceDelivery">{{ labels.advanceDelivery }}: {{ labels[order.nextDeliveryStatus] || order.nextDeliveryStatus }}</button></p><p v-if="order.deliveryStatus === 'confirmed' || order.deliveryStatus === 'pending'"><button type="button" class="bh-btn bh-btn--primary" @click="markDelivered">{{ labels.markDelivered || 'Mark delivered' }}</button></p><p v-if="deliveryError" role="alert">{{ deliveryError }}</p><p>{{ order.paymentMethod }}</p></article>
         </div>
 
         <div class="bh-grid bh-grid--2">

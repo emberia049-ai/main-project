@@ -1,0 +1,49 @@
+<script setup>
+import { computed } from 'vue'
+import { Head, usePage } from '@inertiajs/vue3'
+
+const props = defineProps({
+    pageTitle: { type: String, required: true },
+    notice: { type: String, default: '' },
+    order: { type: Object, required: true },
+    routes: { type: Object, required: true },
+})
+const page = usePage()
+const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+const errorText = computed(() => Object.values(page.props.errors || {}).flat().filter(Boolean).join(' '))
+</script>
+
+<template>
+    <Head :title="pageTitle" />
+    <main>
+        <h1>{{ pageTitle }}</h1>
+        <p v-if="notice" role="status">{{ notice }}</p>
+        <p v-if="errorText" role="alert">{{ errorText }}</p>
+        <p><a :href="routes.index">Order fulfillment</a></p>
+        <h2>Customer</h2>
+        <p>{{ order.customer }}</p>
+        <p v-if="order.email">{{ order.email }}</p>
+        <h2>Payment status</h2>
+        <p>{{ order.paymentStatus }}</p>
+        <h2>Delivery status</h2>
+        <p>{{ order.deliveryStatus }}</p>
+        <h2>Courier assignment</h2>
+        <p>{{ order.courier }}</p>
+        <h2>Items</h2>
+        <ul>
+            <li v-for="item in order.items" :key="`${item.name}-${item.quantity}`">{{ item.name }} · quantity {{ item.quantity }} · {{ item.price }}</li>
+        </ul>
+        <form :action="routes.paid" method="POST">
+            <input type="hidden" name="_token" :value="csrf">
+            <button type="submit">Mark paid</button>
+        </form>
+        <form :action="routes.delivered" method="POST">
+            <input type="hidden" name="_token" :value="csrf">
+            <button type="submit">Mark delivered</button>
+        </form>
+        <form :action="routes.cancel" method="POST">
+            <input type="hidden" name="_token" :value="csrf">
+            <button type="submit">Cancel order</button>
+        </form>
+    </main>
+</template>
