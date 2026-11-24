@@ -105,3 +105,12 @@
 - Validation: targeted CustomerCheckout suite passed with 4 tests, 48 assertions; full PHPUnit suite passed with 84 tests, 570 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: add-to-cart, cart display, quantity update, item removal, checkout form, order creation, order history, order detail, invalid quantity rejection, invalid SKIN/listing rejection, and cross-customer access prevention were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Order Fulfillment MVP (naveed-bhi)
+- Order Fulfillment MVP is on local `master` (commit `86ec1059`, `feat: add order fulfillment management`). Do not re-implement it.
+- Scope: seller order visibility and authorization; seller pending-to-confirmed and confirmed-to-delivered transitions; admin fulfillment order list and detail; admin paid, delivered, and cancel actions; invalid transition and unauthorized action rejection; compatibility with existing courier assignment and delivery status map.
+- Invariants: sellers can view and manage only orders containing their own listings; customers cannot access admin fulfillment screens; a pending order cannot be marked delivered; an already-delivered order cannot be delivered again; admin paid and delivered actions do not create wallet credits, seller earnings, payouts, or commission history; admin cancellation is allowed only through the existing fulfillment rules; courier transitions continue using the shared status map; `CommissionResolverService` resolution math remains unchanged.
+- Database: no migration and no new table; existing order, order-details, delivery status, and courier assignment fields were reused.
+- Validation: targeted OrderFulfillment suite passed with 6 tests, 50 assertions; existing FulfillmentTransition and CourierOperations tests also passed; full PHPUnit suite passed with 90 tests, 620 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: seller order list, seller authorization, pending-to-confirmed, confirmed-to-delivered, pending delivered rejection, admin order list, admin order detail, admin paid transition, admin delivered transition, no settlement side effects, admin cancellation, invalid transition rejection, and unauthorized action blocking were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
