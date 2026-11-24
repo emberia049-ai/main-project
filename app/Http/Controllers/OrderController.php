@@ -31,6 +31,7 @@ use App\Models\ProductSellerMap;
 use App\Models\Category;
 use App\Enums\DeliveryStatus;
 use App\Services\CheckoutStock;
+use App\Services\CourierCodCollection;
 use App\Services\DeliveryEarning;
 use App\Exceptions\StockUnavailable;
 use App\Exceptions\CheckoutRejected;
@@ -479,6 +480,9 @@ class OrderController extends Controller
 
         if ($request->status == 'delivered') {
             $order = $this->deliverEverySellerLine($order, $deliveryEarning);
+            if ($actor && $actor->user_type === 'delivery_boy') {
+                app(CourierCodCollection::class)->record($order->fresh() ?? $order, $actor);
+            }
         } else {
             $order->delivery_viewed = '0';
             $order->delivery_status = $request->status;

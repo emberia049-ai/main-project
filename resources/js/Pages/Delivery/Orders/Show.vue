@@ -20,6 +20,7 @@ const props = defineProps({
             placedOn: 'Assigned Date',
             paymentMethod: 'Payment Method',
             paymentStatus: 'Payment Status',
+            collectionState: 'Cash collection',
             totalAmount: 'Total Amount',
             itemsInOrder: 'Items in Parcel',
             quantity: 'Qty',
@@ -176,6 +177,10 @@ function updateStatus(status) {
                         >
                             {{ order.payment_status }}
                         </span>
+                    </div>
+                    <div v-if="order.collection_state" class="bh-kv-row">
+                        <span class="bh-kv-row__k">{{ labels.collectionState }}</span>
+                        <span class="bh-kv-row__v">{{ order.collection_state }}</span>
                     </div>
                     <div class="bh-kv-row bh-kv-row--total">
                         <span class="bh-kv-row__k">{{ labels.totalAmount }}</span>

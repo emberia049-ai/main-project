@@ -7,6 +7,7 @@ use App\Models\DeliveryHistory;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\User;
+use App\Services\CourierCodCollection;
 use Auth;
 use DB;
 use Illuminate\Http\Request;
@@ -145,8 +146,8 @@ class DeliveryBoyController extends Controller
      */
     public function order_detail($id)
     {
-        $userId = Auth::id();
-        $order = Order::with(['orderDetails.product'])->where('id', $id)->firstOrFail();
+        $order = $this->assignedOrder($id);
+        $order->load(['orderDetails.product']);
 
         $items = $order->orderDetails ? $order->orderDetails->map(static fn ($detail): array => [
             'id' => $detail->id,
@@ -171,6 +172,7 @@ class DeliveryBoyController extends Controller
                 'delivery_status' => $order->delivery_status ?? 'pending',
                 'grand_total' => function_exists('format_price') ? format_price($order->grand_total) : '$' . number_format((float) $order->grand_total, 2),
                 'date' => optional($order->created_at)->format('d M Y') ?? date('d M Y'),
+                'collection_state' => app(CourierCodCollection::class)->stateLabel($order),
                 'items' => $items,
             ],
             'routes' => [
@@ -196,6 +198,7 @@ class DeliveryBoyController extends Controller
                 'markPickedUp' => translate('Mark as Picked Up'),
                 'markOnTheWay' => translate('Mark as On The Way'),
                 'markDelivered' => translate('Confirm Delivery'),
+                'collectionState' => translate('Cash collection'),
                 'backToOrders' => translate('Back to Deliveries'),
             ],
         ]);
@@ -280,7 +283,7 @@ class DeliveryBoyController extends Controller
      */
     public function cancel_request($id)
     {
-        $order = Order::findOrFail($id);
+        $order = $this->assignedOrder($id);
         $order->cancel_request = '1';
         $order->save();
 
@@ -299,6 +302,14 @@ class DeliveryBoyController extends Controller
     /**
      * Store delivery history event.
      */
+    private function assignedOrder($id): Order
+    {
+        $order = Order::findOrFail($id);
+        abort_unless((int) Auth::id() > 0 && (int) $order->assign_delivery_boy === (int) Auth::id(), 403);
+
+        return $order;
+    }
+
     public function store_delivery_history(Order $order)
     {
         if (\Illuminate\Support\Facades\Schema::hasTable('delivery_histories')) {
