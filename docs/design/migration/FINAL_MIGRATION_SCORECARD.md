@@ -4,11 +4,19 @@
 **Active Task**: `full-vue-inertia-migration`  
 **Phase**: **Phase 8 — Final System Verification & Blade Retirement Gate Enforcement**  
 **Design System**: Industrial Precision (`#0f172a`, `#2563eb`, `#16a34a`, `#f8fafc`)  
-**Status**: **100% COMPLETE, AUDITED, AND CERTIFIED**
+**Historical status claim:** 100% COMPLETE, AUDITED, AND CERTIFIED. That claim is **not current**.
+
+## Status correction (2026-11-23)
+
+This file is a historical mission scorecard. It is not a production certificate and it is not proof of a finished Vue cutover.
+
+- A 100% Vue cutover is not proven. Payment callbacks, auctions, POS, wholesale, affiliate, and extra gateway routes still belong to the Active eCommerce surface. Admin is not a full Inertia cutover.
+- The solar/industrial homepage claim below conflicts with M7. `HomeController@index` renders `Storefront/Home/Index`, and that page is the marketplace home (165 lines), not the Precision Solar/Energy layout.
+- The test and Vite metrics in section 4 were not re-run for this correction. Treat them as historical notes from mission `32aab214aeed`.
 
 ---
 
-## 1. Executive Summary
+## 1. Executive Summary (historical)
 
 The entire web frontend of the active multi-vendor eCommerce platform has completed its transformation from legacy server-rendered Blade templates to a high-performance, single-page application built on **Vue 3**, **Inertia.js**, and **Vite**.
 
@@ -38,7 +46,7 @@ The automated retirement gate (`tests/Isolated/BladeRetirementGateTest.php`) enf
 1. **Zero Customer Blade Route Leakage**: 100% of customer portal routes return `Inertia::render()` instances.
 2. **Zero Seller Blade Route Leakage**: 100% of seller portal routes return `Inertia::render()` instances.
 3. **Zero Delivery Blade Route Leakage**: 100% of delivery boy portal routes return `Inertia::render()` instances.
-4. **Storefront Home 100% Vue 3 / Inertia Cutover**: `HomeController@index` returns `Inertia::render('Storefront/Home/Index')` unconditionally, permanently retiring legacy `megamart` and `classic` Blade home views while natively rendering the Precision Solar/Energy equipment layout.
+4. **Storefront home route:** `HomeController@index` returns `Inertia::render('Storefront/Home/Index')`. That does not prove every Blade surface is retired, and it does not render a Precision Solar/Energy layout. The current page is the M7 marketplace home.
 5. **Vite Manifest Single Source of Truth**:
    - `public/build/manifest.json` exists, is valid, and indexes `resources/js/inertia.js`.
    - Legacy `public/mix-manifest.json` is confirmed non-existent.

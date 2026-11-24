@@ -10,51 +10,47 @@
 |-------|--------|-------|
 | Controller | `app/Http/Controllers/HomeController.php` | `index()` → `Inertia::render('Storefront/Home/Index', …)` |
 | DTO | `app/Http/Resources/Storefront/HomePageResource.php` | Merges `config/bighouz_homepage.php` + live featured/brands/categories |
-| Page | `resources/js/Pages/Storefront/Home/Index.vue` | **4722 lines** — template ~450 lines active marketplace; **~3500 lines scoped CSS** for legacy industrial UI |
+| Page | `resources/js/Pages/Storefront/Home/Index.vue` | **165 lines**. The earlier 4,722-line industrial page and its scoped CSS are gone. Marketplace layout CSS is `public/assets/css/bighouz-home-marketplace.css`, linked from `resources/views/app.php`. |
 | Shell | `resources/js/Layouts/StorefrontLayout.vue` | S01–S03 utility, header, mega nav |
 | Config | `config/bighouz_homepage.php` | Marketplace copy; `show_industrial_depth` default **false** |
 
 ## Active template sections (marketplace fold)
 
-Order when `show_industrial_depth` is false (default):
+Order in the current `Index.vue` template:
 
-1. `HomeHero` — config-driven marketplace hero (`HomePageResource.hero`)
-2. `HomeBenefitsCard` — four marketplace benefits
-3. `HomeCategoryGrid` — discovery categories with counts
-4. `HomePartnerPaths` — brand / seller / store CTAs
-5. `HomeTechnology` — SKIN explainer block
-6. `HomeFeaturedOffers` → `ProductCard` (quick view, compare, wishlist)
-7. `HomeBrandRail`
-8. `HomeFinalCta`
-9. `QuickViewDialog`
+1. `HomeHero`
+2. `HomeHowItWorks`
+3. `HomeBenefitsCard`
+4. `HomeCategoryGrid`
+5. `HomeCompareHint`
+6. `HomeFeaturedOffers`
+7. `HomeProductRail` (today's products, max 4)
+8. `HomePartnerPaths`
+9. `HomeTechnology`
+10. `HomeTrustStrip`
+11. `HomeBrandRail`
+12. `HomeFinalCta`
+13. `QuickViewDialog`
 
-Gated behind `show_industrial_depth` (off by default): trust rail, dept matrix, app hub, B2B desk — **solar/industrial copy and markup**.
+`show_industrial_depth` remains in `config/bighouz_homepage.php` and defaults to false. The slim page does not branch on it. Solar/industrial sections are not mounted.
 
 ## Dead / legacy script in `Index.vue`
 
-Not referenced by current template:
+The pre-slim carousel, sizing tabs, and equipment-catalog script are gone. The current `Index.vue` has no `carouselSlides` and no scoped style block.
 
-- Lines ~50–193: precision hero carousel (`carouselSlides`, timers)
-- Lines ~194–554: application sizing tabs, industrial category taxonomy mapping
-- Lines ~614–735: equipment catalog tabs (`activeCatalogTab`, inverter/battery filters), `brandMetaMap` (solar OEM metadata)
-
-Still passed from backend but unused in marketplace template:
-
-- `precisionImages` (Growatt/Huawei solar assets)
-- `inverterUrl` (category keyword fallback to “inverter”)
-- Many listing props (`heroSlides`, `flashDeal`, `categoryCollections`, …) — available for future rails, not mounted in slim fold
+`HomeController::index` does not pass `precisionImages` or `inverterUrl`. It still passes listing props the slim page does not mount, including `heroSlides`, `flashDeal`, and `categoryCollections`.
 
 ## CSS coupling risk
 
-Shared classes `.bh-container`, `.bh-section-title`, `.bh-catalog-section`, `.bh-catalog-grid` were defined only in `Index.vue` scoped block (lines ~1197–3950). Child components (`HomeFeaturedOffers`, `HomeBrandRail`) use those class names — **styles must live in global storefront CSS** after Index slimming.
+Shared classes `.bh-container`, `.bh-section-title`, `.bh-catalog-section`, and `.bh-catalog-grid` are no longer defined in an `Index.vue` scoped block. They live in `public/assets/css/bighouz-home-marketplace.css`, scoped to `body.bh-inertia.bh-homepage`.
 
-Loaded on Inertia: `resources/views/app.php` links `bighouz-design-tokens.css`, `bighouz-design-system.css`, `bighouz-design-components.css`, `bighouz-storefront-shell.css`.
+Loaded on Inertia: `resources/views/app.php` links `bighouz-design-tokens.css`, `bighouz-design-system.css`, `bighouz-design-components.css`, `bighouz-storefront-shell.css`, and `bighouz-home-marketplace.css`.
 
 ## Feature flags (`bighouz_homepage.features`)
 
 | Flag | Default | Effect |
 |------|---------|--------|
-| `show_industrial_depth` | false | Hides solar/industrial sections |
+| `show_industrial_depth` | false | Present in config. The current home page does not read it. |
 | `skin_trademark` | false | SKIN ™ treatment |
 | `unverified_claims` | false | Claim gating |
 
