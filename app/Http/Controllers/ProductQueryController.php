@@ -42,17 +42,26 @@ class ProductQueryController extends Controller
      */
     public function store(Request $request)
     {
-        $this->validate($request, [
+        $isB2bInquiry = $request->exists('quantity') || $request->exists('contact') || $request->exists('required_date');
+        $this->validate($request, $isB2bInquiry ? [
+            'product' => 'required|integer|exists:products,id',
+            'quantity' => 'required|integer|min:1|max:100000',
+            'contact' => 'required|string|max:255',
+            'required_date' => 'required|date',
+        ] : [
             'question' => 'required|string|max:2000',
             'product' => 'required|integer|exists:products,id',
         ]);
         $product = Product::whereKey($request->product)->where('approved', 1)->where('published', 1)->firstOrFail();
+        $question = $isB2bInquiry
+            ? "B2B inquiry\nProduct: {$product->id}\nQuantity: " . (int) $request->quantity . "\nContact: {$request->contact}\nRequired date: {$request->required_date}"
+            : $request->question;
 
         $query = new ProductQuery();
         $query->customer_id = Auth::id();
         $query->seller_id = $product->user_id;
         $query->product_id = $product->id;
-        $query->question = $request->question;
+        $query->question = $question;
         $query->save();
         flash(translate('Your query has been submittes successfully'))->success();
         return redirect()->back();

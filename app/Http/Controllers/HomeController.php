@@ -873,22 +873,21 @@ class HomeController extends Controller
             })->values();
             $metaTitle = $detailedProduct->meta_title ?: $detailedProduct->getTranslation('name');
             $metaDescription = $detailedProduct->meta_description ?: $shortDescription;
-            $offerType = 'b2c';
-            if ($seller_map) {
-                $offerType = 'b2c';
-            } elseif ($detailedProduct->wholesale_product) {
-                $offerType = 'b2b_inquiry';
-            } elseif ($detailedProduct->user?->seller_type === 'brand_partner') {
-                $offerType = 'b2b_inquiry';
-            }
-            $displayPrice = html_entity_decode(strip_tags((string) home_discounted_base_price($detailedProduct)), ENT_QUOTES, 'UTF-8');
-            $displayBase = html_entity_decode(strip_tags((string) home_base_price($detailedProduct)), ENT_QUOTES, 'UTF-8');
-            $displayDiscount = (int) discount_in_percentage($detailedProduct);
-            $mapUnit = $seller_map?->customerUnitPriceRupees();
-            if ($mapUnit !== null) {
-                $displayPrice = html_entity_decode(strip_tags((string) single_price($mapUnit)), ENT_QUOTES, 'UTF-8');
-                $displayBase = $displayPrice;
-                $displayDiscount = 0;
+            $hasValidSkin = $seller_map !== null;
+            $offerType = $hasValidSkin ? 'b2c' : 'b2b_inquiry';
+            $displayPrice = null;
+            $displayBase = null;
+            $displayDiscount = 0;
+            if ($hasValidSkin) {
+                $displayPrice = html_entity_decode(strip_tags((string) home_discounted_base_price($detailedProduct)), ENT_QUOTES, 'UTF-8');
+                $displayBase = html_entity_decode(strip_tags((string) home_base_price($detailedProduct)), ENT_QUOTES, 'UTF-8');
+                $displayDiscount = (int) discount_in_percentage($detailedProduct);
+                $mapUnit = $seller_map->customerUnitPriceRupees();
+                if ($mapUnit !== null) {
+                    $displayPrice = html_entity_decode(strip_tags((string) single_price($mapUnit)), ENT_QUOTES, 'UTF-8');
+                    $displayBase = $displayPrice;
+                    $displayDiscount = 0;
+                }
             }
             $canonicalProductUrl = $seller_map && $seller_map->encrypted_hash
                 ? route('product.skin_url', [$detailedProduct->slug, $seller_map->encrypted_hash])
@@ -1060,6 +1059,9 @@ class HomeController extends Controller
                     'recommendationEyebrow' => translate('More from this seller'),
                     'sendInquiry' => translate('Send B2B inquiry'),
                     'b2bInquiryHint' => translate('This catalog listing is inquiry-only until you open a store SKIN link.'),
+                    'inquiryQuantity' => translate('Quantity'),
+                    'inquiryContact' => translate('Contact'),
+                    'inquiryRequiredDate' => translate('Required date'),
                     'downloadSkinQr' => translate('Download SKIN QR'),
                 ],
                 'sellerActions' => $sellerActions,

@@ -31,6 +31,7 @@ const reviewPagination = ref({ ...props.product.reviewPagination })
 const queryPagination = ref({ ...props.product.queryPagination })
 const reviewForm = useForm({ product_id: props.product.id, rating: '', comment: '', photos: [] })
 const queryForm = useForm({ product: props.product.id, question: '' })
+const inquiryForm = useForm({ product: props.product.id, quantity: 1, contact: '', required_date: '' })
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
 const tabs = computed(() => [
     { id: 'description', label: props.labels.description, show: Boolean(props.product.description) },
@@ -178,10 +179,14 @@ function updateCartCount(count) {
     window.dispatchEvent(new CustomEvent('bighouz:cart-count', { detail: count }))
 }
 
-function startB2bInquiry() {
-    activeTab.value = 'queries'
-    queryNotice.value = props.labels.b2bInquiryHint || ''
-    requestAnimationFrame(() => document.getElementById('product-queries')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+function submitInquiry() {
+    inquiryForm.post(page.props.routes?.productQueriesStore, {
+        preserveScroll: true,
+        onSuccess: () => {
+            queryNotice.value = props.labels.questionSubmitted
+            inquiryForm.reset('quantity', 'contact', 'required_date')
+        },
+    })
 }
 
 async function shareProduct() {
@@ -232,7 +237,8 @@ async function shareProduct() {
                 <a class="bh-product-detail__rating" href="#reviews" :aria-label="`${product.rating.toFixed(1)} ${labels.reviews}, ${product.reviewCount}`" @click="openReviews">
                     <span aria-hidden="true">★★★★★</span><strong>{{ product.rating.toFixed(1) }}</strong><span>({{ product.reviewCount }} {{ labels.reviews }})</span>
                 </a>
-                <div class="bh-product-detail__price"><strong>{{ product.price }}</strong><del v-if="product.discountPercent > 0">{{ product.basePrice }}</del><span v-if="product.discountPercent > 0" class="bh-product-detail__discount">{{ product.discountPercent }}% off</span></div>
+                <div v-if="product.offerType !== 'b2b_inquiry'" class="bh-product-detail__price"><strong>{{ product.price }}</strong><del v-if="product.discountPercent > 0">{{ product.basePrice }}</del><span v-if="product.discountPercent > 0" class="bh-product-detail__discount">{{ product.discountPercent }}% off</span></div>
+                <p v-else class="bh-product-detail__intro">{{ labels.b2bInquiryHint }}</p>
                 <p v-if="product.shortDescription" class="bh-product-detail__intro">{{ product.shortDescription }}</p>
 
                 <dl class="bh-product-detail__provenance">
@@ -256,7 +262,18 @@ async function shareProduct() {
                     <button v-else-if="sellerActions.canImport" class="bh-product-detail__primary" type="button" disabled>{{ labels.importUnavailable }}</button>
                     <button v-if="sellerActions.canAddListing" class="bh-product-detail__secondary-action" type="button" @click="addSellerListing">{{ labels.newListing }}</button>
                 </div>
-                <button v-else-if="product.offerType === 'b2b_inquiry'" class="bh-product-detail__primary" type="button" @click="startB2bInquiry">{{ labels.sendInquiry }}</button>
+                <form v-else-if="product.offerType === 'b2b_inquiry'" class="bh-product-detail__inquiry" @submit.prevent="submitInquiry">
+                    <template v-if="page.props.auth?.user">
+                        <label for="bh-inquiry-quantity">{{ labels.inquiryQuantity }}</label>
+                        <input id="bh-inquiry-quantity" v-model="inquiryForm.quantity" name="quantity" type="number" min="1" required>
+                        <label for="bh-inquiry-contact">{{ labels.inquiryContact }}</label>
+                        <input id="bh-inquiry-contact" v-model="inquiryForm.contact" name="contact" type="text" maxlength="255" required>
+                        <label for="bh-inquiry-date">{{ labels.inquiryRequiredDate }}</label>
+                        <input id="bh-inquiry-date" v-model="inquiryForm.required_date" name="required_date" type="date" required>
+                        <button class="bh-product-detail__primary" type="submit" :disabled="inquiryForm.processing">{{ labels.sendInquiry }}</button>
+                    </template>
+                    <a v-else class="bh-product-detail__primary" :href="page.props.routes?.login">{{ labels.sendInquiry }}</a>
+                </form>
                 <a v-else-if="product.skinQrUrl" class="bh-product-detail__secondary-action" :href="product.skinQrUrl" download>{{ labels.downloadSkinQr }}</a>
                 <button v-else-if="page.props.showCart !== false" class="bh-product-detail__primary" type="button" :disabled="product.stock <= 0 && !product.digital" @click="quickViewProductId = product.id">{{ labels.chooseOptions }}</button>
                 <p v-else class="bh-product-detail__cart-note">{{ labels.cartAccountRequired || 'Sign in with a customer account to purchase.' }}</p>
