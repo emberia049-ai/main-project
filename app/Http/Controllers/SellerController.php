@@ -395,11 +395,20 @@ class SellerController extends Controller
 
     // Seller Based Commission
     public function setSellerBasedCommission(Request $request){
-        $validated = $request->validate([
+        $validator = validator($request->all(), [
             'seller_ids' => 'required|string',
             'commission_type' => 'required|in:percentage,flat',
             'commission_percentage' => 'required|numeric|min:0',
+        ], [
+            'commission_percentage.numeric' => translate('Commission must be a number.'),
+            'commission_percentage.min' => translate('Commission cannot be negative.'),
+            'commission_type.in' => translate('Commission type is invalid.'),
         ]);
+        if ($validator->fails()) {
+            flash($validator->errors()->first())->error();
+            return back()->withErrors($validator);
+        }
+        $validated = $validator->validated();
         if ($validated['commission_type'] === 'percentage' && (float) $validated['commission_percentage'] > 100) {
             flash(translate('Percentage commission cannot exceed 100.'))->error();
             return back();

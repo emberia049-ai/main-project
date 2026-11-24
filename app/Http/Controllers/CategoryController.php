@@ -90,7 +90,6 @@ class CategoryController extends Controller
         }
         $commission = $this->validatedCommission($request);
         if ($commission === null) {
-            flash(translate('Commission rate is invalid'))->error();
             return back();
         }
         $category->commision_rate = $commission['rate'];
@@ -157,7 +156,8 @@ class CategoryController extends Controller
     public function update(Request $request, $id)
     {
         $category = Category::findOrFail($id);
-        if($request->lang == env("DEFAULT_LANGUAGE")){
+        $lang = $request->input('lang') ?: env('DEFAULT_LANGUAGE', 'en');
+        if($lang == env("DEFAULT_LANGUAGE", 'en')){
             $category->name = $request->name;
         }
         if($request->order_level != null) {
@@ -200,7 +200,6 @@ class CategoryController extends Controller
 
         $commission = $this->validatedCommission($request);
         if ($commission === null) {
-            flash(translate('Commission rate is invalid'))->error();
             return back();
         }
         $previous = [
@@ -223,7 +222,7 @@ class CategoryController extends Controller
 
         $category->attributes()->sync($request->filtering_attributes);
 
-        $category_translation = CategoryTranslation::firstOrNew(['lang' => $request->lang, 'category_id' => $category->id]);
+        $category_translation = CategoryTranslation::firstOrNew(['lang' => $lang, 'category_id' => $category->id]);
         $category_translation->name = $request->name;
         $category_translation->save();
 
@@ -295,15 +294,25 @@ class CategoryController extends Controller
         $type = (string) $request->input('commission_rate_type', 'percentage');
         $sellerType = (string) $request->input('seller_commission_rate_type', 'percentage');
         if (!in_array($type, ['percentage', 'flat'], true) || !in_array($sellerType, ['percentage', 'flat'], true)) {
+            flash(translate('Commission type is invalid.'))->error();
             return null;
         }
 
-        $rate = (float) $request->input('commision_rate', 0);
-        $sellerRate = (float) $request->input('seller_commission_rate', 0);
+        $rawRate = $request->input('commision_rate', 0);
+        $rawSellerRate = $request->input('seller_commission_rate', 0);
+        if (($request->filled('commision_rate') && !is_numeric($rawRate)) || ($request->filled('seller_commission_rate') && !is_numeric($rawSellerRate))) {
+            flash(translate('Commission must be a number.'))->error();
+            return null;
+        }
+
+        $rate = (float) $rawRate;
+        $sellerRate = (float) $rawSellerRate;
         if ($rate < 0 || $sellerRate < 0) {
+            flash(translate('Commission cannot be negative.'))->error();
             return null;
         }
         if (($type === 'percentage' && $rate > 100) || ($sellerType === 'percentage' && $sellerRate > 100)) {
+            flash(translate('Percentage commission cannot exceed 100.'))->error();
             return null;
         }
 

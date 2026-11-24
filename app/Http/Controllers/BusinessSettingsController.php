@@ -450,6 +450,11 @@ class BusinessSettingsController extends Controller
             }
         }
 
+        if (in_array('seller_commission_type', $types, true)) {
+            $activation = (string) $request->seller_commission_type === 'product_based' ? '0' : '1';
+            $this->persistBusinessSetting('vendor_commission_activation', $activation);
+        }
+
         Artisan::call('cache:clear');
 
         flash(translate("Settings updated successfully"))->success();
@@ -495,8 +500,26 @@ class BusinessSettingsController extends Controller
             $this->auditCommissionSetting($request->type, null, $business_settings->value);
         }
 
+        if ($request->type === 'vendor_commission_activation') {
+            $paired = (string) $request->value === '1' ? 'category_based' : 'product_based';
+            $this->persistBusinessSetting('seller_commission_type', $paired);
+        }
+
         Artisan::call('cache:clear');
         return 1;
+    }
+
+    private function persistBusinessSetting(string $type, string $value): void
+    {
+        $setting = BusinessSetting::where('type', $type)->first();
+        $previous = $setting?->value;
+        if ($setting === null) {
+            $setting = new BusinessSetting;
+            $setting->type = $type;
+        }
+        $setting->value = $value;
+        $setting->save();
+        $this->auditCommissionSetting($type, $previous, $value);
     }
 
     private function canConfigureCommission(): bool

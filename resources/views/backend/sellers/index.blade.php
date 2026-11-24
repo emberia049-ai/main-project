@@ -104,9 +104,7 @@
                        
                         
                         {{-- <th data-breakpoints="lg">{{ translate('Due to seller') }}</th> --}}
-                        @if(get_setting('seller_commission_type') == 'seller_based')
-                            <th data-breakpoints="lg">{{ translate('Commission') }}</th>
-                        @endif
+                        <th data-breakpoints="lg">{{ translate('Commission') }}</th>
                         {{-- <th data-breakpoints="lg">{{translate('Email Verification')}}</th>
                         <th data-breakpoints="lg">{{ translate('Status') }}</th> --}}
                         <th data-breakpoints="lg">{{translate('Approval')}}</th>
@@ -195,9 +193,13 @@
                                     {{ single_price(abs($shop->admin_to_pay)) }} ({{ translate('Due to Admin') }})
                                 @endif
                             </td> --}}
-                            @if(get_setting('seller_commission_type') == 'seller_based')
-                                <td>{{ $shop->commission_percentage }}%</td>
-                            @endif
+                            <td>
+                                @if(($shop->commission_type ?? 'percentage') === 'flat')
+                                    {{ translate('Flat') }} {{ $shop->commission_percentage }}
+                                @else
+                                    {{ $shop->commission_percentage }}%
+                                @endif
+                            </td>
                             <td>
                                 @if ( !empty( $shop->user->business_type) )
                                 <span class="bg-dark text-light px-2 py-1 text-capitalize" style="border-radius: 20px"> {{ str_replace("_", " ",  $shop->user->business_type  )}}</span>

@@ -3,6 +3,14 @@
 @section('content')
 
     <div class="row">
+        <div class="col-lg-12">
+            <div class="alert {{ app(\App\Services\CommissionResolverService::class)->isProductWiseMode() ? 'alert-warning' : 'alert-success' }}">
+                {{ translate('Active mode') }}:
+                <strong id="active-commission-mode">
+                    {{ app(\App\Services\CommissionResolverService::class)->isProductWiseMode() ? translate('Product-Wise') : translate('Category/Seller Additive') }}
+                </strong>
+            </div>
+        </div>
         <div class="col-lg-6">
             <div class="card">
                 <div class="card-header">
