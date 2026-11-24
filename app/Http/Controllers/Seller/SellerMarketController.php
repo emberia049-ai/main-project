@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Seller;
 
 use App\Models\Product;
+use App\Services\CatalogImport;
 use Illuminate\Http\Request;
 use App\Models\SellerImportedProduct;
 use Auth;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Crypt;
 use Inertia\Inertia;
 use App\Models\Category;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 class SellerMarketController extends Controller
 {
 
@@ -268,7 +270,7 @@ class SellerMarketController extends Controller
         return $text;
     }
 
-    public function commercialShow(Request $request, int $id)
+    public function commercialShow(Request $request, int $id, CatalogImport $catalog)
     {
         $user = $request->user();
         abort_unless($user && $user->user_type === 'seller', 403);
@@ -278,57 +280,51 @@ class SellerMarketController extends Controller
             ->where('imported', 1)
             ->firstOrFail();
 
-        return response()->json(['success' => true, 'map' => [
-            'id' => $map->id,
-            'upstream' => $map->upstreamUnitPriceRupees(),
-            'store' => $map->customerUnitPriceRupees(),
-            'commercial_stock' => $map->commercial_stock,
-            'est_shipping_days' => $map->est_shipping_days,
-            'is_live' => (bool) $map->is_live,
-        ]]);
+        return response()->json(['success' => true, 'map' => $catalog->present($map)]);
     }
 
-    public function updateCommercial(Request $request, int $id)
+    public function updateCommercial(Request $request, int $id, CatalogImport $catalog)
     {
         $user = $request->user();
         abort_unless($user && $user->user_type === 'seller', 403);
+        if ($request->hasAny(CatalogImport::CANONICAL_FIELDS)) {
+            abort(403);
+        }
 
         $map = ProductSellerMap::whereKey($id)->where('seller_id', $user->id)->where('imported', 1)->firstOrFail();
 
         $validated = $request->validate([
             'upstream' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
             'store' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'commercial_price' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'margin_amount' => 'nullable|numeric|min:0',
+            'margin_type' => 'nullable|in:percentage,flat',
             'commercial_stock' => 'nullable|integer|min:0|max:999999',
             'est_shipping_days' => 'nullable|integer|min:0|max:365',
+            'discount' => 'nullable|numeric|min:0|max:100',
             'is_live' => 'nullable|boolean',
+        ], [
+            'commercial_price.regex' => 'Enter a commercial price in rupees, with up to 2 decimals.',
+            'store.regex' => 'Enter a commercial price in rupees, with up to 2 decimals.',
+            'margin_amount.min' => 'Margin cannot be negative.',
+            'margin_amount.numeric' => 'Enter a margin amount.',
+            'margin_type.in' => 'Choose a margin type of percentage or flat.',
+            'commercial_stock.min' => 'Stock cannot be negative.',
+            'est_shipping_days.min' => 'Estimated shipping days must be between 0 and 365.',
+            'est_shipping_days.max' => 'Estimated shipping days must be between 0 and 365.',
+            'discount.min' => 'Discount cannot be negative.',
+            'discount.max' => 'Discount cannot be more than 100.',
         ]);
 
-        if (array_key_exists('upstream', $validated) && $validated['upstream'] !== null) {
-            $map->upstream_merchandise_paisa = $this->merchandisePaisa($validated['upstream']);
-        }
-        if (array_key_exists('store', $validated) && $validated['store'] !== null) {
-            $map->store_merchandise_paisa = $this->merchandisePaisa($validated['store']);
-        }
-        if (array_key_exists('commercial_stock', $validated)) {
-            $map->commercial_stock = $validated['commercial_stock'];
-        }
-        if (array_key_exists('est_shipping_days', $validated)) {
-            $map->est_shipping_days = $validated['est_shipping_days'];
-        }
-        if (array_key_exists('is_live', $validated)) {
-            $map->is_live = (bool) $validated['is_live'];
+        if (($validated['margin_type'] ?? null) === 'percentage' && array_key_exists('margin_amount', $validated) && $validated['margin_amount'] !== null && (float) $validated['margin_amount'] > 100) {
+            throw ValidationException::withMessages([
+                'margin_amount' => 'Percentage margin cannot be more than 100.',
+            ]);
         }
 
-        $map->save();
+        $catalog->applyCommercial($map, $validated);
 
-        return response()->json(['success' => true, 'map' => [
-            'id' => $map->id,
-            'upstream' => $map->upstreamUnitPriceRupees(),
-            'store' => $map->customerUnitPriceRupees(),
-            'commercial_stock' => $map->commercial_stock,
-            'est_shipping_days' => $map->est_shipping_days,
-            'is_live' => (bool) $map->is_live,
-        ]]);
+        return response()->json(['success' => true, 'map' => $catalog->present($map->fresh())]);
     }
 
     private function commercialStock($value): ?int

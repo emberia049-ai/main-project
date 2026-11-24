@@ -12,13 +12,17 @@ const props = defineProps({
     createUrl: { type: String, default: '' }, searchUrl: { type: String, required: true }, routes: { type: Object, required: true },
     profile: { type: Object, default: null },
     labels: { type: Object, required: true }, sourceProduct: { type: Object, default: null },
+    notice: { type: String, default: '' },
+    readOnlyLabel: { type: String, default: '' },
 })
 const selected = ref([])
 const busyIds = ref([])
-const feedback = ref('')
+const feedback = ref(props.notice || '')
 const commercialOpenId = ref(null)
 const commercialBusy = ref(false)
-const commercialForm = reactive({ upstream: '', store: '', commercial_stock: '', est_shipping_days: '', is_live: true })
+const commercialForm = reactive({
+    commercial_price: '', margin_amount: '', margin_type: 'flat', commercial_stock: '', est_shipping_days: '', discount: '', is_live: true,
+})
 
 function commercialUrl(mapId, method = 'show') {
     const base = `/seller/imported-products/map/${mapId}/commercial`
@@ -37,10 +41,12 @@ async function openCommercial(mapId) {
         const response = await fetch(commercialUrl(mapId), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
         const data = await response.json()
         if (!response.ok || !data.success) throw new Error()
-        commercialForm.upstream = data.map.upstream != null ? String(data.map.upstream) : ''
-        commercialForm.store = data.map.store != null ? String(data.map.store) : ''
+        commercialForm.commercial_price = data.map.commercial_price != null ? String(data.map.commercial_price) : ''
+        commercialForm.margin_amount = data.map.margin_amount != null ? String(data.map.margin_amount) : ''
+        commercialForm.margin_type = data.map.margin_type || 'flat'
         commercialForm.commercial_stock = data.map.commercial_stock != null ? String(data.map.commercial_stock) : ''
         commercialForm.est_shipping_days = data.map.est_shipping_days != null ? String(data.map.est_shipping_days) : ''
+        commercialForm.discount = data.map.discount != null ? String(data.map.discount) : ''
         commercialForm.is_live = Boolean(data.map.is_live)
     } catch {
         feedback.value = 'Could not load commercial settings for this import.'
@@ -55,10 +61,12 @@ async function saveCommercial(mapId) {
     feedback.value = ''
     try {
         const body = {
-            upstream: commercialForm.upstream.trim() || null,
-            store: commercialForm.store.trim() || null,
+            commercial_price: commercialForm.commercial_price.trim() || null,
+            margin_amount: commercialForm.margin_amount === '' ? null : Number(commercialForm.margin_amount),
+            margin_type: commercialForm.margin_type,
             commercial_stock: commercialForm.commercial_stock === '' ? null : Number(commercialForm.commercial_stock),
             est_shipping_days: commercialForm.est_shipping_days === '' ? null : Number(commercialForm.est_shipping_days),
+            discount: commercialForm.discount === '' ? null : Number(commercialForm.discount),
             is_live: commercialForm.is_live,
         }
         const response = await fetch(commercialUrl(mapId), {
@@ -72,11 +80,19 @@ async function saveCommercial(mapId) {
             body: JSON.stringify(body),
         })
         const data = await response.json()
-        if (!response.ok || !data.success) throw new Error()
-        commercialOpenId.value = null
+        if (!response.ok || !data.success) {
+            const first = data.errors ? Object.values(data.errors).flat()[0] : ''
+            throw new Error(first || 'Could not save commercial settings.')
+        }
+        commercialForm.commercial_price = data.map.commercial_price != null ? String(data.map.commercial_price) : ''
+        commercialForm.margin_amount = data.map.margin_amount != null ? String(data.map.margin_amount) : ''
+        commercialForm.margin_type = data.map.margin_type || 'flat'
+        commercialForm.commercial_stock = data.map.commercial_stock != null ? String(data.map.commercial_stock) : ''
+        commercialForm.est_shipping_days = data.map.est_shipping_days != null ? String(data.map.est_shipping_days) : ''
+        commercialForm.discount = data.map.discount != null ? String(data.map.discount) : ''
         feedback.value = 'Commercial settings saved.'
-    } catch {
-        feedback.value = 'Could not save commercial settings. Check prices (up to 2 decimals).'
+    } catch (error) {
+        feedback.value = error?.message || 'Could not save commercial settings. Check prices (up to 2 decimals).'
     } finally {
         commercialBusy.value = false
     }
@@ -202,7 +218,10 @@ function removeImport(url) {
                                 <td><div class="bh-seller-products__row-actions"><a class="bh-btn bh-btn--secondary" :href="product.importHistoryUrl">{{ labels.trackImports }}</a><a class="bh-btn bh-btn--secondary" :href="product.editUrl">{{ labels.edit }}</a><a class="bh-btn bh-btn--secondary" :href="product.duplicateUrl">{{ labels.duplicate }}</a><button class="bh-btn bh-btn--danger" type="button" @click="removeImport(product.deleteUrl)">{{ labels.delete }}</button></div></td>
                             </template>
                             <template v-else-if="mode === 'imported'">
-                                <td><a class="bh-seller-products__product-link" :href="product.url" target="_blank" rel="noopener">{{ product.name }}</a></td>
+                                <td>
+                                    <a class="bh-seller-products__product-link" :href="product.url" target="_blank" rel="noopener">{{ product.name }}</a>
+                                    <small class="bh-seller-products__identity">{{ readOnlyLabel }} Lineage depth {{ product.lineageDepth }}<span v-if="product.parentMapId"> · Parent map {{ product.parentMapId }}</span><span v-if="product.derivativeToken"> · {{ product.derivativeToken }}</span></small>
+                                </td>
                                 <td>{{ product.category || '—' }}</td>
                                 <td>{{ product.sellerProfit }}</td>
                                 <td>
@@ -224,13 +243,20 @@ function removeImport(url) {
                 </table>
             </div>
             <div v-if="mode === 'imported' && commercialOpenId" class="bh-seller-products__commercial bh-card">
-                <h3>Commercial Form 2</h3>
-                <p class="bh-kicker">Map #{{ commercialOpenId }}</p>
+                <h3>Commercial attributes</h3>
+                <p class="bh-kicker">Map #{{ commercialOpenId }}. {{ readOnlyLabel }}</p>
                 <form class="bh-seller-products__commercial-form" @submit.prevent="saveCommercial(commercialOpenId)">
-                    <label>Upstream price (INR)<input v-model="commercialForm.upstream" inputmode="decimal" autocomplete="off"></label>
-                    <label>Store price (INR)<input v-model="commercialForm.store" inputmode="decimal" autocomplete="off"></label>
-                    <label>Stock<input v-model="commercialForm.commercial_stock" inputmode="numeric" autocomplete="off"></label>
-                    <label>Est. shipping days<input v-model="commercialForm.est_shipping_days" inputmode="numeric" autocomplete="off"></label>
+                    <label>Commercial price<input name="commercial_price" v-model="commercialForm.commercial_price" inputmode="decimal" autocomplete="off"></label>
+                    <label>Margin amount<input name="margin_amount" v-model="commercialForm.margin_amount" inputmode="decimal" autocomplete="off"></label>
+                    <label>Margin type
+                        <select name="margin_type" v-model="commercialForm.margin_type">
+                            <option value="flat">Flat</option>
+                            <option value="percentage">Percentage</option>
+                        </select>
+                    </label>
+                    <label>Stock<input name="commercial_stock" v-model="commercialForm.commercial_stock" inputmode="numeric" autocomplete="off"></label>
+                    <label>Est. shipping days<input name="est_shipping_days" v-model="commercialForm.est_shipping_days" inputmode="numeric" autocomplete="off"></label>
+                    <label>Discount (%)<input name="discount" v-model="commercialForm.discount" inputmode="decimal" autocomplete="off"></label>
                     <label class="bh-seller-products__toggle-inline"><input v-model="commercialForm.is_live" type="checkbox"> Live on storefront</label>
                     <div class="bh-seller-products__tools">
                         <button class="bh-btn bh-btn--primary" type="submit" :disabled="commercialBusy">Save</button>

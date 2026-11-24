@@ -16,6 +16,7 @@ class ProductSellerMap extends Model
         'product_id', 'seller_id', 'imported', 'source_seller_id', 'sku', 'encrypted_value', 'encrypted_hash',
         'original_skin', 'parent_map_id', 'upstream_merchandise_paisa', 'store_merchandise_paisa',
         'commercial_stock', 'est_shipping_days', 'is_live', 'lineage_depth', 'store_partner_id',
+        'margin_amount', 'margin_type', 'commercial_discount',
     ];
 
     protected $casts = [

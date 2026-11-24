@@ -209,13 +209,17 @@ class ProductController extends Controller
                 'id' => $mapping->id, 'productId' => $product->id, 'name' => $product->getTranslation('name'),
                 'category' => $category?->getTranslation('name'),
                 'sellerProfit' => single_price($economics['reseller_commission']),
+                'lineageDepth' => (int) $mapping->lineage_depth,
+                'parentMapId' => $mapping->parent_map_id,
+                'derivativeToken' => $mapping->original_skin,
                 'url' => route('product.skin_url', [$product->slug, $mapping->encrypted_hash]),
                 'deleteUrl' => route('seller.imported_products.destroy', $mapping->id),
             ];
         })->filter()->values();
 
         return Inertia::render('Seller/Products/Index', [
-            'pageTitle' => translate('Imported Products'), 'mode' => 'imported', 'products' => $rows,
+            'pageTitle' => translate('Imported Products'), 'mode' => 'imported', 'notice' => session('success'),
+            'readOnlyLabel' => 'Canonical catalog details are read-only.', 'products' => $rows,
             'pagination' => $this->sellerPagination($product_ids), 'search' => $search,
             'approvalEnabled' => false, 'searchUrl' => route('seller.imported_products'), 'routes' => $this->sellerProductRoutes(), 'labels' => $this->sellerProductLabels(),
         ]);

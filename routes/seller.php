@@ -200,8 +200,13 @@ Route::controller(DashboardController::class)->group(function () {
 
     });
 
-    Route::controller(SellerMarketController::class)->group(function () {
+    Route::controller(\App\Http\Controllers\Seller\CatalogImportController::class)->group(function () {
         Route::get('/market', 'index')->name('market');
+        Route::post('/catalog/import', 'import')->name('catalog.import');
+        Route::post('/catalog/import-skin', 'importSkin')->name('catalog.import-skin');
+    });
+
+    Route::controller(SellerMarketController::class)->group(function () {
         Route::post('/store/imported/products', 'store')->name('imported.products.store');
         Route::get('/imported-products/map/{id}/commercial', 'commercialShow')->name('imported.products.commercial.show');
         Route::patch('/imported-products/map/{id}/commercial', 'updateCommercial')->name('imported.products.commercial.update');
