@@ -3,6 +3,7 @@
 use App\Http\Controllers\AddonController;
 use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\OperationalDashboardController;
+use App\Http\Controllers\Admin\SellerPayoutController as AdminSellerPayoutController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
 use App\Http\Controllers\AdminController;
@@ -236,6 +237,12 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/moderation/products/{product}', 'decideProduct')->name('admin.moderation.products.decide');
         Route::post('/moderation/products/{product}/visibility', 'visibility')->name('admin.moderation.products.visibility');
     });
+
+    Route::get('/seller-payouts', [AdminSellerPayoutController::class, 'index'])->name('admin.seller_payouts.index');
+    Route::get('/seller-payouts/{payout}', [AdminSellerPayoutController::class, 'show'])->name('admin.seller_payouts.show');
+    Route::post('/seller-payouts/{payout}/approve', [AdminSellerPayoutController::class, 'approve'])->name('admin.seller_payouts.approve');
+    Route::post('/seller-payouts/{payout}/reject', [AdminSellerPayoutController::class, 'reject'])->name('admin.seller_payouts.reject');
+    Route::post('/seller-payouts/{payout}/paid', [AdminSellerPayoutController::class, 'paid'])->name('admin.seller_payouts.paid');
 
     // Seller Payment
     Route::controller(PaymentController::class)->group(function () {

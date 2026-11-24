@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AizUploadController;
 use App\Http\Controllers\Seller\SellerMarketController;
+use App\Http\Controllers\Seller\SellerPayoutController;
 use App\Http\Controllers\Seller\BusinessDirectoryController as SellerBusinessDirectoryController;
 //Upload
 Route::group(['prefix' => 'seller', 'middleware' => ['seller', 'verified', 'user', 'prevent-back-history'], 'as' => 'seller.'], function () {
@@ -205,6 +206,10 @@ Route::controller(DashboardController::class)->group(function () {
         Route::post('/catalog/import', 'import')->name('catalog.import');
         Route::post('/catalog/import-skin', 'importSkin')->name('catalog.import-skin');
     });
+
+    Route::get('/earnings-ledger', [SellerPayoutController::class, 'index'])->name('payouts.ledger');
+    Route::get('/payouts', [SellerPayoutController::class, 'index'])->name('payouts.pending');
+    Route::post('/payouts', [SellerPayoutController::class, 'store'])->name('payouts.store');
 
     Route::controller(SellerMarketController::class)->group(function () {
         Route::post('/store/imported/products', 'store')->name('imported.products.store');
