@@ -125,7 +125,10 @@ class CustomerCheckout
             $combined = new CombinedOrder();
             $combined->user_id = $customer->id;
             $combined->shipping_address = json_encode($shipping);
-            $combined->payment_method = 'cash_on_delivery';
+            $method = in_array($shipping['payment_method'] ?? '', PaymentIntentRecorder::METHODS, true)
+                ? $shipping['payment_method']
+                : 'cash_on_delivery';
+            $combined->payment_method = $method;
             $combined->status = 'pending';
             $combined->order_type = 'personal';
             $combined->grand_total = 0;
@@ -135,7 +138,7 @@ class CustomerCheckout
             $order->combined_order_id = $combined->id;
             $order->user_id = $customer->id;
             $order->shipping_address = $combined->shipping_address;
-            $order->payment_type = 'cash_on_delivery';
+            $order->payment_type = $method;
             $order->payment_status = 'unpaid';
             $order->delivery_status = 'pending';
             $order->delivery_viewed = '0';

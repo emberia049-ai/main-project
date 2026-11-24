@@ -11,6 +11,7 @@ const props = defineProps({
     items: { type: Array, default: () => [] },
     total: { type: String, default: '0.00' },
     totalLabel: { type: String, default: '' },
+    paymentMethods: { type: Array, default: () => [] },
     routes: { type: Object, required: true },
 })
 
@@ -50,6 +51,11 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
             <label>Recipient name<input name="name" autocomplete="name"></label>
             <label>Phone<input name="phone" autocomplete="tel"></label>
             <label>Delivery address<textarea name="address"></textarea></label>
+            <label>Payment method
+                <select name="payment_method">
+                    <option v-for="method in paymentMethods" :key="method.value" :value="method.value">{{ method.label }}</option>
+                </select>
+            </label>
             <button type="submit">Place order</button>
         </form>
         <p><a :href="routes.orders">Order history</a></p>

@@ -37,6 +37,10 @@ class CustomerCheckoutController extends Controller
             'items' => $items,
             'total' => number_format($total, 2, '.', ''),
             'totalLabel' => 'Cart total '.number_format($total, 2, '.', ''),
+            'paymentMethods' => [
+                ['value' => 'cash_on_delivery', 'label' => 'Cash on delivery'],
+                ['value' => 'manual', 'label' => 'Manual transfer'],
+            ],
             'routes' => [
                 'update' => url('/cart/update'),
                 'remove' => url('/cart/remove'),
@@ -52,10 +56,12 @@ class CustomerCheckoutController extends Controller
             'name' => 'required|string|max:120',
             'phone' => 'required|string|max:30',
             'address' => 'required|string|max:500',
+            'payment_method' => 'nullable|in:cash_on_delivery,manual',
         ], [
             'name.required' => 'Enter the recipient name.',
             'phone.required' => 'Enter a phone number.',
             'address.required' => 'Enter a delivery address.',
+            'payment_method.in' => 'Choose a payment method.',
         ]);
 
         $combined = $checkout->place($request->user(), [
@@ -63,6 +69,7 @@ class CustomerCheckoutController extends Controller
             'phone' => $data['phone'],
             'address' => $data['address'],
             'email' => $request->user()->email,
+            'payment_method' => $data['payment_method'] ?? 'cash_on_delivery',
         ]);
 
         return redirect()

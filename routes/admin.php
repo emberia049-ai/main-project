@@ -452,6 +452,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::get('/fulfillment/orders', [OrderFulfillmentController::class, 'index'])->name('admin.fulfillment.orders');
         Route::get('/fulfillment/orders/{order}', [OrderFulfillmentController::class, 'show'])->name('admin.fulfillment.orders.show');
         Route::post('/fulfillment/orders/{order}/paid', [OrderFulfillmentController::class, 'markPaid'])->name('admin.fulfillment.orders.paid');
+        Route::post('/fulfillment/orders/{order}/payment-failed', [OrderFulfillmentController::class, 'markPaymentFailed'])->name('admin.fulfillment.orders.payment_failed');
+        Route::post('/fulfillment/orders/{order}/payment-cancelled', [OrderFulfillmentController::class, 'markPaymentCancelled'])->name('admin.fulfillment.orders.payment_cancelled');
         Route::post('/fulfillment/orders/{order}/delivered', [OrderFulfillmentController::class, 'markDelivered'])->name('admin.fulfillment.orders.delivered');
         Route::post('/fulfillment/orders/{order}/cancel', [OrderFulfillmentController::class, 'cancel'])->name('admin.fulfillment.orders.cancel');
 

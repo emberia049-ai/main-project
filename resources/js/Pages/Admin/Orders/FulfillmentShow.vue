@@ -25,6 +25,13 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
         <p v-if="order.email">{{ order.email }}</p>
         <h2>Payment status</h2>
         <p>{{ order.paymentStatus }}</p>
+        <h2>Payment intent</h2>
+        <p>{{ order.paymentIntent }}</p>
+        <p v-if="order.paymentMethod">{{ order.paymentMethod }}</p>
+        <h2>Payment history</h2>
+        <ul>
+            <li v-for="entry in order.paymentHistory" :key="entry.label">{{ entry.label }}</li>
+        </ul>
         <h2>Delivery status</h2>
         <p>{{ order.deliveryStatus }}</p>
         <h2>Courier assignment</h2>
@@ -36,6 +43,14 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
         <form :action="routes.paid" method="POST">
             <input type="hidden" name="_token" :value="csrf">
             <button type="submit">Mark paid</button>
+        </form>
+        <form :action="routes.failed" method="POST">
+            <input type="hidden" name="_token" :value="csrf">
+            <button type="submit">Mark payment failed</button>
+        </form>
+        <form :action="routes.paymentCancelled" method="POST">
+            <input type="hidden" name="_token" :value="csrf">
+            <button type="submit">Mark payment cancelled</button>
         </form>
         <form :action="routes.delivered" method="POST">
             <input type="hidden" name="_token" :value="csrf">

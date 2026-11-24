@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\DeliveryStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\PaymentIntentRecorder;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class OrderFulfillmentController extends Controller
@@ -34,9 +36,10 @@ class OrderFulfillmentController extends Controller
         ]);
     }
 
-    public function show(Order $order)
+    public function show(Order $order, PaymentIntentRecorder $recorder)
     {
         $order->load(['user', 'orderDetails.product', 'delivery_boy']);
+        $intent = $recorder->present($order);
 
         return Inertia::render('Admin/Orders/FulfillmentShow', [
             'pageTitle' => 'Order '.$order->code,
@@ -54,20 +57,28 @@ class OrderFulfillmentController extends Controller
                     'quantity' => $detail->quantity,
                     'price' => $detail->price,
                 ])->values()->all(),
+                'paymentIntent' => $intent ? $intent['summary'] : 'No payment intent',
+                'paymentMethod' => $intent['methodLabel'] ?? '',
+                'paymentHistory' => $intent['history'] ?? [],
             ],
             'routes' => [
                 'index' => route('admin.fulfillment.orders'),
                 'paid' => route('admin.fulfillment.orders.paid', $order->id),
+                'failed' => route('admin.fulfillment.orders.payment_failed', $order->id),
+                'paymentCancelled' => route('admin.fulfillment.orders.payment_cancelled', $order->id),
                 'delivered' => route('admin.fulfillment.orders.delivered', $order->id),
                 'cancel' => route('admin.fulfillment.orders.cancel', $order->id),
             ],
         ]);
     }
 
-    public function markPaid(Order $order)
+    public function markPaid(Order $order, PaymentIntentRecorder $recorder)
     {
         if ($order->payment_status === 'paid') {
             return back()->withErrors(['payment' => 'This order is already paid.']);
+        }
+        if ($recorder->present($order)) {
+            return $this->intentStatus($order, $recorder, 'paid', 'Order marked paid.');
         }
 
         $order->payment_status = 'paid';
@@ -78,6 +89,16 @@ class OrderFulfillmentController extends Controller
         }
 
         return back()->with('success', 'Order marked paid.');
+    }
+
+    public function markPaymentFailed(Order $order, PaymentIntentRecorder $recorder)
+    {
+        return $this->intentStatus($order, $recorder, 'failed', 'Payment intent failed.');
+    }
+
+    public function markPaymentCancelled(Order $order, PaymentIntentRecorder $recorder)
+    {
+        return $this->intentStatus($order, $recorder, 'cancelled', 'Payment intent cancelled.');
     }
 
     public function markDelivered(Order $order)
@@ -126,6 +147,17 @@ class OrderFulfillmentController extends Controller
         }
 
         return $orders;
+    }
+
+    private function intentStatus(Order $order, PaymentIntentRecorder $recorder, string $status, string $notice)
+    {
+        try {
+            $recorder->transition($order, $status);
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        return back()->with('success', $notice);
     }
 
     private function writeDeliveryStatus(Order $order, string $status): void
