@@ -45,6 +45,7 @@ use App\Http\Controllers\ProductQueryController;
 use App\Http\Controllers\PurchaseHistoryController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SellerOnboardingController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\SupportTicketController;
@@ -611,6 +612,8 @@ Route::get('/checkout/refresh/payment_actions', [CheckoutController::class, 'pay
 Route::get('/register/partner/brand', [RegisterController::class, 'register_brand_partner'])->name('register.brand_partner');
 Route::get('/register/partner/store', [RegisterController::class, 'register_store_partner'])->name('register.store_partner');
 Route::get('/register/partner/seller', [RegisterController::class, 'register_seller_partner'])->name('register.seller_partner');
+Route::get('/seller/onboarding/register', [SellerOnboardingController::class, 'create'])->name('seller.onboarding.register');
+Route::post('/seller/onboarding/register', [SellerOnboardingController::class, 'store'])->name('seller.onboarding.register.store');
 
                             
 Route::get('invoice/{order_id}', [InvoiceController::class, 'invoice_download'])->name('invoice.download');

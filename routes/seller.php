@@ -29,6 +29,11 @@ Route::controller(DashboardController::class)->group(function () {
         Route::get('/dashboard', 'index')->name('dashboard');
     });
 
+    Route::controller(OnboardingController::class)->group(function () {
+        Route::get('/onboarding/store', 'show')->name('onboarding.store');
+        Route::post('/onboarding/store', 'update')->name('onboarding.store.update');
+    });
+
     // Product
     Route::controller(ProductController::class)->group(function () {
         Route::get('/products', 'index')->name('products');

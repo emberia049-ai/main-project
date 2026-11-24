@@ -11,6 +11,7 @@ use Auth;
 use Illuminate\Support\Facades\Notification;
 use App\Models\Upload;
 use App\Services\CatalogModeration;
+use App\Services\SellerOnboarding;
 use Inertia\Inertia;
 
 class ShopController extends Controller
@@ -73,6 +74,10 @@ class ShopController extends Controller
 
     public function update(Request $request)
     {
+        if ($request->hasAny(SellerOnboarding::FORBIDDEN_FIELDS)) {
+            abort(403);
+        }
+
         $shop = Auth::user()->shop;
         abort_unless($shop && (int) $shop->id === (int) $request->shop_id, 404);
 

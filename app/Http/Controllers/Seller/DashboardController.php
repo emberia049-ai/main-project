@@ -16,6 +16,10 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        if (!auth()->user()->shop) {
+            return redirect()->route('seller.onboarding.store');
+        }
+
         $authUserId = auth()->user()->id;
         $data['this_month_pending_orders'] = OrderDetail::whereSellerId($authUserId)
                                     ->whereDeliveryStatus('pending')
