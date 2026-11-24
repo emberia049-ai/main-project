@@ -150,3 +150,12 @@
 - Validation: targeted SellerPayout suite passed with 5 tests and 86 assertions; full PHPUnit suite passed with 114 tests, 926 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: seller earnings ledger, seller pending payouts, payout request creation, duplicate payout rejection, admin payout list, admin payout detail, admin approve transition, admin reject transition, admin paid transition, no settlement side effects, invalid transition rejection, and unauthorized action blocking were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Storefront Polish MVP (naveed-bhi)
+- Storefront Polish MVP is on local `master` (commit `6003adf2`, `style: polish storefront cart, checkout, and order views`). Do not re-implement it.
+- Scope: store partner pages and product listing retained their existing design-system layout; cart, checkout, and customer order screens now share the same card layout; customer order detail shows payment status; order status remains visible in history and detail.
+- Invariants: no new payment or fulfillment logic was added; checkout posts the same fields to the existing order action; no wallet credits, seller earnings, payouts, or settlement entries are created; courier COD collection and remittance behavior are unchanged; commission resolution math is unchanged; admin seller/product moderation, catalog import, customer checkout, order fulfillment, payment integration, admin reporting, courier payout, and seller payout behavior are unchanged; no database or route changes.
+- Database: none.
+- Validation: targeted StorefrontPolish suite passed with 4 tests and 50 assertions; full PHPUnit suite passed with 118 tests, 976 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: store partner pages, product listing page, cart page, checkout page, customer order history, customer order detail, order status visibility, payment status visibility, existing functionality preservation, and unauthorized access blocking were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
