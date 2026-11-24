@@ -3,6 +3,7 @@
 use App\Http\Controllers\AddonController;
 use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\OperationalDashboardController;
+use App\Http\Controllers\Admin\CustomerRefundWorkflowController as AdminCustomerRefundWorkflowController;
 use App\Http\Controllers\Admin\SellerPayoutController as AdminSellerPayoutController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
@@ -243,6 +244,12 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::post('/seller-payouts/{payout}/approve', [AdminSellerPayoutController::class, 'approve'])->name('admin.seller_payouts.approve');
     Route::post('/seller-payouts/{payout}/reject', [AdminSellerPayoutController::class, 'reject'])->name('admin.seller_payouts.reject');
     Route::post('/seller-payouts/{payout}/paid', [AdminSellerPayoutController::class, 'paid'])->name('admin.seller_payouts.paid');
+
+    Route::get('/refund-requests', [AdminCustomerRefundWorkflowController::class, 'index'])->name('admin.refund_requests.index');
+    Route::get('/refund-requests/{refund}', [AdminCustomerRefundWorkflowController::class, 'show'])->name('admin.refund_requests.show');
+    Route::post('/refund-requests/{refund}/approve', [AdminCustomerRefundWorkflowController::class, 'approve'])->name('admin.refund_requests.approve');
+    Route::post('/refund-requests/{refund}/reject', [AdminCustomerRefundWorkflowController::class, 'reject'])->name('admin.refund_requests.reject');
+    Route::post('/refund-requests/{refund}/processed', [AdminCustomerRefundWorkflowController::class, 'processed'])->name('admin.refund_requests.processed');
 
     // Seller Payment
     Route::controller(PaymentController::class)->group(function () {

@@ -10,6 +10,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerCheckoutController;
 use App\Http\Controllers\CustomerPaymentIntentController;
+use App\Http\Controllers\CustomerRefundWorkflowController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ConversationController;
@@ -331,6 +332,10 @@ Route::group(['middleware' => ['customer', 'verified', 'unbanned']], function ()
     Route::get('/customer/orders/{order}/payment', [CustomerPaymentIntentController::class, 'show'])->name('customer.payment.show');
     Route::post('/customer/orders/{order}/payment', [CustomerPaymentIntentController::class, 'store'])->name('customer.payment.store');
     Route::post('/customer/orders/{order}/payment/status', [CustomerPaymentIntentController::class, 'update'])->name('customer.payment.status');
+    Route::get('/customer/refunds', [CustomerRefundWorkflowController::class, 'index'])->name('customer.refunds.index');
+    Route::get('/customer/refunds/{refund}', [CustomerRefundWorkflowController::class, 'show'])->name('customer.refunds.show');
+    Route::get('/customer/orders/{order}/refund', [CustomerRefundWorkflowController::class, 'create'])->name('customer.refunds.create');
+    Route::post('/customer/orders/{order}/refund', [CustomerRefundWorkflowController::class, 'store'])->name('customer.refunds.store');
 
     // Purchase History
     Route::resource('purchase_history', PurchaseHistoryController::class);

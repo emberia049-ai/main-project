@@ -30,6 +30,8 @@ class PurchaseHistoryController extends Controller
 
         return Inertia::render('Customer/Orders/PurchaseHistory', [
             'pageTitle' => translate('Purchase History'),
+            'refundHistoryUrl' => route('customer.refunds.index'),
+            'refundHistoryLabel' => 'Refund requests',
             'orders' => $this->combinedOrderRows($combined_orders),
             'pagination' => ['links' => $this->paginationLinks($combined_orders)],
             'labels' => $this->orderListLabels(),
@@ -42,6 +44,8 @@ class PurchaseHistoryController extends Controller
 
         return Inertia::render('Customer/Orders/Index', [
             'pageTitle' => translate('Orders'),
+            'refundHistoryUrl' => route('customer.refunds.index'),
+            'refundHistoryLabel' => 'Refund requests',
             'notice' => session('success'),
             'orders' => $this->combinedOrderRows($combined_orders, true),
             'pagination' => ['links' => $this->paginationLinks($combined_orders)],
@@ -288,6 +292,7 @@ class PurchaseHistoryController extends Controller
                 'paymentStatusViewed' => (int) $order->payment_status_viewed,
                 'deliveryStatus' => $order->delivery_status,
                 'detailsUrl' => route('purchase_history.details', encrypt($order->id)),
+                'refundRequestUrl' => $order->delivery_status === 'delivered' ? route('customer.refunds.create', $order->id) : null,
                 'reorderUrl' => route('re_order', encrypt($order->id)),
                 'receivedUrl' => url('order-received/BH000' . $combined->id),
                 'invoiceUrl' => url('invoice/' . $combined->id),
@@ -407,6 +412,10 @@ class PurchaseHistoryController extends Controller
             'shippingType' => $shippingType,
             'details' => $details,
             'showPayButton' => $order->payment_status == 'unpaid' && $order->delivery_status == 'pending' && $order->manual_payment == 0,
+            'refundRequestUrl' => $order->delivery_status === 'delivered' ? route('customer.refunds.create', $order->id) : null,
+            'refundRequestLabel' => $order->delivery_status === 'delivered' ? 'Request a refund' : null,
+            'refundHistoryUrl' => route('customer.refunds.index'),
+            'refundHistoryLabel' => 'Refund requests',
         ];
     }
 

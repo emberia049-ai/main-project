@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Services\CustomerRefundWorkflow;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+
+class CustomerRefundWorkflowController extends Controller
+{
+    public function index(Request $request, CustomerRefundWorkflow $workflow)
+    {
+        $this->admin();
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:80'],
+            'status' => ['nullable', 'in:pending,approved,rejected,processed'],
+        ], [
+            'status.in' => 'Choose a valid refund filter.',
+            'q.max' => 'Choose a valid refund filter.',
+        ]);
+
+        return Inertia::render('Admin/RefundRequests/Index', [
+            'pageTitle' => 'Refund requests',
+            'filters' => [
+                'q' => (string) ($filters['q'] ?? ''),
+                'status' => (string) ($filters['status'] ?? ''),
+            ],
+            'rows' => $workflow->adminRows($filters['status'] ?? null, trim((string) ($filters['q'] ?? ''))),
+            'emptyLabel' => 'No refund requests.',
+            'routes' => ['index' => route('admin.refund_requests.index')],
+        ]);
+    }
+
+    public function show(int $refund, CustomerRefundWorkflow $workflow)
+    {
+        $this->admin();
+
+        return Inertia::render('Admin/RefundRequests/Show', [
+            'pageTitle' => 'Refund request',
+            'refund' => $workflow->detail($refund),
+            'notice' => session('success'),
+            'routes' => [
+                'index' => route('admin.refund_requests.index'),
+                'approve' => route('admin.refund_requests.approve', $refund),
+                'reject' => route('admin.refund_requests.reject', $refund),
+                'processed' => route('admin.refund_requests.processed', $refund),
+            ],
+        ]);
+    }
+
+    public function approve(int $refund, CustomerRefundWorkflow $workflow)
+    {
+        return $this->change($refund, 'approved', 'Refund request approved.', $workflow);
+    }
+
+    public function reject(int $refund, CustomerRefundWorkflow $workflow)
+    {
+        return $this->change($refund, 'rejected', 'Refund request rejected.', $workflow);
+    }
+
+    public function processed(int $refund, CustomerRefundWorkflow $workflow)
+    {
+        return $this->change($refund, 'processed', 'Refund request processed.', $workflow);
+    }
+
+    private function change(int $refund, string $status, string $notice, CustomerRefundWorkflow $workflow)
+    {
+        $this->admin();
+        try {
+            $workflow->transition($refund, $status);
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        return back()->with('success', $notice);
+    }
+
+    private function admin(): void
+    {
+        $user = auth()->user();
+        abort_unless($user && $user->user_type === 'admin', 404);
+    }
+}

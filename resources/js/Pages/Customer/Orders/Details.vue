@@ -43,7 +43,11 @@ const refundStateLabel = (state) => ({ send: props.labels.send, pending: props.l
 <template>
     <Head :title="pageTitle" />
     <section class="bh-customer-order-details" aria-labelledby="bh-order-title">
-        <header class="bh-titlebar"><h1 id="bh-order-title" class="bh-heading">{{ labels.orderId }}: {{ order.code }}</h1></header>
+        <header class="bh-titlebar">
+            <h1 id="bh-order-title" class="bh-heading">{{ labels.orderId }}: {{ order.code }}</h1>
+            <p v-if="order.refundHistoryUrl"><a :href="order.refundHistoryUrl">{{ order.refundHistoryLabel }}</a></p>
+            <p v-if="order.refundRequestUrl"><a :href="order.refundRequestUrl">{{ order.refundRequestLabel }}</a></p>
+        </header>
 
         <div class="bh-card bh-mb">
             <h2 class="bh-subheading">{{ labels.orderSummary }}</h2>
