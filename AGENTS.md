@@ -69,3 +69,12 @@
 - Validation: targeted Admin Catalog Moderation suite passed with 7 tests, 50 assertions; full PHPUnit suite passed with 63 tests, 319 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: admin seller and product moderation screens, approval/rejection controls, required rejection reasons, publish/unpublish, commission-mode behavior, and seller status visibility were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Admin Commission Configuration (naveed-bhi)
+- Admin Commission Configuration is on local `master` (commit `e8b4ab64`, `feat: add admin commission configuration controls`). Do not re-implement it.
+- Scope: admin global commission mode switching between Product-Wise and Category/Seller Additive mode; category commission percentage/flat configuration; category downstream seller share percentage/flat configuration; seller profile commission percentage/flat configuration; commission validation and non-admin access protection.
+- Invariants: `CommissionResolverService` resolution math remains unchanged; Category/Seller mode continues to use `CommissionResolverService` and does not require `admin_commission_rate`; Product-Wise mode continues to require a valid product commission rate before approval; no wallet credits, seller earnings, payouts, or order settlement changes were introduced.
+- Database: no migration and no new table; existing settings, category, and seller/shop commission fields were reused.
+- Validation: targeted AdminCommissionConfiguration suite passed with 5 tests, 53 assertions; full PHPUnit suite passed with 68 tests, 372 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: global mode switch, category percentage/flat commission, category seller share percentage/flat, seller profile percentage/flat commission, invalid-value validation, non-admin access blocking, and both approval-mode behaviors were manually verified.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
