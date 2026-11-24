@@ -52,3 +52,11 @@
 - Database: migrations `2026_11_24_150000_add_courier_assignment_storage` and `2026_11_24_150100_create_courier_cod_collections` were applied to the app database in batch 7.
 - Validation: full PHPUnit suite passed with 54 tests, 255 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Courier Cash Reconciliation (naveed-bhi)
+- Courier Cash Reconciliation MVP is on local `master` (commit `804bc9db`, `feat: implement courier cash reconciliation mvp`). Do not re-implement it.
+- Scope: admin remittance for one open COD collection; idempotent remit reference; courier collection history and remitted/open visibility; courier collection total from `courier_cod_collections`.
+- Invariants: remittance does not change order payment status; remittance does not credit any wallet or create seller earning; remittance targets one collection row by `collection_id`; courier payout, partial cash, legacy counters, and legacy API COD payment writer remain out of scope.
+- Database: migration `2026_11_24_160000_create_courier_cod_remittances` was applied to the app database in batch 8.
+- Validation: full PHPUnit suite passed with 56 tests, 269 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
