@@ -132,6 +132,7 @@ class CourierPayoutLedger
             'email' => $row->email,
             'amount' => 'Payout amount '.number_format((float) $row->amount, 2, '.', ''),
             'status' => 'Payout status '.$row->status,
+            'state' => $row->status,
             'history' => $this->historyLines($row),
         ];
     }

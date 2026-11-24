@@ -18,6 +18,8 @@ class CourierPayoutController extends Controller
             'view' => $ledger->present($courier->id),
             'notice' => session('success'),
             'routes' => [
+                'dashboard' => route('dashboard'),
+                'logout' => route('logout'),
                 'ledger' => route('courier.payouts.ledger'),
                 'pending' => route('courier.payouts.pending'),
                 'store' => route('courier.payouts.store'),
