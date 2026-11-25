@@ -213,3 +213,21 @@
 - Validation: full PHPUnit suite passed with 129 tests, 1137 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: seller payout and courier payout flows verified; wallet debit entry and settlement entry created correctly; wallet balance decreased by payout amount; existing functionality preserved; temporary test rows removed.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## End-to-End Order Lifecycle + Storefront UI/UX Overhaul (naveed-bhi)
+- End-to-End Order Lifecycle + Storefront UI/UX Overhaul is on local `master` (commit `850a41df`, `feat: wire paid delivery credits and restore listing cart buttons`). Do not re-implement it.
+- Scope: wired missing lifecycle links (payment confirmation releases already-delivered earnings; seller confirmed-to-delivered now credits earning; admin fulfillment delivery stays settlement-free per existing test); removed the inline theme override from `resources/views/app.php`; restored Add to cart on `ProductCard.vue`; rebuilt `public/build` assets; design-system stylesheets now load cleanly.
+- Invariants: refund approval remains bookkeeping-only (no wallet reversal, per the committed refund workflow); seller payout requests remain manual; `users.balance` is untouched; no new payment gateway integration; no destructive migration.
+- Database: none.
+- Validation: `npm run build` passed; full PHPUnit suite passed with 131 tests, 1181 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: homepage, store, product, cart, checkout (guest redirect), order history (guest redirect), and auth pages were verified; Add to cart is visible on listing cards; CSS loading is fixed; signed-in checkout, order history, seller dashboard, and admin dashboard were not clicked in the browser (the HTTP-level lifecycle test covered the flow).
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Custom Style 404 Fix (naveed-bhi)
+- Custom Style 404 Fix is on local `master` (commit `d2f2abe8`, `fix: remove custom-style.css links to prevent 404`). Do not re-implement it.
+- Scope: removed `custom-style.css` link tags from five Blade files (`frontend/layouts/app`, `m_custom_page`, `payment/bkash_app`, `razorpay/order_payment`, `razorpay/wallet_payment`); the file remains gitignored and empty; no Blade view links it anymore.
+- Invariants: no backend logic changed; no new feature added; comments in `aiz-core.css`, `aiz-seller.css`, and `vendors.css` that mention `custom-style.css` are not stylesheet links and were left unchanged.
+- Database: none.
+- Validation: `npm run build` passed in 8.21s; full PHPUnit suite passed with 131 tests, 1181 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: homepage, store, product, cart, checkout (guest redirect), order history (guest redirect), and auth pages were verified; Add to cart is still visible; no page references `custom-style.css`.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
