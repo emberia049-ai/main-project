@@ -195,3 +195,12 @@
 - Validation: npm install passed; `npm run build` passed in 5.96 seconds with no errors; `config:cache` and `view:cache` passed; `optimize:clear` passed; full PHPUnit suite passed with 126 tests, 1106 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: homepage, store page, product page, cart page, checkout page, customer order history, admin dashboard, and seller store-setup page were verified against the built assets; existing functionality remained preserved.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Route Cache Fix (naveed-bhi)
+- Route Cache Fix is on local `master` (commit `c8f1e88d`, `fix: resolve duplicate route names and enable route caching`). Do not re-implement it.
+- Scope: removed the global `.prior` route-name workaround from `RouteServiceProvider`; explicitly renamed earlier duplicate registrations in `routes/api.php`, `routes/admin.php`, `routes/web.php`, `routes/seller.php`, `routes/seller_package.php`, and `routes/offline_payment.php`; `api/v2/razorpay/pay-with-razorpay` is named `api.razorpay.pay` while `api.razorpay.payment` stays on the capture route; `Auth::routes()` password reset and email verification are explicit routes with the same URIs; `docs/deployment/DEPLOYMENT.md` documents `route:cache`.
+- Invariants: no application logic, controllers, models, services, or migrations were changed; no destructive migration was run; the app database was not migrated; public URLs and `route()` resolutions stayed the same, including `api.razorpay.payment`, `admin.login`, `categories.edit`, and `password.update`; no new business feature was added.
+- Database: none.
+- Validation: `php artisan route:clear` passed; `php artisan route:cache` passed without a runtime rename workaround; full PHPUnit suite passed with 126 tests, 1106 assertions, exit 0, run with `-d memory_limit=512M` while the route cache was loaded; one pre-existing PHPUnit deprecation.
+- Visual verification: homepage, store page, product page, cart page, checkout page, order history, admin dashboard, and seller dashboard rendered correctly; existing functionality remained preserved; temporary check users were deleted.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
