@@ -186,3 +186,12 @@
 - Validation: targeted Brand Partner Portal suite passed with 4 tests and 67 assertions; full PHPUnit suite passed with 126 tests, 1106 assertions, exit 0; one pre-existing PHPUnit deprecation.
 - Visual verification: brand partner product management, canonical attributes, B2B inquiries, inquiry creation, inquiry response, admin brand partner activity, admin inquiry visibility, moderation rules preservation, unauthorized access blocking, and existing functionality preservation were manually verified.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Production Readiness MVP (naveed-bhi)
+- Production Readiness MVP is on local `master` (commit `84bc88d8`, `chore: add production build and deployment guide`). Do not re-implement it.
+- Scope: production Vite build; updated `public/build` manifest and hashed assets; added `docs/deployment/DEPLOYMENT.md`; verified config and view caching; verified built assets across core surfaces.
+- Invariants: no application code, tests, migrations, or routes were changed; no new payment/fulfillment logic was added; no destructive migration was run; the app database was not migrated; `.env.example` and `.gitignore` already had required keys and exclusions and were not edited; `route:cache` remains unavailable because `api/v2/razorpay/payment` reuses the route name `api.razorpay.payment`; that route was left unchanged for a separate change.
+- Database: none.
+- Validation: npm install passed; `npm run build` passed in 5.96 seconds with no errors; `config:cache` and `view:cache` passed; `optimize:clear` passed; full PHPUnit suite passed with 126 tests, 1106 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: homepage, store page, product page, cart page, checkout page, customer order history, admin dashboard, and seller store-setup page were verified against the built assets; existing functionality remained preserved.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
