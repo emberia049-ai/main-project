@@ -120,7 +120,7 @@ class SellerPayoutTest extends TestCase
         $this->actingAs($ids['staff'])->get(route('admin.seller_payouts.show', $requestId))->assertNotFound();
     }
 
-    public function test_admin_transitions_reject_invalid_changes_and_create_no_settlement(): void
+    public function test_admin_transitions_reject_invalid_changes_and_debit_only_paid_payouts(): void
     {
         $ids = $this->people();
         $order = $this->order($ids, $ids['seller']->id, 'delivered', 'FLOW-ORDER-'.uniqid(), '30.00');
@@ -142,6 +142,12 @@ class SellerPayoutTest extends TestCase
         $this->actingAs($ids['admin'])->post(route('admin.seller_payouts.reject', $requestId))
             ->assertSessionHasErrors(['payout' => 'That payout status change is not allowed.']);
 
+        DB::table('wallets')->insert([
+            'user_id' => $ids['seller']->id,
+            'amount' => '30.00',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         $this->actingAs($ids['admin'])->post(route('admin.seller_payouts.paid', $requestId))->assertRedirect();
         $this->actingAs($ids['admin'])->get(route('admin.seller_payouts.show', $requestId))
             ->assertOk()
@@ -165,7 +171,11 @@ class SellerPayoutTest extends TestCase
             ->assertSessionHasErrors('payout');
 
         $this->assertSame($earnings, DB::table('delivery_earning_operations')->count());
-        $this->assertSame($wallets, DB::table('wallet_transactions')->count());
+        $this->assertSame($wallets + 1, DB::table('wallet_transactions')->count());
+        $this->assertSame(1, DB::table('wallet_transactions')->where('source', 'seller_payout:'.$requestId)->where('type', 'debit')->count());
+        $this->assertSame('0.00', number_format((float) DB::table('wallets')->where('user_id', $ids['seller']->id)->value('amount'), 2, '.', ''));
+        $this->assertSame(1, DB::table('settlement_entries')->where('reference', 'seller_payout:'.$requestId)->where('entry_type', 'debit')->count());
+        $this->assertSame(0, DB::table('settlement_entries')->where('reference', 'seller_payout:'.$rejectId)->count());
         $this->assertSame(0, DB::table('commission_histories')->where('order_id', $order)->count());
         $this->assertSame($collections, DB::table('courier_cod_collections')->count());
         $this->assertSame($remittances, DB::table('courier_cod_remittances')->count());

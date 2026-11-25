@@ -74,13 +74,27 @@ class SellerPayoutLedger
         if (!$allowed) {
             throw ValidationException::withMessages(['payout' => 'That payout status change is not allowed.']);
         }
+        if ($status === 'paid') {
+            app(PayoutSettlement::class)->ensureTable();
+        }
         $history = json_decode($row->history, true) ?: [];
         $history[] = ['status' => $status, 'at' => now()->toDateTimeString()];
-        DB::table('seller_payout_requests')->where('id', $requestId)->update([
-            'status' => $status,
-            'history' => json_encode($history),
-            'updated_at' => now(),
-        ]);
+        DB::transaction(function () use ($row, $requestId, $status, $history) {
+            DB::table('seller_payout_requests')->where('id', $requestId)->update([
+                'status' => $status,
+                'history' => json_encode($history),
+                'updated_at' => now(),
+            ]);
+            if ($status === 'paid') {
+                app(PayoutSettlement::class)->debitPaidPayout(
+                    'seller_payout',
+                    $requestId,
+                    (int) $row->seller_id,
+                    (string) $row->amount,
+                    auth()->id()
+                );
+            }
+        });
     }
 
     public function adminRows(?string $status, string $query): array
