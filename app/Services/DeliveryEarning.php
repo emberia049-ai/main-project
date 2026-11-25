@@ -69,6 +69,19 @@ class DeliveryEarning
         }, 3);
     }
 
+    public function releaseDelivered(Order $order, User $actor): void
+    {
+        $detailIds = OrderDetail::query()
+            ->where('order_id', $order->id)
+            ->where('delivery_status', 'delivered')
+            ->orderBy('id')
+            ->pluck('id');
+
+        foreach ($detailIds as $detailId) {
+            $this->releaseDetail((int) $order->id, (int) $detailId, $actor);
+        }
+    }
+
     public function releaseDetail(int $orderId, int $detailId, User $actor): void
     {
         DB::transaction(function () use ($orderId, $detailId, $actor) {

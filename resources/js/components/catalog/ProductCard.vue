@@ -165,7 +165,15 @@ function addToWishlist() {
 
             <!-- Unified Compact Action Row (34px height discipline) -->
             <div class="bh-product-card__footer">
-                <a class="bh-product-card__primary" :href="product.href">
+                <button
+                    v-if="offerType === 'b2c' && product.canCart && !product.isAuction"
+                    type="button"
+                    class="bh-product-card__cart"
+                    @click.stop="emit('quick-view', product.id)"
+                >
+                    {{ labels.addToCart || 'Add to cart' }}
+                </button>
+                <a v-else class="bh-product-card__primary" :href="product.href">
                     <span>{{ primaryCtaLabel }}</span>
                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </a>
@@ -227,6 +235,27 @@ function addToWishlist() {
     transform: translateY(-3px);
     box-shadow: 0 12px 24px -6px rgba(8, 27, 51, 0.10), 0 4px 8px -4px rgba(8, 27, 51, 0.06);
     border-color: rgba(169, 21, 96, 0.35);
+}
+
+.bh-product-card__cart {
+    display: inline-flex;
+    flex: 1 1 auto;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--bh-gradient-action, linear-gradient(180deg, #c2186b, #a91560));
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.bh-product-card__cart:hover {
+    filter: brightness(1.05);
 }
 
 .bh-product-card__media {

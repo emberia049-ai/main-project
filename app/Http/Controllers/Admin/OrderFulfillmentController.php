@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\DeliveryStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\DeliveryEarning;
 use App\Services\PaymentIntentRecorder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -81,12 +83,15 @@ class OrderFulfillmentController extends Controller
             return $this->intentStatus($order, $recorder, 'paid', 'Order marked paid.');
         }
 
-        $order->payment_status = 'paid';
-        $order->save();
-        foreach ($order->orderDetails as $detail) {
-            $detail->payment_status = 'paid';
-            $detail->save();
-        }
+        DB::transaction(function () use ($order) {
+            $order->payment_status = 'paid';
+            $order->save();
+            foreach ($order->orderDetails as $detail) {
+                $detail->payment_status = 'paid';
+                $detail->save();
+            }
+            app(DeliveryEarning::class)->releaseDelivered($order, auth()->user());
+        });
 
         return back()->with('success', 'Order marked paid.');
     }

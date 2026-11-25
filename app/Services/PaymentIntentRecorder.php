@@ -62,20 +62,29 @@ class PaymentIntentRecorder
 
         $history = json_decode($intent->history, true) ?: [];
         $history[] = ['status' => $status, 'at' => now()->toDateTimeString()];
-        DB::table('payment_intents')->where('id', $intent->id)->update([
-            'status' => $status,
-            'history' => json_encode($history),
-            'updated_at' => now(),
-        ]);
+        DB::transaction(function () use ($order, $intent, $status, $history) {
+            DB::table('payment_intents')->where('id', $intent->id)->update([
+                'status' => $status,
+                'history' => json_encode($history),
+                'updated_at' => now(),
+            ]);
 
-        if ($status === 'paid') {
+            if ($status !== 'paid') {
+                return;
+            }
+
             $order->payment_status = 'paid';
             $order->save();
             foreach ($order->orderDetails as $detail) {
                 $detail->payment_status = 'paid';
                 $detail->save();
             }
-        }
+
+            $actor = auth()->user();
+            if ($actor) {
+                app(DeliveryEarning::class)->releaseDelivered($order, $actor);
+            }
+        });
 
         return DB::table('payment_intents')->where('id', $intent->id)->first();
     }

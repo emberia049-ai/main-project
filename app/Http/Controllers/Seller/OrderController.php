@@ -246,7 +246,7 @@ class OrderController extends Controller
             abort(422, 'This delivery status change is not allowed.');
         }
 
-        if($request->status == 'delivered' && !$sellerMayDeliverConfirmed){
+        if ($request->status == 'delivered') {
             $order = $deliveryEarning->deliver((int) $order->id, $authUser);
         } else {
             $order->delivery_viewed = '0';
