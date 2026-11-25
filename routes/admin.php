@@ -113,7 +113,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
 
     // category
-    Route::resource('categories', CategoryController::class);
+    Route::resource('categories', CategoryController::class)->names([
+        'edit' => 'categories.resource.edit',
+        'destroy' => 'categories.resource.destroy',
+    ]);
     Route::controller(CategoryController::class)->group(function () {
         Route::get('/categories/edit/{id}', 'edit')->name('categories.edit');
         Route::get('/categories/destroy/{id}', 'destroy')->name('categories.destroy');
@@ -125,14 +128,20 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Brand
-    Route::resource('brands', BrandController::class);
+    Route::resource('brands', BrandController::class)->names([
+        'edit' => 'brands.resource.edit',
+        'destroy' => 'brands.resource.destroy',
+    ]);
     Route::controller(BrandController::class)->group(function () {
         Route::get('/brands/edit/{id}', 'edit')->name('brands.edit');
         Route::get('/brands/destroy/{id}', 'destroy')->name('brands.destroy');
     });
 
     // Warranty
-    Route::resource('warranties', WarrantyController::class);
+    Route::resource('warranties', WarrantyController::class)->names([
+        'edit' => 'warranties.resource.edit',
+        'destroy' => 'warranties.resource.destroy',
+    ]);
     Route::controller(WarrantyController::class)->group(function () {
         Route::get('/warranties/edit/{id}', 'edit')->name('warranties.edit');
         Route::get('/warranties/destroy/{id}', 'destroy')->name('warranties.destroy');
@@ -144,7 +153,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     Route::controller(AdminController::class)->group(function () {
-        Route::get('/login', 'login')->name('admin.login');
+        Route::get('/login', 'login')->name('admin.login.form');
         Route::post('/dashboard/top-category-products-section', 'top_category_products_section')->name('dashboard.top_category_products_section');
         Route::post('/dashboard/inhouse-top-brands', 'inhouse_top_brands')->name('dashboard.inhouse_top_brands');
         Route::post('/dashboard/inhouse-top-categories', 'inhouse_top_categories')->name('dashboard.inhouse_top_categories');
@@ -182,7 +191,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Digital Product
-    Route::resource('digitalproducts', DigitalProductController::class);
+    Route::resource('digitalproducts', DigitalProductController::class)->names([
+        'edit' => 'digitalproducts.resource.edit',
+        'destroy' => 'digitalproducts.resource.destroy',
+    ]);
     Route::controller(DigitalProductController::class)->group(function () {
         Route::get('/digitalproducts/edit/{id}', 'edit')->name('digitalproducts.edit');
         Route::get('/digitalproducts/destroy/{id}', 'destroy')->name('digitalproducts.destroy');
@@ -206,7 +218,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Note
-    Route::resource('note', NoteController::class);
+    Route::resource('note', NoteController::class)->names([
+        'edit' => 'note.resource.edit',
+    ]);
     Route::controller(NoteController::class)->group(function () {
         Route::get('/note/edit/{id}', 'edit')->name('note.edit');
         Route::get('note/delete/{note}', 'destroy')->name('note.delete');
@@ -214,7 +228,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Seller
-    Route::resource('sellers', SellerController::class);
+    Route::resource('sellers', SellerController::class)->names([
+        'destroy' => 'sellers.resource.destroy',
+    ]);
     Route::controller(SellerController::class)->group(function () {
         Route::get('/seller/rating-followers', 'index')->name('sellers.rating_followers');
         Route::get('sellers_ban/{id}', 'ban')->name('sellers.ban');
@@ -271,7 +287,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Customer
-    Route::resource('customers', CustomerController::class);
+    Route::resource('customers', CustomerController::class)->names([
+        'destroy' => 'customers.resource.destroy',
+    ]);
     Route::controller(CustomerController::class)->group(function () {
         Route::get('customers_ban/{customer}', 'ban')->name('customers.ban');
         Route::get('/customers/login/{id}', 'login')->name('customers.login');
@@ -287,7 +305,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Dynamic Popup
-    Route::resource('dynamic-popups', DynamicPopupController::class);
+    Route::resource('dynamic-popups', DynamicPopupController::class)->names([
+        'destroy' => 'dynamic-popups.resource.destroy',
+    ]);
     Route::controller(DynamicPopupController::class)->group(function () {
         Route::get('/dynamic-popups/destroy/{id}', 'destroy')->name('dynamic-popups.destroy');
         Route::post('/bulk-dynamic-popup-delete', 'bulk_dynamic_popup_delete')->name('bulk-dynamic-popup-delete');
@@ -295,7 +315,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Custom Alert
-    Route::resource('custom-alerts', CustomAlertController::class);
+    Route::resource('custom-alerts', CustomAlertController::class)->names([
+        'destroy' => 'custom-alerts.resource.destroy',
+    ]);
     Route::controller(CustomAlertController::class)->group(function () {
         Route::get('/custom-alerts/destroy/{id}', 'destroy')->name('custom-alerts.destroy');
         Route::post('/bulk-custom-alerts-delete', 'bulk_custom_alerts_delete')->name('bulk-custom-alerts-delete');
@@ -310,7 +332,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/contact/reply', 'reply')->name('contact.reply');
     });
 
-    Route::resource('profile', ProfileController::class);
+    Route::resource('profile', ProfileController::class)->names([
+        'edit' => 'profile.resource.edit',
+    ]);
 
     // Business Settings
     Route::controller(BusinessSettingsController::class)->group(function () {
@@ -367,7 +391,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     //Tax
-    Route::resource('tax', TaxController::class);
+    Route::resource('tax', TaxController::class)->names([
+        'edit' => 'tax.resource.edit',
+        'destroy' => 'tax.resource.destroy',
+    ]);
     Route::controller(TaxController::class)->group(function () {
         Route::get('/tax/edit/{id}', 'edit')->name('tax.edit');
         Route::get('/tax/destroy/{id}', 'destroy')->name('tax.destroy');
@@ -375,7 +402,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Language
-    Route::resource('/languages', LanguageController::class);
+    Route::resource('/languages', LanguageController::class)->names([
+        'update' => 'languages.resource.update',
+        'destroy' => 'languages.resource.destroy',
+    ]);
     Route::controller(LanguageController::class)->group(function () {
         Route::post('/languages/{id}/update', 'update')->name('languages.update');
         Route::get('/languages/destroy/{id}', 'destroy')->name('languages.destroy');
@@ -403,7 +433,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         });
 
         // Custom Page
-        Route::resource('custom-pages', PageController::class);
+        Route::resource('custom-pages', PageController::class)->names([
+            'edit' => 'custom-pages.resource.edit',
+            'destroy' => 'custom-pages.resource.destroy',
+        ]);
         Route::controller(PageController::class)->group(function () {
             Route::get('/custom-pages/edit/{id}', 'edit')->name('custom-pages.edit');
             Route::get('/custom-pages/destroy/{id}', 'destroy')->name('custom-pages.destroy');
@@ -411,7 +444,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Staff Roles
-    Route::resource('roles', RoleController::class);
+    Route::resource('roles', RoleController::class)->names([
+        'edit' => 'roles.resource.edit',
+        'destroy' => 'roles.resource.destroy',
+    ]);
     Route::controller(RoleController::class)->group(function () {
         Route::get('/roles/edit/{id}', 'edit')->name('roles.edit');
         Route::get('/roles/destroy/{id}', 'destroy')->name('roles.destroy');
@@ -421,11 +457,16 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Staff
-    Route::resource('staffs', StaffController::class);
+    Route::resource('staffs', StaffController::class)->names([
+        'destroy' => 'staffs.resource.destroy',
+    ]);
     Route::get('/staffs/destroy/{id}', [StaffController::class, 'destroy'])->name('staffs.destroy');
 
     // Flash Deal
-    Route::resource('flash_deals', FlashDealController::class);
+    Route::resource('flash_deals', FlashDealController::class)->names([
+        'edit' => 'flash_deals.resource.edit',
+        'destroy' => 'flash_deals.resource.destroy',
+    ]);
     Route::controller(FlashDealController::class)->group(function () {
         Route::get('/flash_deals/edit/{id}', 'edit')->name('flash_deals.edit');
         Route::get('/flash_deals/destroy/{id}', 'destroy')->name('flash_deals.destroy');
@@ -437,7 +478,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
     //Subscribers
     Route::controller(SubscriberController::class)->group(function () {
-        Route::get('/subscribers', 'index')->name('subscribers.index');
+        Route::get('/subscribers', 'index')->name('admin.subscribers.index');
         Route::get('/subscribers/destroy/{id}', 'destroy')->name('subscriber.destroy');
     });
 
@@ -512,18 +553,24 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
     //Blog Section
     //Blog cateory
-    Route::resource('blog-category', BlogCategoryController::class);
+    Route::resource('blog-category', BlogCategoryController::class)->names([
+        'destroy' => 'blog-category.resource.destroy',
+    ]);
     Route::get('/blog-category/destroy/{id}', [BlogCategoryController::class, 'destroy'])->name('blog-category.destroy');
 
     // Blog
-    Route::resource('blog', BlogController::class);
+    Route::resource('blog', BlogController::class)->names([
+        'destroy' => 'blog.resource.destroy',
+    ]);
     Route::controller(BlogController::class)->group(function () {
         Route::get('/blog/destroy/{id}', 'destroy')->name('blog.destroy');
         Route::post('/blog/change-status', 'change_status')->name('blog.change-status');
     });
 
     //Coupons
-    Route::resource('coupon', CouponController::class);
+    Route::resource('coupon', CouponController::class)->names([
+        'destroy' => 'coupon.resource.destroy',
+    ]);
     Route::controller(CouponController::class)->group(function () {
         Route::post('/coupon/update-status', 'updateStatus')->name('coupon.update_status');
         Route::get('/coupon/destroy/{id}', 'destroy')->name('coupon.destroy');
@@ -535,10 +582,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
     //Reviews
     Route::controller(ReviewController::class)->group(function () {
-        Route::get('/reviews', 'index')->name('reviews.index');
+        Route::get('/reviews', 'index')->name('admin.reviews.index');
         Route::post('/reviews/published', 'updatePublished')->name('reviews.published');
         Route::get('/reviews/detail-reviews/{id}', 'detailReviews')->name('detail-reviews');
-        Route::get('/reviews/destroy', 'destroy')->name('reviews.destroy');
+        Route::get('/reviews/destroy', 'destroy')->name('admin.reviews.destroy');
 
         Route::get('/custom-review/create/{productId?}', 'customReviewCreate')->name('custom-review.create');
         Route::get('/custom-review/edit/{id}', 'customReviewEdit')->name('custom-review.edit');
@@ -555,14 +602,19 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Email Template
-    Route::resource('email-templates', EmailTemplateController::class);
+    Route::resource('email-templates', EmailTemplateController::class)->names([
+        'index' => 'email-templates.resource.index',
+    ]);
     Route::controller(EmailTemplateController::class)->group(function () {
         Route::get('/email-template/{id}', 'index')->name('email-templates.index');
         Route::post('/email-template/update-status', 'updateStatus')->name('email-template.update-status');
     });
 
     //Pickup_Points
-    Route::resource('pick_up_points', PickupPointController::class);
+    Route::resource('pick_up_points', PickupPointController::class)->names([
+        'edit' => 'pick_up_points.resource.edit',
+        'destroy' => 'pick_up_points.resource.destroy',
+    ]);
     Route::controller(PickupPointController::class)->group(function () {
         Route::get('/pick_up_points/edit/{id}', 'edit')->name('pick_up_points.edit');
         Route::get('/pick_up_points/destroy/{id}', 'destroy')->name('pick_up_points.destroy');
@@ -582,7 +634,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Product Attribute
-    Route::resource('attributes', AttributeController::class);
+    Route::resource('attributes', AttributeController::class)->names([
+        'edit' => 'attributes.resource.edit',
+        'destroy' => 'attributes.resource.destroy',
+    ]);
     Route::controller(AttributeController::class)->group(function () {
         Route::get('/attributes/edit/{id}', 'edit')->name('attributes.edit');
         Route::get('/attributes/destroy/{id}', 'destroy')->name('attributes.destroy');
@@ -602,12 +657,16 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Size Chart
-    Route::resource('size-charts', SizeChartController::class);
+    Route::resource('size-charts', SizeChartController::class)->names([
+        'destroy' => 'size-charts.resource.destroy',
+    ]);
     Route::get('/size-charts/destroy/{id}',  [SizeChartController::class, 'destroy'])->name('size-charts.destroy');
     Route::post('size-charts/get-combination',   [SizeChartController::class, 'get_combination'])->name('size-charts.get-combination');
 
     // Measurement Points
-    Route::resource('measurement-points', MeasurementPointsController::class);
+    Route::resource('measurement-points', MeasurementPointsController::class)->names([
+        'destroy' => 'measurement-points.resource.destroy',
+    ]);
     Route::get('/measurement-points/destroy/{id}',  [MeasurementPointsController::class, 'destroy'])->name('measurement-points.destroy');
 
     // Addon
@@ -615,7 +674,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::post('/addons/activation', [AddonController::class, 'activation'])->name('addons.activation');
 
     //Customer Package
-    Route::resource('customer_packages', CustomerPackageController::class);
+    Route::resource('customer_packages', CustomerPackageController::class)->names([
+        'edit' => 'customer_packages.resource.edit',
+        'destroy' => 'customer_packages.resource.destroy',
+    ]);
     Route::controller(CustomerPackageController::class)->group(function () {
         Route::get('/customer_packages/edit/{id}', 'edit')->name('customer_packages.edit');
         Route::get('/customer_packages/destroy/{id}', 'destroy')->name('customer_packages.destroy');
@@ -637,7 +699,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::post('/states/status', [StateController::class, 'updateStatus'])->name('states.status');
 
     // Carriers
-    Route::resource('carriers', CarrierController::class);
+    Route::resource('carriers', CarrierController::class)->names([
+        'destroy' => 'carriers.resource.destroy',
+    ]);
     Route::controller(CarrierController::class)->group(function () {
         Route::get('/carriers/destroy/{id}', 'destroy')->name('carriers.destroy');
         Route::post('/carriers/update_status', 'updateStatus')->name('carriers.update_status');
@@ -645,10 +709,15 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
 
     // Zones
-    Route::resource('zones', ZoneController::class);
+    Route::resource('zones', ZoneController::class)->names([
+        'destroy' => 'zones.resource.destroy',
+    ]);
     Route::get('/zones/destroy/{id}', [ZoneController::class, 'destroy'])->name('zones.destroy');
 
-    Route::resource('cities', CityController::class);
+    Route::resource('cities', CityController::class)->names([
+        'edit' => 'cities.resource.edit',
+        'destroy' => 'cities.resource.destroy',
+    ]);
     Route::controller(CityController::class)->group(function () {
         Route::get('/cities/edit/{id}', 'edit')->name('cities.edit');
         Route::get('/cities/destroy/{id}', 'destroy')->name('cities.destroy');
@@ -662,7 +731,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::post('/import-data', [BusinessSettingsController::class, 'import_data'])->name('import_data');
 
     // uploaded files
-    Route::resource('/uploaded-files', AizUploadController::class);
+    Route::resource('/uploaded-files', AizUploadController::class)->names([
+        'destroy' => 'uploaded-files.resource.destroy',
+    ]);
     Route::controller(AizUploadController::class)->group(function () {
         Route::any('/uploaded-files/file-info', 'file_info')->name('uploaded-files.info');
         Route::get('/uploaded-files/destroy/{id}', 'destroy')->name('uploaded-files.destroy');
@@ -686,7 +757,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/custom-notified-customers-list', 'customNotifiedCustomersList')->name('custom_notified_customers_list');
     });
 
-    Route::resource('notification-type', NotificationTypeController::class);
+    Route::resource('notification-type', NotificationTypeController::class)->names([
+        'edit' => 'notification-type.resource.edit',
+        'destroy' => 'notification-type.resource.destroy',
+    ]);
     Route::controller(NotificationTypeController::class)->group(function () {
         Route::get('/notification-type/edit/{id}', 'edit')->name('notification-type.edit');
         Route::post('/notification-type/update-status', 'updateStatus')->name('notification-type.update-status');

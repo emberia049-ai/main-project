@@ -93,14 +93,18 @@ Route::controller(DashboardController::class)->group(function () {
     });
 
     // Note
-    Route::resource('note', NoteController::class);
+    Route::resource('note', NoteController::class)->names([
+        'edit' => 'note.resource.edit',
+    ]);
     Route::controller(NoteController::class)->group(function () {
         Route::get('/note/edit/{id}', 'edit')->name('note.edit');
         Route::get('note/delete/{note}', 'destroy')->name('note.delete');
     });
 
     //Coupon
-    Route::resource('coupon', CouponController::class);
+    Route::resource('coupon', CouponController::class)->names([
+        'destroy' => 'coupon.resource.destroy',
+    ]);
     Route::controller(CouponController::class)->group(function () {
         Route::get('/coupon/destroy/{id}', 'destroy')->name('coupon.destroy');
     });
@@ -149,7 +153,10 @@ Route::controller(DashboardController::class)->group(function () {
     });
 
     // Address
-    Route::resource('addresses', AddressController::class);
+    Route::resource('addresses', AddressController::class)->names([
+        'update' => 'addresses.resource.update',
+        'destroy' => 'addresses.resource.destroy',
+    ]);
     Route::controller(AddressController::class)->group(function () {
         Route::post('/get-states', 'getStates')->name('get-state');
         Route::post('/get-cities', 'getCities')->name('get-city');

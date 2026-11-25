@@ -29,10 +29,11 @@ php artisan migrate --force
 ```bash
 php artisan optimize:clear
 php artisan config:cache
+php artisan route:cache
 php artisan view:cache
 ```
 
-Do not run `php artisan route:cache` yet. It fails because `api/v2/razorpay/payment` reuses the route name `api.razorpay.payment`. Leave that route unchanged until a separate fix.
+`api/v2/razorpay/pay-with-razorpay` is named `api.razorpay.pay`. `api/v2/razorpay/payment` keeps the name `api.razorpay.payment` used by the checkout forms. Other duplicate route names are renamed on the earlier registration. The name `route()` already resolved stays on the later registration.
 
 Run `php artisan optimize:clear` before tests. A cached config ignores PHPUnit database overrides.
 
