@@ -204,3 +204,12 @@
 - Validation: `php artisan route:clear` passed; `php artisan route:cache` passed without a runtime rename workaround; full PHPUnit suite passed with 126 tests, 1106 assertions, exit 0, run with `-d memory_limit=512M` while the route cache was loaded; one pre-existing PHPUnit deprecation.
 - Visual verification: homepage, store page, product page, cart page, checkout page, order history, admin dashboard, and seller dashboard rendered correctly; existing functionality remained preserved; temporary check users were deleted.
 - Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
+
+## Wallet Credit + Settlement Entries (naveed-bhi)
+- Wallet Credit + Settlement Entries is on local `master` (commit `25f96df0`, `feat: add wallet debit and settlement entries for payouts`). Do not re-implement it.
+- Scope: seller and courier payout requests marked paid now debit the beneficiary wallet and create a settlement entry in one atomic transaction; `PayoutSettlement` service added; `settlement_entries` table created; existing seller/courier payout tables converted to InnoDB for transactional rollback; delivery earning credit remains unchanged.
+- Invariants: payout paid is a wallet debit (money out), not a second credit; insufficient wallet balance or missing wallet returns 409 and leaves the request approved; approval and rejection remain bookkeeping-only; repeated paid marks are idempotent via settlement reference; `users.balance` is not changed; no new payment gateway integration or fulfillment logic was added; no destructive migration was run beyond the InnoDB conversion.
+- Database: `settlement_entries` table created; `seller_payout_requests`, `courier_payout_requests`, and `settlement_entries` converted to InnoDB; migration applied on the app database and `bighouz_test`.
+- Validation: full PHPUnit suite passed with 129 tests, 1137 assertions, exit 0; one pre-existing PHPUnit deprecation.
+- Visual verification: seller payout and courier payout flows verified; wallet debit entry and settlement entry created correctly; wallet balance decreased by payout amount; existing functionality preserved; temporary test rows removed.
+- Ongoing guardrail: Do not rewrite the committed implementation unless a test proves a defect.
