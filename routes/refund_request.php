@@ -7,31 +7,18 @@
 |
 | Here is where you can register admin routes for your application. These
 | routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
+    contains the "web" middleware group. Now create something great!
 |
 */
 
 //Admin Panel
 
-use App\Http\Controllers\RefundRequestController;
 use App\Http\Controllers\BuyerRefundRequestController;
 use App\Http\Controllers\SellerRefundRequestController;
 
-Route::group(['prefix' =>'admin', 'middleware' => ['auth', 'admin']], function(){
-    Route::controller(RefundRequestController::class)->group(function () {
-        Route::get('/refund-request-all', 'admin_index')->name('refund_requests_all');
-        Route::get('/refund-request-config', 'refund_config')->name('refund_time_config');
-        Route::get('/paid-refund', 'paid_index')->name('paid_refund');
-        Route::get('/rejected-refund', 'rejected_index')->name('rejected_refund');
-        Route::get('/admin/refund-request-reason/{id}', 'reason_view')->name('admin.reason_show');
-        Route::post('/admin/reject-refund-request','reject_refund_request')->name('admin.reject_refund_request');
-        Route::get('/admin/refund-request-reject-reason/{id}', 'reject_reason_view')->name('admin.reject_reason_show');
-        Route::post('/refund-request-pay', 'refund_pay')->name('refund_request_money_by_admin');
-        Route::post('/refund-request-time-store', 'refund_time_update')->name('refund_request_time_config');
-        Route::post('/refund-request-sticker-store', 'refund_sticker_update')->name('refund_sticker_config');
-    });
-});
+// removed: RefundRequestController routes — App\Http\Controllers\RefundRequestController never existed
 
+// Admin panel routes removed (RefundRequestController dead)
 
 //FrontEnd User panel
 Route::group(['middleware' => ['user', 'verified']], function(){
