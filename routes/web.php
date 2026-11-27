@@ -340,6 +340,10 @@ Route::group(['middleware' => ['customer', 'verified', 'unbanned']], function ()
     Route::get('/customer/orders/{order}/payment', [CustomerPaymentIntentController::class, 'show'])->name('customer.payment.show');
     Route::post('/customer/orders/{order}/payment', [CustomerPaymentIntentController::class, 'store'])->name('customer.payment.store');
     Route::post('/customer/orders/{order}/payment/status', [CustomerPaymentIntentController::class, 'update'])->name('customer.payment.status');
+
+    // Gateway payment routes
+    Route::post('/customer/orders/{order}/gateway/start', [\App\Http\Controllers\CustomerGatewayPaymentController::class, 'start'])->name('customer.payment.gateway.start');
+    Route::get('/customer/orders/{order}/gateway/return', [\App\Http\Controllers\CustomerGatewayPaymentController::class, 'return'])->name('customer.payment.gateway.return');
     Route::get('/customer/refunds', [CustomerRefundWorkflowController::class, 'index'])->name('customer.refunds.index');
     Route::get('/customer/refunds/{refund}', [CustomerRefundWorkflowController::class, 'show'])->name('customer.refunds.show');
     Route::get('/customer/orders/{order}/refund', [CustomerRefundWorkflowController::class, 'create'])->name('customer.refunds.create');

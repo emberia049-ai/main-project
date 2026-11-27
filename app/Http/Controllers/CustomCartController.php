@@ -80,7 +80,9 @@ class CustomCartController extends Controller
             $cartItem->save();
         
         } else {
-            Cart::create([
+            // Build cart data with only the columns we have values for
+            // Database has NOT NULL constraints on several columns
+            $cartData = [
                 'product_id' => $product->id,
                 'skin_code' => $skinCode,  // Store unique skin code
                 'user_id' => $userId,
@@ -89,17 +91,15 @@ class CustomCartController extends Controller
                 'quantity' => $quantity,
                 'status' => 'active',
                 'owner_id' => $userId ?? null,
-                'address_id' => null,
-                'variation' => null,
-                'tax' => null,
-                'shipping_cost' => null,
-                'shipping_type' => null,
-                'pickup_point' => null,
-                'carrier_id' => null,
-                'product_referral_code' => null,
-                'coupon_code' => null,
-                'coupon_applied' => false,
-            ]);
+            ];
+            
+            // Set address_id if user has an address
+            $userAddress = $userId ? Address::where('user_id', $userId)->first() : null;
+            if ($userAddress) {
+                $cartData['address_id'] = $userAddress->id;
+            }
+            
+            Cart::create($cartData);
         }
     
         return response()->json([

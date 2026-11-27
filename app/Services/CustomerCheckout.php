@@ -121,15 +121,15 @@ class CustomerCheckout
             ]);
         }
 
-        return DB::transaction(function () use ($customer, $shipping, $carts) {
+        $method = $shipping['payment_method'] ?? 'cash_on_delivery';
+
+        return DB::transaction(function () use ($customer, $shipping, $carts, $method) {
             $combined = new CombinedOrder();
             $combined->user_id = $customer->id;
-            $combined->shipping_address = json_encode($shipping);
-            $method = in_array($shipping['payment_method'] ?? '', PaymentIntentRecorder::METHODS, true)
-                ? $shipping['payment_method']
-                : 'cash_on_delivery';
-            $combined->payment_method = $method;
-            $combined->status = 'pending';
+            // Store shipping address without payment_method in JSON
+            $addressData = $shipping;
+            unset($addressData['payment_method']);
+            $combined->shipping_address = json_encode($addressData);
             $combined->order_type = 'personal';
             $combined->grand_total = 0;
             $combined->save();

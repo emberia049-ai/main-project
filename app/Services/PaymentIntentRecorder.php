@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Services\PaymentGateway\GatewayResult;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -24,12 +25,19 @@ class PaymentIntentRecorder
             ]);
         }
 
-        $method = in_array($order->payment_type, self::METHODS, true) ? $order->payment_type : 'cash_on_delivery';
+        // Determine method and gateway from the order's payment_type
+        // Gateway types (stripe, razorpay) are online methods
+        // Offline types (cash_on_delivery, manual) are offline methods
+        $method = $order->payment_type;
+        $isOnline = $this->isOnlineMethod($method);
+        $gateway = $isOnline ? $method : null;
+
         $now = now();
         $id = DB::table('payment_intents')->insertGetId([
             'order_id' => $order->id,
             'user_id' => $order->user_id,
             'method' => $method,
+            'gateway' => $gateway,
             'status' => 'pending',
             'amount' => $order->grand_total ?? 0,
             'history' => json_encode([['status' => 'pending', 'at' => $now->toDateTimeString()]]),
@@ -110,6 +118,66 @@ class PaymentIntentRecorder
                 'label' => 'Payment history '.$entry['status'].' '.$entry['at'],
             ], $history),
         ];
+    }
+
+    public function isOnlineMethod(string $paymentType): bool
+    {
+        return !in_array($paymentType, self::METHODS, true);
+    }
+
+    public function attachGatewayReference(object $intent, string $gateway, string $reference): void
+    {
+        DB::table('payment_intents')->where('id', $intent->id)->update([
+            'gateway' => $gateway,
+            'gateway_reference' => $reference,
+            'updated_at' => now(),
+        ]);
+    }
+
+    public function discardUnstarted(object $intent): void
+    {
+        DB::table('payment_intents')->where('id', $intent->id)->delete();
+    }
+
+    public function applyGatewayStatus(Order $order, object $intent, string $gateway, GatewayResult $result): object
+    {
+        $this->ensureTable();
+
+        $status = $result->status;
+        $history = json_decode($intent->history, true) ?: [];
+        $history[] = ['status' => $status, 'at' => now()->toDateTimeString()];
+
+        DB::transaction(function () use ($order, $intent, $status, $gateway, $history) {
+            DB::table('payment_intents')->where('id', $intent->id)->update([
+                'status' => $status,
+                'gateway' => $gateway,
+                'updated_at' => now(),
+            ]);
+
+            if ($status !== 'paid') {
+                $order->payment_status = $status === 'failed' || $status === 'cancelled' ? 'unpaid' : $status;
+                $order->save();
+                return;
+            }
+
+            // Payment is confirmed - update order status
+            $order->payment_status = 'paid';
+            $order->save();
+
+            // Update order details payment status
+            foreach ($order->orderDetails as $detail) {
+                $detail->payment_status = 'paid';
+                $detail->save();
+            }
+
+            // Release delivery earnings for delivered lines when payment is confirmed
+            $actor = auth()->user();
+            if ($actor && $status === 'paid') {
+                app(DeliveryEarning::class)->releaseDelivered($order, $actor);
+            }
+        });
+
+        return DB::table('payment_intents')->where('id', $intent->id)->first();
     }
 
     private function allowed(string $from, string $to): bool

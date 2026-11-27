@@ -461,6 +461,10 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
 
         Route::any('/phonepe/redirecturl', 'App\Http\Controllers\Api\V2\PhonepeController@phonepe_redirecturl')->name('api.phonepe.redirecturl');
         Route::any('/phonepe/callbackUrl', 'App\Http\Controllers\Api\V2\PhonepeController@phonepe_callbackUrl')->name('api.phonepe.callbackUrl');
+
+        // Payment webhook route for gateway confirmation
+        Route::post('/webhooks/payment/gateway', \App\Http\Controllers\PaymentGatewayWebhookController::class)
+            ->name('webhooks.payment.gateway');
     });
 
     // customer file upload
