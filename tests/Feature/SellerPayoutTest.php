@@ -68,6 +68,43 @@ class SellerPayoutTest extends TestCase
         $this->actingAs($ids['staff'])->post(route('seller.payouts.store'))->assertNotFound();
     }
 
+    public function test_seller_can_request_partial_payout_amount_and_pay_it(): void
+    {
+        $ids = $this->people();
+        $this->order($ids, $ids['seller']->id, 'delivered', 'PARTIAL-ORDER-'.uniqid(), '40.00');
+
+        $this->actingAs($ids['seller'])->post(route('seller.payouts.store'), [
+            'amount' => '100.00',
+        ])->assertSessionHasErrors('amount');
+
+        $this->actingAs($ids['seller'])->post(route('seller.payouts.store'), [
+            'amount' => '15.50',
+        ])->assertRedirect(route('seller.payouts.pending'));
+
+        $requestId = (int) DB::table('seller_payout_requests')->where('seller_id', $ids['seller']->id)->value('id');
+        $this->assertSame('15.50', number_format((float) DB::table('seller_payout_requests')->where('id', $requestId)->value('amount'), 2, '.', ''));
+
+        $this->actingAs($ids['seller'])->get(route('seller.payouts.pending'))
+            ->assertOk()
+            ->assertSee('Pending payout 15.50 pending')
+            ->assertSee('Eligible payout 24.50');
+
+        $this->actingAs($ids['seller'])->post(route('seller.payouts.store'), [
+            'amount' => '30.00',
+        ])->assertSessionHasErrors('payout');
+
+        DB::table('wallets')->insert([
+            'user_id' => $ids['seller']->id,
+            'amount' => '15.50',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->actingAs($ids['admin'])->post(route('admin.seller_payouts.approve', $requestId))->assertRedirect();
+        $this->actingAs($ids['admin'])->post(route('admin.seller_payouts.paid', $requestId))->assertRedirect();
+        $this->assertSame(1, DB::table('settlement_entries')->where('reference', 'seller_payout:'.$requestId)->count());
+        $this->assertSame('0.00', number_format((float) DB::table('wallets')->where('user_id', $ids['seller']->id)->value('amount'), 2, '.', ''));
+    }
+
     public function test_duplicate_and_ineligible_payout_requests_are_rejected(): void
     {
         $ids = $this->people();

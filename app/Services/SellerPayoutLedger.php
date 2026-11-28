@@ -38,7 +38,7 @@ class SellerPayoutLedger
         ];
     }
 
-    public function request(int $sellerId): int
+    public function request(int $sellerId, ?string $requestedAmount = null): int
     {
         $this->ensureTable();
         $view = $this->present($sellerId);
@@ -49,11 +49,12 @@ class SellerPayoutLedger
             throw ValidationException::withMessages(['payout' => 'There is no eligible payout amount.']);
         }
 
+        $amount = $this->resolveRequestAmount((float) $view['eligibleAmount'], $requestedAmount);
         $now = now();
 
         return DB::table('seller_payout_requests')->insertGetId([
             'seller_id' => $sellerId,
-            'amount' => $view['eligibleAmount'],
+            'amount' => $amount,
             'status' => 'pending',
             'history' => json_encode([['status' => 'pending', 'at' => $now->toDateTimeString()]]),
             'created_at' => $now,
@@ -178,5 +179,22 @@ class SellerPayoutLedger
             fn (array $entry) => 'Payout history '.$entry['status'].' '.$entry['at'],
             $history
         );
+    }
+
+    private function resolveRequestAmount(float $eligible, ?string $requestedAmount): string
+    {
+        if ($requestedAmount === null || trim($requestedAmount) === '') {
+            return number_format($eligible, 2, '.', '');
+        }
+
+        $amount = round((float) $requestedAmount, 2);
+        if ($amount <= 0) {
+            throw ValidationException::withMessages(['amount' => 'Enter a payout amount greater than zero.']);
+        }
+        if ($amount > $eligible + 0.00001) {
+            throw ValidationException::withMessages(['amount' => 'The payout amount cannot exceed your eligible balance.']);
+        }
+
+        return number_format($amount, 2, '.', '');
     }
 }

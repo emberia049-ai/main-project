@@ -71,6 +71,23 @@ class CourierPayoutTest extends TestCase
         $this->actingAs($ids['staff'])->post(route('courier.payouts.store'))->assertRedirect(route('user.login'));
     }
 
+    public function test_courier_can_request_partial_payout_amount(): void
+    {
+        $ids = $this->people();
+        $this->commission('20');
+        $this->order($ids, $ids['courier'], 'delivered', 'PARTIAL-ONE');
+        $this->order($ids, $ids['courier'], 'delivered', 'PARTIAL-TWO');
+
+        $this->actingAs($ids['courierUser'])->post(route('courier.payouts.store'), ['amount' => '25'])->assertRedirect();
+        $amount = DB::table('courier_payout_requests')->where('delivery_boy_id', $ids['courier'])->value('amount');
+        $this->assertSame('25.00', number_format((float) $amount, 2, '.', ''));
+
+        $this->actingAs($ids['courierUser'])->get(route('courier.payouts.pending'))
+            ->assertOk()
+            ->assertSee('Pending payout 25.00 pending')
+            ->assertSee('Eligible payout 15.00');
+    }
+
     public function test_duplicate_and_ineligible_payout_requests_are_rejected(): void
     {
         $ids = $this->people();

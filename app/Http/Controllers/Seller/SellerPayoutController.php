@@ -55,8 +55,11 @@ class SellerPayoutController extends Controller
     public function store(Request $request, SellerPayoutLedger $ledger)
     {
         $seller = $this->seller();
+        $amount = $request->validate([
+            'amount' => ['nullable', 'numeric', 'min:0.01'],
+        ])['amount'] ?? null;
         try {
-            $ledger->request($seller->id);
+            $ledger->request($seller->id, $amount !== null ? (string) $amount : null);
         } catch (ValidationException $exception) {
             return back()->withErrors($exception->errors());
         }

@@ -48,8 +48,20 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
             <ul v-else>
                 <li v-for="line in view.pending" :key="line">{{ line }}</li>
             </ul>
-            <form v-if="view.canRequest" :action="payoutRoutes.store" method="POST">
+            <form v-if="view.canRequest" :action="payoutRoutes.store" method="POST" class="bh-payout__request">
                 <input type="hidden" name="_token" :value="csrf">
+                <label>
+                    Payout amount (optional)
+                    <input
+                        type="number"
+                        name="amount"
+                        step="0.01"
+                        min="0.01"
+                        :max="view.eligibleAmount"
+                        :placeholder="view.eligibleAmount"
+                    >
+                </label>
+                <p class="bh-payout__hint">Leave blank to request the full eligible amount.</p>
                 <button class="bh-btn bh-btn--primary" type="submit">Request payout</button>
             </form>
         </section>
@@ -82,6 +94,10 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
 .bh-payout li { background: #f8fafc; border-radius: 0.5rem; padding: 0.7rem 0.85rem; color: #334155; }
 .bh-payout__empty { padding: 0.35rem 0; }
 .bh-payout form { margin-top: 1rem; }
+.bh-payout__request { display: grid; gap: 0.5rem; max-width: 20rem; }
+.bh-payout__request label { display: grid; gap: 0.35rem; font-weight: 600; color: #0f172a; }
+.bh-payout__request input { min-height: 42px; padding: 0.45rem 0.65rem; border: 1px solid #e2e8f0; border-radius: 0.6rem; }
+.bh-payout__hint { font-size: 0.8125rem; }
 .bh-payout__note { border-radius: 0.75rem; padding: 0.75rem 1rem; }
 .bh-payout__note--ok { background: #ecfdf3; color: #166534; }
 .bh-payout__note--bad { background: #fef2f2; color: #991b1b; }

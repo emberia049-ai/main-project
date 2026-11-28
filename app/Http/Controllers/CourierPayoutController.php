@@ -30,8 +30,11 @@ class CourierPayoutController extends Controller
     public function store(Request $request, CourierPayoutLedger $ledger)
     {
         $courier = $this->courier();
+        $amount = $request->validate([
+            'amount' => ['nullable', 'numeric', 'min:0.01'],
+        ])['amount'] ?? null;
         try {
-            $ledger->request($courier->id);
+            $ledger->request($courier->id, $amount !== null ? (string) $amount : null);
         } catch (ValidationException $exception) {
             return back()->withErrors($exception->errors());
         }
