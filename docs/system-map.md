@@ -452,11 +452,11 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 
 | Rank | Item | Notes |
 |------|------|-------|
-| 1 | **P3** | Inertia coverage for remaining admin high-traffic Blade screens (Hallmark `admin.dashboard` still Blade) | Large; strangulation |
-| 2 | **P3** | KYC `KYC_FILESYSTEM_DISK=s3` in production + CDN hardening | Optional env flip |
-| 3 | **P4** | Playwright browser E2E on top of `CommerceSmokeTest` | CI browser |
-| 4 | **P4** | Seller commission/KYC gates on catalog import (optional) | Policy |
-| 5 | **P4** | End-to-end browser smoke for seller KYC + partial payout | Manual/automation harness |
+| 1 | **P3** | Hallmark `admin.dashboard` Inertia migration | **Done** (Phase 7) — `Admin/Dashboard/Index.vue` + `AdminHallmarkDashboard` |
+| 2 | **P3** | KYC `KYC_FILESYSTEM_DISK=s3` in production + CDN hardening | Documented — `docs/testing/KYC_PRODUCTION_DISK.md` |
+| 3 | **P4** | Playwright browser E2E on top of `CommerceSmokeTest` | **Done** (Phase 7) — `e2e/commerce-smoke.spec.ts` |
+| 4 | **P4** | Seller commission/KYC gates on catalog import (optional) | Future policy slice |
+| 5 | **P4** | Signed-in browser smoke (KYC upload + partial payout) | Future — extend Playwright |
 
 ---
 
