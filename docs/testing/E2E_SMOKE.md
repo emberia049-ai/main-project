@@ -1,6 +1,6 @@
 # E2E smoke harness
 
-**Current approach:** HTTP feature smoke via `tests/Feature/CommerceSmokeTest.php` (no Playwright/Cypress in-repo yet).
+**Current approach:** HTTP feature smoke via `tests/Feature/CommerceSmokeTest.php`, plus Playwright browser smoke (`e2e/commerce-smoke.spec.ts`). See `docs/testing/PLAYWRIGHT.md`.
 
 ## Run
 
@@ -14,7 +14,13 @@ php vendor/bin/phpunit tests/Feature/CommerceSmokeTest.php --do-not-cache-result
 - Guest checkout redirect
 - Seller KYC and admin operations/deposits return 404 without appropriate session
 
+## Browser smoke
+
+```bash
+npm run build
+npm run test:e2e
+```
+
 ## Future
 
-- Add Playwright when CI can run a browser against `php artisan serve` + built Vite assets.
-- Extend smoke list to signed checkout, seller KYC upload, and partial payout request once a browser runner exists.
+- Extend Playwright with signed-in checkout, seller KYC upload, and partial payout request (seeded users).
