@@ -22,7 +22,46 @@ class AdminOperationalDashboardTest extends TestCase
             ->assertSee('Seller approvals', false)
             ->assertSee('Product moderation', false)
             ->assertSee('Commission settings', false)
-            ->assertSee('Order fulfillment', false);
+            ->assertSee('Order fulfillment', false)
+            ->assertSee('Seller payouts', false)
+            ->assertSee('Courier payouts', false)
+            ->assertSee('Customer refunds', false)
+            ->assertSee('COD fulfillment queue', false);
+    }
+
+    public function test_dashboard_counts_payout_refund_and_cod_metrics(): void
+    {
+        $admin = $this->user('Report Admin', 'admin');
+        $seller = $this->user('Payout Seller', 'seller');
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('seller_payout_requests')) {
+            DB::table('seller_payout_requests')->insert([
+                'seller_id' => $seller->id,
+                'amount' => 50,
+                'status' => 'pending',
+                'history' => '[]',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $lines = app(\App\Services\AdminOperationalReport::class)->lines();
+        $this->assertArrayHasKey('payouts', $lines);
+        $this->assertArrayHasKey('refunds', $lines);
+        $this->assertArrayHasKey('cod', $lines);
+        $this->assertStringStartsWith('Open seller payout requests ', $lines['payouts'][0]);
+        $this->assertStringStartsWith('Pending refund requests ', $lines['refunds'][0]);
+        $this->assertStringStartsWith('Open COD collections ', $lines['cod'][0]);
+
+        $html = $this->actingAs($admin)->get(route('admin.operations.dashboard'))->assertOk()->getContent();
+        $this->assertTrue(
+            str_contains($html, 'Admin/Operations/Dashboard') || str_contains($html, 'Admin\/Operations\/Dashboard')
+        );
+        $this->assertStringContainsString('Open seller payout requests', $html);
+        $this->assertStringContainsString('Pending refund requests', $html);
+        $this->assertStringContainsString('Open COD collections', $html);
+        $this->assertStringContainsString('seller-payouts', $html);
+        $this->assertStringContainsString('refund-requests', $html);
     }
 
     public function test_dashboard_counts_seller_metrics(): void

@@ -24,6 +24,10 @@ class OperationalDashboardController extends Controller
                 ['label' => 'Product moderation', 'href' => route('admin.moderation.products')],
                 ['label' => 'Commission settings', 'href' => route('business_settings.vendor_commission')],
                 ['label' => 'Order fulfillment', 'href' => route('admin.fulfillment.orders')],
+                ['label' => 'Seller payouts', 'href' => route('admin.seller_payouts.index')],
+                ['label' => 'Courier payouts', 'href' => route('admin.courier_payouts.index')],
+                ['label' => 'Customer refunds', 'href' => route('admin.refund_requests.index')],
+                ['label' => 'COD fulfillment queue', 'href' => route('admin.fulfillment.orders')],
             ],
             'routes' => [
                 'dashboard' => route('admin.operations.dashboard'),

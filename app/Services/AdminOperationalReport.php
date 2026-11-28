@@ -94,6 +94,9 @@ class AdminOperationalReport
                 'Delivered fulfillment orders '.$this->orders('delivered'),
                 'Pending fulfillment orders '.$this->orders('pending'),
             ],
+            'payouts' => $this->payoutLines(),
+            'refunds' => $this->refundLines(),
+            'cod' => $this->codLines(),
         ];
     }
 
@@ -181,6 +184,101 @@ class AdminOperationalReport
         return DB::table('categories')->where(function ($query) {
             $query->where('commision_rate', '>', 0)->orWhere('seller_commission_rate', '>', 0);
         })->count();
+    }
+
+    private function payoutLines(): array
+    {
+        return [
+            'Open seller payout requests '.$this->payoutStatusCount('seller_payout_requests', ['pending', 'approved']),
+            'Paid seller payout requests '.$this->payoutStatusCount('seller_payout_requests', ['paid']),
+            'Open courier payout requests '.$this->payoutStatusCount('courier_payout_requests', ['pending', 'approved']),
+            'Paid courier payout requests '.$this->payoutStatusCount('courier_payout_requests', ['paid']),
+        ];
+    }
+
+    private function refundLines(): array
+    {
+        if (!Schema::hasTable('customer_refund_requests')) {
+            return [
+                'Pending refund requests 0',
+                'Approved refund requests 0',
+                'Processed refund requests 0',
+                'Rejected refund requests 0',
+            ];
+        }
+
+        return [
+            'Pending refund requests '.$this->statusCount('customer_refund_requests', 'pending'),
+            'Approved refund requests '.$this->statusCount('customer_refund_requests', 'approved'),
+            'Processed refund requests '.$this->statusCount('customer_refund_requests', 'processed'),
+            'Rejected refund requests '.$this->statusCount('customer_refund_requests', 'rejected'),
+        ];
+    }
+
+    private function codLines(): array
+    {
+        if (!Schema::hasTable('courier_cod_collections')) {
+            return [
+                'Open COD collections 0',
+                'Remitted COD collections 0',
+                'Unpaid COD orders 0',
+            ];
+        }
+
+        $open = $this->openCodCollections();
+        $remitted = $this->remittedCodCollections();
+        $unpaidCodOrders = DB::table('orders')
+            ->where('payment_type', 'cash_on_delivery')
+            ->where('payment_status', 'unpaid')
+            ->count();
+
+        return [
+            'Open COD collections '.$open,
+            'Remitted COD collections '.$remitted,
+            'Unpaid COD orders '.$unpaidCodOrders,
+        ];
+    }
+
+    private function payoutStatusCount(string $table, array $statuses): int
+    {
+        if (!Schema::hasTable($table)) {
+            return 0;
+        }
+
+        return DB::table($table)->whereIn('status', $statuses)->count();
+    }
+
+    private function statusCount(string $table, string $status): int
+    {
+        if (!Schema::hasTable($table)) {
+            return 0;
+        }
+
+        return DB::table($table)->where('status', $status)->count();
+    }
+
+    private function openCodCollections(): int
+    {
+        if (!Schema::hasTable('courier_cod_collections')) {
+            return 0;
+        }
+
+        if (!Schema::hasTable('courier_cod_remittances')) {
+            return DB::table('courier_cod_collections')->count();
+        }
+
+        return DB::table('courier_cod_collections')
+            ->whereNotIn('id', DB::table('courier_cod_remittances')->select('collection_id'))
+            ->count();
+    }
+
+    private function remittedCodCollections(): int
+    {
+        if (!Schema::hasTable('courier_cod_remittances')) {
+            return 0;
+        }
+
+        return DB::table('courier_cod_remittances')->distinct()->count('collection_id');
     }
 
     private function paymentCounts(): array
