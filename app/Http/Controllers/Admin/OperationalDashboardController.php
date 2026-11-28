@@ -27,7 +27,7 @@ class OperationalDashboardController extends Controller
                 ['label' => 'Seller payouts', 'href' => route('admin.seller_payouts.index')],
                 ['label' => 'Courier payouts', 'href' => route('admin.courier_payouts.index')],
                 ['label' => 'Customer refunds', 'href' => route('admin.refund_requests.index')],
-                ['label' => 'COD fulfillment queue', 'href' => route('admin.fulfillment.orders')],
+                ['label' => 'COD remittances', 'href' => route('admin.cod_remittances.index')],
             ],
             'routes' => [
                 'dashboard' => route('admin.operations.dashboard'),

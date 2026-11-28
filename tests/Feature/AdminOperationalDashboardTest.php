@@ -26,7 +26,7 @@ class AdminOperationalDashboardTest extends TestCase
             ->assertSee('Seller payouts', false)
             ->assertSee('Courier payouts', false)
             ->assertSee('Customer refunds', false)
-            ->assertSee('COD fulfillment queue', false);
+            ->assertSee('COD remittances', false);
     }
 
     public function test_dashboard_counts_payout_refund_and_cod_metrics(): void

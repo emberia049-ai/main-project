@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\BrandPartnerPortalController as AdminBrandPartner
 use App\Http\Controllers\Admin\CustomerRefundWorkflowController as AdminCustomerRefundWorkflowController;
 use App\Http\Controllers\Admin\SellerPayoutController as AdminSellerPayoutController;
 use App\Http\Controllers\Admin\SellerKycController as AdminSellerKycController;
+use App\Http\Controllers\Admin\CodRemittanceController as AdminCodRemittanceController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
 use App\Http\Controllers\AdminController;
@@ -261,6 +262,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::get('/seller-kyc/{document}', [AdminSellerKycController::class, 'show'])->name('admin.seller_kyc.show');
     Route::post('/seller-kyc/{document}/approve', [AdminSellerKycController::class, 'approve'])->name('admin.seller_kyc.approve');
     Route::post('/seller-kyc/{document}/reject', [AdminSellerKycController::class, 'reject'])->name('admin.seller_kyc.reject');
+
+    Route::get('/cod-remittances', [AdminCodRemittanceController::class, 'index'])->name('admin.cod_remittances.index');
+    Route::get('/cod-remittances/list', [AdminCodRemittanceController::class, 'list'])->name('admin.cod_remittances.list');
 
     Route::get('/seller-payouts', [AdminSellerPayoutController::class, 'index'])->name('admin.seller_payouts.index');
     Route::get('/seller-payouts/{payout}', [AdminSellerPayoutController::class, 'show'])->name('admin.seller_payouts.show');
