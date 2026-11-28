@@ -39,16 +39,18 @@ class AdminDashboardRefactorTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.dashboard'));
 
         $response->assertStatus(200);
-        $response->assertSee('Platform GMV');
-        $response->assertSee('Wallet Balance');
-        $response->assertSee('Total Orders');
-        $response->assertSee('Marketplace Catalog');
-        $response->assertSee('Revenue Telemetry');
-        $response->assertSee('Order Fulfillment Pipeline');
-        $response->assertSee('Merchant Ecosystem');
-        $response->assertSee('In-House Retail Pulse');
-        $response->assertSee('In-house Top Categories');
-        $response->assertSee('In-house Top Brands');
+        $this->assertStringContainsString('Admin\/Dashboard\/Index', (string) $response->getContent());
+        $response->assertSee('Platform GMV', false);
+        $response->assertSee('Wallet Balance', false);
+        $response->assertSee('Total Orders', false);
+        $response->assertSee('Marketplace Catalog', false);
+        $response->assertSee('Revenue Telemetry', false);
+        $response->assertSee('Order Fulfillment Pipeline', false);
+        $response->assertSee('Merchant Ecosystem', false);
+        $response->assertSee('In-House Retail Pulse', false);
+        $response->assertSee('In-house Top Categories', false);
+        $response->assertSee('In-house Top Brands', false);
+        $response->assertSee('Operational dashboard', false);
     }
 
     public function test_inhouse_top_categories_ajax_endpoint_returns_graceful_empty_state_or_items(): void

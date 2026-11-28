@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AddonController;
 use App\Http\Controllers\Admin\ModerationController;
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\OperationalDashboardController;
 use App\Http\Controllers\Admin\BrandPartnerPortalController as AdminBrandPartnerPortalController;
 use App\Http\Controllers\Admin\CustomerRefundWorkflowController as AdminCustomerRefundWorkflowController;
@@ -89,7 +90,7 @@ Route::controller(UpdateController::class)->group(function () {
     Route::post('/purchase_code', 'purchase_code')->name('update.code');
 });
 
-Route::get('/admin', [AdminController::class, 'admin_dashboard'])->name('admin.dashboard')->middleware(['auth', 'admin', 'prevent-back-history']);
+Route::get('/admin', [AdminDashboardController::class, 'index'])->name('admin.dashboard')->middleware(['auth', 'admin', 'prevent-back-history']);
 Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-back-history']], function () {
     Route::get('/business-directory', [BusinessDirectoryController::class, 'index'])->name('admin_business_directory.index');
     Route::get('/business-directory/create', [BusinessDirectoryController::class, 'create'])->name('admin_business_directory.create');
