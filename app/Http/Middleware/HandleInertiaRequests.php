@@ -151,6 +151,10 @@ class HandleInertiaRequests extends Middleware
             'navigationCategories' => $navigationCategories,
             'navigationCategoryTree' => $navigationTree,
             'homeFeatureFlags' => config('bighouz_homepage.features', []),
+            'sellerNav' => ($user && $user->user_type === 'seller') ? [
+                'kyc' => route('seller.kyc.index'),
+                'payouts' => route('seller.payouts.pending'),
+            ] : null,
         ]);
     }
 }

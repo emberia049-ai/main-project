@@ -24,7 +24,9 @@ class SellerKycTest extends TestCase
 
         $this->actingAs($ids['seller'])->get(route('seller.kyc.index'))
             ->assertOk()
-            ->assertSee('KYC not started', false);
+            ->assertSee('KYC not started', false)
+            ->assertSee('KYC documents', false)
+            ->assertSee('/seller/kyc', false);
 
         $this->actingAs($ids['customer'])->get(route('seller.kyc.index'))->assertNotFound();
 

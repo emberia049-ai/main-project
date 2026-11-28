@@ -14,13 +14,42 @@ class SellerKycController extends Controller
     {
         $seller = $this->seller();
 
+        $shop = $seller->shop;
+
         return Inertia::render('Seller/Kyc/Index', [
             'pageTitle' => 'Seller KYC',
+            'sellerContext' => [
+                'name' => $shop?->name ?: $seller->name,
+                'email' => $seller->email,
+                'logoUrl' => asset('assets/img/placeholder.jpg'),
+                'type' => $seller->seller_type,
+                'verified' => $shop ? (int) $shop->verification_status === 1 : false,
+                'businessDirectoryEnabled' => false,
+            ],
             'view' => $workflow->presentForSeller($seller->id),
             'notice' => session('success'),
             'routes' => [
+                'dashboard' => route('seller.dashboard'),
+                'logout' => route('logout'),
+                'shop' => $shop ? route('seller.shop.index') : route('seller.onboarding.store'),
+                'orders' => route('seller.orders.index'),
                 'store' => route('seller.kyc.documents.store'),
                 'status' => route('seller.kyc.status'),
+            ],
+            'labels' => [
+                'dashboard' => 'Dashboard',
+                'orders' => 'Orders',
+                'kycDocuments' => 'KYC documents',
+                'payouts' => 'Payouts',
+                'shopSettings' => 'Shop Settings',
+                'menuSearch' => 'Search in menu',
+                'sellerNavigation' => 'Seller navigation',
+                'skipToContent' => 'Skip to main content',
+                'logout' => 'Log out',
+                'marketplace' => 'Marketplace',
+                'products' => 'Products',
+                'imports' => 'My Imports',
+                'businessDirectory' => 'Business Directory',
             ],
         ]);
     }

@@ -6,7 +6,7 @@ import NotificationDrawer from '../Components/NotificationDrawer.vue'
 const page = usePage()
 const menuSearch = ref('')
 const seller = computed(() => page.props.sellerContext || {})
-const routes = computed(() => page.props.routes || {})
+const routes = computed(() => ({ ...(page.props.sellerNav || {}), ...(page.props.routes || {}) }))
 const labels = computed(() => page.props.labels || {})
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
 const navItems = computed(() => [
@@ -16,6 +16,8 @@ const navItems = computed(() => [
     ...(seller.value.type !== 'store_partner' ? [{ label: labels.value.products, href: routes.value.products, disabled: !seller.value.verified }] : []),
     ...(seller.value.type !== 'brand_partner' ? [{ label: labels.value.imports, href: routes.value.imports, disabled: !seller.value.verified }] : []),
     { label: labels.value.orders, href: routes.value.orders },
+    { label: labels.value.kycDocuments || 'KYC documents', href: routes.value.kyc },
+    { label: labels.value.payouts || 'Payouts', href: routes.value.payouts },
     { label: labels.value.shopSettings, href: routes.value.shop },
 ].filter((item) => item.href))
 const visibleNavItems = computed(() => navItems.value.filter((item) => item.label?.toLocaleLowerCase().includes(menuSearch.value.toLocaleLowerCase())))
