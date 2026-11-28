@@ -1,12 +1,12 @@
-# KYC private disk — production (deferred)
+# KYC private disk — production
 
-**Status:** Documented future work (Phase 7 backlog item #2). Local/dev uses the `seller_kyc` private disk; production should flip env only after bucket policy review.
+**Status:** Application path validated with `Storage::fake('aws')` in `SellerKycS3DiskTest` (Phase 11). Production flip remains **ops-owned** (bucket policy, CDN block, lifecycle).
 
 ## Steps
 
 1. Provision a private S3 bucket (or compatible object store) with no public ACL.
-2. Set `KYC_FILESYSTEM_DISK=aws` (or the disk name mapped in `config/filesystems.php`).
-3. Confirm `SellerKycDocumentStorage` writes to the configured disk and admin download uses signed URLs (`admin.seller_kyc.download`).
-4. Run `SellerKycTest` against a staging database with a test upload.
+2. Set `KYC_FILESYSTEM_DISK=aws` (disk name in `config/filesystems.php`; env key `commerce.kyc_disk` via `config/commerce.php`).
+3. Confirm upload + admin signed download on staging (`SellerKycTest` + `SellerKycS3DiskTest`).
+4. Block public/CDN exposure for the KYC prefix; restrict IAM to app role only.
 
-No application code change is required for the env flip alone; hardening (CDN block, lifecycle rules) is infrastructure-owned.
+Infrastructure hardening beyond the env flip is not automated in-app.
