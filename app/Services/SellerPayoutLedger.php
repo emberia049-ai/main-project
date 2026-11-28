@@ -76,6 +76,10 @@ class SellerPayoutLedger
         }
         if ($status === 'paid') {
             app(PayoutSettlement::class)->ensureTable();
+            app(PayoutSettlement::class)->ensureWalletCanCoverPaidPayout(
+                (int) $row->seller_id,
+                (string) $row->amount
+            );
         }
         $history = json_decode($row->history, true) ?: [];
         $history[] = ['status' => $status, 'at' => now()->toDateTimeString()];

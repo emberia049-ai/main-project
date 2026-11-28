@@ -17,6 +17,24 @@ class PayoutSettlement
         }
     }
 
+    public function ensureWalletCanCoverPaidPayout(int $userId, string $amount): void
+    {
+        $payout = number_format((float) $amount, 2, '.', '');
+        if (bccomp($payout, '0', 2) !== 1) {
+            throw new HttpException(409, 'A paid payout must have a positive amount.');
+        }
+
+        if (!User::query()->whereKey($userId)->exists()) {
+            throw new HttpException(409, 'The payout beneficiary no longer exists.');
+        }
+
+        $wallet = Wallet::query()->where('user_id', $userId)->latest('id')->first();
+        $available = number_format((float) ($wallet->amount ?? 0), 2, '.', '');
+        if (!$wallet || bccomp($available, $payout, 2) === -1) {
+            throw new HttpException(409, 'The wallet balance is not enough for this payout.');
+        }
+    }
+
     public function debitPaidPayout(string $kind, int $requestId, int $userId, string $amount, ?int $actorId): void
     {
         $this->ensureTable();
