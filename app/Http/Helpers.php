@@ -1526,6 +1526,10 @@ if (!function_exists('addon_is_activated')) {
     function addon_is_activated($identifier, $default = null)
     {
         $addons = Cache::remember('addons', 86400, function () {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('addons')) {
+                return collect();
+            }
+
             return Addon::all();
         });
 
