@@ -36,6 +36,7 @@ npm run test:e2e
 | 2026-11-28 (Phase 8) | 163 / 1422, 0 fail | 8 / 8 pass | KYC `storage_disk` migration fix applied |
 | 2026-11-28 (Phase 10) | 166 / 1450, 0 fail | **9 / 9 pass** (~30s) | Guest checkout smoke asserts `/login` redirect |
 | 2026-11-28 (Phase 11) | 170 / 1480, 0 fail | **10 / 10 pass** (~56s) | Customer checkout E2E + admin nav parity |
+| 2026-11-28 (Phase 12) | 170 / 1483, 0 fail | **10 / 10 pass** (~1m) | `signed-in` Playwright project; checkout primary button + unpaid assert |
 
 ## Failure triage
 
