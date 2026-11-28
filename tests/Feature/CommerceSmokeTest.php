@@ -13,7 +13,7 @@ class CommerceSmokeTest extends TestCase
     {
         $this->get(route('home'))->assertOk();
         $this->get(route('user.login'))->assertOk();
-        $this->get(route('customer.checkout'))->assertRedirect();
+        $this->get(route('customer.checkout'))->assertRedirect(route('user.login'));
     }
 
     public function test_smoke_seller_and_admin_guards_without_session(): void

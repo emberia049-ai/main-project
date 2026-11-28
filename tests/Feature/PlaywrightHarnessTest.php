@@ -21,5 +21,21 @@ class PlaywrightHarnessTest extends TestCase
         $package = json_decode((string) file_get_contents($root.'/package.json'), true, 512, JSON_THROW_ON_ERROR);
         $this->assertArrayHasKey('test:e2e', $package['scripts'] ?? []);
         $this->assertArrayHasKey('@playwright/test', $package['devDependencies'] ?? []);
+        $this->assertFileExists($root.'/docs/testing/E2E_VERIFICATION.md');
+        $this->assertFileExists($root.'/scripts/e2e-verify.ps1');
+
+        $this->assertSame(6, $this->countPlaywrightTests($root.'/e2e/commerce-smoke.spec.ts'));
+        $this->assertSame(2, $this->countPlaywrightTests($root.'/e2e/signed-in-commerce.spec.ts'));
+        $this->assertSame(1, $this->countPlaywrightTests($root.'/e2e/admin-inertia.spec.ts'));
+        $this->assertSame(9, $this->countPlaywrightTests($root.'/e2e/commerce-smoke.spec.ts')
+            + $this->countPlaywrightTests($root.'/e2e/signed-in-commerce.spec.ts')
+            + $this->countPlaywrightTests($root.'/e2e/admin-inertia.spec.ts'));
+    }
+
+    private function countPlaywrightTests(string $path): int
+    {
+        $source = (string) file_get_contents($path);
+
+        return preg_match_all('/(?<!\.)test\s*\(/', $source);
     }
 }

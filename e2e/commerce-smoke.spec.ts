@@ -14,10 +14,11 @@ test.describe('Commerce smoke (browser)', () => {
         await expect(page.locator('#app')).toHaveCount(1);
     });
 
-    test('guest checkout redirects away from checkout form', async ({ page }) => {
+    test('guest checkout redirects to customer login', async ({ page }) => {
         const response = await page.goto('/customer/checkout', { waitUntil: 'domcontentloaded' });
         expect(response?.status()).toBeLessThan(500);
-        expect(page.url()).not.toMatch(/\/customer\/checkout$/);
+        await expect(page).toHaveURL(/\/login/);
+        await expect(page.locator('#app')).toHaveCount(1);
     });
 
     test('seller KYC is not public', async ({ page }) => {
