@@ -2,6 +2,10 @@
 
 Phase 7 adds a minimal Playwright runner on top of `CommerceSmokeTest` HTTP smoke.
 
+**Expected pass count:** 9 tests (6 guest + 1 admin signed-in + 2 seller signed-in). See `docs/testing/E2E_VERIFICATION.md` for the verification ledger and MySQL prerequisites.
+
+**Windows helper:** `powershell -File scripts/e2e-verify.ps1` (checks port 3306 before `npm run test:e2e`).
+
 ## Prerequisites
 
 ```bash

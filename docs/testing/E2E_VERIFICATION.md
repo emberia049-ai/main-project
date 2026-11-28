@@ -1,0 +1,45 @@
+# E2E verification ledger (Playwright)
+
+**Purpose:** Phase 10 acceptance checklist for `npm run test:e2e` on a machine with MySQL + app DB available.
+
+## Prerequisites
+
+1. MySQL/MariaDB running (local WAMP: start `wampmysqld64` as administrator).
+2. `.env` database matches an migrated app DB (`bighouz` or your local name).
+3. `npm install`, `npx playwright install chromium`, `npm run build`.
+4. No stale `public/hot` (Playwright config deletes it; stop `npm run dev` if unsure).
+
+## Expected suite size
+
+| Spec | Tests |
+|------|------:|
+| `e2e/commerce-smoke.spec.ts` (guest) | 6 |
+| `e2e/admin-inertia.spec.ts` (admin signed-in) | 1 |
+| `e2e/signed-in-commerce.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 2 |
+| **Total** | **9** |
+
+(Historical Phase 8 target was **8/8** before the admin layout spec was added.)
+
+## Run
+
+```bash
+npm run test:e2e
+```
+
+`package.json` runs `commerce:e2e-prepare` first (requires DB). Admin test uses `admin@bighouz.com` / `123456` (`LoginSubmissionTest`). Seller signed-in flows use `e2e-seller@bighouz.test` / `E2eSeller!2026`.
+
+## Verification log
+
+| Date | PHPUnit | Playwright | Notes |
+|------|---------|------------|-------|
+| 2026-11-28 (Phase 8) | 163 / 1422, 0 fail | 8 / 8 pass | KYC `storage_disk` migration fix applied |
+| 2026-11-28 (Phase 10) | 166 / 1449, 0 fail | **9 / 9 pass** (~30s) | Guest checkout smoke asserts `/login` redirect |
+
+## Failure triage
+
+| Symptom | Likely cause |
+|---------|----------------|
+| `commerce:e2e-prepare` SQL error | MySQL down or wrong `.env` |
+| Stale Vite / blank login | `public/hot` present or missing `npm run build` |
+| Admin login strict mode | Use `getByRole('button', { name: 'Login' })` (see `e2e/helpers/admin-auth.ts`) |
+| KYC upload 500 | Run migrations / `SellerKycWorkflow::ensureTable()` on app DB |
