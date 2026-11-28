@@ -21,6 +21,7 @@ class OperationalDashboardController extends Controller
             'emptyLabel' => 'No matching records.',
             'links' => [
                 ['label' => 'Seller approvals', 'href' => route('admin.moderation.sellers')],
+                ['label' => 'Seller KYC', 'href' => route('admin.seller_kyc.index')],
                 ['label' => 'Product moderation', 'href' => route('admin.moderation.products')],
                 ['label' => 'Commission settings', 'href' => route('business_settings.vendor_commission')],
                 ['label' => 'Order fulfillment', 'href' => route('admin.fulfillment.orders')],

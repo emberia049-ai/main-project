@@ -20,6 +20,7 @@ class AdminOperationalDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Operational dashboard', false)
             ->assertSee('Seller approvals', false)
+            ->assertSee('Seller KYC', false)
             ->assertSee('Product moderation', false)
             ->assertSee('Commission settings', false)
             ->assertSee('Order fulfillment', false)
