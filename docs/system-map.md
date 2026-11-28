@@ -414,7 +414,9 @@ sequenceDiagram
 | Payouts | `SellerPayoutTest`, `CourierPayoutTest`, `PayoutSettlementTest` |
 | KYC | `SellerKycTest` |
 | COD remittance UX | `AdminCodRemittanceTest` |
-| API v2 guards | `ApiV2LegacyCommerceGuardTest` |
+| API v2 removal | `ApiV2CommerceRemovalTest` |
+| Deposit admin (Inertia) | `AdminDepositRequestInertiaTest` |
+| HTTP smoke | `CommerceSmokeTest` |
 | Refunds MVP | `CustomerRefundWorkflowTest` |
 | Admin | `AdminOperationalDashboardTest`, `AdminCommissionConfigurationTest`, `AdminCatalogModerationTest` |
 | Catalog | `CatalogImportTest`, `SellerOnboardingTest`, `ThreeTierLineageTest`, `SellerMapCommercialTest`, `PasteSkinImportTest` |
@@ -450,9 +452,9 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 
 | Rank | Item | Notes |
 |------|------|-------|
-| 1 | **P3** | Inertia coverage for remaining admin high-traffic Blade screens | Large; strangulation |
-| 2 | **P3** | KYC documents → **S3**/durable object storage + signed download for admins | Infra slice |
-| 3 | **P3** | API v2 Phase **C** removal after client cutover | Blocked on mobile |
+| 1 | **P3** | Inertia coverage for remaining admin high-traffic Blade screens (Hallmark `admin.dashboard` still Blade) | Large; strangulation |
+| 2 | **P3** | KYC `KYC_FILESYSTEM_DISK=s3` in production + CDN hardening | Optional env flip |
+| 3 | **P4** | Playwright browser E2E on top of `CommerceSmokeTest` | CI browser |
 | 4 | **P4** | Seller commission/KYC gates on catalog import (optional) | Policy |
 | 5 | **P4** | End-to-end browser smoke for seller KYC + partial payout | Manual/automation harness |
 
