@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\OperationalDashboardController;
 use App\Http\Controllers\Admin\BrandPartnerPortalController as AdminBrandPartnerPortalController;
 use App\Http\Controllers\Admin\CustomerRefundWorkflowController as AdminCustomerRefundWorkflowController;
 use App\Http\Controllers\Admin\SellerPayoutController as AdminSellerPayoutController;
+use App\Http\Controllers\Admin\SellerKycController as AdminSellerKycController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
 use App\Http\Controllers\AdminController;
@@ -255,6 +256,11 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/moderation/products/{product}', 'decideProduct')->name('admin.moderation.products.decide');
         Route::post('/moderation/products/{product}/visibility', 'visibility')->name('admin.moderation.products.visibility');
     });
+
+    Route::get('/seller-kyc', [AdminSellerKycController::class, 'index'])->name('admin.seller_kyc.index');
+    Route::get('/seller-kyc/{document}', [AdminSellerKycController::class, 'show'])->name('admin.seller_kyc.show');
+    Route::post('/seller-kyc/{document}/approve', [AdminSellerKycController::class, 'approve'])->name('admin.seller_kyc.approve');
+    Route::post('/seller-kyc/{document}/reject', [AdminSellerKycController::class, 'reject'])->name('admin.seller_kyc.reject');
 
     Route::get('/seller-payouts', [AdminSellerPayoutController::class, 'index'])->name('admin.seller_payouts.index');
     Route::get('/seller-payouts/{payout}', [AdminSellerPayoutController::class, 'show'])->name('admin.seller_payouts.show');
