@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Contracts\PaymentGateway;
 use App\Models\Cart;
 use App\Models\Product;
 use App\Models\ProductSellerMap;
@@ -66,13 +65,22 @@ class CustomerCheckoutController extends Controller
             'payment_method.in' => 'Choose a payment method.',
         ]);
 
+        $method = $data['payment_method'] ?? 'cash_on_delivery';
+
         $combined = $checkout->place($request->user(), [
             'name' => $data['name'],
             'phone' => $data['phone'],
             'address' => $data['address'],
             'email' => $request->user()->email,
-            'payment_method' => $data['payment_method'] ?? 'cash_on_delivery',
+            'payment_method' => $method,
         ]);
+
+        if (in_array($method, $this->enabledGatewayKeys(), true)) {
+            $order = $combined->orders->first();
+            if ($order) {
+                return redirect()->route('customer.payment.gateway.start', $order->id);
+            }
+        }
 
         return redirect()
             ->route('customerorders.index')
@@ -80,7 +88,7 @@ class CustomerCheckoutController extends Controller
     }
 
     /**
-     * Get all available payment methods including enabled gateways.
+     * Payment methods shown on the checkout page.
      */
     public function getPaymentMethods(): array
     {
@@ -89,32 +97,58 @@ class CustomerCheckoutController extends Controller
             ['value' => 'manual', 'label' => 'Manual transfer'],
         ];
 
-        // Add gateway payment methods if enabled
-        $gateways = config('payments', []);
-        foreach ($gateways as $key => $config) {
-            if (!isset($config['type']) || $config['enabled']) {
-                $methods[] = ['value' => $key, 'label' => 'Card (online)'];
-            }
+        foreach ($this->enabledGatewayConfigs() as $key => $config) {
+            $methods[] = [
+                'value' => $key,
+                'label' => match ($key) {
+                    'stripe' => 'Card (Stripe)',
+                    'razorpay' => 'Card (Razorpay)',
+                    default => 'Card (online)',
+                },
+            ];
         }
 
         return $methods;
     }
 
     /**
-     * Get allowed payment methods based on configuration.
+     * Allowed values for payment_method validation.
      */
     public function getAllowedPaymentMethods(): array
     {
-        $methods = ['cash_on_delivery', 'manual'];
+        return array_merge(
+            ['cash_on_delivery', 'manual'],
+            array_keys($this->enabledGatewayConfigs())
+        );
+    }
 
-        // Add gateway keys if enabled
-        $gateways = config('payments', []);
-        foreach ($gateways as $key => $config) {
-            if (!isset($config['type']) || $config['enabled']) {
-                $methods[] = $key;
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function enabledGatewayConfigs(): array
+    {
+        $enabled = [];
+        foreach (config('payments', []) as $key => $config) {
+            if (!is_array($config)) {
+                continue;
             }
+            if (($config['type'] ?? null) !== 'gateway') {
+                continue;
+            }
+            if (!($config['enabled'] ?? false)) {
+                continue;
+            }
+            $enabled[$key] = $config;
         }
 
-        return $methods;
+        return $enabled;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function enabledGatewayKeys(): array
+    {
+        return array_keys($this->enabledGatewayConfigs());
     }
 }

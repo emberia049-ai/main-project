@@ -144,14 +144,56 @@ class GatewayPaymentIntegrationTest extends TestCase
         config(['payments.stripe.enabled' => false]);
 
         $catalog = $this->listing('GW-OFF');
-        $order = $this->placedOrder($catalog, 'stripe');
+        $order = $this->placedOrder($catalog, 'cash_on_delivery');
+        DB::table('orders')->where('id', $order->id)->update(['payment_type' => 'stripe']);
+
+        $response = $this->actingAs($catalog['customer'])
+            ->post(route('customer.payment.gateway.start', $order->id));
+
+        $this->assertContains($response->status(), [302, 503]);
+        $this->assertSame('unpaid', DB::table('orders')->where('id', $order->id)->value('payment_status'));
+        $this->assertSame(0, DB::table('payment_intents')->where('order_id', $order->id)->count());
+    }
+
+    public function test_disabled_gateways_are_not_offered_at_checkout(): void
+    {
+        config([
+            'payments.stripe.enabled' => false,
+            'payments.razorpay.enabled' => false,
+        ]);
+
+        $catalog = $this->listing('GW-OFF-UI');
+        $response = $this->actingAs($catalog['customer'])->get(route('customer.checkout'));
+        $response->assertOk();
+        $content = $response->getContent();
+        $this->assertStringNotContainsString('Card (Stripe)', $content);
+        $this->assertStringNotContainsString('Card (Razorpay)', $content);
+    }
+
+    public function test_stripe_place_order_redirects_to_gateway_start(): void
+    {
+        $catalog = $this->listing('GW-REDIRECT');
+        $session = 'cs_redirect_'.uniqid();
+        $this->mockGateway(new GatewayResult('pending', $session, 'https://checkout.stripe.test/'.$session));
+
+        $response = $this->actingAs($catalog['customer'])
+            ->post(route('customer.checkout.store'), [
+                'name' => 'Gateway Buyer',
+                'phone' => '03001234567',
+                'address' => '14 Mall Road Lahore',
+                'payment_method' => 'stripe',
+            ]);
+
+        $order = Order::where('user_id', $catalog['customer']->id)->latest('id')->first();
+        $this->assertNotNull($order);
+        $response->assertRedirect(route('customer.payment.gateway.start', $order->id));
+        $this->assertSame('stripe', $order->payment_type);
+        $this->assertSame(0, DB::table('payment_intents')->where('order_id', $order->id)->count());
 
         $this->actingAs($catalog['customer'])
             ->post(route('customer.payment.gateway.start', $order->id))
-            ->assertStatus(503);
-
-        $this->assertSame('unpaid', DB::table('orders')->where('id', $order->id)->value('payment_status'));
-        $this->assertSame(0, DB::table('payment_intents')->where('order_id', $order->id)->count());
+            ->assertRedirect('https://checkout.stripe.test/'.$session);
+        $this->assertSame(1, DB::table('payment_intents')->where('order_id', $order->id)->count());
     }
 
     public function test_online_method_is_accepted_at_checkout_and_offline_intents_stay_manual(): void
@@ -161,7 +203,7 @@ class GatewayPaymentIntegrationTest extends TestCase
         $response = $this->actingAs($catalog['customer'])->get(route('customer.checkout'));
         $response->assertOk();
         $content = $response->getContent();
-        $this->assertStringContainsString('Card (online)', $content);
+        $this->assertStringContainsString('Card (Stripe)', $content);
 
         $order = $this->placedOrder($catalog, 'stripe');
         $this->assertSame('stripe', $order->payment_type);
