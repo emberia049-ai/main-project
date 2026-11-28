@@ -131,6 +131,8 @@ class CustomerCheckout
             unset($addressData['payment_method']);
             $combined->shipping_address = json_encode($addressData);
             $combined->order_type = 'personal';
+            $combined->status = 'pending';
+            $combined->payment_method = $method;
             $combined->grand_total = 0;
             $combined->save();
 

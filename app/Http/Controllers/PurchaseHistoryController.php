@@ -16,6 +16,7 @@ use Carbon\Carbon;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\URL;
 
 class PurchaseHistoryController extends Controller
 {
@@ -128,7 +129,7 @@ class PurchaseHistoryController extends Controller
             ],
             'routes' => [
                 'rePayment' => route('order.re_payment'),
-                'offlineRePaymentModal' => route('offline_order_re_payment_modal'),
+                'offlineRePaymentModal' => $this->getOfflineRePaymentRoute(),
                 'productReviewModal' => route('product_review_modal'),
             ],
         ]);
@@ -471,5 +472,14 @@ class PurchaseHistoryController extends Controller
             'confirm' => translate('Confirm'),
             'offlineOrderPayment' => translate('Offline Order Payment'),
         ];
+    }
+
+    private function getOfflineRePaymentRoute(): ?string
+    {
+        try {
+            return route('offline_order_re_payment_modal');
+        } catch (\Exception $e) {
+            return null;
+        }
     }
 }
