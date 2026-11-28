@@ -10,7 +10,7 @@
         "prod": "npm run production",
         "production": "cross-env NODE_ENV=production node_modules/webpack/bin/webpack.js --no-progress --hide-modules --config=node_modules/laravel-mix/setup/webpack.config.js",
         "test": "php vendor/bin/phpunit tests/Feature/SellerMapCommercialTest.php tests/Feature/CommissionResolverTest.php tests/Unit/PlatformLedgerTest.php tests/Feature/PlatformLedgerSettlementTest.php tests/Isolated/DeliveryEarningTest.php tests/Feature/PasteSkinImportTest.php tests/Feature/ProductSkinQrTest.php --do-not-cache-result --testdox",
-        "test:e2e": "playwright test"
+        "test:e2e": "cross-env COMMERCE_E2E_FIXTURES=1 php artisan commerce:e2e-prepare && cross-env COMMERCE_E2E_FIXTURES=1 playwright test"
     },
     "devDependencies": {
         "@inertiajs/vue3": "^1.2.0",

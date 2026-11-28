@@ -10,6 +10,8 @@ npx playwright install chromium
 npm run build
 ```
 
+Stop `npm run dev` before E2E, or rely on Playwright config deleting `public/hot` so the app uses `public/build` (not the Vite dev server).
+
 ## Run locally
 
 Starts `php artisan serve` on port 8000 unless `PLAYWRIGHT_SKIP_WEBSERVER=1` (reuse an existing server).
@@ -26,6 +28,8 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:8080 PLAYWRIGHT_SKIP_WEBSERVER=1 npm run te
 
 ## Covered flows (smoke)
 
+**Guest (`e2e/commerce-smoke.spec.ts`)**
+
 - Storefront home
 - Customer login entry
 - Guest checkout redirect
@@ -33,13 +37,26 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:8080 PLAYWRIGHT_SKIP_WEBSERVER=1 npm run te
 - Admin seller payouts guard
 - Admin Hallmark dashboard guard
 
+**Signed-in (`e2e/signed-in-commerce.spec.ts`, requires `COMMERCE_E2E_FIXTURES=1`)**
+
+- Seller login → KYC PDF upload → pending review
+- Seller login → partial payout request (`15.50`)
+
+Fixture user (created by `php artisan commerce:e2e-prepare`):
+
+| Field | Value |
+|-------|--------|
+| Email | `e2e-seller@bighouz.test` |
+| Password | `E2eSeller!2026` |
+
 ## CI notes
 
 - Install Chromium via `npx playwright install --with-deps chromium`.
 - Run `npm run build` before E2E so Inertia pages hydrate.
 - Set `CI=1` for retries and GitHub reporter (Playwright default).
 
-## Future work (not Phase 7)
+## Future work
 
-- Signed-in flows with seeded users (checkout, KYC upload, partial payout request).
+- Signed-in customer checkout in the browser.
 - `KYC_FILESYSTEM_DISK=s3` production validation (see `docs/testing/KYC_PRODUCTION_DISK.md`).
+- Admin Inertia sidenav chrome (`docs/testing/ADMIN_INERTIA_CHROME.md`).

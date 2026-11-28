@@ -10,4 +10,7 @@ return [
 
     // Private KYC uploads: `seller_kyc` (local) or `s3` when credentials are configured.
     'kyc_disk' => env('KYC_FILESYSTEM_DISK', 'seller_kyc'),
+
+    // Playwright signed-in flows: run `php artisan commerce:e2e-prepare` when true (local/testing only).
+    'e2e_fixtures' => filter_var(env('COMMERCE_E2E_FIXTURES', false), FILTER_VALIDATE_BOOLEAN),
 ];

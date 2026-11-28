@@ -18,8 +18,15 @@ class SellerKycWorkflow
 
     public function ensureTable(): void
     {
-        if (!Schema::hasTable('seller_kyc_documents')) {
-            (require base_path('database/migrations/2026_11_28_120000_create_seller_kyc_documents.php'))->up();
+        $create = base_path('database/migrations/2026_11_28_120000_create_seller_kyc_documents.php');
+        $diskColumn = base_path('database/migrations/2026_11_28_140000_add_storage_disk_to_seller_kyc_documents.php');
+
+        if (! Schema::hasTable('seller_kyc_documents') && is_file($create)) {
+            (require $create)->up();
+        }
+
+        if (Schema::hasTable('seller_kyc_documents') && is_file($diskColumn) && ! Schema::hasColumn('seller_kyc_documents', 'storage_disk')) {
+            (require $diskColumn)->up();
         }
     }
 
