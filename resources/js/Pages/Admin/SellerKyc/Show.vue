@@ -29,6 +29,9 @@ const state = computed(() => props.document.state || 'pending')
             <p>{{ document.email }}</p>
             <p>{{ document.type }}</p>
             <p>{{ document.file }}</p>
+            <p v-if="document.downloadUrl">
+                <a :href="document.downloadUrl" rel="nofollow">Download document (signed link)</a>
+            </p>
             <p v-if="document.rejectionReason">Reason {{ document.rejectionReason }}</p>
         </section>
         <section v-if="state === 'pending'" class="bh-kyc-admin__card bh-kyc-admin__actions">

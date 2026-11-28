@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\SellerKycDocumentStorage;
 use App\Services\SellerKycWorkflow;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -44,8 +45,23 @@ class SellerKycController extends Controller
                 'index' => route('admin.seller_kyc.index'),
                 'approve' => route('admin.seller_kyc.approve', $document),
                 'reject' => route('admin.seller_kyc.reject', $document),
+                'downloadUrl' => route('admin.seller_kyc.download_url', $document),
             ],
         ]);
+    }
+
+    public function downloadUrl(int $document, SellerKycDocumentStorage $storage)
+    {
+        $this->admin();
+
+        return response()->json(['url' => $storage->signedDownloadUrl($document)]);
+    }
+
+    public function download(int $document, SellerKycDocumentStorage $storage)
+    {
+        $this->admin();
+
+        return $storage->streamDownload($document);
     }
 
     public function approve(int $document, SellerKycWorkflow $workflow)

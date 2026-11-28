@@ -14,7 +14,9 @@ class SellerKycTest extends TestCase
     {
         parent::setUp();
         (require base_path('database/migrations/2026_11_28_120000_create_seller_kyc_documents.php'))->up();
-        Storage::fake('local');
+        (require base_path('database/migrations/2026_11_28_140000_add_storage_disk_to_seller_kyc_documents.php'))->up();
+        Storage::fake('seller_kyc');
+        config(['commerce.kyc_disk' => 'seller_kyc']);
     }
 
     public function test_seller_can_upload_documents_and_read_status_api(): void
@@ -99,6 +101,27 @@ class SellerKycTest extends TestCase
         $secondId = (int) DB::table('seller_kyc_documents')->where('seller_id', $ids['seller']->id)->orderByDesc('id')->value('id');
         $this->actingAs($ids['admin'])->post(route('admin.seller_kyc.approve', $secondId))->assertRedirect();
         $this->assertSame('approved', DB::table('seller_kyc_documents')->where('id', $secondId)->value('status'));
+    }
+
+    public function test_admin_can_fetch_signed_kyc_download_url(): void
+    {
+        $ids = $this->people();
+        $this->actingAs($ids['seller'])->post(route('seller.kyc.documents.store'), [
+            'document_type' => 'government_id',
+            'document' => UploadedFile::fake()->create('download-me.pdf', 80, 'application/pdf'),
+        ])->assertRedirect();
+
+        $documentId = (int) DB::table('seller_kyc_documents')->where('seller_id', $ids['seller']->id)->value('id');
+
+        $this->actingAs($ids['seller'])->getJson(route('admin.seller_kyc.download_url', $documentId))->assertNotFound();
+
+        $signed = $this->actingAs($ids['admin'])->getJson(route('admin.seller_kyc.download_url', $documentId))
+            ->assertOk()
+            ->json('url');
+        $this->assertNotEmpty($signed);
+
+        $this->actingAs($ids['admin'])->get($signed)->assertOk();
+        $this->actingAs($ids['admin'])->get(route('admin.seller_kyc.download', $documentId))->assertForbidden();
     }
 
     public function test_fully_approved_kyc_verifies_the_seller_shop(): void

@@ -71,8 +71,9 @@ class SellerKycWorkflow
             throw ValidationException::withMessages(['document' => 'A document of this type is already awaiting review.']);
         }
 
-        $path = $file->store('seller_kyc/'.$sellerId, 'local');
-        abort_unless(is_string($path) && $path !== '', 500, 'The document could not be stored.');
+        $storage = app(SellerKycDocumentStorage::class);
+        $path = $storage->storePath($sellerId, $file);
+        $disk = $storage->diskName();
 
         $now = now();
 
@@ -81,6 +82,7 @@ class SellerKycWorkflow
             'document_type' => $documentType,
             'original_name' => $file->getClientOriginalName(),
             'storage_path' => $path,
+            'storage_disk' => $disk,
             'status' => 'pending',
             'created_at' => $now,
             'updated_at' => $now,
@@ -121,6 +123,7 @@ class SellerKycWorkflow
     public function detail(int $documentId): array
     {
         $this->ensureTable();
+        $downloadUrl = app(SellerKycDocumentStorage::class)->signedDownloadUrl($documentId);
         $row = DB::table('seller_kyc_documents')
             ->join('users', 'users.id', '=', 'seller_kyc_documents.seller_id')
             ->where('seller_kyc_documents.id', $documentId)
@@ -141,6 +144,7 @@ class SellerKycWorkflow
             'status' => 'KYC status '.$row->status,
             'state' => $row->status,
             'rejectionReason' => $row->rejection_reason,
+            'downloadUrl' => $downloadUrl,
         ];
     }
 

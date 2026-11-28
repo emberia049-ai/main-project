@@ -262,6 +262,10 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::get('/seller-kyc/{document}', [AdminSellerKycController::class, 'show'])->name('admin.seller_kyc.show');
     Route::post('/seller-kyc/{document}/approve', [AdminSellerKycController::class, 'approve'])->name('admin.seller_kyc.approve');
     Route::post('/seller-kyc/{document}/reject', [AdminSellerKycController::class, 'reject'])->name('admin.seller_kyc.reject');
+    Route::get('/seller-kyc/{document}/download-url', [AdminSellerKycController::class, 'downloadUrl'])->name('admin.seller_kyc.download_url');
+    Route::get('/seller-kyc/{document}/download', [AdminSellerKycController::class, 'download'])
+        ->middleware('signed')
+        ->name('admin.seller_kyc.download');
 
     Route::get('/cod-remittances', [AdminCodRemittanceController::class, 'index'])->name('admin.cod_remittances.index');
     Route::get('/cod-remittances/list', [AdminCodRemittanceController::class, 'list'])->name('admin.cod_remittances.list');
