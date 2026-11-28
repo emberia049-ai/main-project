@@ -6,7 +6,7 @@ Items below remain **out of MVP scope** unless a dedicated phase ships them with
 
 **Gap:** `AdminLayout.vue` covers MVP admin Inertia pages with deep links into Blade. The full `admin_sidenav` (POS, addons, hundreds of CRUD routes) is unchanged.
 
-**Recommendation:** Migrate one admin domain at a time to Inertia; keep full-page Blade navigation until each slice ships. See `docs/testing/ADMIN_INERTIA_CHROME.md`.
+**Recommendation:** Phase B kickoff: `docs/testing/ADMIN_PHASE_B_SCOPE.md`. Phased program: `ADMIN_MIGRATION_PHASES.md`. Chrome: `ADMIN_INERTIA_CHROME.md`.
 
 **Acceptance for a future phase:** Shared admin layout on migrated pages; PHPUnit + Playwright for each slice; no regression to MVP payout/KYC/fulfillment routes.
 
