@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\CustomerRefundWorkflowController as AdminCustomer
 use App\Http\Controllers\Admin\SellerPayoutController as AdminSellerPayoutController;
 use App\Http\Controllers\Admin\SellerKycController as AdminSellerKycController;
 use App\Http\Controllers\Admin\CodRemittanceController as AdminCodRemittanceController;
+use App\Http\Controllers\Admin\DepositRequestController as AdminDepositRequestController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
 use App\Http\Controllers\AdminController;
@@ -552,7 +553,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::get('/commission-log', 'commission_history')->name('commission-log.index');
         Route::get('/wallet-history', 'wallet_transaction_history')->name('wallet-history.index');
     });
-    Route::get('/deposit-requests', [AdminController::class, 'deposit_requests'])->name('admin.deposit_requests');
+    Route::get('/deposit-requests', [AdminDepositRequestController::class, 'index'])->name('admin.deposit_requests');
     Route::get('/deposit-requests/approve/{id}', [WalletController::class, 'approveDeposit'])->name('admin.deposit_request.approve');
     Route::get('/deposit-requests/reject/{id}', [WalletController::class, 'deposit_requests_reject'])->name('admin.deposit_request.reject');
 
