@@ -16,7 +16,8 @@
 | `e2e/commerce-smoke.spec.ts` (guest) | 6 |
 | `e2e/admin-inertia.spec.ts` (admin signed-in) | 1 |
 | `e2e/signed-in-commerce.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 2 |
-| **Total** | **9** |
+| `e2e/signed-in-customer-checkout.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 1 |
+| **Total** | **10** |
 
 (Historical Phase 8 target was **8/8** before the admin layout spec was added.)
 
@@ -33,7 +34,8 @@ npm run test:e2e
 | Date | PHPUnit | Playwright | Notes |
 |------|---------|------------|-------|
 | 2026-11-28 (Phase 8) | 163 / 1422, 0 fail | 8 / 8 pass | KYC `storage_disk` migration fix applied |
-| 2026-11-28 (Phase 10) | 166 / 1449, 0 fail | **9 / 9 pass** (~30s) | Guest checkout smoke asserts `/login` redirect |
+| 2026-11-28 (Phase 10) | 166 / 1450, 0 fail | **9 / 9 pass** (~30s) | Guest checkout smoke asserts `/login` redirect |
+| 2026-11-28 (Phase 11) | 170 / 1480, 0 fail | **10 / 10 pass** (~56s) | Customer checkout E2E + admin nav parity |
 
 ## Failure triage
 

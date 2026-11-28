@@ -460,9 +460,9 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 | 6 | **P4** | Admin Inertia layout + legacy sidenav parity | **Done** (Phase 9) — `AdminLayout.vue` + `AdminInertiaChrome`; Blade mega-menu remains for unmigrated screens |
 | 7 | **P4** | Admin signed-in Playwright (layout chrome) | **Done** (Phase 9) — `e2e/admin-inertia.spec.ts` |
 | 8 | **P4** | Playwright re-run / verification ledger | **Done** (Phase 10) — `E2E_VERIFICATION.md`, `scripts/e2e-verify.ps1`; verified **9/9** (2026-11-28) |
-| 9 | **P5** | Legacy admin mega-menu / POS / addon Inertia | Future — `docs/testing/COMMERCE_FUTURE_WORK.md` §1 |
-| 10 | **P5** | KYC S3 production hardening | Documented — `docs/testing/KYC_PRODUCTION_DISK.md` |
-| 11 | **P5** | Signed-in customer checkout (browser) | Future — `docs/testing/COMMERCE_FUTURE_WORK.md` §3 |
+| 9 | **P5** | Legacy admin mega-menu / POS / addon Inertia | **Partial** (Phase 11) — MVP ops nav in `AdminInertiaNav`; full Blade parity deferred — `docs/testing/ADMIN_NAV_PARITY.md` |
+| 10 | **P5** | KYC S3 production hardening | **Done** (app path) — `SellerKycS3DiskTest`; prod env flip — `docs/testing/KYC_PRODUCTION_DISK.md` |
+| 11 | **P5** | Signed-in customer checkout (browser) | **Done** (Phase 11) — `e2e/signed-in-customer-checkout.spec.ts` + fixture cart |
 
 ---
 

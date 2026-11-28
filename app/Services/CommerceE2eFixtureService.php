@@ -12,7 +12,13 @@ class CommerceE2eFixtureService
 {
     public const SELLER_EMAIL = 'e2e-seller@bighouz.test';
 
+    public const CUSTOMER_EMAIL = 'e2e-customer@bighouz.test';
+
     public const SELLER_PASSWORD = 'E2eSeller!2026';
+
+    public const CHECKOUT_SKIN = 'E2E-CHECKOUT-SKIN';
+
+    public const CHECKOUT_PRODUCT_NAME = 'E2E Checkout Lamp';
 
     public function prepare(): array
     {
@@ -49,11 +55,11 @@ class CommerceE2eFixtureService
             ]);
         }
 
-        $customerId = (int) DB::table('users')->where('email', 'e2e-customer@bighouz.test')->value('id');
+        $customerId = (int) DB::table('users')->where('email', self::CUSTOMER_EMAIL)->value('id');
         if ($customerId === 0) {
             $customerId = DB::table('users')->insertGetId([
                 'name' => 'E2E Customer',
-                'email' => 'e2e-customer@bighouz.test',
+                'email' => self::CUSTOMER_EMAIL,
                 'user_type' => 'customer',
                 'banned' => 0,
                 'email_verified_at' => $stamp,
@@ -107,14 +113,84 @@ class CommerceE2eFixtureService
                 ->delete();
         }
 
+        $checkout = $this->ensureCheckoutListing((int) $seller->id, $customerId, $stamp);
+
         return [
             'enabled' => true,
             'seller_email' => self::SELLER_EMAIL,
+            'customer_email' => self::CUSTOMER_EMAIL,
             'seller_id' => $seller->id,
             'shop_id' => $shopId,
             'payout_eligible' => '40.00',
+            'checkout_skin' => self::CHECKOUT_SKIN,
+            'checkout_product' => self::CHECKOUT_PRODUCT_NAME,
+            'checkout_cart_id' => $checkout['cart_id'],
             'marker' => Str::uuid()->toString(),
         ];
+    }
+
+    private function ensureCheckoutListing(int $sellerId, int $customerId, $stamp): array
+    {
+        $productId = (int) DB::table('products')->where('slug', 'e2e-checkout-lamp')->value('id');
+        if ($productId === 0) {
+            $productId = DB::table('products')->insertGetId([
+                'name' => self::CHECKOUT_PRODUCT_NAME,
+                'slug' => 'e2e-checkout-lamp',
+                'user_id' => $sellerId,
+                'added_by' => 'seller',
+                'unit_price' => 99,
+                'approved' => 1,
+                'published' => 1,
+                'auction_product' => 0,
+                'digital' => 0,
+                'created_at' => $stamp,
+                'updated_at' => $stamp,
+            ]);
+            DB::table('product_stocks')->insert([
+                'product_id' => $productId,
+                'sku' => 'E2E-CHK',
+                'price' => 99,
+                'qty' => 50,
+                'created_at' => $stamp,
+                'updated_at' => $stamp,
+            ]);
+        }
+
+        $mapId = (int) DB::table('product_seller_map')
+            ->where('seller_id', $sellerId)
+            ->where('original_skin', self::CHECKOUT_SKIN)
+            ->value('id');
+        if ($mapId === 0) {
+            $mapId = DB::table('product_seller_map')->insertGetId([
+                'product_id' => $productId,
+                'seller_id' => $sellerId,
+                'source_seller_id' => $sellerId,
+                'original_skin' => self::CHECKOUT_SKIN,
+                'store_merchandise_paisa' => 9900,
+                'commercial_stock' => 50,
+                'imported' => 1,
+                'is_live' => 1,
+                'lineage_depth' => 1,
+                'created_at' => $stamp,
+                'updated_at' => $stamp,
+            ]);
+        }
+
+        DB::table('carts')->where('user_id', $customerId)->delete();
+
+        $cartId = DB::table('carts')->insertGetId([
+            'user_id' => $customerId,
+            'product_id' => $productId,
+            'owner_id' => $customerId,
+            'skin_code' => self::CHECKOUT_SKIN,
+            'quantity' => 1,
+            'price' => 99,
+            'status' => 'active',
+            'created_at' => $stamp,
+            'updated_at' => $stamp,
+        ]);
+
+        return ['cart_id' => $cartId, 'map_id' => $mapId];
     }
 
     private function allowed(): bool

@@ -18,11 +18,7 @@ Items below remain **out of MVP scope** unless a dedicated phase ships them with
 
 ## 3. Signed-in customer checkout (browser)
 
-**Gap:** Guest checkout redirect is in `commerce-smoke.spec.ts`. No Playwright flow places an order as a logged-in customer.
-
-**Recommendation:** Fixture customer + approved SKU + `commerce:e2e-prepare` extension (or dedicated command); assert order history row and unpaid COD state; reuse `CustomerCheckout` HTTP tests as contract.
-
-**Risks:** Flaky stock/SKIN data; parallel workers vs single fixture user — prefer idempotent marker orders like payout E2E.
+**Status:** Implemented in Phase 11 — `e2e/signed-in-customer-checkout.spec.ts` with `CommerceE2eFixtureService` checkout listing/cart hygiene.
 
 ## 4. API v2 retirement
 

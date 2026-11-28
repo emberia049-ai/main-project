@@ -1,0 +1,1 @@
+export const CHECKOUT_PRODUCT_NAME = 'E2E Checkout Lamp';

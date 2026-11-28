@@ -24,6 +24,9 @@ class CommerceE2ePrepareTest extends TestCase
         $result = app(CommerceE2eFixtureService::class)->prepare();
         $this->assertTrue($result['enabled']);
         $this->assertSame(CommerceE2eFixtureService::SELLER_EMAIL, $result['seller_email']);
+        $this->assertSame(CommerceE2eFixtureService::CUSTOMER_EMAIL, $result['customer_email']);
+        $this->assertSame(CommerceE2eFixtureService::CHECKOUT_SKIN, $result['checkout_skin']);
+        $this->assertGreaterThan(0, $result['checkout_cart_id']);
         $this->assertSame('40.00', $result['payout_eligible']);
     }
 }
