@@ -101,7 +101,7 @@ class StorefrontPolishTest extends TestCase
         $this->actingAs($customer)->get(route('purchase_history.details', encrypt($order->id)))
             ->assertOk()
             ->assertSee('Polish Catalog Lamp', false)
-            ->assertSee('Order status', false)
+            ->assertSee('Order Status', false)
             ->assertSee('Payment Status', false)
             ->assertSee('Pending', false)
             ->assertSee('unpaid', false);

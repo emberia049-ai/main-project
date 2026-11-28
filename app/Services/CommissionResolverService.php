@@ -292,7 +292,7 @@ class CommissionResolverService
 
         if (!empty($split['admin_profit_per'])) {
             $product->admin_commission_type = 'percentage';
-            $product->admin_commission_rate = (string) $split['admin_profit_per'];
+            $product->admin_commission_rate = number_format((float) $split['admin_profit_per'], 2, '.', '');
         } else {
             $product->admin_commission_type = 'flat';
             $product->admin_commission_rate = (string) $gross;
