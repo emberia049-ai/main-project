@@ -37,6 +37,10 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:8080 PLAYWRIGHT_SKIP_WEBSERVER=1 npm run te
 - Admin seller payouts guard
 - Admin Hallmark dashboard guard
 
+**Admin signed-in (`e2e/admin-inertia.spec.ts`)**
+
+- Admin login (`admin@bighouz.com` / `123456` per `LoginSubmissionTest`) → Hallmark dashboard shows `bh-admin-workspace` chrome
+
 **Signed-in (`e2e/signed-in-commerce.spec.ts`, requires `COMMERCE_E2E_FIXTURES=1`)**
 
 - Seller login → KYC PDF upload → pending review
@@ -59,4 +63,3 @@ Fixture user (created by `php artisan commerce:e2e-prepare`):
 
 - Signed-in customer checkout in the browser.
 - `KYC_FILESYSTEM_DISK=s3` production validation (see `docs/testing/KYC_PRODUCTION_DISK.md`).
-- Admin Inertia sidenav chrome (`docs/testing/ADMIN_INERTIA_CHROME.md`).
