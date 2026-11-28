@@ -411,7 +411,10 @@ sequenceDiagram
 | Payment intents | `PaymentIntegrationTest`, `GatewayPaymentIntegrationTest` |
 | Fulfillment | `OrderFulfillmentTest`, `FulfillmentTransitionTest`, `OrderLifecycleTest` |
 | Courier ops / COD | `CourierOperationsTest`, `CourierCashReconciliationTest` |
-| Payouts | `SellerPayoutTest`, `CourierPayoutTest`, `PayoutSettlementTest` (**1 failing**) |
+| Payouts | `SellerPayoutTest`, `CourierPayoutTest`, `PayoutSettlementTest` |
+| KYC | `SellerKycTest` |
+| COD remittance UX | `AdminCodRemittanceTest` |
+| API v2 guards | `ApiV2LegacyCommerceGuardTest` |
 | Refunds MVP | `CustomerRefundWorkflowTest` |
 | Admin | `AdminOperationalDashboardTest`, `AdminCommissionConfigurationTest`, `AdminCatalogModerationTest` |
 | Catalog | `CatalogImportTest`, `SellerOnboardingTest`, `ThreeTierLineageTest`, `SellerMapCommercialTest`, `PasteSkinImportTest` |
@@ -435,18 +438,23 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 
 ## Priority work queue (P1 → P3)
 
-| # | Priority | Item |
-|---|----------|------|
-| 1 | **P1** | Fix payout **paid** transition: validate wallet **before** status=`paid` OR catch `HttpException` and guarantee rollback; align `SellerPayoutLedger` + `CourierPayoutLedger` |
-| 2 | **P1** | Repair **test DB strategy**: resolve `settlement_entries` FK vs `users.id`; apply pending migrations; avoid broken `RefreshDatabase` |
-| 3 | **P1** | Document/fix **DatabaseTransactions** interaction with nested transactions (or assert DB state via service exceptions differently) |
-| 4 | **P1** | Route customers to **MVP checkout only**; deprecate or guard legacy `/checkout` for store-partner SKIN flow |
-| 5 | **P2** | Reconcile **wallets** / `wallet_transactions` migration status with production |
-| 6 | **P2** | Full PHPUnit green (remaining ~3 failures after commission fix — verify post-payout fix) |
-| 7 | **P2** | Gateway path: Stripe/Razorpay behind env; webhook + `PaymentConfirmation` integration tests only when enabled |
-| 8 | **P2** | Consolidate duplicate `combined_orders` status migrations |
-| 9 | **P3** | Inertia coverage expansion for admin high-traffic screens |
-| 10 | **P3** | API v2 deprecation plan vs mobile clients |
+| # | Priority | Item | Status |
+|---|----------|------|--------|
+| 1–8 | **P1/P2** | Payout wallet preflight, test DB, nested TX docs, legacy checkout containment, wallets, full PHPUnit green, gateway hardening, `combined_orders` dedupe | **Done** (Phases 1–2) |
+| 9 | **P3** | Operational dashboard KPIs + deep links; seller KYC; partial payouts; COD remittance list | **Done** (Phases 3–4) |
+| 10 | **P3** | API v2 deprecation **plan** | **Done** (`docs/api-v2-deprecation-plan.md`) |
+| 11 | **P3** | API v2 Phase **B** guards (`COMMERCE_API_LEGACY_ENABLED`) | **Done** (Phase 5) |
+| 12 | **P3** | Seller KYC nav + admin dashboard link + shop verify on full KYC | **Done** (Phase 5) |
+
+### Next backlog (prioritized)
+
+| Rank | Item | Notes |
+|------|------|-------|
+| 1 | **P3** | Inertia coverage for remaining admin high-traffic Blade screens | Large; strangulation |
+| 2 | **P3** | KYC documents → **S3**/durable object storage + signed download for admins | Infra slice |
+| 3 | **P3** | API v2 Phase **C** removal after client cutover | Blocked on mobile |
+| 4 | **P4** | Seller commission/KYC gates on catalog import (optional) | Policy |
+| 5 | **P4** | End-to-end browser smoke for seller KYC + partial payout | Manual/automation harness |
 
 ---
 
