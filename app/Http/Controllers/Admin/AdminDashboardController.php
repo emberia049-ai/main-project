@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\AdminHallmarkDashboard;
+use App\Services\AdminInertiaChrome;
 use CoreComponentRepository;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,7 +22,10 @@ class AdminDashboardController extends Controller
 
         $this->runLegacyLicensePing();
 
-        return Inertia::render('Admin/Dashboard/Index', $dashboard->inertiaProps());
+        return Inertia::render('Admin/Dashboard/Index', array_merge(
+            $dashboard->inertiaProps(),
+            app(AdminInertiaChrome::class)->sharedProps(),
+        ));
     }
 
     /**

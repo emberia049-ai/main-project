@@ -1,0 +1,14 @@
+import { test, expect } from '@playwright/test';
+import { loginAsAdmin } from './helpers/admin-auth';
+
+test.describe('Admin Inertia layout (browser)', () => {
+    test('signed-in admin dashboard shows admin workspace chrome', async ({ page }) => {
+        await loginAsAdmin(page);
+        if (!/\/admin$/.test(new URL(page.url()).pathname)) {
+            await page.goto('/admin', { waitUntil: 'domcontentloaded' });
+        }
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toBeVisible();
+        await expect(page.locator('.bh-admin-dashboard')).toBeVisible();
+    });
+});

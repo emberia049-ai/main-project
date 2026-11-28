@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminInertiaChrome;
 use App\Services\AdminOperationalReport;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -13,7 +14,7 @@ class OperationalDashboardController extends Controller
     {
         $filters = $report->filters($request);
 
-        return Inertia::render('Admin/Operations/Dashboard', [
+        return Inertia::render('Admin/Operations/Dashboard', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Operational dashboard',
             'filters' => $filters,
             'metrics' => $report->lines(),
@@ -32,7 +33,8 @@ class OperationalDashboardController extends Controller
             ],
             'routes' => [
                 'dashboard' => route('admin.operations.dashboard'),
+                'operationsDashboard' => route('admin.operations.dashboard'),
             ],
-        ]);
+        ]));
     }
 }

@@ -1,6 +1,9 @@
 <script setup>
 import { Head } from '@inertiajs/vue3'
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
+
+defineOptions({ layout: AdminLayout })
 import axios from 'axios'
 import {
     Chart,
@@ -232,9 +235,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .bh-admin-dashboard {
-    min-height: 100vh;
     padding: 1.5rem clamp(1rem, 4vw, 2.5rem);
-    background: #f8fafc;
     color: #0f172a;
     display: grid;
     gap: 1.25rem;
