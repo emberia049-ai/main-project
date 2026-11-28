@@ -11,8 +11,8 @@ php -d memory_limit=512M vendor/bin/phpunit --do-not-cache-result
 
 | Metric | Value |
 |--------|------:|
-| Tests | 163 |
-| Assertions | 1422 |
+| Tests | 166 |
+| Assertions | 1443 |
 | Failures | 0 |
 | Errors | 0 |
 | Deprecations | 1 (pre-existing PHPUnit deprecation) |
