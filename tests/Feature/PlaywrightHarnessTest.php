@@ -19,6 +19,8 @@ class PlaywrightHarnessTest extends TestCase
         $this->assertFileExists($root.'/e2e/helpers/customer-auth.ts');
         $this->assertFileExists($root.'/e2e/signed-in-customer-checkout.spec.ts');
         $this->assertFileExists($root.'/resources/js/Layouts/AdminLayout.vue');
+        $ordersIndex = (string) file_get_contents($root.'/resources/js/Pages/Customer/Orders/Index.vue');
+        $this->assertStringContainsString('data-testid="customer-order-payment"', $ordersIndex);
 
         $package = json_decode((string) file_get_contents($root.'/package.json'), true, 512, JSON_THROW_ON_ERROR);
         $this->assertArrayHasKey('test:e2e', $package['scripts'] ?? []);

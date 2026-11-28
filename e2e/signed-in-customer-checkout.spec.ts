@@ -19,6 +19,6 @@ test.describe('Signed-in customer checkout (browser)', () => {
         await expect(page).toHaveURL(/\/my-orders/);
         await expect(page.locator('#app')).toHaveCount(1);
         await expect(page.locator('.bh-customer-orders')).toBeVisible();
-        await expect(page.getByText(/unpaid/i).first()).toBeVisible();
+        await expect(page.getByTestId('customer-order-payment').first()).toHaveText(/unpaid/i);
     });
 });

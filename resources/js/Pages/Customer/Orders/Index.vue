@@ -40,7 +40,11 @@ const props = defineProps({
                         <td v-if="variant === 'pending'"><span class="bh-badge bh-badge--dark">{{ row.paymentMethod }}</span></td>
                         <td><span class="bh-badge bh-badge--warning">{{ row.status }}</span></td>
                         <td>
-                            <span class="bh-badge" :class="row.paymentStatus === 'paid' ? 'bh-badge--success' : 'bh-badge--danger'">{{ row.paymentStatus === 'paid' ? labels.paid : labels.unpaid }}</span>
+                            <span
+                                class="bh-badge"
+                                :class="row.paymentStatus === 'paid' ? 'bh-badge--success' : 'bh-badge--danger'"
+                                data-testid="customer-order-payment"
+                            >{{ row.paymentStatus === 'paid' ? labels.paid : labels.unpaid }}</span>
                             <span v-if="!row.paymentStatusViewed" class="bh-unseen" style="color:green"><strong>*</strong></span>
                         </td>
                         <td class="bh-text-right">
