@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Services;
+
+class AdminInertiaNav
+{
+    /**
+     * Commerce MVP admin navigation for Inertia chrome (parity with legacy sidenav for ops surfaces).
+     *
+     * @return list<array{title: string, items: list<array{label: string, href: string}>}>
+     */
+    public function sections(): array
+    {
+        return [
+            [
+                'title' => 'Command & Telemetry',
+                'items' => [
+                    ['label' => 'Dashboard', 'href' => route('admin.dashboard')],
+                    ['label' => 'Operational dashboard', 'href' => route('admin.operations.dashboard')],
+                ],
+            ],
+            [
+                'title' => 'Marketplace ops',
+                'items' => [
+                    ['label' => 'Seller approvals', 'href' => route('admin.moderation.sellers')],
+                    ['label' => 'Seller KYC', 'href' => route('admin.seller_kyc.index')],
+                    ['label' => 'Product moderation', 'href' => route('admin.moderation.products')],
+                    ['label' => 'Brand partners', 'href' => route('admin.brand_partners.index')],
+                    ['label' => 'Brand inquiries', 'href' => route('admin.brand_inquiries.index')],
+                    ['label' => 'Order fulfillment', 'href' => route('admin.fulfillment.orders')],
+                ],
+            ],
+            [
+                'title' => 'Finance',
+                'items' => [
+                    ['label' => 'Seller payouts', 'href' => route('admin.seller_payouts.index')],
+                    ['label' => 'Courier payouts', 'href' => route('admin.courier_payouts.index')],
+                    ['label' => 'COD remittances', 'href' => route('admin.cod_remittances.index')],
+                    ['label' => 'Customer refunds', 'href' => route('admin.refund_requests.index')],
+                    ['label' => 'Deposit requests', 'href' => route('admin.deposit_requests')],
+                ],
+            ],
+            [
+                'title' => 'Configuration',
+                'items' => [
+                    ['label' => 'Commission settings', 'href' => route('business_settings.vendor_commission')],
+                    ['label' => 'All orders (legacy)', 'href' => route('all_orders.index')],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function hrefs(): array
+    {
+        $hrefs = [];
+        foreach ($this->sections() as $section) {
+            foreach ($section['items'] as $item) {
+                $hrefs[] = $item['href'];
+            }
+        }
+
+        return $hrefs;
+    }
+}
