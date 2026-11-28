@@ -408,7 +408,7 @@ class CommissionResolverTest extends TestCase
 
                 $this->assertSame(1, (int) $product->commission);
                 $this->assertSame('percentage', $product->admin_commission_type);
-                $this->assertSame('10', (string) $product->admin_commission_rate);
+                $this->assertSame('10.00', (string) $product->admin_commission_rate);
             });
         } finally {
             Product::where('user_id', $ids['userId'])->delete();
