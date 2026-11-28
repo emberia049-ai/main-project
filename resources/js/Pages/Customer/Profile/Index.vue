@@ -55,7 +55,7 @@ function updateProfile() {
 <template>
     <Head :title="pageTitle" />
 
-    <section class="bh-customer-profile" aria-labelledby="bh-profile-title">
+    <section class="bh-customer-profile bh-page-shell" aria-labelledby="bh-profile-title">
         <header class="bh-card bh-header">
             <div>
                 <p class="bh-eyebrow">{{ labels.customerWorkspace }}</p>

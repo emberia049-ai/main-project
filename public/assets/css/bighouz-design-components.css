@@ -1254,6 +1254,8 @@ html[dir="rtl"] .bh-category-index__arrow { transform:scaleX(-1); }
 .bh-checkout__note { margin:0; padding:.75rem 1rem; border-radius:var(--bh-radius-md); }
 .bh-checkout__note--ok { background:#ecfdf3; color:#166534; }
 .bh-checkout__note--bad { background:#fef2f2; color:#991b1b; }
+.bh-page-shell { width:min(1180px,calc(100% - 2rem)); margin-inline:auto; }
+.bh-customer-profile { display:grid; gap:var(--bh-space-4); width:min(1180px,calc(100% - 2rem)); margin:var(--bh-space-5) auto var(--bh-space-6); color:var(--bh-text); }
 .bh-customer-orders,.bh-customer-order-details { display:grid; gap:var(--bh-space-4); width:min(1180px,calc(100% - 2rem)); margin:var(--bh-space-5) auto var(--bh-space-6); color:var(--bh-text); }
 .bh-customer-orders table,.bh-customer-order-details table { width:100%; border-collapse:collapse; }
 .bh-customer-orders th,.bh-customer-orders td,.bh-customer-order-details td { padding:.7rem .55rem; text-align:start; vertical-align:middle; }

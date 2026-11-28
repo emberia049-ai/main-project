@@ -217,7 +217,7 @@ async function shareProduct() {
         <meta head-key="twitter:title" name="twitter:title" :content="meta.title || product.name">
     </Head>
 
-    <section class="bh-product-detail" aria-labelledby="bh-product-title">
+    <section class="bh-product-detail bh-page-shell" aria-labelledby="bh-product-title">
         <nav class="bh-product-detail__breadcrumb" :aria-label="labels.breadcrumb || 'Breadcrumb'">
             <a :href="page.props.routes?.home || '/'">{{ labels.home }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ product.name }}</span>
         </nav>

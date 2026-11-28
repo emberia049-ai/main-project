@@ -107,6 +107,28 @@ class StorefrontPolishTest extends TestCase
             ->assertSee('unpaid', false);
     }
 
+    public function test_product_detail_and_account_profile_use_storefront_shell(): void
+    {
+        $catalog = $this->listing();
+        $product = \App\Models\Product::find($catalog['product']);
+        $this->assertNotNull($product);
+
+        $productResponse = $this->get(route('product', $product->slug))->assertOk();
+        $productHtml = $productResponse->getContent();
+        $this->assertTrue(
+            str_contains($productHtml, 'Catalog/Product/Show') || str_contains($productHtml, 'Catalog\/Product\/Show')
+        );
+        $this->assertStringContainsString('Polish Catalog Lamp', $productHtml);
+
+        $customer = $catalog['customer'];
+        $profileResponse = $this->actingAs($customer)->get(route('profile'))->assertOk();
+        $profileHtml = $profileResponse->getContent();
+        $this->assertTrue(
+            str_contains($profileHtml, 'Customer/Profile/Index') || str_contains($profileHtml, 'Customer\/Profile\/Index')
+        );
+        $this->assertStringContainsString('customerWorkspace', $profileHtml);
+    }
+
     public function test_private_customer_pages_reject_other_users(): void
     {
         $catalog = $this->listing();
