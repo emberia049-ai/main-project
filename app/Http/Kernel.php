@@ -7,6 +7,7 @@ use App\Http\Middleware\IsSeller;
 use App\Http\Middleware\IsCustomer;
 use App\Http\Middleware\IsUser;
 use App\Http\Middleware\CheckoutMiddleware;
+use App\Http\Middleware\LegacyApiCommerceEnabled;
 use App\Http\Middleware\IsUnbanned;
 use App\Http\Middleware\AppLanguage;
 use App\Http\Middleware\IsAppUserUnbanned;
@@ -75,6 +76,7 @@ class Kernel extends HttpKernel
         'user' => IsUser::class,
         'unbanned' => IsUnbanned::class,
         'checkout' => CheckoutMiddleware::class,
+        'legacy_api_commerce' => LegacyApiCommerceEnabled::class,
         'auth' => \App\Http\Middleware\Authenticate::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'bindings' => \Illuminate\Routing\Middleware\SubstituteBindings::class,

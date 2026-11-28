@@ -1,6 +1,6 @@
 # API v2 deprecation and parity plan
 
-**Status:** Planning only (no API behavior change in Phase 3).  
+**Status:** Phase B guards implemented behind `COMMERCE_API_LEGACY_ENABLED` (default `true`).  
 **Aligned with:** `docs/system-map.md` — MVP spine is web Inertia + named services; API v2 is legacy mobile surface.
 
 ## Goal
@@ -25,9 +25,9 @@ Move new commerce behavior to the **web MVP spine** (`CustomerCheckout`, `Paymen
 - Publish this plan; tag high-risk endpoints in code comments and OpenAPI (if added later).
 - No mobile client changes required yet.
 
-### Phase B — Guard (next implementation slice)
+### Phase B — Guard (implemented)
 
-- Add middleware `legacy-api-commerce` on:
+- Middleware `legacy_api_commerce` on:
   - `POST api/v2/order/store`
   - `POST api/v2/payments/pay/*`
   - `POST api/v2/refund-request/send`
