@@ -1,7 +1,20 @@
 <script setup>
 import { Head } from '@inertiajs/vue3'
-import { onMounted, ref } from 'vue'
+import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import axios from 'axios'
+import {
+    Chart,
+    CategoryScale,
+    Filler,
+    Legend,
+    LinearScale,
+    LineController,
+    LineElement,
+    PointElement,
+    Tooltip,
+} from 'chart.js'
+
+Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Legend, Filler)
 
 const props = defineProps({
     pageTitle: { type: String, required: true },
@@ -20,9 +33,50 @@ const props = defineProps({
 const categoriesHtml = ref('')
 const brandsHtml = ref('')
 const sellersHtml = ref('')
+const chartCanvas = ref(null)
+let revenueChart = null
 
 function csrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? ''
+}
+
+function renderRevenueChart() {
+    if (!chartCanvas.value) {
+        return
+    }
+
+    if (revenueChart) {
+        revenueChart.destroy()
+        revenueChart = null
+    }
+
+    const labels = props.revenue.chartLabels ?? []
+    const values = (props.revenue.chartValues ?? []).map((v) => Number(v) || 0)
+
+    revenueChart = new Chart(chartCanvas.value, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                label: props.revenue.yearlySeriesLabel,
+                data: values,
+                borderColor: '#b81768',
+                backgroundColor: 'rgba(184, 23, 104, 0.12)',
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { color: '#f1f5f9' } },
+            },
+        },
+    })
 }
 
 async function loadLeaderboard(url, target) {
@@ -49,10 +103,19 @@ onMounted(() => {
     if (!props.canViewDashboard) {
         return
     }
+    renderRevenueChart()
     loadLeaderboard(props.routes.inhouseTopCategories, 'categories')
     loadLeaderboard(props.routes.inhouseTopBrands, 'brands')
     if (props.vendorSystemEnabled) {
         loadLeaderboard(props.routes.topSellersProducts, 'sellers')
+    }
+})
+
+watch(() => props.revenue, () => renderRevenueChart(), { deep: true })
+
+onBeforeUnmount(() => {
+    if (revenueChart) {
+        revenueChart.destroy()
     }
 })
 </script>
@@ -103,11 +166,17 @@ onMounted(() => {
                 <section class="bh-panel">
                     <h2 class="bh-panel-title">{{ sections.revenueTelemetry }}</h2>
                     <p class="bh-panel-subtitle">Platform sales trend across current calendar year</p>
-                    <div class="bh-chart-legend-box">
-                        <span v-for="(label, i) in revenue.chartLabels" :key="label">
-                            {{ label }}: {{ revenue.chartValues[i] ?? 0 }}
-                        </span>
-                        <p v-if="!revenue.chartLabels.length" class="bh-empty-state">No yearly sales chart data yet.</p>
+                    <div class="bh-revenue-chart-wrap">
+                        <canvas
+                            :id="revenue.yearlyChartId"
+                            ref="chartCanvas"
+                            class="bh-revenue-chart"
+                            aria-label="Yearly sales chart"
+                            role="img"
+                        />
+                        <p v-if="!(revenue.chartLabels && revenue.chartLabels.length)" class="bh-empty-state bh-revenue-chart-empty">
+                            No yearly sales chart data yet.
+                        </p>
                     </div>
                     <p>In-house Sales: {{ revenue.inhouseThisMonth }} · Sellers Sales: {{ revenue.sellerThisMonth }}</p>
                 </section>
@@ -185,7 +254,9 @@ onMounted(() => {
 .bh-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1rem 1.15rem; }
 .bh-panel-title { margin: 0 0 0.25rem; font-size: 1.05rem; font-weight: 700; }
 .bh-panel-subtitle { margin: 0 0 0.75rem; font-size: 0.85rem; color: #64748b; }
-.bh-chart-legend-box { display: grid; gap: 0.35rem; font-size: 0.85rem; margin-bottom: 0.5rem; }
+.bh-revenue-chart-wrap { position: relative; height: 230px; margin-bottom: 0.75rem; }
+.bh-revenue-chart { width: 100% !important; height: 100% !important; }
+.bh-revenue-chart-empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .bh-funnel-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .bh-funnel-step { padding: 0.5rem 0.75rem; background: #f1f5f9; border-radius: 0.5rem; font-size: 0.85rem; color: #334155; text-decoration: none; }
 .bh-smtp-alert { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 0.75rem 1rem; border-radius: 0.5rem; display: flex; justify-content: space-between; gap: 1rem; align-items: center; }

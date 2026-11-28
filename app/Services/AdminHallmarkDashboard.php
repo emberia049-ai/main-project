@@ -163,6 +163,8 @@ class AdminHallmarkDashboard
                 'sellerThisMonth' => single_price($seller_sale_this_month->total_sale ?? 0),
                 'chartLabels' => $chartLabels,
                 'chartValues' => $chartValues,
+                'yearlyChartId' => 'admin-revenue-yearly-chart',
+                'yearlySeriesLabel' => translate('Yearly Sales'),
             ],
             'funnel' => [
                 'placed' => $total_placed_order,

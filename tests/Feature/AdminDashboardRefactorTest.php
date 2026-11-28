@@ -51,6 +51,8 @@ class AdminDashboardRefactorTest extends TestCase
         $response->assertSee('In-house Top Categories', false);
         $response->assertSee('In-house Top Brands', false);
         $response->assertSee('Operational dashboard', false);
+        $response->assertSee('admin-revenue-yearly-chart', false);
+        $response->assertSee('Yearly Sales', false);
     }
 
     public function test_inhouse_top_categories_ajax_endpoint_returns_graceful_empty_state_or_items(): void
