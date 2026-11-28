@@ -1,6 +1,6 @@
 # API v2 deprecation and parity plan
 
-**Status:** Phase B guards implemented behind `COMMERCE_API_LEGACY_ENABLED` (default `true`).  
+**Status:** Phase C complete — legacy commerce **writer** routes removed (`order/store`, `payments/pay/*`, `refund-request/send`).  
 **Aligned with:** `docs/system-map.md` — MVP spine is web Inertia + named services; API v2 is legacy mobile surface.
 
 ## Goal
@@ -25,18 +25,18 @@ Move new commerce behavior to the **web MVP spine** (`CustomerCheckout`, `Paymen
 - Publish this plan; tag high-risk endpoints in code comments and OpenAPI (if added later).
 - No mobile client changes required yet.
 
-### Phase B — Guard (implemented)
+### Phase B — Guard (superseded by Phase C)
 
-- Middleware `legacy_api_commerce` on:
+- Temporary 410 guards were used during migration; routes are now removed.
+
+### Phase C — Remove (complete)
+
+- Removed routes:
   - `POST api/v2/order/store`
-  - `POST api/v2/payments/pay/*`
+  - `POST api/v2/payments/pay/wallet|cod|manual`
   - `POST api/v2/refund-request/send`
-- When `COMMERCE_API_LEGACY_ENABLED=false` (default **true** until clients migrate), return **410 Gone** with JSON body pointing to web MVP URLs.
-
-### Phase C — Remove (post mobile cutover)
-
-- Delete or stub controllers after 90-day notice.
-- Keep **read-only** catalog/cart endpoints one release longer for installed apps.
+- Controllers remain in tree for reference; they are not registered.
+- **Read-only** catalog/cart/refund list endpoints remain for installed apps.
 
 ## Parity checklist (before Phase B guards)
 

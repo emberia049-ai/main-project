@@ -181,19 +181,8 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
         Route::post('clubpoint/convert-into-wallet', 'App\Http\Controllers\Api\V2\ClubpointController@convert_into_wallet')->middleware('auth:sanctum');
 
         Route::get('refund-request/get-list', 'App\Http\Controllers\Api\V2\RefundRequestController@get_list')->middleware('auth:sanctum');
-        Route::post('refund-request/send', 'App\Http\Controllers\Api\V2\RefundRequestController@send')
-            ->middleware(['legacy_api_commerce', 'auth:sanctum']);
-
         Route::get('bkash/begin', 'App\Http\Controllers\Api\V2\BkashController@begin')->middleware('auth:sanctum');
         Route::get('nagad/begin', 'App\Http\Controllers\Api\V2\NagadController@begin')->middleware('auth:sanctum');
-        Route::post('payments/pay/wallet', 'App\Http\Controllers\Api\V2\WalletController@processPayment')
-            ->middleware(['legacy_api_commerce', 'auth:sanctum']);
-        Route::post('payments/pay/cod', 'App\Http\Controllers\Api\V2\PaymentController@cashOnDelivery')
-            ->middleware(['legacy_api_commerce', 'auth:sanctum']);
-        Route::post('payments/pay/manual', 'App\Http\Controllers\Api\V2\PaymentController@manualPayment')
-            ->middleware(['legacy_api_commerce', 'auth:sanctum']);
-        Route::post('order/store', [OrderController::class, 'store'])
-            ->middleware(['legacy_api_commerce', 'auth:sanctum']);
 
         Route::get('order/cancel/{id}', 'App\Http\Controllers\Api\V2\OrderController@order_cancel')->middleware('auth:sanctum');
 
