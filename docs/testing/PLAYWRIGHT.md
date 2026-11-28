@@ -6,6 +6,8 @@ Phase 7 adds a minimal Playwright runner on top of `CommerceSmokeTest` HTTP smok
 
 **Windows helper:** `powershell -File scripts/e2e-verify.ps1` (checks port 3306 before `npm run test:e2e`).
 
+**Fixture isolation:** Signed-in specs run in the `signed-in` Playwright project (`workers: 1`). See `docs/testing/E2E_FIXTURE_ISOLATION.md`.
+
 ## Prerequisites
 
 ```bash

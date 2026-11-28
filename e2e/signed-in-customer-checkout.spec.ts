@@ -8,6 +8,7 @@ test.describe('Signed-in customer checkout (browser)', () => {
         await page.goto('/customer/checkout', { waitUntil: 'domcontentloaded' });
         await expect(page.locator('.bh-checkout')).toBeVisible({ timeout: 30_000 });
         await expect(page.getByText(CHECKOUT_PRODUCT_NAME)).toBeVisible();
+        await expect(page.locator('.bh-checkout__submit')).toBeVisible();
 
         await page.locator('input[name="name"]').fill('E2E Customer');
         await page.locator('input[name="phone"]').fill('03009998877');
@@ -17,5 +18,7 @@ test.describe('Signed-in customer checkout (browser)', () => {
         await page.waitForURL(/\/my-orders/, { timeout: 30_000 });
         await expect(page).toHaveURL(/\/my-orders/);
         await expect(page.locator('#app')).toHaveCount(1);
+        await expect(page.locator('.bh-customer-orders')).toBeVisible();
+        await expect(page.getByText(/unpaid/i).first()).toBeVisible();
     });
 });

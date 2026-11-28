@@ -68,7 +68,7 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
                         <option v-for="method in paymentMethods" :key="method.value" :value="method.value">{{ method.label }}</option>
                     </select>
                 </label>
-                <button type="submit">Place order</button>
+                <button type="submit" class="bh-checkout__submit bh-btn bh-btn--primary">Place order</button>
             </form>
         </div>
     </section>
