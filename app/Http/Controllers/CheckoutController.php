@@ -24,6 +24,7 @@ use App\Services\OrderDocumentAccess;
 use App\Services\AddressAccess;
 use App\Services\CartAddressBinding;
 use App\Services\WalletCheckout;
+use App\Services\LegacyCheckoutContainment;
 use App\Models\Wallet;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
@@ -37,6 +38,10 @@ class CheckoutController extends Controller
     //humza
     public function checkout(Request $request)
     {
+        if ($response = LegacyCheckoutContainment::block($request)) {
+            return $response;
+        }
+
         $buyer = app(AddressAccess::class)->user($request->user());
         foreach (['address_id', 'shipping_info'] as $sessionKey) {
             if ($request->session()->get($sessionKey)) {
@@ -333,6 +338,10 @@ class CheckoutController extends Controller
 
     public function finalizeOrderCheckout(Request $request)
     {
+        if ($response = LegacyCheckoutContainment::block($request)) {
+            return $response;
+        }
+
         $buyer = app(AddressAccess::class)->user($request->user());
         $selectedAddress = $request->filled('selected_address_id')
             ? app(AddressAccess::class)->owned($buyer, $request->selected_address_id) : null;
@@ -628,6 +637,10 @@ class CheckoutController extends Controller
     // }
     public function store_shipping_info(Request $request)
     {
+        if ($response = LegacyCheckoutContainment::block($request)) {
+            return $response;
+        }
+
         $buyer = app(AddressAccess::class)->user($request->user());
         if ($request->address_id == null) {
             flash(translate("Please add shipping address"))->warning();
@@ -671,6 +684,10 @@ class CheckoutController extends Controller
     }
     public function store_delivery_info(Request $request)
     {
+        if ($response = LegacyCheckoutContainment::block($request)) {
+            return $response;
+        }
+
         $buyer = app(AddressAccess::class)->user($request->user());
         $carts = Cart::where('user_id', $buyer->getAuthIdentifier())
             ->get();
