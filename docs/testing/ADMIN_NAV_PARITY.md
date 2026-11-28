@@ -24,4 +24,4 @@ Full Blade mega-menu parity (POS, addon marketplace, legacy CRUD) remains a **mu
 2. Migrate the page to Inertia + `AdminLayout` when the UX is owned by the MVP stack.  
 3. Extend `AdminInertiaNavParityTest` if new hrefs are added.
 
-See `docs/testing/COMMERCE_FUTURE_WORK.md` §1.
+See `docs/testing/COMMERCE_FUTURE_WORK.md` §1 and phased plan in `docs/testing/ADMIN_MIGRATION_PHASES.md`.

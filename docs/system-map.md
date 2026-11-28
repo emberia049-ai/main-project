@@ -463,6 +463,9 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 | 9 | **P5** | Legacy admin mega-menu / POS / addon Inertia | **Partial** (Phase 11) — MVP ops nav in `AdminInertiaNav`; full Blade parity deferred — `docs/testing/ADMIN_NAV_PARITY.md` |
 | 10 | **P5** | KYC S3 production hardening | **Done** (app path) — `SellerKycS3DiskTest`; prod env flip — `docs/testing/KYC_PRODUCTION_DISK.md` |
 | 11 | **P5** | Signed-in customer checkout (browser) | **Done** (Phase 11) — `e2e/signed-in-customer-checkout.spec.ts` + fixture cart |
+| 12 | **P5** | Admin Blade migration phases | **Done** (Phase 12 doc) — `docs/testing/ADMIN_MIGRATION_PHASES.md` |
+| 13 | **P5** | KYC S3 staging validation | **Done** (Phase 12 doc) — `docs/testing/KYC_STAGING_VALIDATION.md` |
+| 14 | **P5** | Signed-in E2E fixture isolation | **Done** (Phase 12) — Playwright `signed-in` project + `E2E_FIXTURE_ISOLATION.md` |
 
 ---
 

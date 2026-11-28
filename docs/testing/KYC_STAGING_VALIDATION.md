@@ -1,0 +1,27 @@
+# KYC S3 — staging validation runbook
+
+**Goal:** Prove production-like `KYC_FILESYSTEM_DISK=aws` before flipping production env.
+
+## Preconditions
+
+- Staging `.env`: `KYC_FILESYSTEM_DISK=aws` and valid `AWS_*` keys for a **private** bucket.
+- Migrations applied (`seller_kyc_documents.storage_disk` present).
+- App can reach S3 from staging network (no blocked egress).
+
+## Checklist
+
+| Step | Action | Pass criteria |
+|------|--------|----------------|
+| 1 | Run PHPUnit on staging CI or shell: `SellerKycTest`, `SellerKycS3DiskTest` | 0 failures |
+| 2 | Seller uploads PDF on staging UI | Row `storage_disk=aws`; object in bucket |
+| 3 | Admin opens KYC list + signed download URL | 200 stream; no public URL leak |
+| 4 | Verify bucket policy | Deny `s3:GetObject` for `Principal:*`; app role allowed |
+| 5 | CDN / public read | No KYC prefix on public CDN origin |
+
+## Production flip
+
+After checklist green, set production `KYC_FILESYSTEM_DISK=aws`. Monitor upload errors and download 404s for 24h.
+
+**Local/CI:** `Storage::fake('aws')` in `SellerKycS3DiskTest` — does not replace this staging pass.
+
+See also `docs/testing/KYC_PRODUCTION_DISK.md`.

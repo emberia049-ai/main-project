@@ -10,3 +10,5 @@
 4. Block public/CDN exposure for the KYC prefix; restrict IAM to app role only.
 
 Infrastructure hardening beyond the env flip is not automated in-app.
+
+**Staging gate:** complete `docs/testing/KYC_STAGING_VALIDATION.md` before production `KYC_FILESYSTEM_DISK=aws`.

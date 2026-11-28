@@ -12,9 +12,7 @@ Items below remain **out of MVP scope** unless a dedicated phase ships them with
 
 ## 2. KYC private disk — production S3
 
-**Status:** Env-flip only; ops-owned hardening.
-
-**Reference:** `docs/testing/KYC_PRODUCTION_DISK.md` — set `KYC_FILESYSTEM_DISK`, validate `SellerKycTest` on staging, bucket policy / lifecycle / CDN block.
+**Status:** App path tested (`SellerKycS3DiskTest`). Staging checklist: `docs/testing/KYC_STAGING_VALIDATION.md`. Production flip: `docs/testing/KYC_PRODUCTION_DISK.md`.
 
 ## 3. Signed-in customer checkout (browser)
 
