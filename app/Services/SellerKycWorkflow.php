@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Shop;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -144,7 +146,34 @@ class SellerKycWorkflow
 
     public function approve(int $documentId, int $adminId): void
     {
+        $row = DB::table('seller_kyc_documents')->where('id', $documentId)->first();
+        abort_unless($row, 404);
         $this->transition($documentId, 'approved', $adminId, null);
+        $admin = User::find($adminId);
+        if ($admin) {
+            $this->syncShopVerification((int) $row->seller_id, $admin);
+        }
+    }
+
+    public function syncShopVerification(int $sellerId, User $admin): bool
+    {
+        $this->ensureTable();
+        $documents = $this->documentsForSeller($sellerId);
+        foreach (array_keys(self::DOCUMENT_TYPES) as $type) {
+            $doc = $documents->firstWhere('document_type', $type);
+            if (!$doc || $doc->status !== 'approved') {
+                return false;
+            }
+        }
+
+        $shop = Shop::query()->where('user_id', $sellerId)->first();
+        if (!$shop || (int) $shop->verification_status === 1) {
+            return false;
+        }
+
+        app(CatalogModeration::class)->approveSeller($shop, $admin);
+
+        return true;
     }
 
     public function reject(int $documentId, int $adminId, string $reason): void

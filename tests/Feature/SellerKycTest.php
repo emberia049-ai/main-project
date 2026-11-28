@@ -101,6 +101,44 @@ class SellerKycTest extends TestCase
         $this->assertSame('approved', DB::table('seller_kyc_documents')->where('id', $secondId)->value('status'));
     }
 
+    public function test_fully_approved_kyc_verifies_the_seller_shop(): void
+    {
+        $ids = $this->peopleWithShop();
+        $this->actingAs($ids['seller'])->post(route('seller.kyc.documents.store'), [
+            'document_type' => 'government_id',
+            'document' => UploadedFile::fake()->create('id.pdf', 50, 'application/pdf'),
+        ])->assertRedirect();
+        $this->actingAs($ids['seller'])->post(route('seller.kyc.documents.store'), [
+            'document_type' => 'business_registration',
+            'document' => UploadedFile::fake()->image('biz.jpg'),
+        ])->assertRedirect();
+
+        $docIds = DB::table('seller_kyc_documents')->where('seller_id', $ids['seller']->id)->orderBy('id')->pluck('id');
+        foreach ($docIds as $documentId) {
+            $this->actingAs($ids['admin'])->post(route('admin.seller_kyc.approve', $documentId))->assertRedirect();
+        }
+
+        $this->assertSame(1, (int) DB::table('shops')->where('id', $ids['shop'])->value('verification_status'));
+        $this->assertSame(1, DB::table('moderation_actions')->where('subject_type', 'shop')->where('subject_id', $ids['shop'])->where('action', 'approved')->count());
+    }
+
+    private function peopleWithShop(): array
+    {
+        $people = $this->people();
+        $shopId = DB::table('shops')->insertGetId([
+            'user_id' => $people['seller']->id,
+            'name' => 'KYC Shop '.uniqid(),
+            'verification_status' => 0,
+            'commission_percentage' => 0,
+            'commission_type' => 'percentage',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $people['shop'] = $shopId;
+
+        return $people;
+    }
+
     private function people(): array
     {
         $stamp = now();
