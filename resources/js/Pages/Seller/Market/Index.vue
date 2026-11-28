@@ -13,6 +13,16 @@ const props = defineProps({
     pagination: { type: Object, default: () => ({ links: [] }) },
     routes: { type: Object, required: true },
     labels: { type: Object, required: true },
+    importPolicy: {
+        type: Object,
+        default: () => ({
+            commissionLabel: '',
+            kycSummary: '',
+            kycRoute: '',
+            importBlocked: false,
+            importBlockReason: null,
+        }),
+    },
 })
 
 const page = usePage()
@@ -25,6 +35,12 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
     <section class="bh-seller-market" aria-labelledby="bh-market-title">
         <header class="bh-seller-market__heading bh-card">
             <h1 id="bh-market-title">{{ pageTitle }}</h1>
+            <p v-if="importPolicy.commissionLabel" class="bh-seller-market__policy">{{ importPolicy.commissionLabel }}</p>
+            <p v-if="importPolicy.kycSummary" class="bh-seller-market__policy">
+                KYC: {{ importPolicy.kycSummary }}
+                <a v-if="importPolicy.kycRoute" :href="importPolicy.kycRoute">Manage KYC</a>
+            </p>
+            <p v-if="importPolicy.importBlockReason" class="bh-seller-market__blocked" role="alert">{{ importPolicy.importBlockReason }}</p>
             <p>{{ labels.readOnly }}</p>
             <p v-if="notice" role="status">{{ notice }}</p>
             <p v-if="errorText" role="alert">{{ errorText }}</p>
@@ -35,7 +51,7 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
             </form>
         </header>
 
-        <form class="bh-card" :action="routes.importSkin" method="POST">
+        <form class="bh-card" :action="routes.importSkin" method="POST" :inert="importPolicy.importBlocked">
             <h2>Direct SKIN import</h2>
             <input type="hidden" name="_token" :value="csrf">
             <label>SKIN or D-SKIN<input name="token" autocomplete="off" spellcheck="false"></label>
@@ -59,7 +75,7 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
                 <h2>{{ product.name }}</h2>
                 <p>Canonical price {{ product.unitPrice }}</p>
                 <p v-if="product.imported">Already imported</p>
-                <form v-else :action="routes.import" method="POST">
+                <form v-else :action="routes.import" method="POST" :inert="importPolicy.importBlocked">
                     <input type="hidden" name="_token" :value="csrf">
                     <input type="hidden" name="product_id" :value="product.id">
                     <label>Commercial price<input :name="`commercial_price`" inputmode="decimal" autocomplete="off"></label>
@@ -83,3 +99,19 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
         </nav>
     </section>
 </template>
+
+<style scoped>
+.bh-seller-market__policy {
+    margin: 0.35rem 0;
+    font-size: 0.9rem;
+    color: #475569;
+}
+.bh-seller-market__blocked {
+    margin: 0.5rem 0;
+    padding: 0.65rem 0.85rem;
+    border-left: 4px solid #d97706;
+    background: #fffbeb;
+    border-radius: 0.5rem;
+    font-weight: 600;
+}
+</style>

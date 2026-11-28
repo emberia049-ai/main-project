@@ -38,6 +38,7 @@ class CatalogImportController extends Controller
 
         return Inertia::render('Seller/Market/Index', [
             'pageTitle' => 'Marketplace',
+            'importPolicy' => $catalog->importPolicyForSeller($seller),
             'notice' => session('success'),
             'search' => (string) $request->input('search', ''),
             'sellerContext' => $this->sellerContext($seller),

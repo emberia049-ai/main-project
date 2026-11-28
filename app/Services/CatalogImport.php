@@ -37,8 +37,31 @@ class CatalogImport
         }
     }
 
+    public function importPolicyForSeller(User $seller): array
+    {
+        $resolver = app(CommissionResolverService::class);
+        $kyc = app(SellerKycWorkflow::class)->statusPayload($seller->id);
+        $requiresKyc = (bool) config('commerce.import_requires_kyc_approved', false);
+        $blocked = $requiresKyc && $kyc['status'] !== 'approved';
+
+        return [
+            'commissionMode' => $resolver->isProductWiseMode() ? 'product_wise' : 'category_seller',
+            'commissionLabel' => $resolver->isProductWiseMode()
+                ? 'Product-wise commission rates apply when products are approved.'
+                : 'Category and seller commission rates apply to imported listings.',
+            'kycStatus' => $kyc['status'],
+            'kycSummary' => $kyc['summary'],
+            'kycRoute' => route('seller.kyc.index'),
+            'importBlocked' => $blocked,
+            'importBlockReason' => $blocked
+                ? 'Complete KYC approval before importing new listings.'
+                : null,
+        ];
+    }
+
     public function importListing(User $seller, int $productId, array $commercial): ProductSellerMap
     {
+        $this->assertKycImportPolicy($seller);
         $product = Product::with('stocks')->find($productId);
         $this->assertImportableProduct($seller, $product, 'product_id');
         $this->assertNotDuplicate($seller, $product, 'product_id');
@@ -48,6 +71,7 @@ class CatalogImport
 
     public function importToken(User $seller, string $token, array $commercial): ProductSellerMap
     {
+        $this->assertKycImportPolicy($seller);
         $parent = ProductSellerMap::query()
             ->where(function ($query) use ($token) {
                 $query->where('original_skin', $token)->orWhere('encrypted_hash', $token);
@@ -122,6 +146,20 @@ class CatalogImport
             'derivative_token' => $map->original_skin,
             'read_only' => 'Canonical catalog details are read-only.',
         ];
+    }
+
+    private function assertKycImportPolicy(User $seller): void
+    {
+        if (! config('commerce.import_requires_kyc_approved')) {
+            return;
+        }
+
+        $kyc = app(SellerKycWorkflow::class)->statusPayload($seller->id);
+        if ($kyc['status'] !== 'approved') {
+            throw ValidationException::withMessages([
+                'catalog' => 'Complete KYC approval before importing new listings.',
+            ]);
+        }
     }
 
     private function assertImportableProduct(User $seller, ?Product $product, string $field): void

@@ -455,9 +455,10 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 | 1 | **P3** | Hallmark `admin.dashboard` Inertia migration | **Done** (Phase 7) — `Admin/Dashboard/Index.vue` + `AdminHallmarkDashboard` |
 | 2 | **P3** | KYC `KYC_FILESYSTEM_DISK=s3` in production + CDN hardening | Documented — `docs/testing/KYC_PRODUCTION_DISK.md` |
 | 3 | **P4** | Playwright browser E2E on top of `CommerceSmokeTest` | **Done** (Phase 7) — `e2e/commerce-smoke.spec.ts` |
-| 4 | **P4** | Seller commission/KYC gates on catalog import (optional) | Future policy slice |
+| 4 | **P4** | Seller commission/KYC gates on catalog import (optional) | **Done** (Phase 9) — `importPolicy` + `COMMERCE_IMPORT_REQUIRES_KYC` optional gate |
 | 5 | **P4** | Signed-in browser smoke (KYC upload + partial payout) | **Done** (Phase 8) — `e2e/signed-in-commerce.spec.ts` + `commerce:e2e-prepare` |
-| 6 | **P4** | Admin Inertia layout + legacy sidenav parity | Documented — `docs/testing/ADMIN_INERTIA_CHROME.md` |
+| 6 | **P4** | Admin Inertia layout + legacy sidenav parity | **Done** (Phase 9) — `AdminLayout.vue` + `AdminInertiaChrome`; Blade mega-menu remains for unmigrated screens |
+| 7 | **P4** | Admin signed-in Playwright (layout chrome) | **Done** (Phase 9) — `e2e/admin-inertia.spec.ts` |
 
 ---
 

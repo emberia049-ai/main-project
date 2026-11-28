@@ -287,6 +287,27 @@ class CatalogImportTest extends TestCase
         ]);
     }
 
+    public function test_marketplace_shows_import_policy_and_optional_kyc_gate(): void
+    {
+        config(['commerce.import_requires_kyc_approved' => false]);
+        $seller = $this->seller('store_partner');
+        $brand = $this->seller('brand_partner');
+        $productId = $this->product($brand['id'], 'Policy Lamp', 1, 1);
+
+        $this->actingAs($seller['user'])->get(route('seller.market'))
+            ->assertOk()
+            ->assertSee('KYC', false)
+            ->assertSee('commission', false);
+
+        config(['commerce.import_requires_kyc_approved' => true]);
+
+        $this->actingAs($seller['user'])->post(route('seller.catalog.import'), $this->commercial([
+            'product_id' => $productId,
+        ]))->assertSessionHasErrors('catalog');
+
+        config(['commerce.import_requires_kyc_approved' => false]);
+    }
+
     private function commercial(array $overrides = []): array
     {
         return array_merge([
