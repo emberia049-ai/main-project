@@ -49,3 +49,5 @@ After checklist green, set production `KYC_FILESYSTEM_DISK=aws`. Monitor upload 
 **Local/CI:** `Storage::fake('aws')` in `SellerKycS3DiskTest` — does not replace this staging pass.
 
 See also `docs/testing/KYC_PRODUCTION_DISK.md`.
+
+**Phase 19:** Live S3 staging validation remains an **ops gate** (system-map row 16). No new automated upload test in this slice.
