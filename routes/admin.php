@@ -10,6 +10,9 @@ use App\Http\Controllers\Admin\SellerPayoutController as AdminSellerPayoutContro
 use App\Http\Controllers\Admin\SellerKycController as AdminSellerKycController;
 use App\Http\Controllers\Admin\CodRemittanceController as AdminCodRemittanceController;
 use App\Http\Controllers\Admin\CommissionSettingsController;
+use App\Http\Controllers\Admin\LegacyOrdersIndexController;
+use App\Http\Controllers\Admin\LegacyProductsIndexController;
+use App\Http\Controllers\Admin\LegacyReportsController;
 use App\Http\Controllers\Admin\DepositRequestController as AdminDepositRequestController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
@@ -170,7 +173,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::controller(ProductController::class)->group(function () {
         Route::get('/products/admin', 'admin_products')->name('products.admin');
         Route::get('/products/seller/{product_type}', 'seller_products')->name('products.seller');
-        Route::get('/products/all', 'all_products')->name('products.all');
+        Route::get('/products/all', [LegacyProductsIndexController::class, 'index'])->name('products.all');
         Route::get('/products/create', 'create')->name('products.create');
         Route::post('/products/store/', 'store')->name('products.store');
         Route::get('/products/admin/{id}/edit', 'admin_product_edit')->name('products.admin.edit');
@@ -503,7 +506,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     // Route::resource('orders', OrderController::class);
     Route::controller(OrderController::class)->group(function () {
         // All Orders
-        Route::get('/all_orders', 'all_orders')->name('all_orders.index');
+        Route::get('/all_orders', [LegacyOrdersIndexController::class, 'index'])->name('all_orders.index');
         Route::get('/inhouse-orders', 'all_orders')->name('inhouse_orders.index');
         Route::get('/seller_orders', 'all_orders')->name('seller_orders.index');
         Route::get('/orders_by_pickup_point', 'all_orders')->name('pick_up_point.index');
@@ -545,11 +548,13 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
     Route::post('/pay_to_seller', [CommissionController::class, 'pay_to_seller'])->name('commissions.pay_to_seller');
 
+    Route::get('/reports', [LegacyReportsController::class, 'hub'])->name('admin.reports.index');
+
     //Reports
     Route::controller(ReportController::class)->group(function () {
         Route::get('/in_house_sale_report', 'in_house_sale_report')->name('in_house_sale_report.index');
         Route::get('/seller_sale_report', 'seller_sale_report')->name('seller_sale_report.index');
-        Route::get('/stock_report', 'stock_report')->name('stock_report.index');
+        Route::get('/stock_report', [LegacyReportsController::class, 'stock'])->name('stock_report.index');
         Route::get('/wish_report', 'wish_report')->name('wish_report.index');
         Route::get('/user_search_report', 'user_search_report')->name('user_search_report.index');
         Route::get('/commission-log', 'commission_history')->name('commission-log.index');

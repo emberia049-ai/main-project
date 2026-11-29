@@ -83,4 +83,25 @@ test.describe('Admin Inertia layout (browser)', () => {
         await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toBeVisible();
         await expect(page.getByTestId('admin-commission-settings')).toBeVisible();
     });
+
+    test('signed-in admin legacy products uses shared workspace', async ({ page }) => {
+        await loginAsAdmin(page);
+        await page.goto('/admin/products/all', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByTestId('admin-legacy-products')).toBeVisible();
+    });
+
+    test('signed-in admin legacy orders uses shared workspace', async ({ page }) => {
+        await loginAsAdmin(page);
+        await page.goto('/admin/all_orders', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByTestId('admin-legacy-orders')).toBeVisible();
+    });
+
+    test('signed-in admin reports hub uses shared workspace', async ({ page }) => {
+        await loginAsAdmin(page);
+        await page.goto('/admin/reports', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByTestId('admin-legacy-reports')).toBeVisible();
+    });
 });

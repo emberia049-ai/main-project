@@ -28,6 +28,8 @@ class AdminInertiaNav
                     ['label' => 'Brand partners', 'href' => route('admin.brand_partners.index')],
                     ['label' => 'Brand inquiries', 'href' => route('admin.brand_inquiries.index')],
                     ['label' => 'Order fulfillment', 'href' => route('admin.fulfillment.orders')],
+                    ['label' => 'All products', 'href' => route('products.all')],
+                    ['label' => 'Reports', 'href' => route('admin.reports.index')],
                 ],
             ],
             [
@@ -44,7 +46,7 @@ class AdminInertiaNav
                 'title' => 'Configuration',
                 'items' => [
                     ['label' => 'Commission settings', 'href' => route('business_settings.vendor_commission')],
-                    ['label' => 'All orders (legacy)', 'href' => route('all_orders.index')],
+                    ['label' => 'All orders', 'href' => route('all_orders.index')],
                 ],
             ],
         ];
