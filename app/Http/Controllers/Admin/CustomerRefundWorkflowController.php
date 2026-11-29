@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminInertiaChrome;
 use App\Services\CustomerRefundWorkflow;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -21,23 +22,29 @@ class CustomerRefundWorkflowController extends Controller
             'q.max' => 'Choose a valid refund filter.',
         ]);
 
-        return Inertia::render('Admin/RefundRequests/Index', [
+        $rows = collect($workflow->adminRows($filters['status'] ?? null, trim((string) ($filters['q'] ?? ''))))
+            ->map(fn (array $row): array => array_merge($row, [
+                'showUrl' => route('admin.refund_requests.show', $row['id']),
+            ]))
+            ->all();
+
+        return Inertia::render('Admin/RefundRequests/Index', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Refund requests',
             'filters' => [
                 'q' => (string) ($filters['q'] ?? ''),
                 'status' => (string) ($filters['status'] ?? ''),
             ],
-            'rows' => $workflow->adminRows($filters['status'] ?? null, trim((string) ($filters['q'] ?? ''))),
+            'rows' => $rows,
             'emptyLabel' => 'No refund requests.',
             'routes' => ['index' => route('admin.refund_requests.index')],
-        ]);
+        ]));
     }
 
     public function show(int $refund, CustomerRefundWorkflow $workflow)
     {
         $this->admin();
 
-        return Inertia::render('Admin/RefundRequests/Show', [
+        return Inertia::render('Admin/RefundRequests/Show', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Refund request',
             'refund' => $workflow->detail($refund),
             'notice' => session('success'),
@@ -47,7 +54,7 @@ class CustomerRefundWorkflowController extends Controller
                 'reject' => route('admin.refund_requests.reject', $refund),
                 'processed' => route('admin.refund_requests.processed', $refund),
             ],
-        ]);
+        ]));
     }
 
     public function approve(int $refund, CustomerRefundWorkflow $workflow)

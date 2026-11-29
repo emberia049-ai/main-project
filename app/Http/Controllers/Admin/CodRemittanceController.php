@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminInertiaChrome;
 use App\Services\CourierCodRemittanceReport;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,7 +27,7 @@ class CodRemittanceController extends Controller
             ]);
         }
 
-        return Inertia::render('Admin/CodRemittances/Index', [
+        return Inertia::render('Admin/CodRemittances/Index', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'COD remittances',
             'filters' => ['q' => $query],
             'rows' => $rows,
@@ -35,7 +36,7 @@ class CodRemittanceController extends Controller
                 'index' => route('admin.cod_remittances.index'),
                 'list' => route('admin.cod_remittances.list'),
             ],
-        ]);
+        ]));
     }
 
     public function list(Request $request, CourierCodRemittanceReport $report)

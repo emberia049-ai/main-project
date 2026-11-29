@@ -51,4 +51,28 @@ test.describe('Admin Inertia layout (browser)', () => {
         await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toBeVisible();
         await expect(page.getByTestId('admin-order-fulfillment')).toBeVisible();
     });
+
+    test('signed-in admin COD remittances uses shared workspace', async ({ page }) => {
+        await loginAsAdmin(page);
+        await page.goto('/admin/cod-remittances', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toBeVisible();
+        await expect(page.getByTestId('admin-cod-remittances')).toBeVisible();
+    });
+
+    test('signed-in admin refund requests uses shared workspace', async ({ page }) => {
+        await loginAsAdmin(page);
+        await page.goto('/admin/refund-requests', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toBeVisible();
+        await expect(page.getByTestId('admin-refund-requests')).toBeVisible();
+    });
+
+    test('signed-in admin deposit requests uses shared workspace', async ({ page }) => {
+        await loginAsAdmin(page);
+        await page.goto('/admin/deposit-requests', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toBeVisible();
+        await expect(page.getByTestId('admin-deposit-requests')).toBeVisible();
+    });
 });

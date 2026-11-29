@@ -1,8 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
 
-const props = defineProps({
+defineOptions({ layout: AdminLayout })
+
+defineProps({
     pageTitle: { type: String, required: true },
     refund: { type: Object, required: true },
     notice: { type: String, default: '' },
@@ -15,13 +18,13 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
 
 <template>
     <Head :title="pageTitle" />
-    <main class="bh-refund-admin">
+    <main class="bh-admin-refunds" data-testid="admin-refund-requests">
         <header>
             <a :href="routes.index">Refund requests</a>
             <h1>{{ pageTitle }}</h1>
         </header>
-        <p v-if="notice" class="bh-refund-admin__ok" role="status">{{ notice }}</p>
-        <p v-if="errorText" class="bh-refund-admin__note" role="alert">{{ errorText }}</p>
+        <p v-if="notice" class="bh-admin-refunds__ok" role="status">{{ notice }}</p>
+        <p v-if="errorText" class="bh-admin-refunds__note" role="alert">{{ errorText }}</p>
         <section>
             <p>{{ refund.customer }}</p>
             <p>{{ refund.email }}</p>
@@ -41,12 +44,12 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
 </template>
 
 <style scoped>
-.bh-refund-admin { min-height: 100vh; display: grid; gap: 1rem; align-content: start; padding: 2rem; background: #f8fafc; color: #334155; }
-.bh-refund-admin h1, .bh-refund-admin h2 { margin: 0 0 .5rem; color: #0f172a; }
-.bh-refund-admin section, .bh-refund-admin__ok, .bh-refund-admin__note { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1rem 1.25rem; }
-.bh-refund-admin section { display: grid; gap: .45rem; }
-.bh-refund-admin p { margin: 0; }
-.bh-refund-admin form { margin-top: .4rem; }
-.bh-refund-admin__ok { background: #ecfdf3; color: #166534; }
-.bh-refund-admin__note { background: #fef2f2; color: #991b1b; }
+.bh-admin-refunds { display: grid; gap: 1rem; align-content: start; padding: 0 0 1.5rem; color: #334155; }
+.bh-admin-refunds h1, .bh-admin-refunds h2 { margin: 0 0 .5rem; color: #0f172a; }
+.bh-admin-refunds section, .bh-admin-refunds__ok, .bh-admin-refunds__note { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1rem 1.25rem; }
+.bh-admin-refunds section { display: grid; gap: .45rem; }
+.bh-admin-refunds p { margin: 0; }
+.bh-admin-refunds form { margin-top: .4rem; }
+.bh-admin-refunds__ok { background: #ecfdf3; color: #166534; }
+.bh-admin-refunds__note { background: #fef2f2; color: #991b1b; }
 </style>

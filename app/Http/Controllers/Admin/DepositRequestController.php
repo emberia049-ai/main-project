@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CustomerWalletDepositRequest;
+use App\Services\AdminInertiaChrome;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -26,7 +27,7 @@ class DepositRequestController extends Controller
                 'email' => optional($row->user)->email,
             ]);
 
-        return Inertia::render('Admin/Deposits/Index', [
+        return Inertia::render('Admin/Deposits/Index', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Wallet deposit requests',
             'rows' => $rows->items(),
             'emptyLabel' => 'No pending deposit requests.',
@@ -35,7 +36,7 @@ class DepositRequestController extends Controller
                 'last' => $rows->lastPage(),
             ],
             'routes' => ['index' => route('admin.deposit_requests')],
-        ]);
+        ]));
     }
 
     private function admin(): void

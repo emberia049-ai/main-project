@@ -1,5 +1,8 @@
 <script setup>
 import { Head } from '@inertiajs/vue3'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
+
+defineOptions({ layout: AdminLayout })
 
 defineProps({
     pageTitle: { type: String, required: true },
@@ -12,7 +15,7 @@ defineProps({
 
 <template>
     <Head :title="pageTitle" />
-    <main class="bh-deposit-admin">
+    <main class="bh-admin-deposits" data-testid="admin-deposit-requests">
         <header>
             <h1>{{ pageTitle }}</h1>
             <p>Pending customer wallet deposit requests (read-only queue).</p>
@@ -26,6 +29,7 @@ defineProps({
 </template>
 
 <style scoped>
-.bh-deposit-admin { min-height: 100vh; display: grid; gap: 1rem; padding: 2rem; background: #f8fafc; color: #334155; }
-.bh-deposit-admin ul { margin: 0; padding: 1rem 1.25rem; list-style: none; background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; display: grid; gap: .5rem; }
+.bh-admin-deposits { display: grid; gap: 1rem; align-content: start; padding: 0 0 1.5rem; color: #334155; }
+.bh-admin-deposits h1 { margin: 0 0 .25rem; color: #0f172a; }
+.bh-admin-deposits ul { margin: 0; padding: 1rem 1.25rem; list-style: none; background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; display: grid; gap: .5rem; }
 </style>

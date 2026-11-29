@@ -1,8 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
 
-const props = defineProps({
+defineOptions({ layout: AdminLayout })
+
+defineProps({
     pageTitle: { type: String, required: true },
     filters: { type: Object, required: true },
     rows: { type: Array, default: () => [] },
@@ -15,9 +18,9 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
 
 <template>
     <Head :title="pageTitle" />
-    <main class="bh-refund-admin">
+    <main class="bh-admin-refunds" data-testid="admin-refund-requests">
         <header><h1>{{ pageTitle }}</h1><p>Review customer refund requests, then approve, reject, or mark them processed.</p></header>
-        <p v-if="errorText" class="bh-refund-admin__note" role="alert">{{ errorText }}</p>
+        <p v-if="errorText" class="bh-admin-refunds__note" role="alert">{{ errorText }}</p>
         <form :action="routes.index" method="GET">
             <label>Search<input name="q" :value="filters.q"></label>
             <label>Status
@@ -33,19 +36,19 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
         </form>
         <p v-if="!rows.length">{{ emptyLabel }}</p>
         <ul v-else>
-            <li v-for="row in rows" :key="row.id"><a :href="`${routes.index}/${row.id}`">{{ row.label }}</a></li>
+            <li v-for="row in rows" :key="row.id"><a :href="row.showUrl">{{ row.label }}</a></li>
         </ul>
     </main>
 </template>
 
 <style scoped>
-.bh-refund-admin { min-height: 100vh; display: grid; gap: 1rem; align-content: start; padding: 2rem; background: #f8fafc; color: #334155; }
-.bh-refund-admin h1 { margin: 0 0 .25rem; color: #0f172a; }
-.bh-refund-admin form, .bh-refund-admin ul, .bh-refund-admin > p { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1rem 1.25rem; }
-.bh-refund-admin form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
-.bh-refund-admin label { display: grid; gap: .3rem; font-weight: 700; color: #0f172a; }
-.bh-refund-admin input, .bh-refund-admin select { min-height: 42px; min-width: 180px; padding: .45rem .65rem; border: 1px solid #e2e8f0; border-radius: .6rem; }
-.bh-refund-admin ul { margin: 0; list-style: none; display: grid; gap: .5rem; }
-.bh-refund-admin a { color: #0f172a; font-weight: 700; }
-.bh-refund-admin__note { background: #fef2f2; color: #991b1b; }
+.bh-admin-refunds { display: grid; gap: 1rem; align-content: start; padding: 0 0 1.5rem; color: #334155; }
+.bh-admin-refunds h1 { margin: 0 0 .25rem; color: #0f172a; }
+.bh-admin-refunds form, .bh-admin-refunds ul, .bh-admin-refunds > p { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1rem 1.25rem; }
+.bh-admin-refunds form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.bh-admin-refunds label { display: grid; gap: .3rem; font-weight: 700; color: #0f172a; }
+.bh-admin-refunds input, .bh-admin-refunds select { min-height: 42px; min-width: 180px; padding: .45rem .65rem; border: 1px solid #e2e8f0; border-radius: .6rem; }
+.bh-admin-refunds ul { margin: 0; list-style: none; display: grid; gap: .5rem; }
+.bh-admin-refunds a { color: #0f172a; font-weight: 700; }
+.bh-admin-refunds__note { background: #fef2f2; color: #991b1b; }
 </style>
