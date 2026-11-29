@@ -1,5 +1,8 @@
 <script setup>
 import { Head, usePage } from '@inertiajs/vue3'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
+
+defineOptions({ layout: AdminLayout })
 
 const props = defineProps({
     pageTitle: { type: String, required: true },
@@ -13,7 +16,7 @@ const csrf = usePage().props.csrf_token || document.querySelector('meta[name="cs
 
 <template>
     <Head :title="pageTitle" />
-    <main class="bh-moderation">
+    <main class="bh-moderation bh-admin-moderation">
         <h1>{{ labels.products }}</h1>
         <p>{{ commissionMode === 'product_wise' ? 'Product-wise commission' : 'Category and seller commission' }}</p>
 
@@ -90,3 +93,9 @@ const csrf = usePage().props.csrf_token || document.querySelector('meta[name="cs
         </table>
     </main>
 </template>
+
+<style scoped>
+.bh-admin-moderation {
+    padding: 1.25rem 1.5rem;
+}
+</style>

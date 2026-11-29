@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Shop;
+use App\Services\AdminInertiaChrome;
 use App\Services\CatalogModeration;
 use App\Services\CommissionResolverService;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class ModerationController extends Controller
     {
         $shops = Shop::query()->with('user')->latest('id')->paginate(20);
 
-        return Inertia::render('Admin/Sellers/Moderation', [
+        return Inertia::render('Admin/Sellers/Moderation', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => translate('Seller approvals'),
             'sellers' => $shops->through(fn (Shop $shop): array => [
                 'id' => $shop->id,
@@ -28,7 +29,7 @@ class ModerationController extends Controller
                 'decideUrl' => route('admin.moderation.sellers.decide', $shop),
             ]),
             'labels' => $this->labels(),
-        ]);
+        ]));
     }
 
     public function decideSeller(Request $request, Shop $shop, CatalogModeration $moderation)
@@ -61,13 +62,13 @@ class ModerationController extends Controller
             ];
         };
 
-        return Inertia::render('Admin/Products/Moderation', [
+        return Inertia::render('Admin/Products/Moderation', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => translate('Product moderation'),
             'commissionMode' => $productWise ? 'product_wise' : 'category_seller',
             'pending' => Product::query()->where('approved', 0)->latest('id')->limit(20)->get()->map($map)->values(),
             'approved' => Product::query()->where('approved', 1)->latest('id')->limit(20)->get()->map($map)->values(),
             'labels' => $this->labels(),
-        ]);
+        ]));
     }
 
     public function decideProduct(Request $request, Product $product, CatalogModeration $moderation)

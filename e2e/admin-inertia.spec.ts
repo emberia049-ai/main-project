@@ -11,4 +11,12 @@ test.describe('Admin Inertia layout (browser)', () => {
         await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toBeVisible();
         await expect(page.locator('.bh-admin-dashboard')).toBeVisible();
     });
+
+    test('signed-in admin product moderation uses shared workspace', async ({ page }) => {
+        await loginAsAdmin(page);
+        await page.goto('/admin/moderation/products', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toBeVisible();
+        await expect(page.locator('.bh-admin-moderation')).toBeVisible();
+    });
 });
