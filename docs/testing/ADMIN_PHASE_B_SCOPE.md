@@ -1,6 +1,6 @@
 # Admin Phase B — marketplace catalog (kickoff scope)
 
-**Status:** Future implementation. Phase A (MVP ops chrome) is complete (`AdminInertiaNav`, `AdminInertiaNavParityTest`).
+**Status:** **In progress** (Phase 14). Seller and product moderation Inertia pages now use `AdminLayout` + `AdminInertiaChrome`. Phase A (MVP ops chrome) is complete (`AdminInertiaNav`, `AdminInertiaNavParityTest`).
 
 ## First migration candidates (high traffic, commerce MVP)
 
