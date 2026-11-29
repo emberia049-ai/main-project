@@ -466,9 +466,9 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 | 12 | **P5** | Admin Blade migration phases | **Done** (Phase 12 doc) — `docs/testing/ADMIN_MIGRATION_PHASES.md` |
 | 13 | **P5** | KYC S3 staging validation | **Done** (Phase 12 doc) — `docs/testing/KYC_STAGING_VALIDATION.md` |
 | 14 | **P5** | Signed-in E2E fixture isolation | **Done** (Phase 12) — Playwright `signed-in` project + `E2E_FIXTURE_ISOLATION.md` |
-| 15 | **P6** | Admin Phase B catalog Inertia | **Partial** (Phase 14) — moderation screens on `AdminLayout`; see `ADMIN_PHASE_B_SCOPE.md` |
-| 16 | **P6** | KYC staging execution (live S3) | **Partial** (Phase 14) — `scripts/kyc-staging-preflight.ps1` + `KycStagingReadinessTest`; live upload remains ops |
-| 17 | **P6** | Per-worker E2E fixture users | Future — only if `signed-in` parallelism is re-enabled |
+| 15 | **P6** | Admin Phase B catalog Inertia | **Partial** (Phase 15) — moderation + Seller KYC index on `AdminLayout`; see `ADMIN_PHASE_B_SCOPE.md` |
+| 16 | **P6** | KYC staging execution (live S3) | **Partial** (Phase 15) — preflight script + expanded `KycStagingReadinessTest`; live upload remains ops |
+| 17 | **P6** | Per-worker E2E fixture users | **Future** — documented in `E2E_FIXTURE_ISOLATION.md`; enable only if `signed-in` parallelism returns |
 
 ---
 

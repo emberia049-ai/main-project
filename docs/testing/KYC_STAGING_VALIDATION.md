@@ -8,6 +8,10 @@
 - Migrations applied (`seller_kyc_documents.storage_disk` present).
 - App can reach S3 from staging network (no blocked egress).
 
+## Repo validation (CI / local, no live S3)
+
+PHPUnit `KycStagingReadinessTest` asserts runbooks, `aws` disk config, preflight script presence, and script content for required `AWS_*` keys when `KYC_FILESYSTEM_DISK=aws`. Live upload and bucket policy remain **ops-only** (checklist below).
+
 ## Local preflight (env only)
 
 ```powershell

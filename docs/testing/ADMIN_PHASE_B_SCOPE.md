@@ -1,6 +1,6 @@
 # Admin Phase B — marketplace catalog (kickoff scope)
 
-**Status:** **In progress** (Phase 14). Seller and product moderation Inertia pages now use `AdminLayout` + `AdminInertiaChrome`. Phase A (MVP ops chrome) is complete (`AdminInertiaNav`, `AdminInertiaNavParityTest`).
+**Status:** **In progress** (Phase 15). Seller and product moderation plus **admin Seller KYC** index use `AdminLayout` + `AdminInertiaChrome`. Phase A (MVP ops chrome) is complete (`AdminInertiaNav`, `AdminInertiaNavParityTest`).
 
 ## First migration candidates (high traffic, commerce MVP)
 
@@ -8,6 +8,7 @@
 |--------|---------------------|----------------|-------|
 | Product moderation list | `admin.moderation.products` | `Admin/Moderation/Products.vue` | Deep-linked from Inertia nav already |
 | Seller moderation list | `admin.moderation.sellers` | `Admin/Moderation/Sellers.vue` | Same |
+| Seller KYC queue | `admin.seller_kyc.index` | `Admin/SellerKyc/Index.vue` | On `AdminLayout`; detail page next |
 | Category commission (Blade) | `business_settings.vendor_commission` | Keep Blade or thin Inertia wrapper | Settlement-free |
 
 ## Phase B acceptance (per screen)

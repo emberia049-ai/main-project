@@ -23,4 +23,13 @@ class KycStagingReadinessTest extends TestCase
         $this->assertIsArray($aws);
         $this->assertSame('s3', $aws['driver'] ?? null);
     }
+
+    public function test_kyc_staging_preflight_script_checks_aws_env_when_disk_is_aws(): void
+    {
+        $script = file_get_contents(base_path('scripts/kyc-staging-preflight.ps1'));
+
+        $this->assertIsString($script);
+        $this->assertStringContainsString('AWS_BUCKET', $script);
+        $this->assertStringContainsString('KYC_FILESYSTEM_DISK', $script);
+    }
 }
