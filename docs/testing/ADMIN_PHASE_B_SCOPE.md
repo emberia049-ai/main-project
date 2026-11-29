@@ -1,6 +1,6 @@
 # Admin Phase B — marketplace catalog (kickoff scope)
 
-**Status:** **Phase B finance lists done** (Phase 19). Moderation, Seller KYC, seller/courier payouts, order fulfillment, **COD remittances**, **customer refunds** (index/show), and **wallet deposit requests** use `AdminLayout` + `AdminInertiaChrome`. Next: category commission Blade or Phase C long-tail admin.
+**Status:** **Phase B complete** (Phase 20). All MVP ops screens above plus **commission settings** use `AdminLayout` + `AdminInertiaChrome`. Phase C: long-tail Blade admin CRUD.
 
 ## First migration candidates (high traffic, commerce MVP)
 
@@ -15,7 +15,7 @@
 | COD remittances list | `admin.cod_remittances.index` | `Admin/CodRemittances/Index.vue` | On `AdminLayout` (read-only) |
 | Customer refunds list | `admin.refund_requests.index` | `Admin/RefundRequests/Index.vue` | On `AdminLayout` (index + show) |
 | Wallet deposit requests | `admin.deposit_requests` | `Admin/Deposits/Index.vue` | On `AdminLayout` (read-only queue) |
-| Category commission (Blade) | `business_settings.vendor_commission` | Keep Blade or thin Inertia wrapper | Settlement-free |
+| Commission settings | `business_settings.vendor_commission` | `Admin/Commission/Index.vue` | On `AdminLayout`; posts to existing `business_settings.update` |
 
 ## Phase B acceptance (per screen)
 
