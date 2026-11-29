@@ -30,6 +30,18 @@ Exits 0 when `KYC_FILESYSTEM_DISK=aws` and required `AWS_*` variables are set; o
 | 4 | Verify bucket policy | Deny `s3:GetObject` for `Principal:*`; app role allowed |
 | 5 | CDN / public read | No KYC prefix on public CDN origin |
 
+## Staging sign-off (ops — live S3)
+
+Complete after checklist steps 2–4 on **staging** (not CI). Record date and operator in your deployment ticket.
+
+| Gate | Owner | Pass (Y/N) |
+|------|-------|------------|
+| Preflight script exit 0 on staging shell | Ops | |
+| Seller upload + admin download on `aws` disk | Ops | |
+| Bucket policy denies public `GetObject` | Security | |
+
+Repository tests (`KycStagingReadinessTest`, `SellerKycS3DiskTest`) do **not** replace this sign-off.
+
 ## Production flip
 
 After checklist green, set production `KYC_FILESYSTEM_DISK=aws`. Monitor upload errors and download 404s for 24h.
