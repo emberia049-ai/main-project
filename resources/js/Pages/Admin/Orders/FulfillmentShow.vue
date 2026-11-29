@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
+
+defineOptions({ layout: AdminLayout })
 
 const props = defineProps({
     pageTitle: { type: String, required: true },
@@ -15,7 +18,7 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
 
 <template>
     <Head :title="pageTitle" />
-    <main>
+    <main class="bh-admin-fulfillment">
         <h1>{{ pageTitle }}</h1>
         <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="errorText" role="alert">{{ errorText }}</p>
@@ -62,3 +65,11 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
         </form>
     </main>
 </template>
+
+<style scoped>
+.bh-admin-fulfillment {
+    padding: 1.25rem 1.5rem;
+    display: grid;
+    gap: 0.75rem;
+}
+</style>

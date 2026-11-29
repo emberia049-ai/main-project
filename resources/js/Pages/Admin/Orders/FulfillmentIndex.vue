@@ -1,5 +1,8 @@
 <script setup>
 import { Head } from '@inertiajs/vue3'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
+
+defineOptions({ layout: AdminLayout })
 
 defineProps({
     pageTitle: { type: String, required: true },
@@ -11,7 +14,7 @@ defineProps({
 
 <template>
     <Head :title="pageTitle" />
-    <main>
+    <main class="bh-admin-fulfillment" data-testid="admin-order-fulfillment">
         <h1>{{ pageTitle }}</h1>
         <form :action="routes.index" method="GET">
             <label>Search<input name="search" type="search" :value="filters.search"></label>
@@ -32,7 +35,7 @@ defineProps({
                     <option value="cancelled" :selected="filters.deliveryStatus === 'cancelled'">Cancelled</option>
                 </select>
             </label>
-            <button type="submit">Filter orders</button>
+            <button class="bh-btn bh-btn--primary" type="submit">Filter orders</button>
         </form>
         <p v-if="!orders.data?.length">No orders found.</p>
         <table v-else>
@@ -57,3 +60,27 @@ defineProps({
         </table>
     </main>
 </template>
+
+<style scoped>
+.bh-admin-fulfillment {
+    padding: 1.25rem 1.5rem;
+    display: grid;
+    gap: 1rem;
+}
+.bh-admin-fulfillment form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: end;
+}
+.bh-admin-fulfillment table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.bh-admin-fulfillment th,
+.bh-admin-fulfillment td {
+    text-align: left;
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+</style>

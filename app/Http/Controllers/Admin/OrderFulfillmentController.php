@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\DeliveryStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\AdminInertiaChrome;
 use App\Services\DeliveryEarning;
 use App\Services\PaymentIntentRecorder;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class OrderFulfillmentController extends Controller
     {
         $orders = $this->filtered($request)->paginate(15)->withQueryString();
 
-        return Inertia::render('Admin/Orders/FulfillmentIndex', [
+        return Inertia::render('Admin/Orders/FulfillmentIndex', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Order fulfillment',
             'filters' => [
                 'search' => (string) $request->search,
@@ -35,7 +36,7 @@ class OrderFulfillmentController extends Controller
                 'showUrl' => route('admin.fulfillment.orders.show', $order->id),
             ]),
             'routes' => ['index' => route('admin.fulfillment.orders')],
-        ]);
+        ]));
     }
 
     public function show(Order $order, PaymentIntentRecorder $recorder)
@@ -43,7 +44,7 @@ class OrderFulfillmentController extends Controller
         $order->load(['user', 'orderDetails.product', 'delivery_boy']);
         $intent = $recorder->present($order);
 
-        return Inertia::render('Admin/Orders/FulfillmentShow', [
+        return Inertia::render('Admin/Orders/FulfillmentShow', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Order '.$order->code,
             'notice' => session('success'),
             'order' => [
@@ -71,7 +72,7 @@ class OrderFulfillmentController extends Controller
                 'delivered' => route('admin.fulfillment.orders.delivered', $order->id),
                 'cancel' => route('admin.fulfillment.orders.cancel', $order->id),
             ],
-        ]);
+        ]));
     }
 
     public function markPaid(Order $order, PaymentIntentRecorder $recorder)
