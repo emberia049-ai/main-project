@@ -8,6 +8,14 @@
 - Migrations applied (`seller_kyc_documents.storage_disk` present).
 - App can reach S3 from staging network (no blocked egress).
 
+## Local preflight (env only)
+
+```powershell
+powershell -File scripts/kyc-staging-preflight.ps1
+```
+
+Exits 0 when `KYC_FILESYSTEM_DISK=aws` and required `AWS_*` variables are set; otherwise documents missing keys (no upload).
+
 ## Checklist
 
 | Step | Action | Pass criteria |
