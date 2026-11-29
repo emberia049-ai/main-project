@@ -36,7 +36,7 @@ Complete after checklist steps 2–4 on **staging** (not CI). Record date and op
 
 | Gate | Owner | Pass (Y/N) |
 |------|-------|------------|
-| Preflight script exit 0 on staging shell | Ops | |
+| Preflight script exit 0 on staging shell (`scripts/kyc-staging-preflight.ps1`; exit 2 = missing `AWS_*`) | Ops | |
 | Seller upload + admin download on `aws` disk | Ops | |
 | Bucket policy denies public `GetObject` | Security | |
 

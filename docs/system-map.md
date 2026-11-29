@@ -466,8 +466,8 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 | 12 | **P5** | Admin Blade migration phases | **Done** (Phase 12 doc) — `docs/testing/ADMIN_MIGRATION_PHASES.md` |
 | 13 | **P5** | KYC S3 staging validation | **Done** (Phase 12 doc) — `docs/testing/KYC_STAGING_VALIDATION.md` |
 | 14 | **P5** | Signed-in E2E fixture isolation | **Done** (Phase 12) — Playwright `signed-in` project + `E2E_FIXTURE_ISOLATION.md` |
-| 15 | **P6** | Admin Phase B catalog Inertia | **Partial** (Phase 17) — + courier payouts on `AdminLayout`; fulfillment next (`ADMIN_PHASE_B_SCOPE.md`) |
-| 16 | **P6** | KYC staging execution (live S3) | **Partial** (Phase 17) — checklist cites `KycStagingReadinessTest`; live upload remains ops |
+| 15 | **P6** | Admin Phase B catalog Inertia | **Partial** (Phase 18) — + order fulfillment on `AdminLayout`; finance lists next |
+| 16 | **P6** | KYC staging execution (live S3) | **Partial** (Phase 18) — sign-off cites preflight exit codes; live upload remains ops |
 | 17 | **P6** | Per-worker E2E fixture users | **Future** (unchanged) — see `E2E_FIXTURE_ISOLATION.md` |
 
 ---
