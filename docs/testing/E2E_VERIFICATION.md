@@ -14,10 +14,10 @@
 | Spec | Tests |
 |------|------:|
 | `e2e/commerce-smoke.spec.ts` (guest) | 6 |
-| `e2e/admin-inertia.spec.ts` (admin signed-in) | 10 |
+| `e2e/admin-inertia.spec.ts` (admin signed-in) | 13 |
 | `e2e/signed-in-commerce.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 2 |
 | `e2e/signed-in-customer-checkout.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 1 |
-| **Total** | **19** |
+| **Total** | **22** |
 
 (Historical Phase 8 target was **8/8** before the admin layout spec was added.)
 
@@ -44,6 +44,7 @@ npm run test:e2e
 | 2026-11-29 (Phase 18) | 178 / 1523, 0 fail | **15 / 15 pass** (~1.1m) | Order fulfillment on `AdminLayout`; route cache + fresh `artisan serve` on :8000 |
 | 2026-11-29 (Phase 19) | 181 / 1538, 0 fail | **18 / 18 pass** (~49s) | COD remittances, refunds, deposits on `AdminLayout`; route cache + MySQL on :3306 |
 | 2026-11-29 (Phase 20) | 182 / 1543, 0 fail | **19 / 19 pass** (~1.3m) | Commission settings on `AdminLayout`; route cache + fresh serve on :8000 |
+| 2026-11-30 (Run 1 — Phase 21 + 22) | 187 / 1564, 0 fail | **22 / 22 pass** (~1.1m) | Dashboard testid; legacy products/orders/reports on `AdminLayout`; route cache + MySQL on :3306 |
 
 ## Failure triage
 
@@ -53,3 +54,4 @@ npm run test:e2e
 | Stale Vite / blank login | `public/hot` present or missing `npm run build` |
 | Admin login strict mode | Use `getByRole('button', { name: 'Login' })` (see `e2e/helpers/admin-auth.ts`) |
 | KYC upload 500 | Run migrations / `SellerKycWorkflow::ensureTable()` on app DB |
+| Admin `/admin/login` 404 or missing `#app` | Stale `php artisan serve` on :8000 — stop listener, `route:cache`, re-run E2E |
