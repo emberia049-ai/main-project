@@ -20,9 +20,8 @@ class AdminCommissionConfigurationTest extends TestCase
         $admin = $this->admin();
         $this->actingAs($admin)->get(route('business_settings.vendor_commission'))
             ->assertOk()
-            ->assertSee('Active mode', false)
-            ->assertSee('category_based', false)
-            ->assertSee('product_based', false);
+            ->assertSee('Admin\/Commission\/Index', false)
+            ->assertSee('category_based', false);
 
         $this->actingAs($admin)->post(route('business_settings.update'), [
             'types' => ['seller_commission_type'],

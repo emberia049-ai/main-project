@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\CustomerRefundWorkflowController as AdminCustomer
 use App\Http\Controllers\Admin\SellerPayoutController as AdminSellerPayoutController;
 use App\Http\Controllers\Admin\SellerKycController as AdminSellerKycController;
 use App\Http\Controllers\Admin\CodRemittanceController as AdminCodRemittanceController;
+use App\Http\Controllers\Admin\CommissionSettingsController;
 use App\Http\Controllers\Admin\DepositRequestController as AdminDepositRequestController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
@@ -384,7 +385,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
         Route::get('/verification/form', 'seller_verification_form')->name('seller_verification_form.index');
         Route::post('/verification/form', 'seller_verification_form_update')->name('seller_verification_form.update');
-        Route::get('/vendor_commission', 'vendor_commission')->name('business_settings.vendor_commission');
+        Route::get('/vendor_commission', [CommissionSettingsController::class, 'index'])->name('business_settings.vendor_commission');
 
         //Shipping Configuration
         Route::get('/shipping_configuration', 'shipping_configuration')->name('shipping_configuration.index');

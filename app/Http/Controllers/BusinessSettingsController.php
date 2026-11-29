@@ -17,7 +17,6 @@ class BusinessSettingsController extends Controller
     public function __construct()
     {
         // Staff Permission Check
-        $this->middleware(['permission:seller_commission_configuration'])->only('vendor_commission');
         $this->middleware(['permission:seller_verification_form_configuration'])->only('seller_verification_form');
         $this->middleware(['permission:general_settings'])->only('general_setting');
         $this->middleware(['permission:features_activation'])->only('activation');
@@ -574,11 +573,6 @@ class BusinessSettingsController extends Controller
         }
 
         return 1;
-    }
-
-    public function vendor_commission(Request $request)
-    {
-        return view('backend.sellers.seller_commission.index');
     }
 
     public function shipping_configuration(Request $request)

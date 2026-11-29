@@ -18,7 +18,7 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
 
 <template>
     <Head :title="pageTitle" />
-    <main class="bh-admin-refunds" data-testid="admin-refund-requests">
+    <main class="bh-admin-refunds" data-testid="admin-refund-request-show">
         <header>
             <a :href="routes.index">Refund requests</a>
             <h1>{{ pageTitle }}</h1>
