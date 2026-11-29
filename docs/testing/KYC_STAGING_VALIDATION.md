@@ -51,3 +51,5 @@ After checklist green, set production `KYC_FILESYSTEM_DISK=aws`. Monitor upload 
 See also `docs/testing/KYC_PRODUCTION_DISK.md`.
 
 **Phase 19:** Live S3 staging validation remains an **ops gate** (system-map row 16). No new automated upload test in this slice.
+
+**Phase 20:** Unchanged — ops sign-off table still authoritative; PHPUnit covers disk config and preflight only.

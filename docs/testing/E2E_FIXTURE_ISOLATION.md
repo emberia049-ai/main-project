@@ -16,5 +16,5 @@ Keep `workers: 1` for `signed-in` project in CI. Guest smokes may stay parallel.
 
 ## Future (per-worker users)
 
-- Per-worker fixture users (`e2e-seller-{worker}@…`) **deferred** until `signed-in` project parallelism is re-enabled (`docs/system-map.md` row 17). Phase 19: unchanged — `workers: 1` on `signed-in` remains the supported contract; admin finance E2E adds only guest-parallel admin specs.
+- Per-worker fixture users (`e2e-seller-{worker}@…`) **deferred** until `signed-in` project parallelism is re-enabled (`docs/system-map.md` row 17). Phase 20: unchanged — `workers: 1` on `signed-in`; new admin commission smoke runs in guest `admin-inertia` project.
 - Customer checkout E2E now asserts `data-testid="customer-order-payment"` on order history for stable unpaid verification.
