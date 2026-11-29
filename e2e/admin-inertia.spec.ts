@@ -35,4 +35,12 @@ test.describe('Admin Inertia layout (browser)', () => {
         await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toBeVisible();
         await expect(page.getByTestId('admin-seller-payouts')).toBeVisible();
     });
+
+    test('signed-in admin courier payouts uses shared workspace', async ({ page }) => {
+        await loginAsAdmin(page);
+        await page.goto('/admin/courier-payouts', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toBeVisible();
+        await expect(page.getByTestId('admin-courier-payouts')).toBeVisible();
+    });
 });
