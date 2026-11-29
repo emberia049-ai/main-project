@@ -50,6 +50,27 @@ class AdminCommissionConfigurationTest extends TestCase
         $this->assertTrue(app(CommissionResolverService::class)->hasValidCommissionForApproval($product));
     }
 
+    public function test_admin_can_save_minimum_seller_withdraw_threshold(): void
+    {
+        $admin = $this->admin();
+        $previous = $this->setting('minimum_seller_amount_withdraw');
+
+        $this->actingAs($admin)->post(route('business_settings.update'), [
+            'types' => ['minimum_seller_amount_withdraw'],
+            'minimum_seller_amount_withdraw' => '125.50',
+        ])->assertRedirect();
+
+        $this->assertSame('125.50', (string) $this->setting('minimum_seller_amount_withdraw'));
+        Cache::forget('business_settings');
+
+        if ($previous !== null) {
+            $this->setSetting('minimum_seller_amount_withdraw', $previous);
+        } else {
+            DB::table('business_settings')->where('type', 'minimum_seller_amount_withdraw')->delete();
+        }
+        Cache::forget('business_settings');
+    }
+
     public function test_admin_can_save_percentage_and_flat_category_commission_and_seller_share(): void
     {
         $admin = $this->admin();

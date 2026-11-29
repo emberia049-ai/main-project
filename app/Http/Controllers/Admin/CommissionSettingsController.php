@@ -31,6 +31,7 @@ class CommissionSettingsController extends Controller
                 'activation' => (int) get_setting('vendor_commission_activation') === 1,
                 'strategy' => $retired ? 'category_based' : $strategy,
                 'fallback' => (string) (get_setting('vendor_commission') ?? '0'),
+                'minimumWithdraw' => (string) (get_setting('minimum_seller_amount_withdraw') ?? '0'),
                 'retiredStrategy' => $retired,
             ],
             'routes' => [

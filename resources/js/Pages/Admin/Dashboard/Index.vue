@@ -125,7 +125,7 @@ onBeforeUnmount(() => {
 
 <template>
     <Head :title="pageTitle" />
-    <main class="bh-admin-dashboard">
+    <main class="bh-admin-dashboard" data-testid="admin-dashboard">
         <header class="bh-admin-dashboard__head">
             <h1>{{ pageTitle }}</h1>
             <a class="bh-admin-dashboard__ops" :href="routes.operationsDashboard">{{ sections.operationsDashboard }} →</a>

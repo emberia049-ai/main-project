@@ -22,7 +22,8 @@ class AdminCommissionInertiaLayoutTest extends TestCase
             ->assertSee('adminNav', false)
             ->assertSee('adminContext', false)
             ->assertSee('Commission settings', false)
-            ->assertSee('Category\/Seller Additive', false);
+            ->assertSee('Category\/Seller Additive', false)
+            ->assertSee('minimumWithdraw', false);
     }
 
     private function admin(): User

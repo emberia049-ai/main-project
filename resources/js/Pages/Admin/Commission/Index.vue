@@ -54,13 +54,23 @@ const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('co
         </section>
 
         <section>
+            <h2>Minimum seller withdraw</h2>
+            <p>Lower bound for legacy seller withdraw requests (marketplace config only).</p>
+            <form :action="routes.update" method="POST">
+                <input type="hidden" name="_token" :value="csrf">
+                <input type="hidden" name="types[]" value="minimum_seller_amount_withdraw">
+                <label>Minimum amount<input name="minimum_seller_amount_withdraw" type="number" min="0" step="0.01" required :value="settings.minimumWithdraw"></label>
+                <button class="bh-btn bh-btn--primary" type="submit">Save minimum withdraw</button>
+            </form>
+        </section>
+
+        <section>
             <h2>Deep links</h2>
             <p>
                 <a :href="routes.categories">Manage category commissions</a>
                 ·
                 <a :href="routes.sellers">Manage seller profile rates</a>
             </p>
-            <p class="bh-admin-commission__muted">Minimum withdraw amount remains on legacy commission Blade until Phase C.</p>
         </section>
     </main>
 </template>
