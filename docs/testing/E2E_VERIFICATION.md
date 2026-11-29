@@ -14,10 +14,10 @@
 | Spec | Tests |
 |------|------:|
 | `e2e/commerce-smoke.spec.ts` (guest) | 6 |
-| `e2e/admin-inertia.spec.ts` (admin signed-in) | 6 |
+| `e2e/admin-inertia.spec.ts` (admin signed-in) | 9 |
 | `e2e/signed-in-commerce.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 2 |
 | `e2e/signed-in-customer-checkout.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 1 |
-| **Total** | **15** |
+| **Total** | **18** |
 
 (Historical Phase 8 target was **8/8** before the admin layout spec was added.)
 
@@ -42,6 +42,7 @@ npm run test:e2e
 | 2026-11-29 (Phase 16) | 176 / 1513, 0 fail | **13 / 13 pass** (~58s) | Seller payouts on `AdminLayout`; KYC staging sign-off table |
 | 2026-11-29 (Phase 17) | 177 / 1518, 0 fail | **14 / 14 pass** (~1m) | Courier payouts on `AdminLayout`; fulfillment deferred in scope |
 | 2026-11-29 (Phase 18) | 178 / 1523, 0 fail | **15 / 15 pass** (~1.1m) | Order fulfillment on `AdminLayout`; route cache + fresh `artisan serve` on :8000 |
+| 2026-11-29 (Phase 19) | 181 / 1538, 0 fail | **18 / 18 pass** (~49s) | COD remittances, refunds, deposits on `AdminLayout`; route cache + MySQL on :3306 |
 
 ## Failure triage
 
