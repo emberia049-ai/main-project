@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
+
+defineOptions({ layout: AdminLayout })
 
 const props = defineProps({
     pageTitle: { type: String, required: true },
@@ -16,7 +19,7 @@ const state = computed(() => props.document.state || 'pending')
 
 <template>
     <Head :title="pageTitle" />
-    <main class="bh-kyc-admin">
+    <main class="bh-kyc-admin bh-admin-kyc">
         <header>
             <p><a :href="routes.index">Seller KYC</a></p>
             <h1>{{ pageTitle }}</h1>
@@ -49,7 +52,10 @@ const state = computed(() => props.document.state || 'pending')
 </template>
 
 <style scoped>
-.bh-kyc-admin { min-height: 100vh; display: grid; gap: 1rem; padding: 2rem; background: #f8fafc; color: #334155; }
+.bh-admin-kyc {
+    padding: 1.25rem 1.5rem;
+}
+.bh-kyc-admin { display: grid; gap: 1rem; color: #334155; }
 .bh-kyc-admin__card { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1rem 1.25rem; display: grid; gap: .35rem; }
 .bh-kyc-admin__actions form { display: grid; gap: .5rem; margin-top: .5rem; }
 .bh-kyc-admin__ok { background: #ecfdf3; color: #166534; padding: .75rem 1rem; border-radius: .75rem; }

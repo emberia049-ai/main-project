@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminInertiaChrome;
 use App\Services\SellerKycDocumentStorage;
 use App\Services\SellerKycWorkflow;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class SellerKycController extends Controller
             'status.in' => 'Choose a valid KYC filter.',
         ]);
 
-        return Inertia::render('Admin/SellerKyc/Index', [
+        return Inertia::render('Admin/SellerKyc/Index', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Seller KYC documents',
             'filters' => [
                 'q' => (string) ($filters['q'] ?? ''),
@@ -30,14 +31,14 @@ class SellerKycController extends Controller
             'rows' => $workflow->adminRows($filters['status'] ?? null, trim((string) ($filters['q'] ?? ''))),
             'emptyLabel' => 'No KYC documents.',
             'routes' => ['index' => route('admin.seller_kyc.index')],
-        ]);
+        ]));
     }
 
     public function show(int $document, SellerKycWorkflow $workflow)
     {
         $this->admin();
 
-        return Inertia::render('Admin/SellerKyc/Show', [
+        return Inertia::render('Admin/SellerKyc/Show', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Seller KYC review',
             'document' => $workflow->detail($document),
             'notice' => session('success'),
@@ -47,7 +48,7 @@ class SellerKycController extends Controller
                 'reject' => route('admin.seller_kyc.reject', $document),
                 'downloadUrl' => route('admin.seller_kyc.download_url', $document),
             ],
-        ]);
+        ]));
     }
 
     public function downloadUrl(int $document, SellerKycDocumentStorage $storage)

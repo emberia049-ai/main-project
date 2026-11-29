@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
+
+defineOptions({ layout: AdminLayout })
 
 const props = defineProps({
     pageTitle: { type: String, required: true },
@@ -15,7 +18,7 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
 
 <template>
     <Head :title="pageTitle" />
-    <main class="bh-kyc-admin">
+    <main class="bh-kyc-admin bh-admin-kyc" data-testid="admin-seller-kyc">
         <header><h1>{{ pageTitle }}</h1><p>Review seller identity and business registration uploads.</p></header>
         <p v-if="errorText" class="bh-kyc-admin__note" role="alert">{{ errorText }}</p>
         <form :action="routes.index" method="GET">
@@ -38,7 +41,10 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
 </template>
 
 <style scoped>
-.bh-kyc-admin { min-height: 100vh; display: grid; gap: 1rem; align-content: start; padding: 2rem; background: #f8fafc; color: #334155; }
+.bh-admin-kyc {
+    padding: 1.25rem 1.5rem;
+}
+.bh-kyc-admin { display: grid; gap: 1rem; align-content: start; color: #334155; }
 .bh-kyc-admin h1 { margin: 0 0 .25rem; color: #0f172a; }
 .bh-kyc-admin form, .bh-kyc-admin ul, .bh-kyc-admin > p { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1rem 1.25rem; }
 .bh-kyc-admin form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
