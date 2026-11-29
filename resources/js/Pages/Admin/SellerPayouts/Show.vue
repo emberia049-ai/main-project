@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { Head, usePage } from '@inertiajs/vue3'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
+
+defineOptions({ layout: AdminLayout })
 
 const props = defineProps({
     pageTitle: { type: String, required: true },
@@ -16,7 +19,7 @@ const state = computed(() => props.payout.state || 'pending')
 
 <template>
     <Head :title="pageTitle" />
-    <main class="bh-payout-admin">
+    <main class="bh-payout-admin bh-admin-payouts">
         <header class="bh-payout-admin__header">
             <div>
                 <p class="bh-payout-admin__kicker"><a :href="routes.index">Payout requests</a></p>
@@ -71,9 +74,12 @@ const state = computed(() => props.payout.state || 'pending')
 </template>
 
 <style scoped>
+.bh-admin-payouts {
+    padding: 1.25rem 1.5rem;
+}
 .bh-payout-admin {
-    min-height: 100vh; box-sizing: border-box; padding: 1.5rem;
-    background: #f8fafc; color: #0f172a;
+    box-sizing: border-box;
+    color: #0f172a;
     font-family: Inter, "Plus Jakarta Sans", system-ui, sans-serif;
     display: flex; flex-direction: column; gap: 1rem;
 }

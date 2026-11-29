@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminInertiaChrome;
 use App\Services\SellerPayoutLedger;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -21,7 +22,7 @@ class SellerPayoutController extends Controller
             'q.max' => 'Choose a valid payout filter.',
         ]);
 
-        return Inertia::render('Admin/SellerPayouts/Index', [
+        return Inertia::render('Admin/SellerPayouts/Index', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Seller payout requests',
             'filters' => [
                 'q' => (string) ($filters['q'] ?? ''),
@@ -30,14 +31,14 @@ class SellerPayoutController extends Controller
             'rows' => $ledger->adminRows($filters['status'] ?? null, trim((string) ($filters['q'] ?? ''))),
             'emptyLabel' => 'No payout requests.',
             'routes' => ['index' => route('admin.seller_payouts.index')],
-        ]);
+        ]));
     }
 
     public function show(int $payout, SellerPayoutLedger $ledger)
     {
         $this->admin();
 
-        return Inertia::render('Admin/SellerPayouts/Show', [
+        return Inertia::render('Admin/SellerPayouts/Show', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Seller payout request',
             'payout' => $ledger->detail($payout),
             'notice' => session('success'),
@@ -47,7 +48,7 @@ class SellerPayoutController extends Controller
                 'reject' => route('admin.seller_payouts.reject', $payout),
                 'paid' => route('admin.seller_payouts.paid', $payout),
             ],
-        ]);
+        ]));
     }
 
     public function approve(int $payout, SellerPayoutLedger $ledger)
