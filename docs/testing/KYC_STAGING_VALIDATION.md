@@ -24,7 +24,7 @@ Exits 0 when `KYC_FILESYSTEM_DISK=aws` and required `AWS_*` variables are set; o
 
 | Step | Action | Pass criteria |
 |------|--------|----------------|
-| 1 | Run PHPUnit on staging CI or shell: `SellerKycTest`, `SellerKycS3DiskTest` | 0 failures |
+| 1 | Run PHPUnit on staging CI or shell: `SellerKycTest`, `SellerKycS3DiskTest` (fake `aws` disk), `KycStagingReadinessTest` | 0 failures |
 | 2 | Seller uploads PDF on staging UI | Row `storage_disk=aws`; object in bucket |
 | 3 | Admin opens KYC list + signed download URL | 200 stream; no public URL leak |
 | 4 | Verify bucket policy | Deny `s3:GetObject` for `Principal:*`; app role allowed |
