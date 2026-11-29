@@ -35,9 +35,9 @@ class PlaywrightHarnessTest extends TestCase
 
         $this->assertSame(6, $this->countPlaywrightTests($root.'/e2e/commerce-smoke.spec.ts'));
         $this->assertSame(2, $this->countPlaywrightTests($root.'/e2e/signed-in-commerce.spec.ts'));
-        $this->assertSame(3, $this->countPlaywrightTests($root.'/e2e/admin-inertia.spec.ts'));
+        $this->assertSame(4, $this->countPlaywrightTests($root.'/e2e/admin-inertia.spec.ts'));
         $this->assertSame(1, $this->countPlaywrightTests($root.'/e2e/signed-in-customer-checkout.spec.ts'));
-        $this->assertSame(12, $this->countPlaywrightTests($root.'/e2e/commerce-smoke.spec.ts')
+        $this->assertSame(13, $this->countPlaywrightTests($root.'/e2e/commerce-smoke.spec.ts')
             + $this->countPlaywrightTests($root.'/e2e/signed-in-commerce.spec.ts')
             + $this->countPlaywrightTests($root.'/e2e/admin-inertia.spec.ts')
             + $this->countPlaywrightTests($root.'/e2e/signed-in-customer-checkout.spec.ts'));
