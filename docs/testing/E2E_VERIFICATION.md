@@ -14,10 +14,10 @@
 | Spec | Tests |
 |------|------:|
 | `e2e/commerce-smoke.spec.ts` (guest) | 6 |
-| `e2e/admin-inertia.spec.ts` (admin signed-in) | 2 |
+| `e2e/admin-inertia.spec.ts` (admin signed-in) | 3 |
 | `e2e/signed-in-commerce.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 2 |
 | `e2e/signed-in-customer-checkout.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 1 |
-| **Total** | **11** |
+| **Total** | **12** |
 
 (Historical Phase 8 target was **8/8** before the admin layout spec was added.)
 
@@ -38,6 +38,7 @@ npm run test:e2e
 | 2026-11-28 (Phase 11) | 170 / 1480, 0 fail | **10 / 10 pass** (~56s) | Customer checkout E2E + admin nav parity |
 | 2026-11-28 (Phase 12) | 170 / 1483, 0 fail | **10 / 10 pass** (~1m) | `signed-in` Playwright project; checkout primary button + unpaid assert |
 | 2026-11-28 (Phase 14) | 173 / 1500, 0 fail | **11 / 11 pass** (~1m) | Moderation on `AdminLayout`; KYC staging preflight script |
+| 2026-11-29 (Phase 15) | 175 / 1508, 0 fail | **12 / 12 pass** (~1.2m) | Seller KYC index on `AdminLayout`; KYC readiness + per-worker doc |
 
 ## Failure triage
 
