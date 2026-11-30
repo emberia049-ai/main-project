@@ -23,7 +23,7 @@ Create/edit, order show, and other report slices remain Blade.
 | Brand partner activity | `admin.brand_partners.index` | `Admin/BrandPartners/Activity.vue` |
 | Brand inquiries | `admin.brand_inquiries.index` | `Admin/BrandPartners/Inquiries.vue` |
 
-Addon install (`addons.create`) remains Blade. Logo uploads on general settings remain legacy media-picker fields (read-only preview on Inertia).
+Addon install (`addons.create`) on `Admin/Addons/Create.vue` (Run 4). `AddonController::store` remains legacy zip installer. Logo uploads on general settings remain legacy media-picker fields (read-only preview on Inertia).
 
 ## Phase D slice (done)
 
