@@ -118,4 +118,11 @@ test.describe('Admin Inertia layout (browser)', () => {
         await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
         await expect(page.getByTestId('admin-brand-partners')).toBeVisible();
     });
+
+    test('signed-in admin legacy mega menu hub uses shared workspace', async ({ page }) => {
+        await loginAsAdmin(page);
+        await page.goto('/admin/legacy-admin', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByTestId('admin-legacy-mega-menu')).toBeVisible();
+    });
 });

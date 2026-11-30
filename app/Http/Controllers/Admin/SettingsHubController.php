@@ -25,6 +25,7 @@ class SettingsHubController extends Controller
                 ['label' => 'Shipping configuration', 'href' => route('shipping_configuration.index')],
                 ['label' => 'Order configuration', 'href' => route('order_configuration.index')],
                 ['label' => 'Addon manager', 'href' => route('addons.index')],
+                ['label' => 'Legacy mega-menu index', 'href' => route('admin.legacy.hub')],
             ],
             'routes' => ['index' => route('admin.settings.index')],
         ]));

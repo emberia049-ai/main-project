@@ -16,6 +16,8 @@ use App\Http\Controllers\Admin\LegacyReportsController;
 use App\Http\Controllers\Admin\SettingsHubController;
 use App\Http\Controllers\Admin\GeneralSettingsController as AdminGeneralSettingsController;
 use App\Http\Controllers\Admin\AddonsIndexController;
+use App\Http\Controllers\Admin\LegacyMegaMenuHubController;
+use App\Http\Controllers\Admin\LegacyPosController;
 use App\Http\Controllers\Admin\DepositRequestController as AdminDepositRequestController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
@@ -296,6 +298,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::get('/brand-inquiries/{inquiry}', [AdminBrandPartnerPortalController::class, 'showInquiry'])->name('admin.brand_inquiries.show');
 
     Route::get('/settings', [SettingsHubController::class, 'index'])->name('admin.settings.index');
+    Route::get('/legacy-admin', [LegacyMegaMenuHubController::class, 'index'])->name('admin.legacy.hub');
+    Route::get('/pos-manager', [LegacyPosController::class, 'manager'])->name('poin-of-sales.index');
+    Route::get('/pos-configuration', [LegacyPosController::class, 'configuration'])->name('poin-of-sales.activation');
 
     // Seller Payment
     Route::controller(PaymentController::class)->group(function () {

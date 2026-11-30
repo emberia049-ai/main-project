@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -57,6 +58,45 @@ class AdminPhase23And24InertiaLayoutTest extends TestCase
         $this->actingAs($admin)->get(route('admin.brand_inquiries.index'))
             ->assertOk()
             ->assertSee('Admin\/BrandPartners\/Inquiries', false)
+            ->assertSee('adminNav', false);
+    }
+
+    public function test_legacy_mega_menu_hub_uses_admin_layout_chrome(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get(route('admin.legacy.hub'))
+            ->assertOk()
+            ->assertSee('Admin\/Legacy\/MegaMenuHub', false)
+            ->assertSee('adminNav', false)
+            ->assertSee('Legacy admin index', false);
+    }
+
+    public function test_pos_configuration_uses_admin_layout_chrome(): void
+    {
+        $admin = $this->adminWithPermission('pos_configuration');
+
+        $this->actingAs($admin)->get(route('poin-of-sales.activation'))
+            ->assertOk()
+            ->assertSee('Admin\/Legacy\/PosConfiguration', false)
+            ->assertSee('adminNav', false);
+    }
+
+    public function test_pos_manager_requires_active_pos_addon(): void
+    {
+        $admin = $this->adminWithPermission('pos_manager');
+
+        $this->actingAs($admin)->get(route('poin-of-sales.index'))->assertNotFound();
+
+        DB::table('addons')->updateOrInsert(
+            ['unique_identifier' => 'pos_system'],
+            ['name' => 'pos_system', 'version' => '1.0', 'activated' => 1, 'image' => '', 'purchase_code' => 'test']
+        );
+        \Illuminate\Support\Facades\Cache::forget('addons');
+
+        $this->actingAs($admin)->get(route('poin-of-sales.index'))
+            ->assertOk()
+            ->assertSee('Admin\/Legacy\/PosManager', false)
             ->assertSee('adminNav', false);
     }
 

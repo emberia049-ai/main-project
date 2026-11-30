@@ -49,6 +49,7 @@ class AdminInertiaNav
                     ['label' => 'General settings', 'href' => route('general_setting.index')],
                     ['label' => 'Addon manager', 'href' => route('addons.index')],
                     ['label' => 'Commission settings', 'href' => route('business_settings.vendor_commission')],
+                    ['label' => 'Legacy admin index', 'href' => route('admin.legacy.hub')],
                     ['label' => 'All orders', 'href' => route('all_orders.index')],
                 ],
             ],

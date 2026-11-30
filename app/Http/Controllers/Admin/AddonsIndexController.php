@@ -25,6 +25,7 @@ class AddonsIndexController extends Controller
                 'create' => route('addons.create'),
                 'activation' => route('addons.activation'),
                 'hub' => route('admin.settings.index'),
+                'legacyHub' => route('admin.legacy.hub'),
             ],
         ]));
     }
