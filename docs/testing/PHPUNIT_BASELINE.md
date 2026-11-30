@@ -1,6 +1,6 @@
 # PHPUnit baseline (local)
 
-**Last verified:** 2026-11-30 (Run 6 — admin activation Inertia + legacy bridges)  
+**Last verified:** 2026-11-30 (Run 7 — payment, shipping, and order configuration overviews)  
 **Command:**
 
 ```bash
@@ -11,8 +11,8 @@ php -d memory_limit=512M vendor/bin/phpunit --do-not-cache-result
 
 | Metric | Value |
 |--------|------:|
-| Tests | 211 |
-| Assertions | 1642 |
+| Tests | 218 |
+| Assertions | 1665 |
 | Failures | 0 |
 | Errors | 0 |
 | Deprecations | 1 (pre-existing PHPUnit deprecation) |
