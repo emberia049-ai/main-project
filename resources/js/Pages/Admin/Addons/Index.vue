@@ -1,5 +1,5 @@
 <script setup>
-import { Head } from '@inertiajs/vue3'
+import { Head, Link } from '@inertiajs/vue3'
 import AdminLayout from '../../../Layouts/AdminLayout.vue'
 
 defineOptions({ layout: AdminLayout })
@@ -20,8 +20,8 @@ const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('co
         <header>
             <h1>{{ pageTitle }}</h1>
             <div class="bh-admin-addons__actions">
-                <a class="bh-btn bh-btn--secondary" :href="routes.hub">Setup hub</a>
-                <a class="bh-btn bh-btn--primary" :href="routes.create">Install / update addon</a>
+                <Link class="bh-btn bh-btn--secondary" :href="routes.hub">Setup hub</Link>
+                <Link class="bh-btn bh-btn--primary" :href="routes.create">Install / update addon</Link>
             </div>
         </header>
         <p v-if="demoMode">Demo mode: activation toggles are disabled.</p>

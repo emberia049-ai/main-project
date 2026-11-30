@@ -16,7 +16,7 @@ class AddonController extends Controller
     public function __construct()
     {
         // Staff Permission Check
-        $this->middleware(['permission:manage_addons'])->only('index', 'create');
+        $this->middleware(['permission:manage_addons']);
     }
 
     /**

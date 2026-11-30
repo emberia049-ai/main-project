@@ -112,6 +112,13 @@ test.describe('Admin Inertia layout (browser)', () => {
         await expect(page.getByTestId('admin-settings-hub')).toBeVisible();
     });
 
+    test('signed-in admin addon install uses shared workspace', async ({ page }) => {
+        await loginAsAdmin(page);
+        await page.goto('/admin/addons/create', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.bh-admin-workspace')).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByTestId('admin-addons-create')).toBeVisible();
+    });
+
     test('signed-in admin brand partners uses shared workspace', async ({ page }) => {
         await loginAsAdmin(page);
         await page.goto('/admin/brand-partners', { waitUntil: 'domcontentloaded' });

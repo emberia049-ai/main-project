@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\LegacyProductsIndexController;
 use App\Http\Controllers\Admin\LegacyReportsController;
 use App\Http\Controllers\Admin\SettingsHubController;
 use App\Http\Controllers\Admin\GeneralSettingsController as AdminGeneralSettingsController;
+use App\Http\Controllers\Admin\AddonsCreateController;
 use App\Http\Controllers\Admin\AddonsIndexController;
 use App\Http\Controllers\Admin\LegacyMegaMenuHubController;
 use App\Http\Controllers\Admin\LegacyPosController;
@@ -703,7 +704,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
     // Addon
     Route::get('/addons', [AddonsIndexController::class, 'index'])->name('addons.index');
-    Route::resource('addons', AddonController::class)->except(['index']);
+    Route::get('/addons/create', [AddonsCreateController::class, 'create'])->name('addons.create');
+    Route::resource('addons', AddonController::class)->except(['index', 'create']);
     Route::post('/addons/activation', [AddonController::class, 'activation'])->name('addons.activation');
 
     //Customer Package

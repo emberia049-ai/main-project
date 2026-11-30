@@ -46,6 +46,25 @@ class AdminPhase23And24InertiaLayoutTest extends TestCase
             ->assertSee('Addon manager', false);
     }
 
+    public function test_addons_create_uses_admin_layout_chrome(): void
+    {
+        $admin = $this->adminWithPermission('manage_addons');
+
+        $this->actingAs($admin)->get(route('addons.create'))
+            ->assertOk()
+            ->assertSee('Admin\/Addons\/Create', false)
+            ->assertSee('adminNav', false)
+            ->assertSee('Install / update addon', false);
+    }
+
+    public function test_addons_create_blocks_users_without_permission(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get(route('addons.create'))
+            ->assertForbidden();
+    }
+
     public function test_brand_partners_use_admin_layout_chrome(): void
     {
         $admin = $this->admin();
