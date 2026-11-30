@@ -1,6 +1,6 @@
 # PHPUnit baseline (local)
 
-**Last verified:** 2026-11-30 (Run 4 — addon install Inertia)  
+**Last verified:** 2026-11-30 (Run 5 — E2E verify + settings hub polish)  
 **Command:**
 
 ```bash
@@ -11,8 +11,8 @@ php -d memory_limit=512M vendor/bin/phpunit --do-not-cache-result
 
 | Metric | Value |
 |--------|------:|
-| Tests | 203 |
-| Assertions | 1620 |
+| Tests | 205 |
+| Assertions | 1628 |
 | Failures | 0 |
 | Errors | 0 |
 | Deprecations | 1 (pre-existing PHPUnit deprecation) |

@@ -4,7 +4,7 @@ Phase 7 adds a minimal Playwright runner on top of `CommerceSmokeTest` HTTP smok
 
 **Expected pass count:** 26 tests (6 guest + 17 admin + 2 seller signed-in + 1 customer checkout). See `docs/testing/E2E_VERIFICATION.md` for the verification ledger and MySQL prerequisites.
 
-**Windows helper:** `powershell -File scripts/e2e-verify.ps1` (checks port 3306 before `npm run test:e2e`).
+**Windows helper:** `powershell -File scripts/e2e-verify.ps1` (MySQL check, stop stale `:8000`, `route:clear` + `route:cache`, then `npm run test:e2e`).
 
 **Fixture isolation:** Signed-in specs run in the `signed-in` Playwright project (`fullyParallel: true`; workers = `COMMERCE_E2E_WORKERS`, default **2**). Web server runs `commerce:e2e-prepare --workers=N` before serve. See `docs/testing/E2E_FIXTURE_ISOLATION.md`.
 

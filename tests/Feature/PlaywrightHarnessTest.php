@@ -28,6 +28,8 @@ class PlaywrightHarnessTest extends TestCase
         $this->assertArrayHasKey('@playwright/test', $package['devDependencies'] ?? []);
         $this->assertFileExists($root.'/docs/testing/E2E_VERIFICATION.md');
         $this->assertFileExists($root.'/scripts/e2e-verify.ps1');
+        $e2eScript = (string) file_get_contents($root.'/scripts/e2e-verify.ps1');
+        $this->assertStringContainsString('route:cache', $e2eScript);
         $this->assertFileExists($root.'/docs/testing/E2E_FIXTURE_ISOLATION.md');
 
         $playwrightConfig = (string) file_get_contents($root.'/playwright.config.ts');

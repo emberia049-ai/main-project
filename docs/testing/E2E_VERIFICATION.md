@@ -48,6 +48,7 @@ npm run test:e2e
 | 2026-11-30 (Run 2 — Phase 23 + 24) | 194 / 1597, 0 fail | **25 / 25 pass** (~4.5m) | Settings hub, general/addons, brand partners on `AdminLayout`; legacy mega-menu + POS shells; route cache + MySQL on :3306 |
 | 2026-11-30 (Run 3 — Phase 25 + 26) | 200 / 1612, 0 fail | **25 / 25 pass** (~3.7m) | KYC staging preflight + per-worker E2E fixtures; `signed-in` after `guest`; `COMMERCE_E2E_WORKERS=2`; route cache + MySQL on :3306; stopped stale :8000 |
 | 2026-11-30 (Run 4 — backlog + polish) | 203 / 1620, 0 fail | **26 / 26 pass** (~3.6m) | `Admin/Addons/Create` Inertia + admin addon install smoke; route cache + MySQL on :3306 |
+| 2026-11-30 (Run 5 — E2E ops + settings polish) | 205 / 1628, 0 fail | **26 / 26 pass** (~3.1m) | `scripts/e2e-verify.ps1` (MySQL, stale :8000, route cache); settings hub polish |
 
 ## Failure triage
 
