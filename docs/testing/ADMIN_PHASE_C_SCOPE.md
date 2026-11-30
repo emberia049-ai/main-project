@@ -1,6 +1,6 @@
 # Admin Phase C — POS, addons, and legacy finance (kickoff scope)
 
-**Status:** **Slice 1 done** (Phase 22). Admin Phase B MVP ops screens are on `AdminLayout` (`ADMIN_PHASE_B_SCOPE.md`). Phase C does **not** bulk-migrate Blade CRUD.
+**Status:** **Slice 2 done** (Phase 23). Slice 1 (Phase 22) + settings/addons/brand partners on `AdminLayout`. Phase D mega-menu/POS index shipped (Phase 24). Phase C does **not** bulk-migrate Blade CRUD.
 
 ## Slice 1 (done)
 
@@ -13,12 +13,34 @@
 
 Create/edit, order show, and other report slices remain Blade.
 
+## Slice 2 (done)
+
+| Screen | Route | Inertia page |
+|--------|-------|--------------|
+| Setup hub | `admin.settings.index` | `Admin/Settings/Hub.vue` |
+| General settings | `general_setting.index` | `Admin/Settings/General.vue` |
+| Addon manager | `addons.index` | `Admin/Addons/Index.vue` |
+| Brand partner activity | `admin.brand_partners.index` | `Admin/BrandPartners/Activity.vue` |
+| Brand inquiries | `admin.brand_inquiries.index` | `Admin/BrandPartners/Inquiries.vue` |
+
+Addon install (`addons.create`) remains Blade. Logo uploads on general settings remain legacy media-picker fields (read-only preview on Inertia).
+
+## Phase D slice (done)
+
+| Screen | Route | Inertia page |
+|--------|-------|--------------|
+| Legacy mega-menu index | `admin.legacy.hub` | `Admin/Legacy/MegaMenuHub.vue` |
+| POS manager (thin) | `poin-of-sales.index` | `Admin/Legacy/PosManager.vue` |
+| POS configuration | `poin-of-sales.activation` | `Admin/Legacy/PosConfiguration.vue` |
+
+POS cashier UI is **not** in-repo; routes restore sidenav parity and addon-gated manager shell.
+
 ## First migration candidates (remaining)
 
 | Area | Examples | Approach | Notes |
 |------|----------|----------|-------|
-| POS admin | POS dashboard, cashier sessions | Thin Inertia shell or shared top chrome only | Out of commerce MVP spine until requested |
-| Addon marketplace admin | Installed addons, activation | Retain Blade; link from `AdminInertiaNav` when needed | Conditional routes |
+| POS admin | POS dashboard, cashier sessions | Addon package / external terminal | Inertia shell only in MVP |
+| Addon marketplace admin | Available-addon marketplace tab | External script | Installed list on Inertia |
 | Legacy seller withdraw | `money_withdraw_requests` Blade | Keep Blade; commission **minimum withdraw** now on Inertia commission settings | Settlement-free config |
 | Long-tail CRUD | `admin_sidenav` remainder | Migrate only when a feature slice ships | See `ADMIN_MIGRATION_PHASES.md` Phase D |
 
