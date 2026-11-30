@@ -19,11 +19,12 @@ Create/edit, order show, and other report slices remain Blade.
 |--------|-------|--------------|
 | Setup hub | `admin.settings.index` | `Admin/Settings/Hub.vue` |
 | General settings | `general_setting.index` | `Admin/Settings/General.vue` |
+| Feature activation (overview) | `activation.index` | `Admin/Settings/Activation.vue` |
 | Addon manager | `addons.index` | `Admin/Addons/Index.vue` |
 | Brand partner activity | `admin.brand_partners.index` | `Admin/BrandPartners/Activity.vue` |
 | Brand inquiries | `admin.brand_inquiries.index` | `Admin/BrandPartners/Inquiries.vue` |
 
-Addon install (`addons.create`) on `Admin/Addons/Create.vue` (Run 4). `AddonController::store` remains legacy zip installer. Logo uploads on general settings remain legacy media-picker fields (read-only preview on Inertia). Setup hub + general settings use shared admin chrome navigation (Run 5 polish).
+Addon install (`addons.create`) on `Admin/Addons/Create.vue` (Run 4). `AddonController::store` remains legacy zip installer. Logo uploads on general settings link to `general_setting.legacy` for the media picker; Inertia page keeps read-only previews (Run 6). Feature activation overview on `Admin/Settings/Activation.vue` with toggles on `activation.legacy` (Run 6). Setup hub + general settings use shared admin chrome navigation (Run 5 polish).
 
 ## Phase D slice (done)
 
