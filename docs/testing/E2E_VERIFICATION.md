@@ -46,6 +46,7 @@ npm run test:e2e
 | 2026-11-29 (Phase 20) | 182 / 1543, 0 fail | **19 / 19 pass** (~1.3m) | Commission settings on `AdminLayout`; route cache + fresh serve on :8000 |
 | 2026-11-30 (Run 1 — Phase 21 + 22) | 187 / 1564, 0 fail | **22 / 22 pass** (~1.1m) | Dashboard testid; legacy products/orders/reports on `AdminLayout`; route cache + MySQL on :3306 |
 | 2026-11-30 (Run 2 — Phase 23 + 24) | 194 / 1597, 0 fail | **25 / 25 pass** (~4.5m) | Settings hub, general/addons, brand partners on `AdminLayout`; legacy mega-menu + POS shells; route cache + MySQL on :3306 |
+| 2026-11-30 (Run 3 — Phase 25 + 26) | 200 / 1612, 0 fail | **25 / 25 pass** (~3.7m) | KYC staging preflight + per-worker E2E fixtures; `signed-in` after `guest`; `COMMERCE_E2E_WORKERS=2`; route cache + MySQL on :3306; stopped stale :8000 |
 
 ## Failure triage
 
