@@ -14,10 +14,10 @@
 | Spec | Tests |
 |------|------:|
 | `e2e/commerce-smoke.spec.ts` (guest) | 6 |
-| `e2e/admin-inertia.spec.ts` (admin signed-in) | 16 |
+| `e2e/admin-inertia.spec.ts` (admin signed-in) | 17 |
 | `e2e/signed-in-commerce.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 2 |
 | `e2e/signed-in-customer-checkout.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 1 |
-| **Total** | **25** |
+| **Total** | **26** |
 
 (Historical Phase 8 target was **8/8** before the admin layout spec was added.)
 
@@ -47,6 +47,7 @@ npm run test:e2e
 | 2026-11-30 (Run 1 — Phase 21 + 22) | 187 / 1564, 0 fail | **22 / 22 pass** (~1.1m) | Dashboard testid; legacy products/orders/reports on `AdminLayout`; route cache + MySQL on :3306 |
 | 2026-11-30 (Run 2 — Phase 23 + 24) | 194 / 1597, 0 fail | **25 / 25 pass** (~4.5m) | Settings hub, general/addons, brand partners on `AdminLayout`; legacy mega-menu + POS shells; route cache + MySQL on :3306 |
 | 2026-11-30 (Run 3 — Phase 25 + 26) | 200 / 1612, 0 fail | **25 / 25 pass** (~3.7m) | KYC staging preflight + per-worker E2E fixtures; `signed-in` after `guest`; `COMMERCE_E2E_WORKERS=2`; route cache + MySQL on :3306; stopped stale :8000 |
+| 2026-11-30 (Run 4 — backlog + polish) | 203 / 1620, 0 fail | **26 / 26 pass** (~3.6m) | `Admin/Addons/Create` Inertia + admin addon install smoke; route cache + MySQL on :3306 |
 
 ## Failure triage
 
