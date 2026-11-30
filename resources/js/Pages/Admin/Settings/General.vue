@@ -48,7 +48,8 @@ const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('co
 
         <section>
             <h2>Brand assets</h2>
-            <p>Logo uploads still use the legacy media picker. Current assets:</p>
+            <p>Logo uploads use the legacy media picker. Current assets:</p>
+            <a class="bh-btn bh-btn--secondary" :href="routes.legacyLogos">Manage logos (legacy uploader)</a>
             <ul class="bh-admin-general-settings__logos">
                 <li v-if="settings.logos.white"><img :src="settings.logos.white" alt="White logo"></li>
                 <li v-if="settings.logos.black"><img :src="settings.logos.black" alt="Black logo"></li>

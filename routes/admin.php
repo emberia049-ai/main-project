@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\LegacyProductsIndexController;
 use App\Http\Controllers\Admin\LegacyReportsController;
 use App\Http\Controllers\Admin\SettingsHubController;
 use App\Http\Controllers\Admin\GeneralSettingsController as AdminGeneralSettingsController;
+use App\Http\Controllers\Admin\ActivationOverviewController;
 use App\Http\Controllers\Admin\AddonsCreateController;
 use App\Http\Controllers\Admin\AddonsIndexController;
 use App\Http\Controllers\Admin\LegacyMegaMenuHubController;
@@ -373,7 +374,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/business-settings/update/activation', 'updateActivationSettings')->name('business_settings.update.activation');
         Route::post('/payment-activation', 'updatePaymentActivationSettings')->name('payment.activation');
         Route::get('/general-setting', [AdminGeneralSettingsController::class, 'index'])->name('general_setting.index');
-        Route::get('/activation', 'activation')->name('activation.index');
+        Route::get('/general-setting/legacy', 'general_setting')->name('general_setting.legacy');
+        Route::get('/activation', [ActivationOverviewController::class, 'index'])->name('activation.index');
+        Route::get('/activation/legacy', 'activation')->name('activation.legacy');
         Route::get('/payment-method', 'payment_method')->name('payment_method.index');
         Route::get('/file_system', 'file_system')->name('file_system.index');
         Route::get('/social-login', 'social_login')->name('social_login.index');
