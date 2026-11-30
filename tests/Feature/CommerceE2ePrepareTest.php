@@ -29,4 +29,23 @@ class CommerceE2ePrepareTest extends TestCase
         $this->assertGreaterThan(0, $result['checkout_cart_id']);
         $this->assertSame('40.00', $result['payout_eligible']);
     }
+
+    public function test_e2e_fixture_service_prepares_distinct_worker_users(): void
+    {
+        Config::set('commerce.e2e_fixtures', true);
+
+        $rows = app(CommerceE2eFixtureService::class)->prepareAllWorkers(2);
+
+        $this->assertCount(2, $rows);
+        $this->assertSame(CommerceE2eFixtureService::SELLER_EMAIL, $rows[0]['seller_email']);
+        $this->assertSame('e2e-seller-w1@bighouz.test', $rows[1]['seller_email']);
+        $this->assertNotSame($rows[0]['seller_id'], $rows[1]['seller_id']);
+    }
+
+    public function test_e2e_prepare_command_accepts_workers_option(): void
+    {
+        Config::set('commerce.e2e_fixtures', true);
+
+        $this->artisan('commerce:e2e-prepare', ['--workers' => 2])->assertExitCode(0);
+    }
 }

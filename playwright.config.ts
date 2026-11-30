@@ -8,6 +8,7 @@ if (fs.existsSync(hotFile)) {
 }
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:8000';
+const signedInWorkers = Math.max(1, Math.min(8, Number(process.env.COMMERCE_E2E_WORKERS ?? '2')));
 
 export default defineConfig({
     testDir: './e2e',
@@ -21,6 +22,7 @@ export default defineConfig({
         trace: 'on-first-retry',
         ...devices['Desktop Chrome'],
     },
+    // Run guest first so signed-in specs hit a warm server after commerce:e2e-prepare (webServer).
     projects: [
         {
             name: 'guest',
@@ -30,14 +32,15 @@ export default defineConfig({
         {
             name: 'signed-in',
             testMatch: /signed-in-.*\.spec\.ts/,
-            fullyParallel: false,
-            workers: 1,
+            fullyParallel: true,
+            workers: signedInWorkers,
+            dependencies: ['guest'],
         },
     ],
     webServer: process.env.PLAYWRIGHT_SKIP_WEBSERVER
         ? undefined
         : {
-              command: 'php artisan commerce:e2e-prepare && php artisan serve --host=127.0.0.1 --port=8000',
+              command: `php artisan commerce:e2e-prepare --workers=${signedInWorkers} && php artisan serve --host=127.0.0.1 --port=8000`,
               url: baseURL,
               reuseExistingServer: !process.env.CI,
               timeout: 120_000,

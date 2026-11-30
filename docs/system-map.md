@@ -465,10 +465,10 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 | 11 | **P5** | Signed-in customer checkout (browser) | **Done** (Phase 11) — `e2e/signed-in-customer-checkout.spec.ts` + fixture cart |
 | 12 | **P5** | Admin Blade migration phases | **Done** (Phase 12 doc) — `docs/testing/ADMIN_MIGRATION_PHASES.md` |
 | 13 | **P5** | KYC S3 staging validation | **Done** (Phase 25) — `kyc:staging-preflight`, `--live` ops gate — `KYC_STAGING_VALIDATION.md` |
-| 14 | **P5** | Signed-in E2E fixture isolation | **Done** (Phase 12) — Playwright `signed-in` project + `E2E_FIXTURE_ISOLATION.md` |
+| 14 | **P5** | Signed-in E2E fixture isolation | **Done** (Phase 26) — per-worker fixtures + parallel `signed-in` — `E2E_FIXTURE_ISOLATION.md` |
 | 15 | **P6** | Admin Phase B catalog Inertia | **Done** (Phase 20) — commission settings on `AdminLayout`; legacy withdraw min field remains Blade-adjacent only |
 | 16 | **P6** | KYC staging execution (live S3) | **Ops gate** (Phase 25) — `COMMERCE_KYC_LIVE_S3_VALIDATE=1` + `kyc:staging-preflight --live`; not in CI |
-| 17 | **P6** | Per-worker E2E fixture users | **Future** (Phase 21) — unchanged contract; see `E2E_FIXTURE_ISOLATION.md` |
+| 17 | **P6** | Per-worker E2E fixture users | **Done** (Phase 26) — `CommerceE2eFixtureService::prepareAllWorkers`, `COMMERCE_E2E_WORKERS` |
 | 18 | **P7** | Admin Phase C (POS / addons / long-tail) | **Partial** (Phase 23) — settings/addons/brand partners + slice 1 lists on `AdminLayout`; CRUD/edit Blade retained |
 
 ---

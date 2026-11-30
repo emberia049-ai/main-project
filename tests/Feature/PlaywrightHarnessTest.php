@@ -17,6 +17,7 @@ class PlaywrightHarnessTest extends TestCase
         $this->assertFileExists($root.'/e2e/helpers/seller-auth.ts');
         $this->assertFileExists($root.'/e2e/helpers/admin-auth.ts');
         $this->assertFileExists($root.'/e2e/helpers/customer-auth.ts');
+        $this->assertFileExists($root.'/e2e/helpers/fixture-worker.ts');
         $this->assertFileExists($root.'/e2e/signed-in-customer-checkout.spec.ts');
         $this->assertFileExists($root.'/resources/js/Layouts/AdminLayout.vue');
         $ordersIndex = (string) file_get_contents($root.'/resources/js/Pages/Customer/Orders/Index.vue');
@@ -31,7 +32,9 @@ class PlaywrightHarnessTest extends TestCase
 
         $playwrightConfig = (string) file_get_contents($root.'/playwright.config.ts');
         $this->assertStringContainsString("name: 'signed-in'", $playwrightConfig);
-        $this->assertStringContainsString('workers: 1', $playwrightConfig);
+        $this->assertStringContainsString('fullyParallel: true', $playwrightConfig);
+        $this->assertStringContainsString('signedInWorkers', $playwrightConfig);
+        $this->assertStringContainsString('commerce:e2e-prepare --workers=', $playwrightConfig);
 
         $this->assertSame(6, $this->countPlaywrightTests($root.'/e2e/commerce-smoke.spec.ts'));
         $this->assertSame(2, $this->countPlaywrightTests($root.'/e2e/signed-in-commerce.spec.ts'));

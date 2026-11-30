@@ -14,6 +14,9 @@ return [
     // Playwright signed-in flows: run `php artisan commerce:e2e-prepare` when true (local/testing only).
     'e2e_fixtures' => filter_var(env('COMMERCE_E2E_FIXTURES', false), FILTER_VALIDATE_BOOLEAN),
 
+    // Signed-in Playwright worker slots (see docs/testing/E2E_FIXTURE_ISOLATION.md).
+    'e2e_fixture_workers' => (int) env('COMMERCE_E2E_WORKERS', 2),
+
     // When true, sellers must have fully approved KYC before catalog import (default off).
     'import_requires_kyc_approved' => filter_var(env('COMMERCE_IMPORT_REQUIRES_KYC', false), FILTER_VALIDATE_BOOLEAN),
 ];
