@@ -7,11 +7,16 @@
 - Inertia dashboards (`admin.dashboard`, `admin.operations.dashboard`)
 - Deep links for moderation, KYC, brand, fulfillment, finance (`AdminInertiaNavParityTest`)
 
-## Phase B — Marketplace catalog (future)
+## Phase B — Marketplace catalog — **Done** (Phase 20)
 
-- Target: high-traffic product/category admin screens used with commerce MVP
-- Deliverable per screen: Inertia page + `AdminLayout` + route still named for bookmarks
-- Tests: feature test per screen; optional Playwright smoke for one happy path
+- Target: high-traffic MVP ops + finance + commission settings on `AdminLayout`
+- Deliverable per screen: Inertia page + `AdminInertiaChrome` + preserved route names
+- Tests: layout/feature tests per screen; Playwright admin-inertia smokes (`docs/testing/ADMIN_PHASE_B_SCOPE.md`)
+
+## Phase C — Kickoff (Phase 21)
+
+- Scope doc: `docs/testing/ADMIN_PHASE_C_SCOPE.md`
+- Rule: no bulk Blade conversion; POS/addons remain isolated or Blade with chrome links only
 
 ## Phase C — POS & addons (future)
 
