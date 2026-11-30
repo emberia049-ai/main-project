@@ -459,7 +459,7 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 | 5 | **P4** | Signed-in browser smoke (KYC upload + partial payout) | **Done** (Phase 8) — `e2e/signed-in-commerce.spec.ts` + `commerce:e2e-prepare` |
 | 6 | **P4** | Admin Inertia layout + legacy sidenav parity | **Done** (Phase 9) — `AdminLayout.vue` + `AdminInertiaChrome`; Blade mega-menu remains for unmigrated screens |
 | 7 | **P4** | Admin signed-in Playwright (layout chrome) | **Done** (Phase 9) — `e2e/admin-inertia.spec.ts` |
-| 8 | **P4** | Playwright re-run / verification ledger | **Done** (Phase 10) — `E2E_VERIFICATION.md`, `scripts/e2e-verify.ps1`; verified **9/9** (2026-11-28) |
+| 8 | **P4** | Playwright re-run / verification ledger | **Done** (Run 5) — `E2E_VERIFICATION.md`; `e2e-verify.ps1` primes route cache + `:8000` — `BACKLOG_RUN_5.md` |
 | 9 | **P5** | Legacy admin mega-menu / POS / addon Inertia | **Partial** (Run 4) — addon install on Inertia; POS shells + mega-menu hub; long-tail Blade — `ADMIN_PHASE_C_SCOPE.md` |
 | 10 | **P5** | KYC S3 production hardening | **Done** (Phase 25) — `SellerKycS3DiskTest`, `KycStagingPreflightTest`, CDN runbook — `KYC_CDN_HARDENING.md` |
 | 11 | **P5** | Signed-in customer checkout (browser) | **Done** (Phase 11) — `e2e/signed-in-customer-checkout.spec.ts` + fixture cart |
