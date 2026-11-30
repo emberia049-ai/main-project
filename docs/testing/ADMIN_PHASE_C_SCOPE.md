@@ -23,11 +23,14 @@ Create/edit, order show, and other report slices remain Blade.
 | Payment methods (overview) | `payment_method.index` | `Admin/Settings/PaymentMethods.vue` |
 | Shipping configuration (overview) | `shipping_configuration.index` | `Admin/Settings/Shipping.vue` |
 | Order configuration (overview) | `order_configuration.index` | `Admin/Settings/Order.vue` |
+| SMTP settings (overview) | `smtp_settings.index` | `Admin/Settings/Smtp.vue` |
+| File system & cache (overview) | `file_system.index` | `Admin/Settings/FileSystem.vue` |
+| Social login (overview) | `social_login.index` | `Admin/Settings/SocialLogin.vue` |
 | Addon manager | `addons.index` | `Admin/Addons/Index.vue` |
 | Brand partner activity | `admin.brand_partners.index` | `Admin/BrandPartners/Activity.vue` |
 | Brand inquiries | `admin.brand_inquiries.index` | `Admin/BrandPartners/Inquiries.vue` |
 
-Addon install (`addons.create`) on `Admin/Addons/Create.vue` (Run 4). `AddonController::store` remains legacy zip installer. Logo uploads on general settings link to `general_setting.legacy` for the media picker; Inertia page keeps read-only previews (Run 6). Feature activation overview on `Admin/Settings/Activation.vue` with toggles on `activation.legacy` (Run 6). Payment methods, shipping, and order configuration are read-only Inertia overviews; credential and rate forms stay on `payment_method.legacy`, `shipping_configuration.legacy`, and `order_configuration.legacy` (Run 7). Setup hub + general settings use shared admin chrome navigation (Run 5 polish).
+Addon install (`addons.create`) on `Admin/Addons/Create.vue` (Run 4). `AddonController::store` remains legacy zip installer. Logo uploads on general settings link to `general_setting.legacy` for the media picker; Inertia page keeps read-only previews (Run 6). Feature activation overview on `Admin/Settings/Activation.vue` with toggles on `activation.legacy` (Run 6). Payment methods, shipping, and order configuration are read-only Inertia overviews; credential and rate forms stay on `payment_method.legacy`, `shipping_configuration.legacy`, and `order_configuration.legacy` (Run 7). SMTP, file system, and social login overviews report configured/not set only; secrets stay on `smtp_settings.legacy`, `file_system.legacy`, and `social_login.legacy` (Run 8). Setup hub + general settings use shared admin chrome navigation (Run 5 polish).
 
 ## Phase D slice (done)
 
