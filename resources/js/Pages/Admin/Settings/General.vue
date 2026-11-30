@@ -1,5 +1,5 @@
 <script setup>
-import { Head } from '@inertiajs/vue3'
+import { Head, Link } from '@inertiajs/vue3'
 import AdminLayout from '../../../Layouts/AdminLayout.vue'
 
 defineOptions({ layout: AdminLayout })
@@ -16,8 +16,10 @@ const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('co
 <template>
     <Head :title="pageTitle" />
     <main class="bh-admin-general-settings" data-testid="admin-general-settings">
-        <h1>{{ pageTitle }}</h1>
-        <p><a :href="routes.hub">Setup hub</a></p>
+        <header class="bh-admin-general-settings__header">
+            <h1>{{ pageTitle }}</h1>
+            <Link class="bh-btn bh-btn--secondary" :href="routes.hub">Back to setup hub</Link>
+        </header>
 
         <section>
             <h2>System identity</h2>
@@ -58,6 +60,7 @@ const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('co
 
 <style scoped>
 .bh-admin-general-settings { display: grid; gap: 1rem; padding: 0 0 1.5rem; }
+.bh-admin-general-settings__header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; align-items: center; }
 .bh-admin-general-settings section { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1rem 1.25rem; display: grid; gap: .75rem; }
 .bh-admin-general-settings form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
 .bh-admin-general-settings label { display: grid; gap: .3rem; font-weight: 700; }

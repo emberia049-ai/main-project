@@ -27,7 +27,10 @@ class SettingsHubController extends Controller
                 ['label' => 'Addon manager', 'href' => route('addons.index')],
                 ['label' => 'Legacy mega-menu index', 'href' => route('admin.legacy.hub')],
             ],
-            'routes' => ['index' => route('admin.settings.index')],
+            'routes' => [
+                'index' => route('admin.settings.index'),
+                'legacyHub' => route('admin.legacy.hub'),
+            ],
         ]));
     }
 }

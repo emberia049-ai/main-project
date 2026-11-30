@@ -20,6 +20,19 @@ if (-not $mysqlUp) {
     exit 2
 }
 
+Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.OwningProcess -gt 0) {
+        Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue
+    }
+}
+
+php artisan route:clear | Out-Null
+php artisan route:cache | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "route:cache failed. Fix duplicate route names before E2E."
+    exit 3
+}
+
 Remove-Item -Force public/hot -ErrorAction SilentlyContinue
 $env:COMMERCE_E2E_FIXTURES = '1'
 npm run test:e2e
