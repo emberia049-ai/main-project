@@ -16,6 +16,9 @@ use App\Http\Controllers\Admin\LegacyReportsController;
 use App\Http\Controllers\Admin\SettingsHubController;
 use App\Http\Controllers\Admin\GeneralSettingsController as AdminGeneralSettingsController;
 use App\Http\Controllers\Admin\ActivationOverviewController;
+use App\Http\Controllers\Admin\PaymentMethodsOverviewController;
+use App\Http\Controllers\Admin\ShippingConfigurationOverviewController;
+use App\Http\Controllers\Admin\OrderConfigurationOverviewController;
 use App\Http\Controllers\Admin\AddonsCreateController;
 use App\Http\Controllers\Admin\AddonsIndexController;
 use App\Http\Controllers\Admin\LegacyMegaMenuHubController;
@@ -377,7 +380,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::get('/general-setting/legacy', 'general_setting')->name('general_setting.legacy');
         Route::get('/activation', [ActivationOverviewController::class, 'index'])->name('activation.index');
         Route::get('/activation/legacy', 'activation')->name('activation.legacy');
-        Route::get('/payment-method', 'payment_method')->name('payment_method.index');
+        Route::get('/payment-method', [PaymentMethodsOverviewController::class, 'index'])->name('payment_method.index');
+        Route::get('/payment-method/legacy', 'payment_method')->name('payment_method.legacy');
         Route::get('/file_system', 'file_system')->name('file_system.index');
         Route::get('/social-login', 'social_login')->name('social_login.index');
         Route::get('/smtp-settings', 'smtp_settings')->name('smtp_settings.index');
@@ -405,11 +409,13 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::get('/vendor_commission', [CommissionSettingsController::class, 'index'])->name('business_settings.vendor_commission');
 
         //Shipping Configuration
-        Route::get('/shipping_configuration', 'shipping_configuration')->name('shipping_configuration.index');
+        Route::get('/shipping_configuration', [ShippingConfigurationOverviewController::class, 'index'])->name('shipping_configuration.index');
+        Route::get('/shipping_configuration/legacy', 'shipping_configuration')->name('shipping_configuration.legacy');
         Route::post('/shipping_configuration/update', 'shipping_configuration_update')->name('shipping_configuration.update');
 
         // Order Configuration
-        Route::get('/order-configuration', 'order_configuration')->name('order_configuration.index');
+        Route::get('/order-configuration', [OrderConfigurationOverviewController::class, 'index'])->name('order_configuration.index');
+        Route::get('/order-configuration/legacy', 'order_configuration')->name('order_configuration.legacy');
     });
 
 
