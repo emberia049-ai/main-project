@@ -453,7 +453,7 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 | Rank | Item | Notes |
 |------|------|-------|
 | 1 | **P3** | Hallmark `admin.dashboard` Inertia migration | **Done** (Phase 7) — `Admin/Dashboard/Index.vue` + `AdminHallmarkDashboard` |
-| 2 | **P3** | KYC `KYC_FILESYSTEM_DISK=s3` in production + CDN hardening | Documented — `docs/testing/KYC_PRODUCTION_DISK.md` |
+| 2 | **P3** | KYC `KYC_FILESYSTEM_DISK=s3` in production + CDN hardening | **Done** (Phase 25) — `KycStagingPreflight`, `kyc:staging-preflight`, `KYC_CDN_HARDENING.md`; prod env flip — `KYC_PRODUCTION_DISK.md` |
 | 3 | **P4** | Playwright browser E2E on top of `CommerceSmokeTest` | **Done** (Phase 7) — `e2e/commerce-smoke.spec.ts` |
 | 4 | **P4** | Seller commission/KYC gates on catalog import (optional) | **Done** (Phase 9) — `importPolicy` + `COMMERCE_IMPORT_REQUIRES_KYC` optional gate |
 | 5 | **P4** | Signed-in browser smoke (KYC upload + partial payout) | **Done** (Phase 8) — `e2e/signed-in-commerce.spec.ts` + `commerce:e2e-prepare` |
@@ -461,13 +461,13 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 | 7 | **P4** | Admin signed-in Playwright (layout chrome) | **Done** (Phase 9) — `e2e/admin-inertia.spec.ts` |
 | 8 | **P4** | Playwright re-run / verification ledger | **Done** (Phase 10) — `E2E_VERIFICATION.md`, `scripts/e2e-verify.ps1`; verified **9/9** (2026-11-28) |
 | 9 | **P5** | Legacy admin mega-menu / POS / addon Inertia | **Partial** (Phase 24) — legacy index + POS shells + addon manager on `AdminLayout`; long-tail Blade links in hub — `ADMIN_PHASE_C_SCOPE.md` |
-| 10 | **P5** | KYC S3 production hardening | **Done** (app path) — `SellerKycS3DiskTest`; prod env flip — `docs/testing/KYC_PRODUCTION_DISK.md` |
+| 10 | **P5** | KYC S3 production hardening | **Done** (Phase 25) — `SellerKycS3DiskTest`, `KycStagingPreflightTest`, CDN runbook — `KYC_CDN_HARDENING.md` |
 | 11 | **P5** | Signed-in customer checkout (browser) | **Done** (Phase 11) — `e2e/signed-in-customer-checkout.spec.ts` + fixture cart |
 | 12 | **P5** | Admin Blade migration phases | **Done** (Phase 12 doc) — `docs/testing/ADMIN_MIGRATION_PHASES.md` |
-| 13 | **P5** | KYC S3 staging validation | **Done** (Phase 12 doc) — `docs/testing/KYC_STAGING_VALIDATION.md` |
+| 13 | **P5** | KYC S3 staging validation | **Done** (Phase 25) — `kyc:staging-preflight`, `--live` ops gate — `KYC_STAGING_VALIDATION.md` |
 | 14 | **P5** | Signed-in E2E fixture isolation | **Done** (Phase 12) — Playwright `signed-in` project + `E2E_FIXTURE_ISOLATION.md` |
 | 15 | **P6** | Admin Phase B catalog Inertia | **Done** (Phase 20) — commission settings on `AdminLayout`; legacy withdraw min field remains Blade-adjacent only |
-| 16 | **P6** | KYC staging execution (live S3) | **Future ops** (Phase 19) — app path + preflight documented; live S3 upload not automated in CI (`KYC_STAGING_VALIDATION.md`) |
+| 16 | **P6** | KYC staging execution (live S3) | **Ops gate** (Phase 25) — `COMMERCE_KYC_LIVE_S3_VALIDATE=1` + `kyc:staging-preflight --live`; not in CI |
 | 17 | **P6** | Per-worker E2E fixture users | **Future** (Phase 21) — unchanged contract; see `E2E_FIXTURE_ISOLATION.md` |
 | 18 | **P7** | Admin Phase C (POS / addons / long-tail) | **Partial** (Phase 23) — settings/addons/brand partners + slice 1 lists on `AdminLayout`; CRUD/edit Blade retained |
 

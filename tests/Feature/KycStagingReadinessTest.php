@@ -12,6 +12,7 @@ class KycStagingReadinessTest extends TestCase
 
         $this->assertFileExists($root.'/docs/testing/KYC_STAGING_VALIDATION.md');
         $this->assertFileExists($root.'/docs/testing/KYC_PRODUCTION_DISK.md');
+        $this->assertFileExists($root.'/docs/testing/KYC_CDN_HARDENING.md');
         $this->assertFileExists($root.'/scripts/kyc-staging-preflight.ps1');
 
         $this->assertSame(

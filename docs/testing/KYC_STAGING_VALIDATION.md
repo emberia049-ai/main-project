@@ -18,7 +18,23 @@ PHPUnit `KycStagingReadinessTest` asserts runbooks, `aws` disk config, preflight
 powershell -File scripts/kyc-staging-preflight.ps1
 ```
 
-Exits 0 when `KYC_FILESYSTEM_DISK=aws` and required `AWS_*` variables are set; otherwise documents missing keys (no upload).
+Or from the app root:
+
+```bash
+php artisan kyc:staging-preflight
+```
+
+Exits 0 when `KYC_FILESYSTEM_DISK=aws` (mapped to `commerce.kyc_disk`) and required `AWS_*` variables are set; otherwise documents missing keys (no upload).
+
+## Live S3 probe (staging ops gate)
+
+Set `COMMERCE_KYC_LIVE_S3_VALIDATE=1` on the **staging shell only** (never CI), then:
+
+```bash
+php artisan kyc:staging-preflight --live
+```
+
+Writes, reads, and deletes a tiny object under `seller-kyc/preflight/` on the `aws` disk. See `docs/testing/KYC_CDN_HARDENING.md` for CDN and public-read hardening.
 
 ## Checklist
 
@@ -55,3 +71,5 @@ See also `docs/testing/KYC_PRODUCTION_DISK.md`.
 **Phase 20:** Unchanged — ops sign-off table still authoritative; PHPUnit covers disk config and preflight only.
 
 **Phase 21:** Still **ops-only** — no CI live upload; commission Inertia gained minimum withdraw field only.
+
+**Phase 25 (Run 3):** `KycStagingPreflight` service + `kyc:staging-preflight` artisan command; optional `--live` probe behind `COMMERCE_KYC_LIVE_S3_VALIDATE`; PHPUnit `KycStagingPreflightTest`; CDN checklist in `KYC_CDN_HARDENING.md`. Live staging sign-off remains ops — not automated in CI.

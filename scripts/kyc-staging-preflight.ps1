@@ -18,8 +18,10 @@ if ($disk -eq 'aws' -or $disk -eq 's3') {
         exit 2
     }
     Write-Host "KYC staging preflight: aws disk env present."
+    Write-Host "Optional live probe: set COMMERCE_KYC_LIVE_S3_VALIDATE=1 and run: php artisan kyc:staging-preflight --live"
     exit 0
 }
 
 Write-Host "KYC staging preflight: local disk '$disk' (no AWS env required)."
+Write-Host "Also available: php artisan kyc:staging-preflight"
 exit 0
