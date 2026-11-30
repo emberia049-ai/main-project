@@ -241,6 +241,12 @@ class AddonController extends Controller
 
         Cache::forget('addons');
 
-        return 1;
+        if ($request->expectsJson()) {
+            return 1;
+        }
+
+        flash(translate('Status updated successfully'))->success();
+
+        return back();
     }
 }

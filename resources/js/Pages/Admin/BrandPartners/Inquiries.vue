@@ -1,5 +1,8 @@
 <script setup>
 import { Head } from '@inertiajs/vue3'
+import AdminLayout from '../../../Layouts/AdminLayout.vue'
+
+defineOptions({ layout: AdminLayout })
 
 defineProps({
     pageTitle: { type: String, required: true },
@@ -14,7 +17,7 @@ defineProps({
 
 <template>
     <Head :title="pageTitle" />
-    <main class="bh-brand-admin">
+    <main class="bh-brand-admin" data-testid="admin-brand-inquiries">
         <header>
             <a :href="routes.activity">Brand partner activity</a>
             <h1>{{ pageTitle }}</h1>
@@ -39,7 +42,7 @@ defineProps({
 </template>
 
 <style scoped>
-.bh-brand-admin { min-height: 100vh; display: grid; gap: 1rem; align-content: start; padding: 2rem; background: #f8fafc; color: #334155; }
+.bh-brand-admin { display: grid; gap: 1rem; align-content: start; padding: 0 0 1.5rem; color: #334155; }
 .bh-brand-admin h1 { margin: .35rem 0; color: #0f172a; }
 .bh-brand-admin form, .bh-brand-admin ul, .bh-brand-admin article, .bh-brand-admin > p { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1rem 1.25rem; }
 .bh-brand-admin form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }

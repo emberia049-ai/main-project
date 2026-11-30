@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Services\AdminInertiaChrome;
+use Inertia\Inertia;
+
+class SettingsHubController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware(['permission:general_settings']);
+    }
+
+    public function index()
+    {
+        return Inertia::render('Admin/Settings/Hub', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
+            'pageTitle' => 'Setup & configurations',
+            'links' => [
+                ['label' => 'General settings', 'href' => route('general_setting.index')],
+                ['label' => 'Feature activation', 'href' => route('activation.index')],
+                ['label' => 'Commission settings', 'href' => route('business_settings.vendor_commission')],
+                ['label' => 'Payment methods', 'href' => route('payment_method.index')],
+                ['label' => 'Shipping configuration', 'href' => route('shipping_configuration.index')],
+                ['label' => 'Order configuration', 'href' => route('order_configuration.index')],
+                ['label' => 'Addon manager', 'href' => route('addons.index')],
+            ],
+            'routes' => ['index' => route('admin.settings.index')],
+        ]));
+    }
+}

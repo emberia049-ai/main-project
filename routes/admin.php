@@ -13,6 +13,9 @@ use App\Http\Controllers\Admin\CommissionSettingsController;
 use App\Http\Controllers\Admin\LegacyOrdersIndexController;
 use App\Http\Controllers\Admin\LegacyProductsIndexController;
 use App\Http\Controllers\Admin\LegacyReportsController;
+use App\Http\Controllers\Admin\SettingsHubController;
+use App\Http\Controllers\Admin\GeneralSettingsController as AdminGeneralSettingsController;
+use App\Http\Controllers\Admin\AddonsIndexController;
 use App\Http\Controllers\Admin\DepositRequestController as AdminDepositRequestController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
@@ -292,6 +295,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::get('/brand-inquiries', [AdminBrandPartnerPortalController::class, 'inquiries'])->name('admin.brand_inquiries.index');
     Route::get('/brand-inquiries/{inquiry}', [AdminBrandPartnerPortalController::class, 'showInquiry'])->name('admin.brand_inquiries.show');
 
+    Route::get('/settings', [SettingsHubController::class, 'index'])->name('admin.settings.index');
+
     // Seller Payment
     Route::controller(PaymentController::class)->group(function () {
         Route::get('/seller/payments', 'payment_histories')->name('sellers.payment_histories');
@@ -361,7 +366,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/business-settings/update', 'update')->name('business_settings.update');
         Route::post('/business-settings/update/activation', 'updateActivationSettings')->name('business_settings.update.activation');
         Route::post('/payment-activation', 'updatePaymentActivationSettings')->name('payment.activation');
-        Route::get('/general-setting', 'general_setting')->name('general_setting.index');
+        Route::get('/general-setting', [AdminGeneralSettingsController::class, 'index'])->name('general_setting.index');
         Route::get('/activation', 'activation')->name('activation.index');
         Route::get('/payment-method', 'payment_method')->name('payment_method.index');
         Route::get('/file_system', 'file_system')->name('file_system.index');
@@ -692,7 +697,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::get('/measurement-points/destroy/{id}',  [MeasurementPointsController::class, 'destroy'])->name('measurement-points.destroy');
 
     // Addon
-    Route::resource('addons', AddonController::class);
+    Route::get('/addons', [AddonsIndexController::class, 'index'])->name('addons.index');
+    Route::resource('addons', AddonController::class)->except(['index']);
     Route::post('/addons/activation', [AddonController::class, 'activation'])->name('addons.activation');
 
     //Customer Package

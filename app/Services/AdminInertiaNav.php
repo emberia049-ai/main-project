@@ -45,6 +45,9 @@ class AdminInertiaNav
             [
                 'title' => 'Configuration',
                 'items' => [
+                    ['label' => 'Setup hub', 'href' => route('admin.settings.index')],
+                    ['label' => 'General settings', 'href' => route('general_setting.index')],
+                    ['label' => 'Addon manager', 'href' => route('addons.index')],
                     ['label' => 'Commission settings', 'href' => route('business_settings.vendor_commission')],
                     ['label' => 'All orders', 'href' => route('all_orders.index')],
                 ],

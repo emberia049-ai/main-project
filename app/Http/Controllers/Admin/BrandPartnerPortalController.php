@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminInertiaChrome;
 use App\Services\BrandPartnerPortal;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -14,7 +15,7 @@ class BrandPartnerPortalController extends Controller
         $this->admin();
         $search = trim((string) $request->query('q', ''));
 
-        return Inertia::render('Admin/BrandPartners/Activity', [
+        return Inertia::render('Admin/BrandPartners/Activity', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Brand partner activity',
             'rows' => $portal->activity($search),
             'filters' => ['q' => $search],
@@ -23,7 +24,7 @@ class BrandPartnerPortalController extends Controller
                 'index' => route('admin.brand_partners.index'),
                 'inquiries' => route('admin.brand_inquiries.index'),
             ],
-        ]);
+        ]));
     }
 
     public function inquiries(Request $request, BrandPartnerPortal $portal)
@@ -31,7 +32,7 @@ class BrandPartnerPortalController extends Controller
         $this->admin();
         $search = trim((string) $request->query('q', ''));
 
-        return Inertia::render('Admin/BrandPartners/Inquiries', [
+        return Inertia::render('Admin/BrandPartners/Inquiries', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Brand partner inquiries',
             'view' => 'list',
             'rows' => $portal->adminInquiries($search),
@@ -42,14 +43,14 @@ class BrandPartnerPortalController extends Controller
                 'index' => route('admin.brand_inquiries.index'),
                 'activity' => route('admin.brand_partners.index'),
             ],
-        ]);
+        ]));
     }
 
     public function showInquiry(int $inquiry, BrandPartnerPortal $portal)
     {
         $this->admin();
 
-        return Inertia::render('Admin/BrandPartners/Inquiries', [
+        return Inertia::render('Admin/BrandPartners/Inquiries', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Brand partner inquiry',
             'view' => 'detail',
             'rows' => [],
@@ -60,7 +61,7 @@ class BrandPartnerPortalController extends Controller
                 'index' => route('admin.brand_inquiries.index'),
                 'activity' => route('admin.brand_partners.index'),
             ],
-        ]);
+        ]));
     }
 
     private function admin(): void
