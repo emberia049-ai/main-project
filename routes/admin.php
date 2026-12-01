@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\SocialLoginOverviewController;
 use App\Http\Controllers\Admin\GoogleAnalyticsOverviewController;
 use App\Http\Controllers\Admin\GoogleRecaptchaOverviewController;
 use App\Http\Controllers\Admin\GoogleMapOverviewController;
+use App\Http\Controllers\Admin\GoogleFirebaseOverviewController;
 use App\Http\Controllers\Admin\AddonsCreateController;
 use App\Http\Controllers\Admin\AddonsIndexController;
 use App\Http\Controllers\Admin\LegacyMegaMenuHubController;
@@ -400,7 +401,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::get('/google-recaptcha/legacy', 'google_recaptcha')->name('google_recaptcha.legacy');
         Route::get('/google-map', [GoogleMapOverviewController::class, 'index'])->name('google-map.index');
         Route::get('/google-map/legacy', 'google_map')->name('google-map.legacy');
-        Route::get('/google-firebase', 'google_firebase')->name('google-firebase.index');
+        Route::get('/google-firebase', [GoogleFirebaseOverviewController::class, 'index'])->name('google-firebase.index');
+        Route::get('/google-firebase/legacy', 'google_firebase')->name('google-firebase.legacy');
 
         //Facebook Settings
         Route::get('/facebook-chat', 'facebook_chat')->name('facebook_chat.index');

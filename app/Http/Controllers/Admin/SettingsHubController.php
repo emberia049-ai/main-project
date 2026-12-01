@@ -30,6 +30,7 @@ class SettingsHubController extends Controller
                 ['label' => 'Analytics tools', 'href' => route('google_analytics.index')],
                 ['label' => 'Google reCAPTCHA', 'href' => route('google_recaptcha.index')],
                 ['label' => 'Google Maps', 'href' => route('google-map.index')],
+                ['label' => 'Google Firebase', 'href' => route('google-firebase.index')],
                 ['label' => 'Addon manager', 'href' => route('addons.index')],
                 ['label' => 'Legacy mega-menu index', 'href' => route('admin.legacy.hub')],
             ],

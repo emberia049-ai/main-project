@@ -42,6 +42,17 @@ class AdminGoogleConfigSnapshot
         ];
     }
 
+    /**
+     * @return array{enabled: bool, fcmKeyConfigured: bool}
+     */
+    public function firebase(): array
+    {
+        return [
+            'enabled' => $this->settingOn('google_firebase'),
+            'fcmKeyConfigured' => $this->filled('FCM_SERVER_KEY'),
+        ];
+    }
+
     private function settingOn(string $type): bool
     {
         return (string) get_setting($type) === '1';
