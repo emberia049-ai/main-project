@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\GeneralSettingsController as AdminGeneralSettings
 use App\Http\Controllers\Admin\GeneralSettingsLogoController;
 use App\Http\Controllers\Admin\LegacyCurrenciesIndexController;
 use App\Http\Controllers\Admin\LegacyTaxIndexController;
+use App\Http\Controllers\Admin\LegacyLanguagesIndexController;
 use App\Http\Controllers\Admin\ActivationOverviewController;
 use App\Http\Controllers\Admin\PaymentMethodsOverviewController;
 use App\Http\Controllers\Admin\ShippingConfigurationOverviewController;
@@ -468,10 +469,12 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Language
-    Route::resource('/languages', LanguageController::class)->names([
+    Route::resource('/languages', LanguageController::class)->except(['index'])->names([
         'update' => 'languages.resource.update',
         'destroy' => 'languages.resource.destroy',
     ]);
+    Route::get('/languages', [LegacyLanguagesIndexController::class, 'index'])->name('languages.index');
+    Route::get('/language-configuration', [LanguageController::class, 'index'])->name('languages.legacy');
     Route::controller(LanguageController::class)->group(function () {
         Route::post('/languages/{id}/update', 'update')->name('languages.update');
         Route::get('/languages/destroy/{id}', 'destroy')->name('languages.destroy');
