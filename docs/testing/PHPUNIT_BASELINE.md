@@ -1,6 +1,6 @@
 # PHPUnit baseline (local)
 
-**Last verified:** 2026-12-02 (Run 16 — seller web POS cashier)  
+**Last verified:** 2026-12-02 (Run 17 — POS cashier parity)  
 **Command:**
 
 ```bash
@@ -11,8 +11,8 @@ php -d memory_limit=512M vendor/bin/phpunit --do-not-cache-result
 
 | Metric | Value |
 |--------|------:|
-| Tests | 264 |
-| Assertions | 1842 |
+| Tests | 266 |
+| Assertions | 1862 |
 | Failures | 0 |
 | Errors | 0 |
 | Deprecations | 1 (pre-existing PHPUnit deprecation) |
