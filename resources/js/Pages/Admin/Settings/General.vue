@@ -52,22 +52,44 @@ const hasLogos = () => Boolean(
             </form>
         </section>
 
-        <section>
+        <section class="bh-admin-general-settings__brand" data-testid="admin-general-settings-brand">
             <h2>Brand assets</h2>
-            <p>Logo uploads use the legacy media picker. Current assets:</p>
-            <a class="bh-btn bh-btn--secondary" :href="routes.legacyLogos">Manage logos (legacy uploader)</a>
+            <p>Upload logos here or use the legacy media picker for bulk file management.</p>
+            <a class="bh-btn bh-btn--secondary" :href="routes.legacyLogos">Legacy media picker</a>
             <p
                 v-if="!hasLogos()"
                 class="bh-admin-general-settings__empty"
                 data-testid="admin-general-settings-logos-empty"
             >
-                No logo assets saved yet. Use the legacy uploader to add white, black, and login background images.
+                No logo assets saved yet. Upload white, black, and login background images below.
             </p>
             <ul v-else class="bh-admin-general-settings__logos" data-testid="admin-general-settings-logos">
                 <li v-if="settings.logos.white"><img :src="settings.logos.white" alt="White logo"></li>
                 <li v-if="settings.logos.black"><img :src="settings.logos.black" alt="Black logo"></li>
                 <li v-if="settings.logos.adminLoginBackground"><img :src="settings.logos.adminLoginBackground" alt="Login background"></li>
             </ul>
+            <div class="bh-admin-general-settings__uploads" data-testid="admin-general-settings-logo-uploads">
+                <form
+                    v-for="item in [
+                        { target: 'white', label: 'White logo (admin menu)' },
+                        { target: 'black', label: 'Black logo (login pages)' },
+                        { target: 'adminLoginBackground', label: 'Admin login background' },
+                    ]"
+                    :key="item.target"
+                    :action="routes.logoUpload"
+                    method="POST"
+                    enctype="multipart/form-data"
+                    class="bh-admin-general-settings__upload-form"
+                >
+                    <input type="hidden" name="_token" :value="csrf">
+                    <input type="hidden" name="target" :value="item.target">
+                    <label>
+                        {{ item.label }}
+                        <input name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
+                    </label>
+                    <button class="bh-btn bh-btn--primary" type="submit">Upload</button>
+                </form>
+            </div>
         </section>
     </main>
 </template>
@@ -82,4 +104,6 @@ const hasLogos = () => Boolean(
 .bh-admin-general-settings__logos { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }
 .bh-admin-general-settings__logos img { max-height: 72px; border: 1px solid #e2e8f0; border-radius: .5rem; padding: .25rem; }
 .bh-admin-general-settings__empty { margin: 0; color: #64748b; font-size: .95rem; }
+.bh-admin-general-settings__uploads { display: grid; gap: .75rem; }
+.bh-admin-general-settings__upload-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; padding-top: .25rem; border-top: 1px dashed #e2e8f0; }
 </style>

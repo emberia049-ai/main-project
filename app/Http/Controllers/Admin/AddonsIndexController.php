@@ -20,6 +20,10 @@ class AddonsIndexController extends Controller
             'pageTitle' => 'Addon manager',
             'addons' => $list->installed(),
             'demoMode' => env('DEMO_MODE') === 'On',
+            'marketplace' => [
+                'externalUrl' => 'https://activeitzone.com/activation/addon',
+                'installRoute' => route('addons.create'),
+            ],
             'routes' => [
                 'index' => route('addons.index'),
                 'create' => route('addons.create'),

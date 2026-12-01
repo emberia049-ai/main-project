@@ -15,6 +15,8 @@ use App\Http\Controllers\Admin\LegacyProductsIndexController;
 use App\Http\Controllers\Admin\LegacyReportsController;
 use App\Http\Controllers\Admin\SettingsHubController;
 use App\Http\Controllers\Admin\GeneralSettingsController as AdminGeneralSettingsController;
+use App\Http\Controllers\Admin\GeneralSettingsLogoController;
+use App\Http\Controllers\Admin\LegacyCurrenciesIndexController;
 use App\Http\Controllers\Admin\ActivationOverviewController;
 use App\Http\Controllers\Admin\PaymentMethodsOverviewController;
 use App\Http\Controllers\Admin\ShippingConfigurationOverviewController;
@@ -386,6 +388,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/business-settings/update/activation', 'updateActivationSettings')->name('business_settings.update.activation');
         Route::post('/payment-activation', 'updatePaymentActivationSettings')->name('payment.activation');
         Route::get('/general-setting', [AdminGeneralSettingsController::class, 'index'])->name('general_setting.index');
+        Route::post('/general-setting/logos', [GeneralSettingsLogoController::class, 'store'])->name('general_setting.logos.store');
         Route::get('/general-setting/legacy', 'general_setting')->name('general_setting.legacy');
         Route::get('/activation', [ActivationOverviewController::class, 'index'])->name('activation.index');
         Route::get('/activation/legacy', 'activation')->name('activation.legacy');
@@ -439,7 +442,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
     //Currency
     Route::controller(CurrencyController::class)->group(function () {
-        Route::get('/currency', 'currency')->name('currency.index');
+        Route::get('/currency', [LegacyCurrenciesIndexController::class, 'index'])->name('currency.index');
+        Route::get('/currency/legacy', 'currency')->name('currency.legacy');
         Route::post('/currency/update', 'updateCurrency')->name('currency.update');
         Route::post('/your-currency/update', 'updateYourCurrency')->name('your_currency.update');
         Route::get('/currency/create', 'create')->name('currency.create');
