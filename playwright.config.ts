@@ -26,7 +26,7 @@ export default defineConfig({
     projects: [
         {
             name: 'guest',
-            testMatch: /commerce-smoke\.spec\.ts|admin-inertia\.spec\.ts/,
+            testMatch: /commerce-smoke\.spec\.ts|admin-inertia\.spec\.ts|admin-pos-cashier\.spec\.ts/,
             fullyParallel: true,
             workers: e2eWorkers,
         },
