@@ -1,6 +1,6 @@
 # PHPUnit baseline (local)
 
-**Last verified:** 2026-12-01 (Run 11 — Facebook chat/comment overviews + general settings polish)  
+**Last verified:** 2026-12-01 (Run 12 — logo upload, currency Inertia, addon marketplace polish)  
 **Command:**
 
 ```bash
@@ -11,8 +11,8 @@ php -d memory_limit=512M vendor/bin/phpunit --do-not-cache-result
 
 | Metric | Value |
 |--------|------:|
-| Tests | 241 |
-| Assertions | 1753 |
+| Tests | 248 |
+| Assertions | 1773 |
 | Failures | 0 |
 | Errors | 0 |
 | Deprecations | 1 (pre-existing PHPUnit deprecation) |

@@ -12,7 +12,7 @@ class AdminGeneralSettingsLogoPolishTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_general_settings_brand_assets_keep_legacy_uploader_path(): void
+    public function test_general_settings_brand_assets_expose_inertia_and_legacy_upload_paths(): void
     {
         $admin = $this->adminWithPermission('general_settings');
 
@@ -20,7 +20,9 @@ class AdminGeneralSettingsLogoPolishTest extends TestCase
             ->assertOk()
             ->assertSee('Admin\/Settings\/General', false)
             ->assertSee('legacyLogos', false)
-            ->assertSee('general-setting\/legacy', false);
+            ->assertSee('logoUpload', false)
+            ->assertSee('general-setting\/legacy', false)
+            ->assertSee('general-setting\/logos', false);
     }
 
     public function test_general_settings_template_includes_logo_testids(): void
@@ -28,6 +30,7 @@ class AdminGeneralSettingsLogoPolishTest extends TestCase
         $generalVue = (string) file_get_contents(base_path('resources/js/Pages/Admin/Settings/General.vue'));
         $this->assertStringContainsString('admin-general-settings-logos-empty', $generalVue);
         $this->assertStringContainsString('admin-general-settings-logos', $generalVue);
+        $this->assertStringContainsString('admin-general-settings-logo-uploads', $generalVue);
     }
 
     private function adminWithPermission(string $permission): User
