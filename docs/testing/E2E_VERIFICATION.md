@@ -17,7 +17,8 @@
 | `e2e/admin-inertia.spec.ts` (admin signed-in) | 17 |
 | `e2e/signed-in-commerce.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 2 |
 | `e2e/signed-in-customer-checkout.spec.ts` (`COMMERCE_E2E_FIXTURES=1`) | 1 |
-| **Total** | **26** |
+| `e2e/admin-pos-cashier.spec.ts` (admin signed-in; skips when addon inactive) | 1 |
+| **Total** | **27** |
 
 (Historical Phase 8 target was **8/8** before the admin layout spec was added.)
 
@@ -58,6 +59,7 @@ npm run test:e2e
 | 2026-12-01 (Run 12 — logo upload, currency list, addon marketplace) | 248 / 1773, 0 fail | **26 / 26 pass** (~1.5m) | Inertia general settings logo upload; currency Inertia list + `currency.legacy`; addon marketplace polish on `Admin/Addons/Index.vue`; `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
 | 2026-12-01 (Run 13 — tax list, logo clear, hub wiring) | 254 / 1796, 0 fail | **26 / 26 pass** (~1.6m) | VAT & tax Inertia list + `tax.legacy` (`/tax-configuration`); `general_setting.logos.clear`; setup hub currency/tax links; `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
 | 2026-12-01 (Run 14 — language list, hub link; final admin settings polish) | 259 / 1810, 0 fail | **26 / 26 pass** (~1.6m) | Language Inertia list + `languages.legacy` (`/language-configuration`); setup hub language link; `BACKLOG_RUN_14.md`; `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
+| 2026-12-01 (Run 15 — admin POS cashier) | 261 / 1825, 0 fail | **26 pass, 1 skipped** (~2.3m) | `Admin/Pos/Cashier.vue` + `PosUtility`; `admin-pos-cashier` wired in `playwright.config.ts` guest project; POS E2E **skipped** (`pos_system` addon inactive on app DB); `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
 
 ## Failure triage
 

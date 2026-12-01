@@ -469,7 +469,7 @@ Heavy refund/support/wallet/checkout authorization suites using **custom schema*
 | 15 | **P6** | Admin Phase B catalog Inertia | **Done** (Phase 20) — commission settings on `AdminLayout`; legacy withdraw min field remains Blade-adjacent only |
 | 16 | **P6** | KYC staging execution (live S3) | **Ops gate** (Phase 25) — `COMMERCE_KYC_LIVE_S3_VALIDATE=1` + `kyc:staging-preflight --live`; not in CI |
 | 17 | **P6** | Per-worker E2E fixture users | **Done** (Phase 26) — `CommerceE2eFixtureService::prepareAllWorkers`, `COMMERCE_E2E_WORKERS` |
-| 18 | **P7** | Admin Phase C (POS / addons / long-tail) | **Partial** (Run 14) — currency, tax, and language Inertia lists + logo clear + setup hub wiring; POS cashier remains external addon — `ADMIN_PHASE_C_SCOPE.md`, `BACKLOG_RUN_14.md` |
+| 18 | **P7** | Admin Phase C (POS / addons / long-tail) | **Partial** (Run 15) — in-repo admin POS cashier (`Admin/Pos/Cashier.vue`, `PosUtility`); seller web POS terminal still absent — `ADMIN_PHASE_C_SCOPE.md` |
 
 ---
 
