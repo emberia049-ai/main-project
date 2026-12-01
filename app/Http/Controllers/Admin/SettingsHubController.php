@@ -27,6 +27,8 @@ class SettingsHubController extends Controller
                 ['label' => 'SMTP settings', 'href' => route('smtp_settings.index')],
                 ['label' => 'File system & cache', 'href' => route('file_system.index')],
                 ['label' => 'Social login', 'href' => route('social_login.index')],
+                ['label' => 'Facebook chat', 'href' => route('facebook_chat.index')],
+                ['label' => 'Facebook comment', 'href' => route('facebook-comment')],
                 ['label' => 'Analytics tools', 'href' => route('google_analytics.index')],
                 ['label' => 'Google reCAPTCHA', 'href' => route('google_recaptcha.index')],
                 ['label' => 'Google Maps', 'href' => route('google-map.index')],

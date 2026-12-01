@@ -26,6 +26,8 @@ use App\Http\Controllers\Admin\GoogleAnalyticsOverviewController;
 use App\Http\Controllers\Admin\GoogleRecaptchaOverviewController;
 use App\Http\Controllers\Admin\GoogleMapOverviewController;
 use App\Http\Controllers\Admin\GoogleFirebaseOverviewController;
+use App\Http\Controllers\Admin\FacebookChatOverviewController;
+use App\Http\Controllers\Admin\FacebookCommentOverviewController;
 use App\Http\Controllers\Admin\AddonsCreateController;
 use App\Http\Controllers\Admin\AddonsIndexController;
 use App\Http\Controllers\Admin\LegacyMegaMenuHubController;
@@ -405,9 +407,11 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::get('/google-firebase/legacy', 'google_firebase')->name('google-firebase.legacy');
 
         //Facebook Settings
-        Route::get('/facebook-chat', 'facebook_chat')->name('facebook_chat.index');
+        Route::get('/facebook-chat', [FacebookChatOverviewController::class, 'index'])->name('facebook_chat.index');
+        Route::get('/facebook-chat/legacy', 'facebook_chat')->name('facebook_chat.legacy');
         Route::post('/facebook_chat', 'facebook_chat_update')->name('facebook_chat.update');
-        Route::get('/facebook-comment', 'facebook_comment')->name('facebook-comment');
+        Route::get('/facebook-comment', [FacebookCommentOverviewController::class, 'index'])->name('facebook-comment');
+        Route::get('/facebook-comment/legacy', 'facebook_comment')->name('facebook-comment.legacy');
         Route::post('/facebook-comment', 'facebook_comment_update')->name('facebook-comment.update');
         Route::post('/facebook_pixel', 'facebook_pixel_update')->name('facebook_pixel.update');
 

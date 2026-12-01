@@ -18,7 +18,7 @@ defineProps({
             <h1>{{ pageTitle }}</h1>
             <Link class="bh-btn bh-btn--secondary" :href="routes.legacyHub">Legacy admin index</Link>
         </header>
-        <p class="bh-admin-settings-hub__lead">Configuration entry points for setup, payments, shipping, mail, storage, analytics, push notifications, and addons. Overview links keep secrets and edits on the legacy form linked from that page.</p>
+        <p class="bh-admin-settings-hub__lead">Configuration entry points for setup, payments, shipping, mail, storage, social integrations, analytics, push notifications, and addons. Overview links keep secrets and edits on the legacy form linked from that page.</p>
         <nav class="bh-admin-settings-hub__card" aria-label="Setup links">
             <ul>
                 <li v-for="link in links" :key="link.href">

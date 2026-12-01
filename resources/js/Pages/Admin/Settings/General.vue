@@ -4,13 +4,19 @@ import AdminLayout from '../../../Layouts/AdminLayout.vue'
 
 defineOptions({ layout: AdminLayout })
 
-defineProps({
+const props = defineProps({
     pageTitle: { type: String, required: true },
     settings: { type: Object, required: true },
     routes: { type: Object, required: true },
 })
 
 const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+
+const hasLogos = () => Boolean(
+    props.settings.logos?.white
+    || props.settings.logos?.black
+    || props.settings.logos?.adminLoginBackground,
+)
 </script>
 
 <template>
@@ -50,7 +56,14 @@ const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('co
             <h2>Brand assets</h2>
             <p>Logo uploads use the legacy media picker. Current assets:</p>
             <a class="bh-btn bh-btn--secondary" :href="routes.legacyLogos">Manage logos (legacy uploader)</a>
-            <ul class="bh-admin-general-settings__logos">
+            <p
+                v-if="!hasLogos()"
+                class="bh-admin-general-settings__empty"
+                data-testid="admin-general-settings-logos-empty"
+            >
+                No logo assets saved yet. Use the legacy uploader to add white, black, and login background images.
+            </p>
+            <ul v-else class="bh-admin-general-settings__logos" data-testid="admin-general-settings-logos">
                 <li v-if="settings.logos.white"><img :src="settings.logos.white" alt="White logo"></li>
                 <li v-if="settings.logos.black"><img :src="settings.logos.black" alt="Black logo"></li>
                 <li v-if="settings.logos.adminLoginBackground"><img :src="settings.logos.adminLoginBackground" alt="Login background"></li>
@@ -68,4 +81,5 @@ const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('co
 .bh-admin-general-settings input, .bh-admin-general-settings select { min-height: 42px; min-width: 220px; padding: .45rem .65rem; border: 1px solid #e2e8f0; border-radius: .6rem; }
 .bh-admin-general-settings__logos { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }
 .bh-admin-general-settings__logos img { max-height: 72px; border: 1px solid #e2e8f0; border-radius: .5rem; padding: .25rem; }
+.bh-admin-general-settings__empty { margin: 0; color: #64748b; font-size: .95rem; }
 </style>
