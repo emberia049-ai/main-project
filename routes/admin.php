@@ -320,6 +320,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::get('/legacy-admin', [LegacyMegaMenuHubController::class, 'index'])->name('admin.legacy.hub');
     Route::get('/pos-manager', [PosCashierController::class, 'index'])->name('poin-of-sales.index');
     Route::post('/pos-manager/cart/add', [PosCashierController::class, 'add'])->name('admin.pos.cashier.add');
+    Route::post('/pos-manager/cart/scan', [PosCashierController::class, 'scan'])->name('admin.pos.cashier.scan');
+    Route::post('/pos-manager/cart/discount', [PosCashierController::class, 'discount'])->name('admin.pos.cashier.discount');
     Route::post('/pos-manager/cart/update', [PosCashierController::class, 'update'])->name('admin.pos.cashier.update');
     Route::post('/pos-manager/cart/remove', [PosCashierController::class, 'remove'])->name('admin.pos.cashier.remove');
     Route::post('/pos-manager/customer', [PosCashierController::class, 'setCustomer'])->name('admin.pos.cashier.customer');

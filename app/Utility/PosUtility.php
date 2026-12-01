@@ -9,6 +9,7 @@ use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\PosCashierCatalog;
+use App\Services\PosCartPricing;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -78,6 +79,39 @@ class PosUtility
         }
 
         return ['success' => true, 'message' => translate('Product added to cart'), 'cart_id' => $cart->id];
+    }
+
+    public static function addToCartByScanCode(string $code, ?int $userId, ?string $tempUserId): array
+    {
+        $stockId = app(PosCashierCatalog::class)->findStockIdByScanCode($code);
+        if (!$stockId) {
+            return ['success' => false, 'message' => translate('Product not found for this barcode or SKU')];
+        }
+
+        return self::addToCart($stockId, $userId, $tempUserId);
+    }
+
+    public static function applyLineDiscount(Cart $cart, string $type, float $value): array
+    {
+        if ((int) $cart->owner_id !== self::ownerId()) {
+            return ['success' => false, 'message' => translate('Unauthorized')];
+        }
+
+        $product = Product::with('stocks')->find($cart->product_id);
+        if (!$product) {
+            return ['success' => false, 'message' => translate('Product not available')];
+        }
+
+        $lineGross = PosCartPricing::lineGross($cart, $product);
+        $computed = PosCartPricing::computeLineDiscountAmount($lineGross, $type, $value);
+        if (isset($computed['message'])) {
+            return ['success' => false, 'message' => $computed['message']];
+        }
+
+        $cart->discount = $computed['amount'];
+        $cart->save();
+
+        return ['success' => true, 'message' => translate('Discount applied')];
     }
 
     public static function updateCartItemQuantity(Cart $cart, array $input): array
@@ -167,9 +201,10 @@ class PosUtility
                     if (!$product) {
                         continue;
                     }
-                    $unit = (float) cart_product_price($cartItem, $product, false, false);
-                    $lineTax = (float) cart_product_tax($cartItem, $product, false) * (int) $cartItem->quantity;
-                    $lineSubtotal = $unit * (int) $cartItem->quantity;
+                    $lineGross = PosCartPricing::lineGross($cartItem, $product);
+                    $lineDisc = PosCartPricing::lineDiscountAmount($cartItem, $product);
+                    $lineSubtotal = $lineGross - $lineDisc;
+                    $lineTax = PosCartPricing::lineTax($cartItem, $product);
                     $subtotal += $lineSubtotal;
                     $tax += $lineTax;
 
@@ -188,7 +223,12 @@ class PosUtility
                     self::decrementStock($product, (string) $cartItem->variation, (int) $cartItem->quantity);
                 }
 
-                $grandTotal = round($subtotal + $tax, 2);
+                $orderDiscount = PosCartPricing::computeOrderDiscountAmount(
+                    $subtotal + $tax,
+                    (string) ($payload['order_discount_type'] ?? ''),
+                    (float) ($payload['order_discount_value'] ?? 0)
+                );
+                $grandTotal = round(max(0, $subtotal + $tax - $orderDiscount), 2);
                 $order->grand_total = $grandTotal;
                 $order->save();
                 $combined->grand_total = $grandTotal;

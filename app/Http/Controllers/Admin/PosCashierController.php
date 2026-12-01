@@ -31,8 +31,10 @@ class PosCashierController extends Controller
                 'index' => route('poin-of-sales.index'),
                 'configuration' => route('poin-of-sales.activation'),
                 'add' => route('admin.pos.cashier.add'),
+                'scan' => route('admin.pos.cashier.scan'),
                 'update' => route('admin.pos.cashier.update'),
                 'remove' => route('admin.pos.cashier.remove'),
+                'discount' => route('admin.pos.cashier.discount'),
                 'checkout' => route('admin.pos.cashier.checkout'),
                 'customer' => route('admin.pos.cashier.customer'),
             ],
@@ -50,6 +52,39 @@ class PosCashierController extends Controller
 
         $stockId = (int) $request->input('stock_id');
         PosUtility::addToCart($stockId, $customerId, $customerId ? null : $tempUserId);
+
+        return back();
+    }
+
+    public function scan(Request $request)
+    {
+        $this->assertPosAddon();
+        [$customerId, $tempUserId] = $this->sessionKeys($request);
+
+        $response = PosUtility::addToCartByScanCode(
+            trim((string) $request->input('code', '')),
+            $customerId,
+            $customerId ? null : $tempUserId
+        );
+        if (!($response['success'] ?? false)) {
+            return back()->withErrors(['scan' => $response['message'] ?? 'Scan failed']);
+        }
+
+        return back();
+    }
+
+    public function discount(Request $request)
+    {
+        $this->assertPosAddon();
+        $cart = \App\Models\Cart::findOrFail((int) $request->input('cart_id'));
+        $response = PosUtility::applyLineDiscount(
+            $cart,
+            (string) $request->input('discount_type', 'fixed'),
+            (float) $request->input('discount_value')
+        );
+        if (!($response['success'] ?? false)) {
+            return back()->withErrors(['discount' => $response['message'] ?? 'Discount failed']);
+        }
 
         return back();
     }
@@ -102,6 +137,11 @@ class PosCashierController extends Controller
             'payment_option' => $request->input('payment_option') === 'cash' ? 'cash' : 'cash_on_delivery',
             'customer_name' => $request->input('customer_name'),
             'customer_phone' => $request->input('customer_phone'),
+            'address' => $request->input('address'),
+            'city' => $request->input('city'),
+            'postal_code' => $request->input('postal_code'),
+            'order_discount_type' => $request->input('order_discount_type'),
+            'order_discount_value' => $request->input('order_discount_value'),
         ]);
 
         if (!($response['success'] ?? false)) {

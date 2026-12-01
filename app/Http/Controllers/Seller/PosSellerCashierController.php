@@ -24,8 +24,10 @@ class PosSellerCashierController extends Controller
                 'index' => route('poin-of-sales.seller_index'),
                 'dashboard' => route('seller.dashboard'),
                 'add' => route('seller.pos.cashier.add'),
+                'scan' => route('seller.pos.cashier.scan'),
                 'update' => route('seller.pos.cashier.update'),
                 'remove' => route('seller.pos.cashier.remove'),
+                'discount' => route('seller.pos.cashier.discount'),
                 'checkout' => route('seller.pos.cashier.checkout'),
                 'customer' => route('seller.pos.cashier.customer'),
             ],
@@ -43,6 +45,40 @@ class PosSellerCashierController extends Controller
 
         $stockId = (int) $request->input('stock_id');
         PosUtility::addToCart($stockId, $customerId, $customerId ? null : $tempUserId);
+
+        return back();
+    }
+
+    public function scan(Request $request)
+    {
+        $this->assertPosAddon();
+        [$customerId, $tempUserId] = $this->sessionKeys($request);
+
+        $response = PosUtility::addToCartByScanCode(
+            trim((string) $request->input('code', '')),
+            $customerId,
+            $customerId ? null : $tempUserId
+        );
+        if (!($response['success'] ?? false)) {
+            return back()->withErrors(['scan' => $response['message'] ?? 'Scan failed']);
+        }
+
+        return back();
+    }
+
+    public function discount(Request $request)
+    {
+        $this->assertPosAddon();
+        $cart = Cart::findOrFail((int) $request->input('cart_id'));
+        $this->assertCartOwned($cart);
+        $response = PosUtility::applyLineDiscount(
+            $cart,
+            (string) $request->input('discount_type', 'fixed'),
+            (float) $request->input('discount_value')
+        );
+        if (!($response['success'] ?? false)) {
+            return back()->withErrors(['discount' => $response['message'] ?? 'Discount failed']);
+        }
 
         return back();
     }
@@ -98,6 +134,11 @@ class PosSellerCashierController extends Controller
             'payment_option' => $request->input('payment_option') === 'cash' ? 'cash' : 'cash_on_delivery',
             'customer_name' => $request->input('customer_name'),
             'customer_phone' => $request->input('customer_phone'),
+            'address' => $request->input('address'),
+            'city' => $request->input('city'),
+            'postal_code' => $request->input('postal_code'),
+            'order_discount_type' => $request->input('order_discount_type'),
+            'order_discount_value' => $request->input('order_discount_value'),
         ]);
 
         if (!($response['success'] ?? false)) {

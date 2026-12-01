@@ -41,6 +41,8 @@ class PosCashierPresenter
         return $carts->map(function (Cart $cart): array {
             $product = $cart->product ?? Product::find($cart->product_id);
             $unit = $product ? (float) cart_product_price($cart, $product, false, false) : 0.0;
+            $lineGross = $product ? PosCartPricing::lineGross($cart, $product) : 0.0;
+            $lineDisc = $product ? PosCartPricing::lineDiscountAmount($cart, $product) : 0.0;
 
             return [
                 'id' => (int) $cart->id,
@@ -48,7 +50,9 @@ class PosCashierPresenter
                 'variant' => (string) $cart->variation,
                 'quantity' => (int) $cart->quantity,
                 'unitPrice' => single_price($unit),
-                'lineTotal' => single_price($unit * (int) $cart->quantity),
+                'lineTotal' => single_price(max(0, $lineGross - $lineDisc)),
+                'discount' => round($lineDisc, 2),
+                'discountFormatted' => single_price($lineDisc),
             ];
         })->values()->all();
     }
@@ -60,19 +64,25 @@ class PosCashierPresenter
     {
         $subtotal = 0.0;
         $tax = 0.0;
+        $lineDiscountTotal = 0.0;
         foreach ($carts as $cartItem) {
             $product = $cartItem->product ?? Product::find($cartItem->product_id);
             if (!$product) {
                 continue;
             }
-            $subtotal += cart_product_price($cartItem, $product, false, false) * $cartItem->quantity;
-            $tax += cart_product_tax($cartItem, $product, false) * $cartItem->quantity;
+            $lineGross = PosCartPricing::lineGross($cartItem, $product);
+            $lineDisc = PosCartPricing::lineDiscountAmount($cartItem, $product);
+            $lineDiscountTotal += $lineDisc;
+            $subtotal += $lineGross - $lineDisc;
+            $tax += PosCartPricing::lineTax($cartItem, $product);
         }
         $grand = $subtotal + $tax;
 
         return [
             'subtotal' => single_price($subtotal),
             'tax' => single_price($tax),
+            'lineDiscountTotal' => single_price($lineDiscountTotal),
+            'lineDiscountTotalRaw' => round($lineDiscountTotal, 2),
             'grandTotal' => single_price($grand),
             'grandTotalRaw' => round($grand, 2),
         ];

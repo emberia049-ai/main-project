@@ -38,11 +38,38 @@ class PosCashierCatalog
         if ($keyword !== '') {
             $query->where(function ($builder) use ($keyword): void {
                 $builder->where('products.name', 'like', '%'.$keyword.'%')
-                    ->orWhere('product_stocks.sku', 'like', '%'.$keyword.'%');
+                    ->orWhere('product_stocks.sku', 'like', '%'.$keyword.'%')
+                    ->orWhere('products.barcode', 'like', '%'.$keyword.'%');
             });
         }
 
         return $query->get();
+    }
+
+    public function findStockIdByScanCode(string $code): ?int
+    {
+        $code = trim($code);
+        if ($code === '') {
+            return null;
+        }
+
+        $query = DB::table('product_stocks')
+            ->join('products', 'products.id', '=', 'product_stocks.product_id')
+            ->where('products.approved', 1)
+            ->where('products.published', 1)
+            ->where('product_stocks.qty', '>', 0)
+            ->where(function ($builder) use ($code): void {
+                $builder->where('product_stocks.sku', $code)
+                    ->orWhere('products.barcode', $code);
+            })
+            ->select('product_stocks.id as stock_id')
+            ->orderByDesc('product_stocks.id');
+
+        $this->applyCatalogScope($query);
+
+        $row = $query->first();
+
+        return $row ? (int) $row->stock_id : null;
     }
 
     public function mapProductRow(object $row): array
