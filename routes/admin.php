@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\SettingsHubController;
 use App\Http\Controllers\Admin\GeneralSettingsController as AdminGeneralSettingsController;
 use App\Http\Controllers\Admin\GeneralSettingsLogoController;
 use App\Http\Controllers\Admin\LegacyCurrenciesIndexController;
+use App\Http\Controllers\Admin\LegacyTaxIndexController;
 use App\Http\Controllers\Admin\ActivationOverviewController;
 use App\Http\Controllers\Admin\PaymentMethodsOverviewController;
 use App\Http\Controllers\Admin\ShippingConfigurationOverviewController;
@@ -389,6 +390,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/payment-activation', 'updatePaymentActivationSettings')->name('payment.activation');
         Route::get('/general-setting', [AdminGeneralSettingsController::class, 'index'])->name('general_setting.index');
         Route::post('/general-setting/logos', [GeneralSettingsLogoController::class, 'store'])->name('general_setting.logos.store');
+        Route::post('/general-setting/logos/clear', [GeneralSettingsLogoController::class, 'clear'])->name('general_setting.logos.clear');
         Route::get('/general-setting/legacy', 'general_setting')->name('general_setting.legacy');
         Route::get('/activation', [ActivationOverviewController::class, 'index'])->name('activation.index');
         Route::get('/activation/legacy', 'activation')->name('activation.legacy');
@@ -453,10 +455,12 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     //Tax
-    Route::resource('tax', TaxController::class)->names([
+    Route::resource('tax', TaxController::class)->except(['index'])->names([
         'edit' => 'tax.resource.edit',
         'destroy' => 'tax.resource.destroy',
     ]);
+    Route::get('/tax', [LegacyTaxIndexController::class, 'index'])->name('tax.index');
+    Route::get('/tax-configuration', [TaxController::class, 'index'])->name('tax.legacy');
     Route::controller(TaxController::class)->group(function () {
         Route::get('/tax/edit/{id}', 'edit')->name('tax.edit');
         Route::get('/tax/destroy/{id}', 'destroy')->name('tax.destroy');

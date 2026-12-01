@@ -24,6 +24,8 @@ class GeneralSettingsController extends Controller
                 'hub' => route('admin.settings.index'),
                 'update' => route('business_settings.update'),
                 'legacyLogos' => route('general_setting.legacy'),
+                'logoUpload' => route('general_setting.logos.store'),
+                'logoClear' => route('general_setting.logos.clear'),
             ],
         ]));
     }

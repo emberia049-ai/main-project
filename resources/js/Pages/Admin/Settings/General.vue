@@ -17,6 +17,12 @@ const hasLogos = () => Boolean(
     || props.settings.logos?.black
     || props.settings.logos?.adminLoginBackground,
 )
+
+const logoSlots = () => ([
+    { target: 'white', label: 'White logo (admin menu)', asset: props.settings.logos?.white },
+    { target: 'black', label: 'Black logo (login pages)', asset: props.settings.logos?.black },
+    { target: 'adminLoginBackground', label: 'Admin login background', asset: props.settings.logos?.adminLoginBackground },
+])
 </script>
 
 <template>
@@ -69,26 +75,37 @@ const hasLogos = () => Boolean(
                 <li v-if="settings.logos.adminLoginBackground"><img :src="settings.logos.adminLoginBackground" alt="Login background"></li>
             </ul>
             <div class="bh-admin-general-settings__uploads" data-testid="admin-general-settings-logo-uploads">
-                <form
-                    v-for="item in [
-                        { target: 'white', label: 'White logo (admin menu)' },
-                        { target: 'black', label: 'Black logo (login pages)' },
-                        { target: 'adminLoginBackground', label: 'Admin login background' },
-                    ]"
+                <div
+                    v-for="item in logoSlots()"
                     :key="item.target"
-                    :action="routes.logoUpload"
-                    method="POST"
-                    enctype="multipart/form-data"
                     class="bh-admin-general-settings__upload-form"
                 >
-                    <input type="hidden" name="_token" :value="csrf">
-                    <input type="hidden" name="target" :value="item.target">
-                    <label>
-                        {{ item.label }}
-                        <input name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
-                    </label>
-                    <button class="bh-btn bh-btn--primary" type="submit">Upload</button>
-                </form>
+                    <form
+                        :action="routes.logoUpload"
+                        method="POST"
+                        enctype="multipart/form-data"
+                        class="bh-admin-general-settings__upload-row"
+                    >
+                        <input type="hidden" name="_token" :value="csrf">
+                        <input type="hidden" name="target" :value="item.target">
+                        <label>
+                            {{ item.label }}
+                            <input name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
+                        </label>
+                        <button class="bh-btn bh-btn--primary" type="submit">Upload</button>
+                    </form>
+                    <form
+                        v-if="item.asset"
+                        :action="routes.logoClear"
+                        method="POST"
+                        class="bh-admin-general-settings__clear-row"
+                        data-testid="admin-general-settings-logo-clear"
+                    >
+                        <input type="hidden" name="_token" :value="csrf">
+                        <input type="hidden" name="target" :value="item.target">
+                        <button class="bh-btn bh-btn--secondary" type="submit">Clear saved asset</button>
+                    </form>
+                </div>
             </div>
         </section>
     </main>
@@ -105,5 +122,7 @@ const hasLogos = () => Boolean(
 .bh-admin-general-settings__logos img { max-height: 72px; border: 1px solid #e2e8f0; border-radius: .5rem; padding: .25rem; }
 .bh-admin-general-settings__empty { margin: 0; color: #64748b; font-size: .95rem; }
 .bh-admin-general-settings__uploads { display: grid; gap: .75rem; }
-.bh-admin-general-settings__upload-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; padding-top: .25rem; border-top: 1px dashed #e2e8f0; }
+.bh-admin-general-settings__upload-form { display: grid; gap: .5rem; padding-top: .25rem; border-top: 1px dashed #e2e8f0; }
+.bh-admin-general-settings__upload-row,
+.bh-admin-general-settings__clear-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
 </style>

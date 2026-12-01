@@ -24,6 +24,8 @@ class SettingsHubController extends Controller
                 ['label' => 'Payment methods', 'href' => route('payment_method.index')],
                 ['label' => 'Shipping configuration', 'href' => route('shipping_configuration.index')],
                 ['label' => 'Order configuration', 'href' => route('order_configuration.index')],
+                ['label' => 'Currency setup', 'href' => route('currency.index')],
+                ['label' => 'VAT & tax setup', 'href' => route('tax.index')],
                 ['label' => 'SMTP settings', 'href' => route('smtp_settings.index')],
                 ['label' => 'File system & cache', 'href' => route('file_system.index')],
                 ['label' => 'Social login', 'href' => route('social_login.index')],

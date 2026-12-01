@@ -28,4 +28,15 @@ class GeneralSettingsLogoController extends Controller
 
         return redirect()->route('general_setting.index');
     }
+
+    public function clear(Request $request, AdminGeneralSettingsLogoUpdater $updater)
+    {
+        $request->validate([
+            'target' => 'required|in:'.implode(',', array_keys(AdminGeneralSettingsLogoUpdater::TARGETS)),
+        ]);
+
+        $updater->clearLogo((string) $request->input('target'));
+
+        return redirect()->route('general_setting.index');
+    }
 }

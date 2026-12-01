@@ -50,6 +50,17 @@ class AdminGeneralSettingsLogoUpdater
         $this->persistSetting($settingType, (string) $upload->id);
     }
 
+    public function clearLogo(string $target): void
+    {
+        if (env('DEMO_MODE') === 'On') {
+            abort(403);
+        }
+
+        $settingType = self::TARGETS[$target] ?? abort(422);
+
+        $this->persistSetting($settingType, '');
+    }
+
     private function persistSetting(string $type, string $value): void
     {
         $setting = BusinessSetting::where('type', $type)->first();
