@@ -61,6 +61,7 @@ npm run test:e2e
 | 2026-12-01 (Run 14 — language list, hub link; final admin settings polish) | 259 / 1810, 0 fail | **26 / 26 pass** (~1.6m) | Language Inertia list + `languages.legacy` (`/language-configuration`); setup hub language link; `BACKLOG_RUN_14.md`; `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
 | 2026-12-01 (Run 15 — admin POS cashier) | 261 / 1825, 0 fail | **26 pass, 1 skipped** (~2.3m) | `Admin/Pos/Cashier.vue` + `PosUtility`; `admin-pos-cashier` wired in `playwright.config.ts` guest project; POS E2E **skipped** (`pos_system` addon inactive on app DB); `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
 | 2026-12-02 (Run 16 — seller web POS) | 264 / 1842, 0 fail | **26 pass, 1 skipped** (~1.8m) | Seller web POS (`poin-of-sales.seller_index`, `Seller/Pos/Cashier.vue`); no new Playwright spec; admin POS E2E **skipped** (`pos_system` addon inactive on app DB); `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
+| 2026-12-02 (Run 17 — POS cashier parity) | 266 / 1862, 0 fail | **26 pass, 1 skipped** (~1.8m) | Shared `CashierPanel.vue` — barcode/SKU scan, line + order discounts, shipping address; admin POS E2E extended (parity testids); **skipped** (`pos_system` inactive on app DB); `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
 
 ## Failure triage
 

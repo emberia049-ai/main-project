@@ -10,5 +10,9 @@ test.describe('Admin POS cashier (browser)', () => {
     }
     await expect(page.getByTestId('admin-pos-cashier')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('heading', { name: 'POS cashier' })).toBeVisible()
+    await expect(page.getByTestId('pos-barcode-scan')).toBeVisible()
+    await expect(page.getByTestId('pos-shipping-address')).toBeVisible()
+    await expect(page.getByTestId('pos-line-discount')).toBeHidden()
+    await expect(page.getByTestId('pos-order-discount')).toBeVisible()
   })
 })
