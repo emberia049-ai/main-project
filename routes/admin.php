@@ -36,6 +36,7 @@ use App\Http\Controllers\Admin\AddonsCreateController;
 use App\Http\Controllers\Admin\AddonsIndexController;
 use App\Http\Controllers\Admin\LegacyMegaMenuHubController;
 use App\Http\Controllers\Admin\LegacyPosController;
+use App\Http\Controllers\Admin\PosCashierController;
 use App\Http\Controllers\Admin\DepositRequestController as AdminDepositRequestController;
 use App\Http\Controllers\Admin\OrderFulfillmentController;
 use App\Http\Controllers\Admin\Report\EarningReportController;
@@ -317,7 +318,12 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
     Route::get('/settings', [SettingsHubController::class, 'index'])->name('admin.settings.index');
     Route::get('/legacy-admin', [LegacyMegaMenuHubController::class, 'index'])->name('admin.legacy.hub');
-    Route::get('/pos-manager', [LegacyPosController::class, 'manager'])->name('poin-of-sales.index');
+    Route::get('/pos-manager', [PosCashierController::class, 'index'])->name('poin-of-sales.index');
+    Route::post('/pos-manager/cart/add', [PosCashierController::class, 'add'])->name('admin.pos.cashier.add');
+    Route::post('/pos-manager/cart/update', [PosCashierController::class, 'update'])->name('admin.pos.cashier.update');
+    Route::post('/pos-manager/cart/remove', [PosCashierController::class, 'remove'])->name('admin.pos.cashier.remove');
+    Route::post('/pos-manager/customer', [PosCashierController::class, 'setCustomer'])->name('admin.pos.cashier.customer');
+    Route::post('/pos-manager/checkout', [PosCashierController::class, 'checkout'])->name('admin.pos.cashier.checkout');
     Route::get('/pos-configuration', [LegacyPosController::class, 'configuration'])->name('poin-of-sales.activation');
 
     // Seller Payment
