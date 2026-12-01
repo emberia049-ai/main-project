@@ -1,6 +1,6 @@
 # PHPUnit baseline (local)
 
-**Last verified:** 2026-12-01 (Run 8 — SMTP, file system, and social login overviews)  
+**Last verified:** 2026-12-01 (Run 9 — analytics, reCAPTCHA, and Maps overviews)  
 **Command:**
 
 ```bash
@@ -11,8 +11,8 @@ php -d memory_limit=512M vendor/bin/phpunit --do-not-cache-result
 
 | Metric | Value |
 |--------|------:|
-| Tests | 224 |
-| Assertions | 1689 |
+| Tests | 230 |
+| Assertions | 1713 |
 | Failures | 0 |
 | Errors | 0 |
 | Deprecations | 1 (pre-existing PHPUnit deprecation) |
