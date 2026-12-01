@@ -22,6 +22,9 @@ use App\Http\Controllers\Admin\OrderConfigurationOverviewController;
 use App\Http\Controllers\Admin\SmtpSettingsOverviewController;
 use App\Http\Controllers\Admin\FileSystemOverviewController;
 use App\Http\Controllers\Admin\SocialLoginOverviewController;
+use App\Http\Controllers\Admin\GoogleAnalyticsOverviewController;
+use App\Http\Controllers\Admin\GoogleRecaptchaOverviewController;
+use App\Http\Controllers\Admin\GoogleMapOverviewController;
 use App\Http\Controllers\Admin\AddonsCreateController;
 use App\Http\Controllers\Admin\AddonsIndexController;
 use App\Http\Controllers\Admin\LegacyMegaMenuHubController;
@@ -391,9 +394,12 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::get('/social-login/legacy', 'social_login')->name('social_login.legacy');
         Route::get('/smtp-settings', [SmtpSettingsOverviewController::class, 'index'])->name('smtp_settings.index');
         Route::get('/smtp-settings/legacy', 'smtp_settings')->name('smtp_settings.legacy');
-        Route::get('/google-analytics', 'google_analytics')->name('google_analytics.index');
-        Route::get('/google-recaptcha', 'google_recaptcha')->name('google_recaptcha.index');
-        Route::get('/google-map', 'google_map')->name('google-map.index');
+        Route::get('/google-analytics', [GoogleAnalyticsOverviewController::class, 'index'])->name('google_analytics.index');
+        Route::get('/google-analytics/legacy', 'google_analytics')->name('google_analytics.legacy');
+        Route::get('/google-recaptcha', [GoogleRecaptchaOverviewController::class, 'index'])->name('google_recaptcha.index');
+        Route::get('/google-recaptcha/legacy', 'google_recaptcha')->name('google_recaptcha.legacy');
+        Route::get('/google-map', [GoogleMapOverviewController::class, 'index'])->name('google-map.index');
+        Route::get('/google-map/legacy', 'google_map')->name('google-map.legacy');
         Route::get('/google-firebase', 'google_firebase')->name('google-firebase.index');
 
         //Facebook Settings
