@@ -35,7 +35,9 @@ class PlaywrightHarnessTest extends TestCase
         $playwrightConfig = (string) file_get_contents($root.'/playwright.config.ts');
         $this->assertStringContainsString("name: 'signed-in'", $playwrightConfig);
         $this->assertStringContainsString('fullyParallel: true', $playwrightConfig);
-        $this->assertStringContainsString('signedInWorkers', $playwrightConfig);
+        $this->assertStringContainsString('e2eWorkers', $playwrightConfig);
+        $this->assertStringContainsString("name: 'guest'", $playwrightConfig);
+        $this->assertStringContainsString('workers: e2eWorkers', $playwrightConfig);
         $this->assertStringContainsString('commerce:e2e-prepare --workers=', $playwrightConfig);
 
         $this->assertSame(6, $this->countPlaywrightTests($root.'/e2e/commerce-smoke.spec.ts'));

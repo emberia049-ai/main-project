@@ -76,16 +76,44 @@ class AdminGoogleConfigOverviewTest extends TestCase
             ->assertSee('Google Map Setting', false);
     }
 
+    public function test_firebase_overview_hides_fcm_key_and_keeps_legacy_form(): void
+    {
+        $admin = $this->adminWithPermission('google_firebase_setting');
+
+        $overview = $this->actingAs($admin)->get(route('google-firebase.index'))
+            ->assertOk()
+            ->assertSee('Admin\/Settings\/Firebase', false)
+            ->assertSee('Google Firebase', false);
+
+        $fcmKey = (string) env('FCM_SERVER_KEY');
+        if ($fcmKey !== '') {
+            $overview->assertDontSee($fcmKey, false);
+        }
+
+        $this->actingAs($admin)->get(route('google-firebase.legacy'))
+            ->assertOk()
+            ->assertSee('Google Firebase Setting', false);
+    }
+
+    public function test_firebase_overview_blocks_users_without_permission(): void
+    {
+        $this->actingAs($this->admin())->get(route('google-firebase.index'))
+            ->assertForbidden();
+    }
+
     public function test_google_snapshot_reports_flags_without_secret_values(): void
     {
         $snapshot = new AdminGoogleConfigSnapshot();
         $analytics = $snapshot->analytics();
         $recaptcha = $snapshot->recaptcha();
+        $firebase = $snapshot->firebase();
 
         $this->assertIsBool($analytics['trackingIdConfigured']);
         $this->assertIsBool($recaptcha['secretConfigured']);
+        $this->assertIsBool($firebase['fcmKeyConfigured']);
         $this->assertNotContains((string) env('TRACKING_ID'), $analytics);
         $this->assertNotContains((string) env('RECAPTCHA_SECRET_KEY'), $recaptcha);
+        $this->assertNotContains((string) env('FCM_SERVER_KEY'), $firebase);
     }
 
     private function admin(): User
