@@ -18,7 +18,6 @@ class PosCashierCatalog
             ->join('products', 'products.id', '=', 'product_stocks.product_id')
             ->where('products.approved', 1)
             ->where('products.published', 1)
-            ->where('products.added_by', 'admin')
             ->where('product_stocks.qty', '>', 0)
             ->select([
                 'products.id',
@@ -32,6 +31,8 @@ class PosCashierCatalog
             ])
             ->orderByDesc('products.created_at')
             ->limit($limit);
+
+        $this->applyCatalogScope($query);
 
         $keyword = trim((string) $keyword);
         if ($keyword !== '') {
@@ -64,7 +65,10 @@ class PosCashierCatalog
             return null;
         }
         $product = $stock->product;
-        if ((int) $product->approved !== 1 || (int) $product->published !== 1 || $product->added_by !== 'admin') {
+        if ((int) $product->approved !== 1 || (int) $product->published !== 1) {
+            return null;
+        }
+        if (!$this->productMatchesCatalogScope($product)) {
             return null;
         }
         if ((int) $stock->qty < 1) {
@@ -72,5 +76,35 @@ class PosCashierCatalog
         }
 
         return $stock;
+    }
+
+    private function applyCatalogScope($query): void
+    {
+        $sellerId = $this->resolveSellerScopeId();
+        if ($sellerId !== null) {
+            $query->where('products.user_id', $sellerId)->where('products.added_by', 'seller');
+        } else {
+            $query->where('products.added_by', 'admin');
+        }
+    }
+
+    private function productMatchesCatalogScope(Product $product): bool
+    {
+        $sellerId = $this->resolveSellerScopeId();
+        if ($sellerId !== null) {
+            return $product->added_by === 'seller' && (int) $product->user_id === $sellerId;
+        }
+
+        return $product->added_by === 'admin';
+    }
+
+    private function resolveSellerScopeId(): ?int
+    {
+        $user = auth()->user();
+        if ($user && $user->user_type === 'seller') {
+            return (int) $user->id;
+        }
+
+        return null;
     }
 }

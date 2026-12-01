@@ -1,20 +1,12 @@
 <?php
 
-/*
-|--------------------------------------------------------------------------
-| POS Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register admin routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-    contains the "web" middleware group. Now create something great!
-|
-*/
+use App\Http\Controllers\Seller\PosSellerCashierController;
 
-// removed: PosController routes — App\Http\Controllers\PosController never existed
-// removed: Seller\PosController routes — App\Http\Controllers\Seller\PosController never existed (use Api\V2\Seller\PosController)
-// use App\Http\Controllers\PosController;
-// use App\Http\Controllers\BusinessSettingsController;
-// use App\Http\Controllers\Seller\PosController as SellerPosController;
-
-// All POS routes removed (controllers dead or methods mismatch)
+Route::group(['prefix' => 'seller', 'middleware' => ['seller', 'verified']], function () {
+    Route::get('/pos', [PosSellerCashierController::class, 'index'])->name('poin-of-sales.seller_index');
+    Route::post('/pos/cart/add', [PosSellerCashierController::class, 'add'])->name('seller.pos.cashier.add');
+    Route::post('/pos/cart/update', [PosSellerCashierController::class, 'update'])->name('seller.pos.cashier.update');
+    Route::post('/pos/cart/remove', [PosSellerCashierController::class, 'remove'])->name('seller.pos.cashier.remove');
+    Route::post('/pos/customer', [PosSellerCashierController::class, 'setCustomer'])->name('seller.pos.cashier.customer');
+    Route::post('/pos/checkout', [PosSellerCashierController::class, 'checkout'])->name('seller.pos.cashier.checkout');
+});

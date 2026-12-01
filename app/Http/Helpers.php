@@ -2455,10 +2455,18 @@ if (!function_exists('get_pos_user_cart')) {
         $owner_id           = in_array($authUser->user_type, ['admin','staff']) ? get_admin()->id : $authUser->id;
 
         if ($sessionUserID == null) {
-            $sessionUserID = Session::has('pos.user_id') ? Session::get('pos.user_id') : null;
+            if ($authUser && $authUser->user_type === 'seller' && Session::has('pos.seller.user_id')) {
+                $sessionUserID = Session::get('pos.seller.user_id');
+            } else {
+                $sessionUserID = Session::has('pos.user_id') ? Session::get('pos.user_id') : null;
+            }
         }
         if ($sessionTemUserId == null) {
-            $sessionTemUserId = Session::has('pos.temp_user_id') ? Session::get('pos.temp_user_id') : null;
+            if ($authUser && $authUser->user_type === 'seller' && Session::has('pos.seller.temp_user_id')) {
+                $sessionTemUserId = Session::get('pos.seller.temp_user_id');
+            } else {
+                $sessionTemUserId = Session::has('pos.temp_user_id') ? Session::get('pos.temp_user_id') : null;
+            }
         }
 
         $cart = Cart::where('owner_id', $owner_id)->where('user_id', $sessionUserID)->where('temp_user_id', $sessionTemUserId)->get();

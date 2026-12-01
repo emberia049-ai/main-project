@@ -147,7 +147,7 @@ class PosUtility
                 $order = new Order;
                 $order->combined_order_id = $combined->id;
                 $order->user_id = $customer->id;
-                $order->seller_id = get_admin()->id;
+                $order->seller_id = self::ownerId();
                 $order->shipping_address = $shippingAddress;
                 $order->payment_type = $markPaid ? 'cash' : 'cash_on_delivery';
                 $order->payment_status = $markPaid ? 'paid' : 'unpaid';
