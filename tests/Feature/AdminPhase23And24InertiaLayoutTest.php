@@ -115,7 +115,7 @@ class AdminPhase23And24InertiaLayoutTest extends TestCase
 
         $this->actingAs($admin)->get(route('poin-of-sales.index'))
             ->assertOk()
-            ->assertSee('Admin\/Legacy\/PosManager', false)
+            ->assertSee('Admin\/Pos\/Cashier', false)
             ->assertSee('adminNav', false);
     }
 
