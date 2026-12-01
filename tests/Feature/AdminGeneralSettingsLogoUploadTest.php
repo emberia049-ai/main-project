@@ -38,6 +38,24 @@ class AdminGeneralSettingsLogoUploadTest extends TestCase
         ])->assertRedirect();
     }
 
+    public function test_admin_can_clear_white_logo_setting(): void
+    {
+        $admin = $this->adminWithPermission('general_settings');
+        $setting = BusinessSetting::where('type', 'system_logo_white')->first();
+        if ($setting === null) {
+            $setting = new BusinessSetting;
+            $setting->type = 'system_logo_white';
+        }
+        $setting->value = '9999';
+        $setting->save();
+
+        $this->actingAs($admin)->post(route('general_setting.logos.clear'), [
+            'target' => 'white',
+        ])->assertRedirect(route('general_setting.index'));
+
+        $this->assertSame('', (string) BusinessSetting::where('type', 'system_logo_white')->value('value'));
+    }
+
     private function adminWithPermission(string $permission): User
     {
         $admin = User::firstOrNew(['email' => 'general-logo-upload@bighouz.test']);

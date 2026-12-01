@@ -1,6 +1,6 @@
 # PHPUnit baseline (local)
 
-**Last verified:** 2026-12-01 (Run 12 — logo upload, currency Inertia, addon marketplace polish)  
+**Last verified:** 2026-12-01 (Run 13 — tax Inertia, logo clear, setup hub wiring)  
 **Command:**
 
 ```bash
@@ -11,8 +11,8 @@ php -d memory_limit=512M vendor/bin/phpunit --do-not-cache-result
 
 | Metric | Value |
 |--------|------:|
-| Tests | 248 |
-| Assertions | 1773 |
+| Tests | 254 |
+| Assertions | 1796 |
 | Failures | 0 |
 | Errors | 0 |
 | Deprecations | 1 (pre-existing PHPUnit deprecation) |

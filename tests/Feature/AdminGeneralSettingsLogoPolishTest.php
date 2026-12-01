@@ -21,6 +21,7 @@ class AdminGeneralSettingsLogoPolishTest extends TestCase
             ->assertSee('Admin\/Settings\/General', false)
             ->assertSee('legacyLogos', false)
             ->assertSee('logoUpload', false)
+            ->assertSee('logoClear', false)
             ->assertSee('general-setting\/legacy', false)
             ->assertSee('general-setting\/logos', false);
     }
@@ -31,6 +32,7 @@ class AdminGeneralSettingsLogoPolishTest extends TestCase
         $this->assertStringContainsString('admin-general-settings-logos-empty', $generalVue);
         $this->assertStringContainsString('admin-general-settings-logos', $generalVue);
         $this->assertStringContainsString('admin-general-settings-logo-uploads', $generalVue);
+        $this->assertStringContainsString('admin-general-settings-logo-clear', $generalVue);
     }
 
     private function adminWithPermission(string $permission): User
