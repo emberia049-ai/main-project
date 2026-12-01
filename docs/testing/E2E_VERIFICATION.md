@@ -49,6 +49,15 @@ npm run test:e2e
 | 2026-11-30 (Run 3 — Phase 25 + 26) | 200 / 1612, 0 fail | **25 / 25 pass** (~3.7m) | KYC staging preflight + per-worker E2E fixtures; `signed-in` after `guest`; `COMMERCE_E2E_WORKERS=2`; route cache + MySQL on :3306; stopped stale :8000 |
 | 2026-11-30 (Run 4 — backlog + polish) | 203 / 1620, 0 fail | **26 / 26 pass** (~3.6m) | `Admin/Addons/Create` Inertia + admin addon install smoke; route cache + MySQL on :3306 |
 | 2026-11-30 (Run 5 — E2E ops + settings polish) | 205 / 1628, 0 fail | **26 / 26 pass** (~3.1m) | `scripts/e2e-verify.ps1` (MySQL, stale :8000, route cache); settings hub polish |
+| 2026-11-30 (Run 6 — activation + logo bridge) | 211 / 1642, 0 fail | **26 / 26 pass** (~3.7m) | Feature activation Inertia + `general_setting.legacy`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
+| 2026-12-01 (Run 7 — commerce config overviews) | 218 / 1665, 0 fail | **26 / 26 pass** (~3.1m) | Payment, shipping, and order Inertia overviews + legacy editors; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
+| 2026-12-01 (Run 8 — platform config overviews) | 224 / 1689, 0 fail | **26 / 26 pass** (~2.8m) | SMTP, file system, and social login Inertia overviews hide secrets; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
+| 2026-12-01 (Run 9 — Google config overviews) | 230 / 1713, 0 fail | **26 / 26 pass** (~5.1m) | Analytics, reCAPTCHA, and Maps Inertia overviews + legacy bridges; route cache + MySQL on :3306; `playwright test --workers=1` (default guest parallelism flaked on admin layout spec) |
+| 2026-12-01 (Run 10 — Firebase overview + E2E worker cap) | 233 / 1727, 0 fail | **26 / 26 pass** (~2.0m) | Firebase Inertia overview + legacy bridge; guest project uses `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
+| 2026-12-01 (Run 11 — Facebook chat/comment overviews) | 241 / 1753, 0 fail | **26 / 26 pass** (~2.1m) | Facebook chat and comment Inertia overviews + legacy bridges; settings hub polish; `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
+| 2026-12-01 (Run 12 — logo upload, currency list, addon marketplace) | 248 / 1773, 0 fail | **26 / 26 pass** (~1.5m) | Inertia general settings logo upload; currency Inertia list + `currency.legacy`; addon marketplace polish on `Admin/Addons/Index.vue`; `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
+| 2026-12-01 (Run 13 — tax list, logo clear, hub wiring) | 254 / 1796, 0 fail | **26 / 26 pass** (~1.6m) | VAT & tax Inertia list + `tax.legacy` (`/tax-configuration`); `general_setting.logos.clear`; setup hub currency/tax links; `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
+| 2026-12-01 (Run 14 — language list, hub link; final admin settings polish) | 259 / 1810, 0 fail | **26 / 26 pass** (~1.6m) | Language Inertia list + `languages.legacy` (`/language-configuration`); setup hub language link; `BACKLOG_RUN_14.md`; `COMMERCE_E2E_WORKERS=2`; `e2e-verify.ps1` (MySQL :3306, route cache, fresh :8000) |
 
 ## Failure triage
 
