@@ -43,8 +43,11 @@ class OrderController extends Controller
     {
         // Staff Permission Check
         $this->middleware(['permission:view_all_orders|view_inhouse_orders|view_seller_orders|view_pickup_point_orders|view_all_offline_payment_orders'])->only('all_orders');
+        $this->middleware(['permission:view_all_orders|view_inhouse_orders|view_seller_orders|view_pickup_point_orders'])->only('order_details');
         $this->middleware(['permission:view_order_details'])->only('show');
         $this->middleware(['permission:delete_order'])->only('destroy','bulk_order_delete');
+        $this->middleware(['permission:update_order_payment_status'])->only('update_payment_status');
+        $this->middleware(['permission:assign_delivery_boy_for_orders'])->only('assign_delivery_boy');
     }
 
     // All Orders
@@ -129,6 +132,10 @@ class OrderController extends Controller
     public function show($id)
     {
         $combined_order = CombinedOrder::findOrFail(decrypt($id));
+        $children = $combined_order->orders;
+        $canConfirmCodPayment = $combined_order->payment_status !== 'paid'
+            && $children->isNotEmpty()
+            && $children->every(fn (Order $child): bool => app(\App\Services\ManualCodPaymentConfirmation::class)->canConfirm($child));
         
         $order_shipping_address = json_decode($combined_order->shipping_address);
         $delivery_boys = User::where('user_type', 'delivery_boy')
@@ -139,7 +146,7 @@ class OrderController extends Controller
             $combined_order->save();
         }
 
-        return view('backend.sales.show', compact('combined_order', 'delivery_boys'));
+        return view('backend.sales.show', compact('combined_order', 'delivery_boys', 'canConfirmCodPayment'));
     }
 
     /**
@@ -417,64 +424,41 @@ class OrderController extends Controller
      */
     public function destroy($id)
     {
-        // dd($id);
-        $order = CombinedOrder::findOrFail($id);
-
-        if ($order != null) {
-            
-            foreach($order->orders as $c_order){
-                $c_order->commissionHistory()->delete();
-                foreach ($c_order->orderDetails as $key => $orderDetail) {
-                    try {
-                        product_restock($orderDetail);
-                    } catch (\Exception $e) {
-                    }
-    
-                    $orderDetail->delete();
-                }
-
-                $c_order->delete();
-
-            }
-           
-            $order->delete();
-            flash(translate('Order has been deleted successfully'))->success();
-        } else {
-            flash(translate('Something went wrong'))->error();
-        }
-        return back();
+        abort(409, translate('Order history is retained. Cancel the order through the fulfillment workflow instead.'));
     }
 
     public function bulk_order_delete(Request $request)
     {
-        if ($request->id) {
-            foreach ($request->id as $order_id) {
-                $this->destroy($order_id);
-            }
-        }
-
-        return 1;
+        abort(409, translate('Order history is retained. Cancel each order through the fulfillment workflow instead.'));
     }
 
     public function order_details(Request $request)
     {
         $order = Order::findOrFail($request->order_id);
-        $order->save();
         return view('seller.order_details_seller', compact('order'));
     }
 
     public function update_delivery_status(Request $request, DeliveryEarning $deliveryEarning)
     {
-        $order = Order::findOrFail($request->order_id);
+        $validated = $request->validate([
+            'order_id' => ['required', 'integer', 'min:1'],
+            'status' => ['required', 'in:'.implode(',', DeliveryStatus::values())],
+        ]);
+        $order = Order::findOrFail($validated['order_id']);
         $actor = Auth::user();
+
+        abort_unless($actor && in_array($actor->user_type, ['admin', 'staff', 'delivery_boy'], true), 403);
+
+        if ($actor && in_array($actor->user_type, ['admin', 'staff'], true)) {
+            abort_unless($actor->can('update_order_delivery_status'), 403);
+        }
+
+        $current = DeliveryStatus::tryFromLoose((string) $order->delivery_status);
+        abort_unless($current && $current->canTransitionTo($validated['status']), 422, 'This delivery status change is not allowed.');
 
         if ($actor && $actor->user_type === 'delivery_boy') {
             if ((int) $order->assign_delivery_boy !== (int) $actor->id) {
                 abort(403);
-            }
-            $current = DeliveryStatus::tryFromLoose((string) $order->delivery_status);
-            if ($current === null || !$current->canTransitionTo((string) $request->status)) {
-                abort(422, 'This delivery status change is not allowed.');
             }
         }
 
@@ -483,16 +467,17 @@ class OrderController extends Controller
             if ($actor && $actor->user_type === 'delivery_boy') {
                 app(CourierCodCollection::class)->record($order->fresh() ?? $order, $actor);
             }
+        } elseif ($request->status === 'cancelled') {
+            abort_unless(
+                app(\App\Services\OrderCancellationService::class)->cancel((int) $order->id),
+                422,
+                'This order is already cancelled.'
+            );
+            $order = $order->fresh();
         } else {
             $order->delivery_viewed = '0';
             $order->delivery_status = $request->status;
             $order->save();
-        }
-        
-        if ($request->status == 'cancelled' && $order->payment_type == 'wallet') {
-            $user = User::where('id', $order->user_id)->first();
-            $user->balance += $order->grand_total;
-            $user->save();
         }
 
         // If the order is cancelled and the seller commission is calculated, deduct seller earning
@@ -505,25 +490,17 @@ class OrderController extends Controller
 
         if (Auth::user()->user_type == 'seller') {
             foreach ($order->orderDetails->where('seller_id', Auth::user()->id) as $key => $orderDetail) {
-                if ($request->status != 'delivered') {
+                if ($request->status != 'delivered' && $request->status != 'cancelled') {
                     $orderDetail->delivery_status = $request->status;
                     $orderDetail->save();
-                }
-
-                if ($request->status == 'cancelled') {
-                    product_restock($orderDetail);
                 }
             }
         } else {
             foreach ($order->orderDetails as $key => $orderDetail) {
 
-                if ($request->status != 'delivered') {
+                if ($request->status != 'delivered' && $request->status != 'cancelled') {
                     $orderDetail->delivery_status = $request->status;
                     $orderDetail->save();
-                }
-
-                if ($request->status == 'cancelled') {
-                    product_restock($orderDetail);
                 }
 
                 if (addon_is_activated('affiliate_system')) {
@@ -623,47 +600,43 @@ class OrderController extends Controller
 
     public function update_payment_status(Request $request)
     {
-        $order = CombinedOrder::find($request->order_id);
-       
-        // if (Auth::user()->user_type == 'seller') {
-        //     foreach ($order->orderDetails->where('seller_id', Auth::user()->id) as $key => $orderDetail) {
-        //         $orderDetail->payment_status = $request->status;
-        //         $orderDetail->save();
-        //     }
-        // } else {
-        //     foreach ($order->orderDetails as $key => $orderDetail) {
-        //         $orderDetail->payment_status = $request->status;
-        //         $orderDetail->save();
-        //     }
-        // }
+        $validated = $request->validate([
+            'order_id' => ['required', 'integer', 'min:1'],
+            'status' => ['required', 'in:paid'],
+        ]);
 
-        $status = $request->status;
-        // foreach ($order->orderDetails as $key => $orderDetail) {
-        //     if ($orderDetail->payment_status != 'paid') {
-        //         $status = 'unpaid';
-        //     }
-        // }
-        $order->payment_status = $status;
-        $order->save();
+        $result = \Illuminate\Support\Facades\DB::transaction(function () use ($validated): array {
+            $combinedOrder = CombinedOrder::query()->whereKey($validated['order_id'])->lockForUpdate()->firstOrFail();
+            $orders = Order::query()
+                ->where('combined_order_id', $combinedOrder->id)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+            abort_if($orders->isEmpty(), 409, 'The order has no payable items.');
 
+            $changed = false;
+            foreach ($orders as $child) {
+                $confirmation = app(\App\Services\ManualCodPaymentConfirmation::class)->confirm((int) $child->id, Auth::user());
+                $changed = $changed || $confirmation['changed'];
+            }
 
-        // if (
-        //     $order->payment_status == 'paid' &&
-        //     $order->commission_calculated == 0
-        // ) {
-        //     calculateCommissionAffilationClubPoint($order);
-        // }
+            if ($orders->every(fn (Order $child): bool => $child->fresh()->payment_status === 'paid')
+                && $combinedOrder->payment_status !== 'paid') {
+                $combinedOrder->payment_status = 'paid';
+                $combinedOrder->save();
+                $changed = true;
+            }
 
-        // // Payment Status change email notification to Admin, seller, Customer
-        // if($request->status == 'paid'){
-        //     EmailUtility::order_email($order, $request->status);  
-        // }
+            return ['order' => $combinedOrder->fresh(['user', 'orders']), 'changed' => $changed];
+        }, 3);
 
-        // //Sends Web Notifications to Admin, seller, Customer
-        // NotificationUtility::sendNotification($order, $request->status);
+        $order = $result['order'];
+        if (!$result['changed']) {
+            return 1;
+        }
 
-        //Sends Firebase Notifications to Admin, seller, Customer
-        if (get_setting('google_firebase') == 1 && $order->user->device_token != null) {
+        // Payment status change notifications are emitted only for the first successful confirmation.
+        if (get_setting('google_firebase') == 1 && optional($order->user)->device_token != null) {
             $request->device_token = $order->user->device_token;
             $request->title = "Order updated !";
             $status = str_replace("_", "", $order->payment_status);
@@ -676,24 +649,6 @@ class OrderController extends Controller
             NotificationUtility::sendFirebaseNotification($request);
         }
 
-        foreach ($order->orders as $child) {
-            $child->payment_status = $order->payment_status;
-            $child->save();
-            if ($order->payment_status !== 'paid' || !Auth::user()) {
-                continue;
-            }
-            foreach ($child->orderDetails as $orderDetail) {
-                if ($orderDetail->delivery_status === 'delivered') {
-                    app(\App\Services\DeliveryEarning::class)->releaseDetail(
-                        (int) $child->id,
-                        (int) $orderDetail->id,
-                        Auth::user()
-                    );
-                }
-            }
-        }
-
-
         if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'payment_status_change')->first()->status == 1) {
             try {
                 SmsUtility::payment_status_change(json_decode($order->shipping_address)->phone, $order);
@@ -705,45 +660,39 @@ class OrderController extends Controller
 
     public function assign_delivery_boy(Request $request)
     {
-        if (addon_is_activated('delivery_boy')) {
+        abort_unless(addon_is_activated('delivery_boy'), 404);
+        $validated = $request->validate([
+            'order_id' => ['required', 'integer', 'min:1'],
+            'delivery_boy' => ['required', 'integer', 'min:1'],
+        ]);
+        $result = app(\App\Services\CourierAssignmentService::class)->assign(
+            (int) $validated['order_id'],
+            (int) $validated['delivery_boy']
+        );
 
-            $order = Order::findOrFail($request->order_id);
-            $order->assign_delivery_boy = $request->delivery_boy;
-            $order->delivery_history_date = date("Y-m-d H:i:s");
-            $order->save();
+        if (!$result['changed']) {
+            return 1;
+        }
 
-            $delivery_history = \App\Models\DeliveryHistory::where('order_id', $order->id)
-                ->where('delivery_status', $order->delivery_status)
-                ->first();
+        $order = $result['order'];
+        $deliveryBoy = $result['deliveryBoy'];
 
-            if (empty($delivery_history)) {
-                $delivery_history = new \App\Models\DeliveryHistory;
+        if (env('MAIL_USERNAME') != null && get_setting('delivery_boy_mail_notification') == '1') {
+            $array['view'] = 'emails.invoice';
+            $array['subject'] = translate('You are assigned to delivery an order. Order code') . ' - ' . $order->code;
+            $array['from'] = env('MAIL_FROM_ADDRESS');
+            $array['order'] = $order;
 
-                $delivery_history->order_id = $order->id;
-                $delivery_history->delivery_status = $order->delivery_status;
-                $delivery_history->payment_type = $order->payment_type;
+            try {
+                Mail::to($deliveryBoy->email)->queue(new InvoiceEmailManager($array));
+            } catch (\Exception $e) {
             }
-            $delivery_history->delivery_boy_id = $request->delivery_boy;
+        }
 
-            $delivery_history->save();
-
-            if (env('MAIL_USERNAME') != null && get_setting('delivery_boy_mail_notification') == '1') {
-                $array['view'] = 'emails.invoice';
-                $array['subject'] = translate('You are assigned to delivery an order. Order code') . ' - ' . $order->code;
-                $array['from'] = env('MAIL_FROM_ADDRESS');
-                $array['order'] = $order;
-
-                try {
-                    Mail::to($order->delivery_boy->email)->queue(new InvoiceEmailManager($array));
-                } catch (\Exception $e) {
-                }
-            }
-
-            if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'assign_delivery_boy')->first()->status == 1) {
-                try {
-                    SmsUtility::assign_delivery_boy($order->delivery_boy->phone, $order->code);
-                } catch (\Exception $e) {
-                }
+        if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'assign_delivery_boy')->first()?->status == 1) {
+            try {
+                SmsUtility::assign_delivery_boy($deliveryBoy->phone, $order->code);
+            } catch (\Exception $e) {
             }
         }
 

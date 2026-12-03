@@ -12,7 +12,8 @@ class SellerWithdrawRequestController extends Controller
     public function __construct()
     {
         // Staff Permission Check
-        $this->middleware(['permission:view_seller_payout_requests'])->only('index');
+        $this->middleware(['permission:view_seller_payout_requests'])->only('index', 'message_modal');
+        $this->middleware(['permission:pay_to_seller'])->only('payment_modal', 'reject');
     }
     /**
      * Display a listing of the resource.
@@ -24,39 +25,6 @@ class SellerWithdrawRequestController extends Controller
     {
         $seller_withdraw_requests = SellerWithdrawRequest::latest()->paginate(15);
         return view('backend.sellers.seller_withdraw_requests.index', compact('seller_withdraw_requests'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        $seller_withdraw_request = new SellerWithdrawRequest;
-        $seller_withdraw_request->user_id = Auth::user()->shop->id;
-        $seller_withdraw_request->amount = $request->amount;
-        $seller_withdraw_request->message = $request->message;
-        $seller_withdraw_request->status = '0';
-        $seller_withdraw_request->viewed = '0';
-        if ($seller_withdraw_request->save()) {
-            flash(translate('Request has been sent successfully'))->success();
-            return redirect()->route('withdraw_requests.index');
-        } else {
-            flash(translate('Something went wrong'))->error();
-            return back();
-        }
     }
 
     /**
@@ -107,8 +75,30 @@ class SellerWithdrawRequestController extends Controller
     public function payment_modal(Request $request)
     {
         $user = User::findOrFail($request->id);
-        $seller_withdraw_request = SellerWithdrawRequest::where('id', $request->seller_withdraw_request_id)->first();
+        $seller_withdraw_request = SellerWithdrawRequest::query()
+            ->whereKey($request->seller_withdraw_request_id)
+            ->where('user_id', $user->id)
+            ->where('status', '0')
+            ->firstOrFail();
+        abort_unless($user->shop, 404);
         return view('backend.sellers.seller_withdraw_requests.payment_modal', compact('user', 'seller_withdraw_request'));
+    }
+
+    public function reject(Request $request, int $id)
+    {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($id): void {
+            $withdrawal = SellerWithdrawRequest::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+            if ((string) $withdrawal->status === '2') {
+                return;
+            }
+            abort_unless((string) $withdrawal->status === '0', 409, translate('Only a pending payout request can be rejected.'));
+            $withdrawal->status = '2';
+            $withdrawal->viewed = '1';
+            $withdrawal->save();
+        });
+
+        flash(translate('Payout request rejected'))->success();
+        return redirect()->route('withdraw_requests_all');
     }
 
     public function message_modal(Request $request)

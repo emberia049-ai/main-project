@@ -50,18 +50,15 @@ class ClubpointController extends Controller
                 }
 
                 if ($amount > 0) {
-                    $wallet = new Wallet;
-                    $wallet->user_id = auth()->id();
-                    $wallet->amount = $amount;
-                    $wallet->payment_method = 'Club Point Convert';
-                    $wallet->payment_details = 'Club Point Convert';
-                    $wallet->save();
-
-                    $user = User::where('id', auth()->id())->lockForUpdate()->first();
-                    if ($user) {
-                        $user->balance = $user->balance + $amount;
-                        $user->save();
-                    }
+                    $wallet = Wallet::accountFor((int) auth()->id(), true, true);
+                    abort_unless($wallet && Wallet::credit([
+                        'wallet_id' => $wallet->id,
+                        'user_id' => auth()->id(),
+                        'amount' => $amount,
+                        'source' => 'club_point_conversion',
+                        'sourceUserId' => auth()->id(),
+                        'description' => 'Club Point Convert',
+                    ]), 503, 'Club points could not be converted to wallet credit.');
                 }
 
                 $club_point->convert_status = 1;

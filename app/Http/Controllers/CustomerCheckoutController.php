@@ -8,6 +8,7 @@ use App\Models\ProductSellerMap;
 use App\Services\CustomerCheckout;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class CustomerCheckoutController extends Controller
@@ -40,6 +41,7 @@ class CustomerCheckoutController extends Controller
             'total' => number_format($total, 2, '.', ''),
             'totalLabel' => 'Cart total '.number_format($total, 2, '.', ''),
             'paymentMethods' => $paymentMethods,
+            'checkoutKey' => (string) Str::uuid(),
             'routes' => [
                 'update' => url('/cart/update'),
                 'remove' => url('/cart/remove'),
@@ -57,7 +59,8 @@ class CustomerCheckoutController extends Controller
             'name' => 'required|string|max:120',
             'phone' => 'required|string|max:30',
             'address' => 'required|string|max:500',
-            'payment_method' => 'nullable|in:'.implode(',', $paymentMethods),
+            'payment_method' => 'required|in:'.implode(',', $paymentMethods),
+            'checkout_key' => 'nullable|uuid',
         ], [
             'name.required' => 'Enter the recipient name.',
             'phone.required' => 'Enter a phone number.',
@@ -65,7 +68,7 @@ class CustomerCheckoutController extends Controller
             'payment_method.in' => 'Choose a payment method.',
         ]);
 
-        $method = $data['payment_method'] ?? 'cash_on_delivery';
+        $method = $data['payment_method'];
 
         $combined = $checkout->place($request->user(), [
             'name' => $data['name'],
@@ -73,7 +76,7 @@ class CustomerCheckoutController extends Controller
             'address' => $data['address'],
             'email' => $request->user()->email,
             'payment_method' => $method,
-        ]);
+        ], $data['checkout_key'] ?? null);
 
         if (in_array($method, $this->enabledGatewayKeys(), true)) {
             $order = $combined->orders->first();
@@ -92,10 +95,7 @@ class CustomerCheckoutController extends Controller
      */
     public function getPaymentMethods(): array
     {
-        $methods = [
-            ['value' => 'cash_on_delivery', 'label' => 'Cash on delivery'],
-            ['value' => 'manual', 'label' => 'Manual transfer'],
-        ];
+        $methods = [];
 
         foreach ($this->enabledGatewayConfigs() as $key => $config) {
             $methods[] = [
@@ -116,10 +116,7 @@ class CustomerCheckoutController extends Controller
      */
     public function getAllowedPaymentMethods(): array
     {
-        return array_merge(
-            ['cash_on_delivery', 'manual'],
-            array_keys($this->enabledGatewayConfigs())
-        );
+        return array_keys($this->enabledGatewayConfigs());
     }
 
     /**

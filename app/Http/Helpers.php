@@ -1411,16 +1411,16 @@ if (!function_exists('order_re_payment_done')) {
 if (!function_exists('wallet_payment_done')) {
     function wallet_payment_done($user_id, $amount, $payment_method, $payment_details)
     {
-        $user = \App\Models\User::find($user_id);
-        $user->balance = $user->balance + $amount;
-        $user->save();
-
-        $wallet = new Wallet;
-        $wallet->user_id = $user->id;
-        $wallet->amount = $amount;
-        $wallet->payment_method = $payment_method;
-        $wallet->payment_details = $payment_details;
-        $wallet->save();
+        $user = \App\Models\User::findOrFail($user_id);
+        $wallet = Wallet::accountFor((int) $user->id, true);
+        abort_unless($wallet && Wallet::credit([
+            'wallet_id' => $wallet->id,
+            'user_id' => $user->id,
+            'amount' => $amount,
+            'source' => 'gateway_wallet_recharge:'.$payment_method,
+            'sourceUserId' => $user->id,
+            'description' => 'Confirmed wallet recharge: '.$payment_method,
+        ]), 503, 'Wallet recharge could not be recorded.');
     }
 }
 

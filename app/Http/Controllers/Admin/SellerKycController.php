@@ -14,7 +14,7 @@ class SellerKycController extends Controller
 {
     public function index(Request $request, SellerKycWorkflow $workflow)
     {
-        $this->admin();
+        $this->admin('view_seller_kyc');
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'status' => ['nullable', 'in:pending,approved,rejected'],
@@ -36,7 +36,7 @@ class SellerKycController extends Controller
 
     public function show(int $document, SellerKycWorkflow $workflow)
     {
-        $this->admin();
+        $this->admin('view_seller_kyc');
 
         return Inertia::render('Admin/SellerKyc/Show', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Seller KYC review',
@@ -53,14 +53,14 @@ class SellerKycController extends Controller
 
     public function downloadUrl(int $document, SellerKycDocumentStorage $storage)
     {
-        $this->admin();
+        $this->admin('view_seller_kyc');
 
         return response()->json(['url' => $storage->signedDownloadUrl($document)]);
     }
 
     public function download(int $document, SellerKycDocumentStorage $storage)
     {
-        $this->admin();
+        $this->admin('view_seller_kyc');
 
         return $storage->streamDownload($document);
     }
@@ -79,7 +79,7 @@ class SellerKycController extends Controller
 
     private function review(int $document, bool $approve, SellerKycWorkflow $workflow, ?string $reason = null)
     {
-        $this->admin();
+        $this->admin('review_seller_kyc');
         try {
             if ($approve) {
                 $workflow->approve($document, (int) auth()->id());
@@ -95,9 +95,9 @@ class SellerKycController extends Controller
         return back()->with('success', $notice);
     }
 
-    private function admin(): void
+    private function admin(string $permission): void
     {
         $user = auth()->user();
-        abort_unless($user && $user->user_type === 'admin', 404);
+        abort_unless($user && $user->user_type === 'admin' && $user->can($permission), 404);
     }
 }

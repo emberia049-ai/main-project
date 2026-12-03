@@ -27,7 +27,9 @@ Route::group(['prefix' =>'admin', 'middleware' => ['auth', 'admin', 'prevent-bac
         Route::get('/delivery-boy/ban/{id}', 'ban')->name('delivery-boy.ban');
         Route::get('/delivery-boy-configuration', 'delivery_boy_configure')->name('delivery-boy-configuration');
         Route::post('/delivery-boy/order-collection', 'order_collection_form')->name('delivery-boy.order-collection');
-        Route::post('/collection-from-delivery-boy', 'collection_from_delivery_boy')->name('collection-from-delivery-boy');
+        Route::post('/collection-from-delivery-boy', 'collection_from_delivery_boy')
+            ->middleware('permission:update_order_payment_status')
+            ->name('collection-from-delivery-boy');
         Route::post('/delivery-boy/delivery-earning', 'delivery_earning_form')->name('delivery-boy.delivery-earning');
         Route::post('/paid-to-delivery-boy', 'paid_to_delivery_boy')->name('paid-to-delivery-boy');
         Route::get('/delivery-boys-payment-histories', 'delivery_boys_payment_histories')->name('delivery-boys-payment-histories');

@@ -28,8 +28,14 @@ class SslCommerzController extends Controller
 
     public function __construct()
     {
+        // Keep route registration and inspection free of database access. Provider
+        // configuration is loaded only when a payment request needs it.
+    }
+
+    private function loadProviderConfiguration(): void
+    {
         # IF SANDBOX TRUE, THEN IT WILL CONNECT WITH SSLCOMMERZ SANDBOX (TEST) SYSTEM
-        if (BusinessSetting::where('type', 'sslcommerz_sandbox')->first()->value == 1) {
+        if ((int) (BusinessSetting::where('type', 'sslcommerz_sandbox')->value('value') ?? 0) === 1) {
             $this->setSSLCommerzMode(true);
         } else {
             $this->setSSLCommerzMode(false);
@@ -169,6 +175,7 @@ class SslCommerzController extends Controller
 
     public function initiate($post_data)
     {
+        $this->loadProviderConfiguration();
         /*return response()->json([
             'post_data' => json_encode($post_data),
             'result' => false,

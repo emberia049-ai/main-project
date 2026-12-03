@@ -4,19 +4,45 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class SellerKycTest extends TestCase
 {
+    private ?int $currencyId = null;
+
     protected function setUp(): void
     {
         parent::setUp();
+        $this->currencyId = DB::table('currencies')->insertGetId([
+            'name' => 'Test currency', 'symbol' => 'Rs', 'exchange_rate' => 1, 'status' => 1, 'code' => 'TST',
+        ]);
+        DB::table('business_settings')->updateOrInsert(['type' => 'system_default_currency'], ['value' => (string) $this->currencyId]);
+        Cache::forget('business_settings');
+        Cache::forget('system_default_currency');
+        config(['app.system_key' => 'phase2-test-key']);
+        $this->withHeader('System-Key', 'phase2-test-key');
+        (require base_path('database/migrations/2026_11_24_170000_add_catalog_moderation_reasons.php'))->up();
         (require base_path('database/migrations/2026_11_28_120000_create_seller_kyc_documents.php'))->up();
         (require base_path('database/migrations/2026_11_28_140000_add_storage_disk_to_seller_kyc_documents.php'))->up();
         Storage::fake('seller_kyc');
         config(['commerce.kyc_disk' => 'seller_kyc']);
+        Permission::findOrCreate('view_seller_kyc', 'web');
+        Permission::findOrCreate('review_seller_kyc', 'web');
+    }
+
+    protected function tearDown(): void
+    {
+        DB::table('business_settings')->where('type', 'system_default_currency')->delete();
+        if ($this->currencyId) {
+            DB::table('currencies')->where('id', $this->currencyId)->delete();
+        }
+        Cache::forget('business_settings');
+        Cache::forget('system_default_currency');
+        parent::tearDown();
     }
 
     public function test_seller_can_upload_documents_and_read_status_api(): void
@@ -30,7 +56,7 @@ class SellerKycTest extends TestCase
             ->assertSee('KYC documents', false)
             ->assertSee('/seller/kyc', false);
 
-        $this->actingAs($ids['customer'])->get(route('seller.kyc.index'))->assertNotFound();
+        $this->actingAs($ids['customer'])->getJson(route('seller.kyc.index'))->assertNotFound();
 
         $this->actingAs($ids['seller'])->post(route('seller.kyc.documents.store'), [
             'document_type' => 'government_id',
@@ -63,6 +89,58 @@ class SellerKycTest extends TestCase
         $this->assertSame(1, DB::table('seller_kyc_documents')->where('seller_id', $ids['other']->id)->count());
     }
 
+    public function test_legacy_kyc_entry_points_use_private_document_workflow(): void
+    {
+        $ids = $this->people();
+
+        $this->actingAs($ids['seller'])->get(route('seller.shop.verify'))
+            ->assertRedirect(route('seller.kyc.index'));
+
+        $this->actingAs($ids['seller'])->post(route('seller.shop.verify.store'), [
+            'element_0' => UploadedFile::fake()->create('legacy-id.pdf', 40, 'application/pdf'),
+        ])->assertRedirect(route('seller.kyc.index'))
+            ->assertSessionHasErrors('document');
+
+        $this->actingAs($ids['seller'], 'sanctum')->getJson('/api/v2/seller/shop-verify-form')
+            ->assertOk()
+            ->assertJsonFragment(['document_type' => 'government_id'])
+            ->assertJsonFragment(['document_type' => 'business_registration']);
+
+        $this->assertSame(0, DB::table('seller_kyc_documents')->where('seller_id', $ids['seller']->id)->count());
+
+        $this->actingAs($ids['seller'], 'sanctum')->post('/api/v2/seller/shop-verify-info-store', [
+            'document_type' => 'government_id',
+            'document' => UploadedFile::fake()->create('private-id.pdf', 40, 'application/pdf'),
+        ])->assertCreated()->assertJsonPath('status', 'pending');
+
+        $this->actingAs($ids['seller'], 'sanctum')->getJson('/api/v2/seller/kyc/status')
+            ->assertOk()
+            ->assertJsonPath('status', 'pending')
+            ->assertJsonPath('documents.0.type', 'government_id');
+
+        $this->actingAs($ids['customer'], 'sanctum')->getJson('/api/v2/seller/kyc/status')->assertNotFound();
+        $this->assertSame(1, DB::table('seller_kyc_documents')->where('seller_id', $ids['seller']->id)->count());
+    }
+
+    public function test_legacy_admin_seller_controls_cannot_bypass_kyc_document_approval(): void
+    {
+        $ids = $this->peopleWithShop();
+        $shopId = $ids['shop'];
+
+        $this->actingAs($ids['admin'])->get(route('sellers.approve', $shopId))
+            ->assertRedirect(route('admin.seller_kyc.index', ['status' => 'pending', 'q' => $ids['seller']->name]));
+        $this->actingAs($ids['admin'])->get(route('sellers.reject', $shopId))
+            ->assertRedirect(route('admin.seller_kyc.index', ['status' => 'pending', 'q' => $ids['seller']->name]));
+        $this->actingAs($ids['admin'])->get(route('sellers.show_verification_request', $shopId))
+            ->assertRedirect(route('admin.seller_kyc.index', ['status' => 'pending', 'q' => $ids['seller']->name]));
+        $this->actingAs($ids['admin'])->post(route('sellers.approved'), ['id' => $shopId, 'status' => 1])->assertGone();
+
+        $this->actingAs($ids['admin'])->post(route('admin.moderation.sellers.decide', $shopId), ['action' => 'approve'])->assertStatus(422);
+
+        $this->assertSame(0, (int) DB::table('shops')->where('id', $shopId)->value('verification_status'));
+        $this->assertSame(0, DB::table('seller_kyc_documents')->where('seller_id', $ids['seller']->id)->count());
+    }
+
     public function test_admin_reviews_kyc_documents_with_required_rejection_reason(): void
     {
         $ids = $this->people();
@@ -79,7 +157,7 @@ class SellerKycTest extends TestCase
             ->assertSee('Business registration')
             ->assertSee('pending');
 
-        $this->actingAs($ids['seller'])->get(route('admin.seller_kyc.show', $documentId))->assertNotFound();
+        $this->actingAs($ids['seller'])->getJson(route('admin.seller_kyc.show', $documentId))->assertNotFound();
 
         $this->actingAs($ids['admin'])->post(route('admin.seller_kyc.reject', $documentId), [])
             ->assertSessionHasErrors('reason');
@@ -103,6 +181,15 @@ class SellerKycTest extends TestCase
         $this->assertSame('approved', DB::table('seller_kyc_documents')->where('id', $secondId)->value('status'));
     }
 
+    public function test_kyc_view_permission_does_not_grant_review_authority(): void
+    {
+        $ids = $this->people();
+        $ids['admin']->revokePermissionTo('review_seller_kyc');
+
+        $this->actingAs($ids['admin'])->get(route('admin.seller_kyc.index'))->assertOk();
+        $this->actingAs($ids['admin'])->postJson(route('admin.seller_kyc.approve', 999))->assertForbidden();
+    }
+
     public function test_admin_can_fetch_signed_kyc_download_url(): void
     {
         $ids = $this->people();
@@ -121,7 +208,7 @@ class SellerKycTest extends TestCase
         $this->assertNotEmpty($signed);
 
         $this->actingAs($ids['admin'])->get($signed)->assertOk();
-        $this->actingAs($ids['admin'])->get(route('admin.seller_kyc.download', $documentId))->assertForbidden();
+        $this->actingAs($ids['admin'])->getJson(route('admin.seller_kyc.download', $documentId))->assertForbidden();
     }
 
     public function test_fully_approved_kyc_verifies_the_seller_shop(): void
@@ -184,11 +271,14 @@ class SellerKycTest extends TestCase
             return User::findOrFail($id);
         };
 
+        $admin = $make('KYC Admin', 'admin');
+        $admin->givePermissionTo(['view_seller_kyc', 'review_seller_kyc']);
+
         return [
             'seller' => $make('KYC Seller', 'seller'),
             'other' => $make('Other Seller', 'seller'),
             'customer' => $make('KYC Customer', 'customer'),
-            'admin' => $make('KYC Admin', 'admin'),
+            'admin' => $admin,
         ];
     }
 }

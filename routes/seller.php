@@ -111,7 +111,9 @@ Route::controller(DashboardController::class)->group(function () {
     });
 
     //Order
-    Route::resource('orders', OrderController::class);
+    // Orders are listed and viewed here; mutations use explicit fulfillment
+    // actions below so Laravel does not register missing CRUD handlers.
+    Route::resource('orders', OrderController::class)->only(['index', 'show']);
     Route::controller(OrderController::class)->group(function () {
         Route::post('/orders/update_delivery_status', 'update_delivery_status')->name('orders.update_delivery_status');
         Route::post('/orders/update_payment_status', 'update_payment_status')->name('orders.update_payment_status');

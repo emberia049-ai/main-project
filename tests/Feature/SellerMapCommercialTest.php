@@ -5,11 +5,44 @@ namespace Tests\Feature;
 use App\Models\OrderDetail;
 use App\Models\ProductSellerMap;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class SellerMapCommercialTest extends TestCase
 {
+    private ?int $currencyId = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->currencyId = DB::table('currencies')->insertGetId([
+            'name' => 'Test currency', 'symbol' => 'Rs', 'exchange_rate' => 1, 'status' => 1, 'code' => 'TST',
+        ]);
+        DB::table('business_settings')->updateOrInsert(
+            ['type' => 'system_default_currency'],
+            ['value' => (string) $this->currencyId]
+        );
+        DB::table('business_settings')->updateOrInsert(
+            ['type' => 'vendor_system_activation'],
+            ['value' => '1']
+        );
+        Cache::forget('business_settings');
+        Cache::forget('system_default_currency');
+    }
+
+    protected function tearDown(): void
+    {
+        DB::table('business_settings')->where('type', 'vendor_system_activation')->delete();
+        DB::table('business_settings')->where('type', 'system_default_currency')->delete();
+        if ($this->currencyId) {
+            DB::table('currencies')->where('id', $this->currencyId)->delete();
+        }
+        Cache::forget('business_settings');
+        Cache::forget('system_default_currency');
+        parent::tearDown();
+    }
+
     public function test_seller_map_records_parent_and_merchandise_prices(): void
     {
         $brandId = null;
@@ -50,6 +83,7 @@ class SellerMapCommercialTest extends TestCase
                 'slug' => 'mapped-offer-' . uniqid(),
                 'user_id' => $brandId,
                 'added_by' => 'seller',
+                'category_id' => 1,
                 'unit_price' => 10000,
                 'approved' => 1,
                 'published' => 1,
@@ -176,6 +210,7 @@ class SellerMapCommercialTest extends TestCase
                 'slug' => 'cart-priced-' . uniqid(),
                 'user_id' => $brandId,
                 'added_by' => 'seller',
+                'category_id' => 1,
                 'unit_price' => 10000,
                 'approved' => 1,
                 'published' => 1,
@@ -255,6 +290,7 @@ class SellerMapCommercialTest extends TestCase
                 'slug' => 'editable-map-' . uniqid(),
                 'user_id' => $sellerId,
                 'added_by' => 'seller',
+                'category_id' => 1,
                 'unit_price' => 500,
                 'approved' => 1,
                 'published' => 1,
@@ -327,6 +363,7 @@ class SellerMapCommercialTest extends TestCase
                 'slug' => 'rejected-offer-' . uniqid(),
                 'user_id' => $brandId,
                 'added_by' => 'seller',
+                'category_id' => 1,
                 'unit_price' => 100,
                 'approved' => 1,
                 'published' => 1,

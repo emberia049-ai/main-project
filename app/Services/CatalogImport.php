@@ -7,6 +7,7 @@ use App\Models\ProductSellerMap;
 use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -61,71 +62,93 @@ class CatalogImport
 
     public function importListing(User $seller, int $productId, array $commercial): ProductSellerMap
     {
-        $this->assertKycImportPolicy($seller);
-        $product = Product::with('stocks')->find($productId);
-        $this->assertImportableProduct($seller, $product, 'product_id');
-        $this->assertNotDuplicate($seller, $product, 'product_id');
+        return DB::transaction(function () use ($seller, $productId, $commercial): ProductSellerMap {
+            $this->assertKycImportPolicy($seller);
+            $product = Product::query()->whereKey($productId)->lockForUpdate()->first();
+            $product?->load('stocks');
+            $this->assertImportableProduct($seller, $product, 'product_id');
+            $this->assertNotDuplicate($seller, $product, 'product_id');
 
-        return $this->createMap($seller, $product, null, $commercial);
+            return $this->createMap($seller, $product, null, $commercial);
+        }, 3);
     }
 
     public function importToken(User $seller, string $token, array $commercial): ProductSellerMap
     {
-        $this->assertKycImportPolicy($seller);
-        $parent = ProductSellerMap::query()
-            ->where(function ($query) use ($token) {
-                $query->where('original_skin', $token)->orWhere('encrypted_hash', $token);
-            })
-            ->first();
+        return DB::transaction(function () use ($seller, $token, $commercial): ProductSellerMap {
+            $this->assertKycImportPolicy($seller);
+            $parentRef = ProductSellerMap::query()
+                ->where(function ($query) use ($token) {
+                    $query->where('original_skin', $token)->orWhere('encrypted_hash', $token);
+                })
+                ->first();
 
-        if (!$parent) {
-            throw ValidationException::withMessages([
-                'token' => 'That SKIN or D-SKIN was not found.',
-            ]);
-        }
-        if ((int) $parent->seller_id === (int) $seller->id) {
-            throw ValidationException::withMessages([
-                'token' => 'You cannot import your own SKIN.',
-            ]);
-        }
+            if (!$parentRef) {
+                throw ValidationException::withMessages([
+                    'token' => 'That SKIN or D-SKIN was not found.',
+                ]);
+            }
 
-        $product = Product::with('stocks')->find($parent->product_id);
-        $this->assertImportableProduct($seller, $product, 'token');
-        $this->assertNotDuplicate($seller, $product, 'token');
+            $product = Product::query()->whereKey($parentRef->product_id)->lockForUpdate()->first();
+            $parent = ProductSellerMap::query()->whereKey($parentRef->id)->lockForUpdate()->first();
+            if (!$parent || ($parent->original_skin !== $token && $parent->encrypted_hash !== $token)) {
+                throw ValidationException::withMessages([
+                    'token' => 'That SKIN or D-SKIN was not found.',
+                ]);
+            }
+            if ((int) $parent->seller_id === (int) $seller->id) {
+                throw ValidationException::withMessages([
+                    'token' => 'You cannot import your own SKIN.',
+                ]);
+            }
 
-        return $this->createMap($seller, $product, (int) $parent->id, $commercial);
+            $product?->load('stocks');
+            $this->assertImportableProduct($seller, $product, 'token');
+            $this->assertNotDuplicate($seller, $product, 'token');
+
+            return $this->createMap($seller, $product, (int) $parent->id, $commercial);
+        }, 3);
     }
 
     public function applyCommercial(ProductSellerMap $map, array $commercial): void
     {
-        if (array_key_exists('commercial_price', $commercial) && $commercial['commercial_price'] !== null) {
-            $map->store_merchandise_paisa = $this->paisa($commercial['commercial_price']);
-        }
-        if (array_key_exists('upstream', $commercial) && $commercial['upstream'] !== null) {
-            $map->upstream_merchandise_paisa = $this->paisa($commercial['upstream']);
-        }
-        if (array_key_exists('store', $commercial) && $commercial['store'] !== null) {
-            $map->store_merchandise_paisa = $this->paisa($commercial['store']);
-        }
-        if (array_key_exists('margin_amount', $commercial)) {
-            $map->margin_amount = $commercial['margin_amount'];
-        }
-        if (array_key_exists('margin_type', $commercial)) {
-            $map->margin_type = $commercial['margin_type'];
-        }
-        if (array_key_exists('commercial_stock', $commercial)) {
-            $map->commercial_stock = $commercial['commercial_stock'];
-        }
-        if (array_key_exists('est_shipping_days', $commercial)) {
-            $map->est_shipping_days = $commercial['est_shipping_days'];
-        }
-        if (array_key_exists('discount', $commercial)) {
-            $map->commercial_discount = $commercial['discount'];
-        }
-        if (array_key_exists('is_live', $commercial)) {
-            $map->is_live = (bool) $commercial['is_live'];
-        }
-        $map->save();
+        DB::transaction(function () use ($map, $commercial): void {
+            if ($map->product_id) {
+                Product::query()->whereKey($map->product_id)->lockForUpdate()->firstOrFail();
+            }
+            if ($map->exists) {
+                $map = ProductSellerMap::query()->whereKey($map->id)->lockForUpdate()->firstOrFail();
+            }
+
+            if (array_key_exists('commercial_price', $commercial) && $commercial['commercial_price'] !== null) {
+                $map->store_merchandise_paisa = $this->paisa($commercial['commercial_price']);
+            }
+            if (array_key_exists('upstream', $commercial) && $commercial['upstream'] !== null) {
+                $map->upstream_merchandise_paisa = $this->paisa($commercial['upstream']);
+            }
+            if (array_key_exists('store', $commercial) && $commercial['store'] !== null) {
+                $map->store_merchandise_paisa = $this->paisa($commercial['store']);
+            }
+            if (array_key_exists('margin_amount', $commercial)) {
+                $map->margin_amount = $commercial['margin_amount'];
+            }
+            if (array_key_exists('margin_type', $commercial)) {
+                $map->margin_type = $commercial['margin_type'];
+            }
+            if (array_key_exists('commercial_stock', $commercial)) {
+                $map->commercial_stock = $commercial['commercial_stock'];
+            }
+            if (array_key_exists('est_shipping_days', $commercial)) {
+                $map->est_shipping_days = $commercial['est_shipping_days'];
+            }
+            if (array_key_exists('discount', $commercial)) {
+                $map->commercial_discount = $commercial['discount'];
+            }
+            if (array_key_exists('is_live', $commercial)) {
+                $map->is_live = (bool) $commercial['is_live'];
+            }
+            $map->save();
+        }, 3);
     }
 
     public function present(ProductSellerMap $map): array

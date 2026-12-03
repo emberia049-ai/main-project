@@ -7,7 +7,7 @@ declare(strict_types=1);
  * No credentials, row data, or SQL text.
  */
 return [
-    'version' => '1',
+    'version' => '2',
     'harness_id' => 'bighouz-commerce-harness',
     'baseline_table_count' => 118,
     'schema_file' => 'bighouz_db_schema.sql',
@@ -30,11 +30,16 @@ return [
             'path' => 'database/migrations/2026_11_11_140000_add_seller_map_commercial_prices.php',
             'sha256' => 'cf1d0392f6841716684a3218def2ca6cbdbf9af81bf8efbe074396b94c684b8d',
         ],
+        [
+            'path' => 'database/migrations/2026_12_02_100000_add_offline_wallet_request_fields.php',
+            'sha256' => '72b40577d7e46d2de01bbca318e878e8264b850cd5c574957ae514faf51acdb7',
+        ],
     ],
     'forbidden_migration' => 'database/migrations/2014_10_12_000000_create_users_table.php',
     'extra_tables' => [
-        'migrations' => 'Already one of the 118 baseline tables. Artisan records its four pinned migrations here.',
+        'migrations' => 'Already one of the 118 baseline tables. Artisan records the five pinned migrations here.',
         'delivery_earning_operations' => 'Absent from the baseline dump. Created by the first pinned migration.',
+        'customer_wallet_deposit_requests' => 'Absent from the baseline dump. Created by the offline wallet request migration.',
         'commerce_harness_marker' => 'Written only by this harness on the same connection after preparation. Not part of the baseline dump.',
     ],
     'known_constraints' => [

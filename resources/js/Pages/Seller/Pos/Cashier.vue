@@ -13,6 +13,7 @@ defineProps({
     totals: { type: Object, required: true },
     customers: { type: Array, default: () => [] },
     session: { type: Object, required: true },
+    selectedAddress: { type: Object, default: null },
     checkoutNotice: { type: String, default: '' },
 })
 </script>
@@ -31,6 +32,7 @@ defineProps({
         :totals="totals"
         :customers="customers"
         :session="session"
+        :selected-address="selectedAddress"
         :checkout-notice="checkoutNotice"
     />
 </template>

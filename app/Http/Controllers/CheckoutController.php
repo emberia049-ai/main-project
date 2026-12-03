@@ -894,7 +894,7 @@ class CheckoutController extends Controller
                 ['value' => 'cash_on_delivery', 'label' => translate('Cash on delivery'), 'default' => true],
                 ['value' => 'wallet', 'label' => translate('Wallet'), 'default' => false],
             ],
-            'walletBalance' => single_price((float) (Wallet::where('user_id', Auth::id())->orderByDesc('id')->value('amount') ?? 0)),
+            'walletBalance' => single_price((float) (Wallet::accountFor((int) Auth::id(), false)?->amount ?? Auth::user()->balance ?? 0)),
             'routes' => [
                 'payment' => route('payment.checkout'),
                 'cart' => route('cart'),
@@ -988,7 +988,6 @@ class CheckoutController extends Controller
             'routes' => [
                 'home' => route('home'),
                 'purchaseHistory' => route('purchase_history.index'),
-                'uploadReceipts' => route('orders.uploadReceipts'),
             ],
             'labels' => [
                 'success' => translate('Your order has been placed successfully!'),
@@ -999,7 +998,6 @@ class CheckoutController extends Controller
                 'deliveryStatus' => translate('Delivery Status'),
                 'backToHome' => translate('Back to Home'),
                 'viewOrders' => translate('View Orders'),
-                'uploadReceipts' => translate('Upload Payment Receipts'),
             ],
         ]);
     }

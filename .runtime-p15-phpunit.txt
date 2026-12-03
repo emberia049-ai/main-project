@@ -1,0 +1,273 @@
+
+  [30;43;1m WARN [39;49;22m Your XML configuration validates against a deprecated schema. Migrate your XML configuration using "--migrate-configuration"!
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ basic test                                                                                                   0.91s  
+
+   PASS  Tests\Unit\PlatformLedgerTest
+  ✓ split conserves customer merchandise without tax or shipping                                                 0.01s  
+  ✓ discount eats store margin then upstream then platform fee
+  ✓ negative or inverted merchandise is rejected
+
+   PASS  Tests\Feature\AdminCatalogModerationTest
+  ✓ admin can approve and reject a seller with a required reason                                                 6.48s  
+  ✓ non admin cannot moderate sellers or products                                                                5.11s  
+  ✓ category mode approves a product without a product commission rate                                           0.49s  
+  ✓ product wise mode still requires a product commission rate                                                   4.70s  
+  ✓ admin can reject publish and unpublish a product                                                             1.73s  
+  ✓ seller sees pending approved and rejected without audit internals                                            1.63s  
+  ✓ admin moderation screens show decisions                                                                      2.38s  
+
+   PASS  Tests\Feature\AdminCodRemittanceTest
+  ✓ admin sees filtered remittance list and json api                                                             1.97s  
+
+   PASS  Tests\Feature\AdminCommissionConfigurationTest
+  ✓ admin can switch between product wise and category seller mode                                               7.25s  
+  ✓ admin can save percentage and flat category commission and seller share                                      3.34s  
+  ✓ negative and invalid commission values are rejected                                                          0.93s  
+  ✓ admin can save seller profile commission as percentage or flat                                               0.85s  
+  ✓ non admin cannot view or update commission configuration                                                     4.78s  
+
+   PASS  Tests\Feature\AdminDashboardOrphanBladeTest
+  ✓ orphan admin dashboard blade paths are removed                                                               0.35s  
+
+   PASS  Tests\Feature\AdminDashboardRefactorTest
+  ✓ admin dashboard renders hallmark components successfully                                                     1.76s  
+  ✓ inhouse top categories ajax endpoint returns graceful empty state or items                                   0.74s  
+  ✓ inhouse top brands ajax endpoint returns graceful empty state or items                                       0.72s  
+  ✓ top sellers products section ajax returns graceful empty state or carousel                                   0.74s  
+
+   PASS  Tests\Feature\AdminDepositRequestInertiaTest
+  ✓ admin sees pending deposit requests in inertia                                                               1.56s  
+
+   PASS  Tests\Feature\AdminInertiaLayoutTest
+  ✓ admin dashboard uses dedicated inertia layout                                                                1.28s  
+  ✓ operational dashboard uses dedicated inertia layout                                                          0.63s  
+
+   PASS  Tests\Feature\AdminInertiaNavParityTest
+  ✓ inertia nav covers mvp commerce ops links                                                                    0.39s  
+  ✓ inertia nav hrefs load for admin without server error                                                        9.46s  
+
+   PASS  Tests\Feature\AdminModerationInertiaLayoutTest
+  ✓ product moderation uses admin layout chrome                                                                  2.06s  
+  ✓ seller moderation uses admin layout chrome                                                                   0.53s  
+
+   PASS  Tests\Feature\AdminOperationalDashboardTest
+  ✓ admin can open the operational dashboard                                                                     1.02s  
+  ✓ dashboard counts payout refund and cod metrics                                                               1.48s  
+  ✓ dashboard counts seller metrics                                                                              0.74s  
+  ✓ dashboard counts product metrics                                                                             1.34s  
+  ✓ dashboard counts order metrics                                                                               0.90s  
+  ✓ dashboard counts payment metrics                                                                             0.74s  
+  ✓ dashboard counts moderation metrics                                                                          0.72s  
+  ✓ dashboard counts commission metrics                                                                          0.76s  
+  ✓ dashboard counts fulfillment metrics                                                                         0.86s  
+  ✓ dashboard filters and search results                                                                         2.41s  
+  ✓ non admin users cannot open the dashboard                                                                    5.16s  
+
+   PASS  Tests\Feature\AdminSellerKycInertiaLayoutTest
+  ✓ seller kyc index uses admin layout chrome                                                                    0.69s  
+
+   PASS  Tests\Feature\ApiV2CommerceRemovalTest
+  ✓ legacy commerce api routes are removed                                                                       0.84s  
+
+   PASS  Tests\Feature\BrandPartnerPortalTest
+  ✓ brand partner manages only their products and canonical attributes                                           4.63s  
+  ✓ customers create inquiries and the brand responds                                                            5.67s  
+  ✓ admin sees brand activity and inquiries and others are blocked                                               7.34s  
+  ✓ moderation still gates brand products and no settlement is created                                           1.00s  
+
+   PASS  Tests\Feature\CatalogImportTest
+  ✓ approved seller and store partners browse only published products                                            3.85s  
+  ✓ seller imports a listing with lineage and commercial attributes                                              1.10s  
+  ✓ direct skin import links parent and rejects bad tokens                                                       1.56s  
+  ✓ seller updates only their commercial attributes                                                              0.98s  
+  ✓ invalid commercial values are rejected                                                                       0.95s  
+  ✓ non sellers cannot import or update listings                                                                 7.68s  
+  ✓ marketplace shows import policy and optional kyc gate                                                        0.76s  
+
+   PASS  Tests\Feature\CommerceE2ePrepareTest
+  ✓ e2e fixture command is noop when disabled                                                                    0.95s  
+  ✓ e2e fixture service seeds seller and delivered order                                                         1.68s  
+
+   PASS  Tests\Feature\CommerceSmokeTest
+  ✓ smoke storefront and auth entry points                                                                       4.05s  
+  ✓ smoke seller and admin guards without session                                                                2.04s  
+
+   PASS  Tests\Feature\CommissionResolverTest
+  ✓ is product wise mode detection                                                                               0.51s  
+  ✓ category commission tree traversal                                                                           0.47s  
+  ✓ approval gate unblocked in category mode                                                                     0.38s  
+  ✓ calculate order detail split additive mode                                                                   0.48s  
+  ✓ category only uses nearest rate                                                                              0.39s  
+  ✓ seller only flat rate                                                                                        0.46s  
+  ✓ category and seller amounts are added                                                                        0.48s  
+  ✓ product wise percentage and flat                                                                             0.46s  
+  ✓ category mode uses saved global percentage when both rates are zero                                          0.62s  
+  ✓ unconfigured line is flagged when no rate exists                                                             0.69s  
+  ✓ apply resolved commission snapshot writes effective rate                                                     0.54s  
+  ✓ seller listing economics uses float percentage not int cast                                                  0.46s  
+
+   PASS  Tests\Feature\CourierCashReconciliationTest
+  ✓ admin remits one open collection once without payment or earning                                             0.87s  
+  ✓ courier sees only own collections and remitted state                                                         1.50s  
+
+   PASS  Tests\Feature\CourierOperationsTest
+  ✓ admin assignment persists and replacement creates no earning                                                 1.08s  
+  ✓ other courier cannot open order or cancel request                                                            3.56s  
+  ✓ courier cannot mark order paid                                                                               2.75s  
+  ✓ unpaid cod delivery records one collection without payment or earning                                        4.07s  
+
+   PASS  Tests\Feature\CourierPayoutTest
+  ✓ courier sees only their own commission ledger                                                                4.44s  
+  ✓ pending payouts and request are limited to the courier                                                       4.21s  
+  ✓ courier can request partial payout amount                                                                    0.60s  
+  ✓ duplicate and ineligible payout requests are rejected                                                        0.72s  
+  ✓ admin lists filters and opens only authorized detail                                                         6.32s  
+  ✓ admin transitions reject invalid changes and debit only paid payouts                                         4.35s  
+
+   PASS  Tests\Feature\CustomerCheckoutTest
+  ✓ customer can add update and remove an imported listing                                                       1.93s  
+  ✓ checkout snapshots lineage and leaves the order unpaid                                                       2.22s  
+  ✓ invalid skin listing and quantity are rejected                                                               1.01s  
+  ✓ customers cannot change each others cart or orders                                                           2.67s  
+
+   PASS  Tests\Feature\CustomerRefundWorkflowTest
+  ✓ customer can request a refund for a delivered order and see history                                          2.08s  
+  ✓ duplicate refund requests are rejected                                                                       0.71s  
+  ✓ admin lists filters and reviews refund requests                                                              5.32s  
+  ✓ admin transitions reject invalid changes and create no settlement                                            3.19s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ basic test                                                                                                   3.76s  
+
+   PASS  Tests\Feature\FulfillmentTransitionTest
+  ✓ seller pending to confirmed writes order and detail                                                          0.70s  
+  ✓ seller pending to delivered is rejected                                                                      1.04s  
+  ✓ seller delivered paid order creates earning once                                                             0.73s  
+  ✓ admin delivered creates earning once                                                                         1.37s  
+
+   PASS  Tests\Feature\GatewayPaymentIntegrationTest
+  ✓ it starts a gateway session and stores the reference                                                         1.44s  
+  ✓ the return callback confirms payment and credits the seller once                                             1.69s  
+  ✓ the webhook confirms payment and is idempotent on replay                                                     1.52s  
+  ✓ a rejected signature never confirms a payment                                                                1.44s  
+  ✓ a disabled gateway fails closed on checkout                                                                  1.68s  
+  ✓ disabled gateways are not offered at checkout                                                                1.28s  
+  ✓ stripe place order redirects to gateway start                                                                1.21s  
+  ✓ online method is accepted at checkout and offline intents stay manual                                        2.20s  
+
+   PASS  Tests\Feature\KycStagingReadinessTest
+  ✓ kyc staging runbook and s3 disk are configured                                                               0.37s  
+  ✓ kyc staging preflight script checks aws env when disk is aws                                                 0.33s  
+
+   PASS  Tests\Feature\LegacyCheckoutContainmentTest
+  ✓ legacy finalize checkout does not create orders                                                              0.52s  
+  ✓ legacy payment checkout post is blocked                                                                      0.54s  
+  ✓ canonical customer checkout still places orders                                                              1.15s  
+
+   PASS  Tests\Feature\LoginSubmissionTest
+  ✓ admin bighouz account authenticates with plain password                                                      0.76s  
+  ✓ admin authenticates with username identifier                                                                 0.65s  
+  ✓ inertia request redirects admin via 409 location                                                             0.60s  
+  ✓ login flow redirects admin to admin dashboard                                                                0.60s  
+  ✓ login flow rejects nonexistent email                                                                         0.39s  
+  ✓ login flow rejects incorrect password for existing user                                                      0.39s  
+
+   PASS  Tests\Feature\OrderFulfillmentTest
+  ✓ seller sees only orders for their listings                                                                   1.87s  
+  ✓ seller confirms pending and delivers confirmed without earnings                                              0.71s  
+  ✓ seller cannot deliver a pending order                                                                        1.02s  
+  ✓ admin filters orders and changes status without settlement                                                   1.08s  
+  ✓ admin cancels an eligible order and rejects invalid transitions                                              1.17s  
+  ✓ customers couriers and other sellers cannot fulfill orders                                                   9.49s  
+
+   PASS  Tests\Feature\OrderLifecycleTest
+  ✓ paid confirmed delivery credits once then payout debits and refund approval does not reverse                 1.98s  
+  ✓ confirming payment after delivery credits the seller once                                                    1.19s  
+
+   PASS  Tests\Feature\PasteSkinImportTest
+  ✓ paste skin sets parent map on import                                                                         0.54s  
+  ✓ paste skin accepts ten character encrypted hash                                                              0.57s  
+  ✓ unknown pasted skin still imports without parent                                                             0.58s  
+
+   PASS  Tests\Feature\PaymentIntegrationTest
+  ✓ checkout accepts a payment method and still leaves the order unpaid                                          1.50s  
+  ✓ customer creates and updates only their own payment intent                                                   5.31s  
+  ✓ admin sees intent history and status changes create no settlement                                            3.97s  
+  ✓ sellers and couriers cannot create or update payment intents                                                 3.73s  
+
+   PASS  Tests\Feature\PayoutSettlementTest
+  ✓ paid payout debits wallet and settlement once                                                                0.81s  
+  ✓ paid courier payout debits the courier wallet                                                                0.78s  
+  ✓ paid payout rejects an insufficient wallet                                                                   1.31s  
+
+   PASS  Tests\Feature\PlatformLedgerSettlementTest
+  ✓ platform ledger releases paid delivered once                                                                 0.70s  
+  ✓ discount eats store margin and unpaid delivery releases on payment                                           0.70s  
+  ✓ seller paid mark releases delivered unpaid line once                                                         1.30s  
+
+   PASS  Tests\Feature\PlaywrightHarnessTest
+  ✓ playwright harness files are present                                                                         0.34s  
+
+   PASS  Tests\Feature\ProductSkinQrTest
+  ✓ product skin qr returns png                                                                                  1.62s  
+  ✓ brand catalog without skin is b2b inquiry                                                                    0.92s  
+  ✓ homepage inertia storefront loads                                                                            3.66s  
+  ✓ product without skin is inquiry without cart price                                                           0.83s  
+  ✓ skin product keeps cart offer                                                                                0.93s  
+  ✓ b2b inquiry stores product quantity contact and required date                                                0.58s  
+
+   PASS  Tests\Feature\RazorpayGatewayIntegrationTest
+  ✓ it starts a gateway session and stores the reference                                                         1.33s  
+  ✓ the return callback confirms payment once                                                                    1.59s  
+  ✓ the webhook confirms payment and is idempotent on replay                                                     1.40s  
+  ✓ a disabled gateway fails closed on checkout                                                                  1.93s  
+
+   PASS  Tests\Feature\SellerKycS3DiskTest
+  ✓ kyc workflow persists upload on configured s3 disk                                                           1.73s  
+  ✓ kyc storage streams download from s3 disk                                                                    0.57s  
+
+   PASS  Tests\Feature\SellerKycTest
+  ✓ seller can upload documents and read status api                                                              2.98s  
+  ✓ admin reviews kyc documents with required rejection reason                                                   2.91s  
+  ✓ admin can fetch signed kyc download url                                                                      2.29s  
+  ✓ fully approved kyc verifies the seller shop                                                                  1.06s  
+
+   PASS  Tests\Feature\SellerMapCommercialTest
+  ✓ seller map records parent and merchandise prices                                                             0.64s  
+  ✓ map resolves store price from skin token                                                                     0.39s  
+  ✓ cart uses store merchandise price for skin                                                                   1.79s  
+  ✓ seller can update commercial via route                                                                       0.58s  
+  ✓ import rejects a price with more than two decimals                                                           0.64s  
+
+   PASS  Tests\Feature\SellerOnboardingTest
+  ✓ seller can register with seller role and is guided to store setup                                            2.33s  
+  ✓ seller can create and update only their own store                                                            4.14s  
+  ✓ store url slug is unique and invalid values are rejected                                                     2.31s  
+  ✓ profile completion and moderation status are visible without audit details                                   2.15s  
+  ✓ seller cannot self approve or change moderation or commission                                                5.81s  
+  ✓ non seller cannot access onboarding or store setup                                                           8.84s  
+
+   PASS  Tests\Feature\SellerPayoutTest
+  ✓ seller sees only their own earnings ledger                                                                   5.54s  
+  ✓ pending payouts and request are limited to the seller                                                        5.27s  
+  ✓ seller can request partial payout amount and pay it                                                          1.50s  
+  ✓ duplicate and ineligible payout requests are rejected                                                        0.96s  
+  ✓ admin lists filters and opens only authorized detail                                                         6.44s  
+  ✓ admin transitions reject invalid changes and debit only paid payouts                                         4.26s  
+
+   PASS  Tests\Feature\StorefrontPolishTest
+  ✓ store partner page and product listing render                                                                4.94s  
+  ✓ cart and checkout pages render for the customer                                                              1.25s  
+  ✓ order history and detail show order and payment status                                                       1.54s  
+  ✓ product detail and account profile use storefront shell                                                      1.01s  
+  ✓ private customer pages reject other users                                                                    2.88s  
+
+   PASS  Tests\Feature\ThreeTierLineageTest
+  ✓ three hop import sets lineage and settles store margin to store partner                                      0.58s  
+  ✓ lineage from import helper counts parent hops                                                                0.33s  
+
+  Tests:    175 passed (1508 assertions)
+  Duration: 344.84s
+

@@ -1,8 +1,11 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3'
+import { Head, Link, router } from '@inertiajs/vue3'
 import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue'
 
 defineOptions({ layout: StorefrontLayout })
+const cancelOrder = (row, labels) => {
+    if (window.confirm(labels.confirmCancel)) router.post(row.cancelUrl)
+}
 const props = defineProps({
     pageTitle: { type: String, required: true },
     orders: { type: Array, default: () => [] },
@@ -53,7 +56,7 @@ const props = defineProps({
                                 <Link :href="row.detailsUrl" class="bh-icon-btn" :title="labels.orderDetails"><i class="fa fa-eye"></i></Link>
                                 <a v-if="variant === 'history'" :href="row.receiptUrl" class="bh-icon-btn" :title="labels.downloadInvoice">&#128424;</a>
                                 <a v-else :href="row.invoiceUrl" class="bh-icon-btn" :title="labels.downloadInvoice">&#128424;</a>
-                                <a v-if="variant === 'pending' && row.deliveryStatus === 'pending' && row.paymentStatus === 'unpaid'" :href="row.cancelUrl" class="bh-icon-btn bh-icon-btn--danger" :title="labels.cancel">&#10005;</a>
+                                <button v-if="variant === 'pending' && row.deliveryStatus === 'pending' && row.paymentStatus === 'unpaid'" type="button" class="bh-icon-btn bh-icon-btn--danger" :title="labels.cancel" @click="cancelOrder(row, labels)">&#10005;</button>
                             </div>
                         </td>
                     </tr>

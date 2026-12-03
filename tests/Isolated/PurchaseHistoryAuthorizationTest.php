@@ -60,6 +60,7 @@ class PurchaseHistoryAuthorizationTest extends TestCase
         $this->database->setEventDispatcher(new Dispatcher($this->app));
         $this->database->bootEloquent();
         $this->app->instance('db', $this->database->getDatabaseManager());
+        $this->app->bind('db.schema', fn () => $this->database->getConnection()->getSchemaBuilder());
         $this->database->getConnection()->getSchemaBuilder()->create('addons', function (Blueprint $t) {
             $t->increments('id');
             $t->string('unique_identifier');
@@ -108,7 +109,7 @@ class PurchaseHistoryAuthorizationTest extends TestCase
         $session = new Store('isolated-history-list', new ArraySessionHandler(120));
         $this->app->instance('session', $session);
         $router = $this->app->make('router');
-        foreach (['order.re_payment' => 'order/re-payment', 'offline_order_re_payment_modal' => 'offline-order-re-payment-modal', 'product_review_modal' => 'product-review-modal'] as $name => $uri) {
+        foreach (['order.re_payment' => 'order/re-payment', 'offline_order_re_payment_modal' => 'offline-order-re-payment-modal', 'product_review_modal' => 'product-review-modal', 'customer.refunds.create' => 'customer/refunds/create/{order}', 'customer.refunds.index' => 'customer/refunds'] as $name => $uri) {
             $router->get($uri, fn () => 'unused')->name($name);
         }
         $router->getRoutes()->refreshNameLookups();
@@ -369,7 +370,7 @@ class PurchaseHistoryAuthorizationTest extends TestCase
             public function links(): HtmlString { return new HtmlString(''); }
         };
         $routes = new RouteCollection();
-        foreach (['purchase_history.details' => 'purchase_history/details/{id}', 're_order' => 're-order/{id}', 'invoice.download' => 'invoice/{id}', 'purchase_history.destroy' => 'purchase_history/destroy/{id}', 'download_order_receipt' => 'checkout/order-receipt/download/{order}'] as $name => $path) {
+        foreach (['purchase_history.details' => 'purchase_history/details/{id}', 're_order' => 're-order/{id}', 'invoice.download' => 'invoice/{id}', 'purchase_history.destroy' => 'purchase_history/destroy/{id}', 'download_order_receipt' => 'checkout/order-receipt/download/{order}', 'customer.refunds.create' => 'customer/refunds/create/{order}', 'customer.refunds.index' => 'customer/refunds'] as $name => $path) {
             $routes->add(new RouteDefinition('GET', $path, ['as' => $name, 'uses' => fn () => 'unused']));
         }
         $this->app->instance('url', new UrlGenerator($routes, $this->app->make('request')));
@@ -452,6 +453,8 @@ class PurchaseHistoryAuthorizationTest extends TestCase
         $this->app->instance('request', $request);
         $router = $this->app->make('router');
         $router->get('purchase_history/details/{id}', [PurchaseHistoryController::class, 'purchase_history_details'])->name('purchase_history.details');
+        $router->get('customer/refunds/create/{order}', fn () => 'unused')->name('customer.refunds.create');
+        $router->get('customer/refunds', fn () => 'unused')->name('customer.refunds.index');
         $router->getRoutes()->refreshNameLookups();
         $this->app->instance('url', new UrlGenerator($router->getRoutes(), $request));
 

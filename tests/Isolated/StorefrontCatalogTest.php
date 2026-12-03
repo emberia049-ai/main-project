@@ -176,6 +176,15 @@ class StorefrontCatalogTest extends TestCase
             $t->timestamps();
         });
 
+        $schema->create('delivery_histories', function (Blueprint $t) {
+            $t->increments('id');
+            $t->integer('order_id');
+            $t->string('delivery_status');
+            $t->string('payment_type')->nullable();
+            $t->integer('delivery_boy_id')->nullable();
+            $t->timestamps();
+        });
+
         $schema->create('users', function (Blueprint $t) {
             $t->increments('id');
             $t->string('name')->default('Guest');

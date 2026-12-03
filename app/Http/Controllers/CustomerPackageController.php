@@ -11,6 +11,7 @@ use Auth;
 use Session;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class CustomerPackageController extends Controller
 {
@@ -149,6 +150,7 @@ class CustomerPackageController extends Controller
     {
         $data['customer_package_id'] = $request->customer_package_id;
         $data['payment_method'] = $request->payment_option;
+        $data['payment_attempt_id'] = (string) Str::uuid();
 
         $request->session()->put('payment_type', 'customer_package_payment');
         $request->session()->put('payment_data', $data);

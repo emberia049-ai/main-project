@@ -47,13 +47,13 @@ class RazorpayGatewayIntegrationTest extends TestCase
 
         $this->mockGateway(
             new GatewayResult('pending', $reference, route('customer.payment.gateway.return', $order->id)),
-            new GatewayResult('paid', $reference, null, ['order_id' => (string) $order->id])
+            $this->paidResult($order, $reference)
         );
         $this->actingAs($catalog['customer'])->post(route('customer.payment.gateway.start', $order->id));
 
         $this->markDelivered($order, $catalog['seller']);
 
-        $paid = new GatewayResult('paid', $reference, null, ['order_id' => (string) $order->id]);
+        $paid = $this->paidResult($order, $reference);
         $this->mockGateway($paid, $paid);
 
         $this->actingAs($catalog['customer'])
@@ -87,7 +87,7 @@ class RazorpayGatewayIntegrationTest extends TestCase
                 'payment' => ['status' => 'captured'],
             ],
         ];
-        $verified = new GatewayResult('paid', $reference, null, ['order_id' => (string) $order->id]);
+        $verified = $this->paidResult($order, $reference, 'evt_rzp_'.uniqid());
         $this->mockGateway(new GatewayResult('pending', $reference, null), $verified);
 
         $this->withHeaders(['X-Razorpay-Signature' => 'test-signature'])
@@ -181,6 +181,7 @@ class RazorpayGatewayIntegrationTest extends TestCase
             'phone' => '03001234567',
             'address' => '14 Mall Road Lahore',
             'payment_method' => $method,
+            'checkout_key' => (string) \Illuminate\Support\Str::uuid(),
         ];
 
         if ($method === 'manual') {
@@ -198,6 +199,20 @@ class RazorpayGatewayIntegrationTest extends TestCase
         }
 
         return Order::where('user_id', $customer->id)->latest('id')->first();
+    }
+
+    private function paidResult(Order $order, string $reference, ?string $webhookId = null): GatewayResult
+    {
+        $meta = [
+            'order_id' => (string) $order->id,
+            'amount_minor' => (int) round((float) $order->grand_total * 100),
+            'currency' => config('payments.razorpay.currency'),
+        ];
+        if ($webhookId !== null) {
+            $meta['webhook_id'] = $webhookId;
+        }
+
+        return new GatewayResult('paid', $reference, null, $meta);
     }
 
     private function user(string $name, string $type): User

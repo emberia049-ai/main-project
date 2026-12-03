@@ -1,0 +1,159 @@
+relative_path,kind,review_role
+00_PROJECT_KERNEL_AND_DISCOVERY_PLAN.md,project-document,project documentation inventory
+01_BRD_DECISION_REGISTER_v0.10.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.11.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.12.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.13.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.14.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.15.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.16.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.17.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.18.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.19.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.20.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.3.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.4.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.5.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.6.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.7.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.8.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_DECISION_REGISTER_v0.9.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.10.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.11.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.12.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.13.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.14.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.15.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.16.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.17.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.18.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.19.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.2.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.20.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.3.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.4.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.5.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.6.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.7.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.8.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_REQUIREMENTS_REGISTER_v0.9.csv,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.10.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.11.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.12.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.13.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.14.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.15.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.16.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.17.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.18.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.19.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.20.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.3.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.4.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.5.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.6.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.7.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.8.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_BRD_v0.9.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC001_HYBRID_MERCHANT_OPERATING_MODEL_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC001A_UNIFIED_CHECKOUT_SAFEGUARDS_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC001B_CENTRAL_INVOICING_MODEL_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC001C_REFUND_FUNDING_AND_RECOVERY_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC001C_REFUND_FUNDING_AND_RECOVERY_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC001D_MIXED_SELLER_CHECKOUT_MODEL_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC001D_MIXED_SELLER_CHECKOUT_MODEL_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC002_INVENTORY_OWNERSHIP_AND_AVAILABILITY_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC002_INVENTORY_OWNERSHIP_AND_AVAILABILITY_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC003_PRICING_DISCOUNTS_AND_PROMOTION_AUTHORITY_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC003_PRICING_DISCOUNTS_AND_PROMOTION_AUTHORITY_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC004_PRODUCT_FACTS_DOCUMENTS_AND_WARRANTY_AUTHORITY_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC004_PRODUCT_FACTS_DOCUMENTS_AND_WARRANTY_AUTHORITY_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC005_PARTNER_RIGHTS_VERIFICATION_AND_CONTRACTS_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC005_PARTNER_RIGHTS_VERIFICATION_AND_CONTRACTS_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC006_FULFILLMENT_SHIPPING_AND_DELIVERY_LOSS_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC006_FULFILLMENT_SHIPPING_AND_DELIVERY_LOSS_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC007_RETURNS_CANCELLATIONS_AND_WARRANTY_CLAIMS_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC007_RETURNS_CANCELLATIONS_AND_WARRANTY_CLAIMS_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC008_COMMISSIONS_EARNINGS_AND_PAYOUT_RULES_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC008_COMMISSIONS_EARNINGS_AND_PAYOUT_RULES_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC009_COMPLAINTS_DISPUTES_AND_ESCALATION_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC009_COMPLAINTS_DISPUTES_AND_ESCALATION_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC010_B2B_ENQUIRIES_QUOTES_AND_ORDER_CONVERSION_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC010_B2B_ENQUIRIES_QUOTES_AND_ORDER_CONVERSION_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC011_SKIN_IMPLEMENTATION_AND_PHASED_ADOPTION_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC011_SKIN_IMPLEMENTATION_AND_PHASED_ADOPTION_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC012_LAUNCH_CATEGORIES_AND_MANDATORY_ATTRIBUTES_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC012_LAUNCH_CATEGORIES_AND_MANDATORY_ATTRIBUTES_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC013_PAYMENT_METHODS_GATEWAYS_AND_REFUND_CHANNELS_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC013_PAYMENT_METHODS_GATEWAYS_AND_REFUND_CHANNELS_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC014_MIXED_CART_SHIPPING_DISCOUNTS_AND_ALLOCATIONS_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC014_MIXED_CART_SHIPPING_DISCOUNTS_AND_ALLOCATIONS_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC015_SERVICE_REGIONS_SUPPORT_HOURS_AND_DELIVERY_COMMITMENTS_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC015_SERVICE_REGIONS_SUPPORT_HOURS_AND_DELIVERY_COMMITMENTS_v0.2.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+01_DEC016_OWNERSHIP_DOCUMENT_APPROVAL_AND_RELEASE_SIGNOFF_v0.1.md,baseline-requirement-or-decision,version history inventory; v0.20 baseline
+a.txt,project-document,project documentation inventory
+BigHaus Master Technical Requirement and Architecture Specification.pdf,primary-specification,PDF technical requirements and embedded transcript
+Bighouz-Idea-Patent.pdf,primary-specification,patent reference
+Bighouz_2_1_FINAL_HANDOFF.zip,archive,"listed, contents not semantically reviewed"
+Bighouz_Documentation_Pack_v0.1.zip,archive,"listed, contents not semantically reviewed"
+Bighouz_Homepage_Design_Engineering_Specification_v1.docx,design-specification,homepage design source
+Bighouz_Implementation_Comparison_v0.1/00_COMPARISON_SUMMARY.md,historical-comparison,"historical baseline, status not current"
+Bighouz_Implementation_Comparison_v0.1/01_REQUIREMENTS_COMPARISON.md,historical-comparison,"historical baseline, status not current"
+Bighouz_Implementation_Comparison_v0.1/02_FINDINGS_AND_CALL_CHAINS.md,historical-comparison,"historical baseline, status not current"
+Bighouz_Implementation_Comparison_v0.1/03_PRIORITIZED_IMPLEMENTATION_BACKLOG.md,historical-comparison,"historical baseline, status not current"
+Bighouz_Implementation_Comparison_v0.1/04_EVIDENCE_AND_VERIFICATION.md,historical-comparison,"historical baseline, status not current"
+Bighouz_Implementation_Comparison_v0.1/05_QUESTIONS_RESOLVED_AND_STILL_OPEN.md,historical-comparison,"historical baseline, status not current"
+Bighouz_Planning_Pack_v0.1/00_START_HERE_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/01_DEC017_METRICS_TARGETS_AND_BUDGETS_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/01_DEC018_EXISTING_WORKFLOW_AUDIT_AND_MIGRATION_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/01_DEC019_PASSPORT_LINEAGE_AND_EARNINGS_DISCLOSURE_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/01_DEC020_ESCROW_AND_CONDITIONAL_RELEASE_BOUNDARY_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/02_MRD_MARKET_REQUIREMENTS_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/03_PRD_PRODUCT_REQUIREMENTS_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/04_FLOW_BRIEFS_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/05_FRS_BEHAVIOR_SPECIFICATION_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/06_SRS_SOFTWARE_REQUIREMENTS_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/07_TRD_ARCHITECTURE_AND_INTEGRATIONS_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/08_DATA_MODEL_AND_BACKEND_SCHEMA_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/09_UI_UX_AND_ACCESSIBILITY_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/10_SECURITY_THREAT_MODEL_AND_CONTROLS_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/11_RELIABILITY_ACCURACY_AND_ACCEPTANCE_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/12_IMPLEMENTATION_MIGRATION_AND_RELEASE_PLAN_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/13_OPEN_QUESTIONS_AND_DECISIONS_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/13_OPEN_QUESTIONS_AND_DECISIONS_v0.2.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/14_REQUIREMENTS_TRACEABILITY_v0.1.md,planning-pack,reviewed source inventory
+Bighouz_Planning_Pack_v0.1/15_GLOSSARY_AND_EVIDENCE_BASELINE_v0.1.md,planning-pack,reviewed source inventory
+main-project/docs/audit/00_AUDIT_REPORT.md,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/01_REQUIREMENTS_MATRIX.csv,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/02_SOURCE_MANIFEST.csv,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/03_FINDINGS_AND_ROADMAP.md,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/04_EVIDENCE.json,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/BIGHOUZ_AUDIT_2026-12-02.md,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/BIGHOUZ_COMPLETION_PLAN_2026-12-02.md,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/BIGHOUZ_PROJECT_TECHNICAL_GUIDE.md,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/BIGHOUZ_TRACEABILITY_2026-12-02.csv,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/LEGACY_SURFACE_INVENTORY.md,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/PHASE_1_EVIDENCE_PACK.md,existing-audit,historical audit/evidence; dated
+main-project/docs/audit/workspace_manifest.csv,existing-audit,historical audit/evidence; dated
+main-project/docs/implementation/01_ACCESS_CONTROL_INCREMENT.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/02_SELLER_PRODUCT_UPDATE_AUTHORIZATION.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/03_INVOICE_AND_RECEIPT_AUTHORIZATION.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/04_PURCHASE_HISTORY_AUTHORIZATION.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/05_ADDRESS_BOOK_OWNERSHIP.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/06_CHECKOUT_CART_ADDRESS_BINDING.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/07_REFUND_INTAKE_OWNERSHIP.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/08_REFUND_ALLOWANCE_AND_SELLER_REVIEW.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/09_SUPPORT_TICKET_OWNERSHIP.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/10_SUPPORT_CONTENT_FILES_AND_ESCALATION.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/11_REFUND_POLICY_AND_TRUSTED_INTEGRATION.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/12_REFUND_PROVIDER_ACTIVATION_WIRING.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/13_PRIVILEGED_ENTRY_POINT_CONTAINMENT.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/14_API_WALLET_AUTHORITY.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/15_PAYMENT_METHOD_TRUST.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/16_DELIVERY_EARNING_IDEMPOTENCY.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/17_ATOMIC_CHECKOUT_STOCK.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/implementation/TODO.md,implementation-plan,existing bounded remediation evidence
+main-project/docs/audit/PHASE2_AUTHORIZATION_AND_SENSITIVE_ROUTES_2026-12-02.md,phase2-audit,current source review; execution evidence and remaining security findings
+https://razorpay.com/docs/api/orders/create/,provider-documentation,reviewed 2026-12-03 for Razorpay order receipt uniqueness and create retry behavior; external capability still needs account-level verification
+https://github.com/razorpay/razorpay-php/blob/master/documents/order.md,provider-sdk-documentation,reviewed 2026-12-03 for PHP SDK order create/list methods and receipt filtering; SDK/runtime behavior remains unverified

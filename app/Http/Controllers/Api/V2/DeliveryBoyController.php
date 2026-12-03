@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V2;
 
+use App\Enums\DeliveryStatus;
 use App\Http\Resources\V2\PurchaseHistoryMiniCollection;
 use App\Http\Resources\V2\DeliveryBoyPurchaseHistoryMiniCollection;
 use Illuminate\Http\Request;
@@ -15,6 +16,8 @@ use App\Models\OrderDetail;
 use App\Models\User;
 use App\Models\SmsTemplate;
 use App\Utility\SmsUtility;
+use App\Services\CourierCodCollection;
+use Illuminate\Support\Facades\DB;
 
 
 class DeliveryBoyController extends Controller
@@ -29,6 +32,7 @@ class DeliveryBoyController extends Controller
 
     public function dashboard_summary($id)
     {
+        $this->assertCourierActor($id);
         $order_query = Order::query();
         $order_query->where('assign_delivery_boy', $id);
 
@@ -50,6 +54,7 @@ class DeliveryBoyController extends Controller
 
     public function assigned_delivery($id)
     {
+        $this->assertCourierActor($id);
 
         $order_query = Order::query();
         $order_query->where('assign_delivery_boy', $id);
@@ -74,6 +79,7 @@ class DeliveryBoyController extends Controller
      */
     public function picked_up_delivery($id)
     {
+        $this->assertCourierActor($id);
         $order_query = Order::query();
         $order_query->where('delivery_status', 'picked_up');
         $order_query->where('cancel_request', '0');
@@ -89,6 +95,7 @@ class DeliveryBoyController extends Controller
      */
     public function on_the_way_delivery($id)
     {
+        $this->assertCourierActor($id);
         $order_query = Order::query();
         $order_query->where('delivery_status', 'on_the_way');
         $order_query->where('cancel_request', '0');
@@ -104,6 +111,7 @@ class DeliveryBoyController extends Controller
      */
     public function completed_delivery($id)
     {
+        $this->assertCourierActor($id);
         $order_query = Order::query();
         $order_query->where('delivery_status', 'delivered');
 
@@ -143,6 +151,7 @@ class DeliveryBoyController extends Controller
      */
     public function pending_delivery($id)
     {
+        $this->assertCourierActor($id);
         $order_query = Order::query();
         $order_query->where('delivery_status', '!=', 'delivered');
         $order_query->where('delivery_status', '!=', 'cancelled');
@@ -159,6 +168,7 @@ class DeliveryBoyController extends Controller
      */
     public function cancelled_delivery($id)
     {
+        $this->assertCourierActor($id);
         $order_query = Order::query();
         $order_query->where('delivery_status', 'cancelled');
 
@@ -198,6 +208,7 @@ class DeliveryBoyController extends Controller
      */
     public function collection($id)
     {
+        $this->assertCourierActor($id);
         $collection_query = DeliveryHistory::query();
         $collection_query->where('delivery_status', 'delivered');
         $collection_query->where('payment_type', 'cash_on_delivery');
@@ -207,6 +218,7 @@ class DeliveryBoyController extends Controller
 
     public function earning($id)
     {
+        $this->assertCourierActor($id);
         $collection_query = DeliveryHistory::query();
         $collection_query->where('delivery_status', 'delivered');
 
@@ -215,6 +227,7 @@ class DeliveryBoyController extends Controller
 
     public function collection_summary($id)
     {
+        $this->assertCourierActor($id);
         $collection_query = DeliveryHistory::query();
         $collection_query->where('delivery_status', 'delivered');
         $collection_query->where('payment_type', 'cash_on_delivery');
@@ -250,6 +263,7 @@ class DeliveryBoyController extends Controller
 
     public function earning_summary($id)
     {
+        $this->assertCourierActor($id);
         $collection_query = DeliveryHistory::query();
         $collection_query->where('delivery_status', 'delivered');
 
@@ -287,63 +301,62 @@ class DeliveryBoyController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function change_delivery_status(Request $request) {
-        $order = Order::find($request->order_id);
-        $order->delivery_viewed = '0';
-        $order->delivery_status = $request->status;
-        $order->save();
+        $courier = auth()->user();
+        abort_unless($courier && $courier->user_type === 'delivery_boy' && !(bool) $courier->banned, 403);
+        $orderId = $request->input('order_id');
+        $status = $request->input('status');
+        abort_unless(filter_var($orderId, FILTER_VALIDATE_INT) !== false && (int) $orderId > 0, 422, 'A valid order is required.');
+        abort_unless(is_string($status) && in_array($status, ['picked_up', 'on_the_way', 'delivered'], true), 422, 'A valid delivery status is required.');
+        $data = ['order_id' => (int) $orderId, 'status' => $status];
 
-        $delivery_history = new DeliveryHistory;
+        $order = DB::transaction(function () use ($data, $courier) {
+            $order = Order::query()->whereKey($data['order_id'])
+                ->where('assign_delivery_boy', $courier->id)->lockForUpdate()->firstOrFail();
+            $current = DeliveryStatus::tryFromLoose((string) $order->delivery_status);
+            abort_unless($current !== null && $current->canTransitionTo($data['status']), 422, 'This delivery status change is not allowed.');
 
-        $delivery_history->order_id         = $order->id;
-        $delivery_history->delivery_boy_id  = $request->delivery_boy_id;
-        $delivery_history->delivery_status  = $order->delivery_status;
-        $delivery_history->payment_type     = $order->payment_type;
+            if ($current->value === $data['status']) {
+                return $order->fresh();
+            }
 
-        if($order->delivery_status == 'delivered') {
-            foreach ($order->orderDetails as $key => $orderDetail) {
-                if (addon_is_activated('affiliate_system')) {
-                    if ($orderDetail->product_referral_code) {
-                        $no_of_delivered = 0;
-                        $no_of_canceled = 0;
+            $order->delivery_viewed = '0';
+            $order->delivery_status = $data['status'];
+            $order->delivery_history_date = now();
+            if ($data['status'] === 'delivered') {
+                $order->delivered_date = $order->delivered_date ?: now();
+            }
+            $order->save();
 
-                        if($request->status == 'delivered') {
-                            $no_of_delivered = $orderDetail->quantity;
-                        }
-                        if($request->status == 'cancelled') {
-                            $no_of_canceled = $orderDetail->quantity;
-                        }
+            OrderDetail::query()->where('order_id', $order->id)->update(['delivery_status' => $data['status']]);
 
-                        $referred_by_user = User::where('referral_code', $orderDetail->product_referral_code)->first();
+            $history = new DeliveryHistory();
+            $history->order_id = $order->id;
+            $history->delivery_boy_id = $courier->id;
+            $history->delivery_status = $data['status'];
+            $history->payment_type = $order->payment_type;
+            if ($data['status'] === 'delivered' && get_setting('delivery_boy_payment_type') === 'commission') {
+                $earning = is_numeric(get_setting('delivery_boy_commission'))
+                    ? number_format((float) get_setting('delivery_boy_commission'), 2, '.', '')
+                    : '0.00';
+                $history->earning = $earning;
 
-                        $affiliateController = new AffiliateController;
-                        $affiliateController->processAffiliateStats($referred_by_user->id, 0, 0, $no_of_delivered, $no_of_canceled);
-                    }
+                $deliveryBoy = DeliveryBoy::query()->where('user_id', $courier->id)->lockForUpdate()->first();
+                if ($deliveryBoy) {
+                    $deliveryBoy->total_earning = number_format((float) $deliveryBoy->total_earning + (float) $earning, 2, '.', '');
+                    $deliveryBoy->save();
                 }
             }
-            $delivery_boy = DeliveryBoy::where('user_id', $request->delivery_boy_id)->first();
-
-            if (get_setting('delivery_boy_payment_type') == 'commission') {
-                $delivery_history->earning = get_setting('delivery_boy_commission');
-                $delivery_boy->total_earning += get_setting('delivery_boy_commission');
+            if ($data['status'] === 'delivered' && $order->payment_type === 'cash_on_delivery' && $order->payment_status !== 'paid') {
+                $history->collection = $order->grand_total;
             }
-            if ($order->payment_type == 'cash_on_delivery') {
-                $delivery_history->collection = $order->grand_total;
-                $delivery_boy->total_collection += $order->grand_total;
+            $history->save();
 
-                $order->payment_status = 'paid';
-                if ($order->commission_calculated == 0) {
-                    calculateCommissionAffilationClubPoint($order);
-                    $order->commission_calculated = 1;
-                }
-
+            if ($data['status'] === 'delivered') {
+                app(CourierCodCollection::class)->record($order->fresh(), $courier);
             }
 
-            $delivery_boy->save();
-        }
-        $order->delivery_history_date = date("Y-m-d H:i:s");
-
-        $order->save();
-        $delivery_history->save();
+            return $order->fresh();
+        }, 3);
 
         if (addon_is_activated('otp_system') && SmsTemplate::where('identifier','delivery_status_change')->first()->status == 1){
             try {
@@ -361,7 +374,10 @@ class DeliveryBoyController extends Controller
 
     public function cancel_request($id)
     {
-        $order =  Order::find($id);
+        $courier = auth()->user();
+        abort_unless($courier && $courier->user_type === 'delivery_boy' && !(bool) $courier->banned, 403);
+        $order = Order::query()->whereKey($id)->where('assign_delivery_boy', $courier->id)->firstOrFail();
+        abort_unless(in_array($order->delivery_status, ['pending', 'confirmed', 'picked_up'], true), 409, 'This delivery can no longer request cancellation.');
 
         $order->cancel_request = 1;
         $order->cancel_request_at = date('Y-m-d H:i:s');
@@ -375,14 +391,25 @@ class DeliveryBoyController extends Controller
 
     public function details($id)
     {
-        $order_detail = Order::where('id', $id)->where('assign_delivery_boy', auth()->user()->id)->get();
+        $courier = auth()->user();
+        abort_unless($courier && $courier->user_type === 'delivery_boy' && !(bool) $courier->banned, 403);
+        $order_detail = Order::where('id', $id)->where('assign_delivery_boy', $courier->id)->get();
         return new PurchaseHistoryCollection($order_detail);
     }
 
     public function items($id)
     {
-        $order_id = Order::select('id')->where('id', $id)->where('assign_delivery_boy', auth()->user()->id)->first();
-        $order_query = OrderDetail::where('order_id', $order_id->id);
+        $courier = auth()->user();
+        abort_unless($courier && $courier->user_type === 'delivery_boy' && !(bool) $courier->banned, 403);
+        $order = Order::select('id')->where('id', $id)->where('assign_delivery_boy', $courier->id)->firstOrFail();
+        $order_query = OrderDetail::where('order_id', $order->id);
         return new PurchaseHistoryItemsCollection($order_query->get());
+    }
+
+    private function assertCourierActor($id): void
+    {
+        $courier = auth()->user();
+        abort_unless($courier && $courier->user_type === 'delivery_boy' && !(bool) $courier->banned
+            && (int) $courier->getAuthIdentifier() === (int) $id, 404);
     }
 }

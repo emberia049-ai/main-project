@@ -229,10 +229,6 @@ class RegisterController extends Controller
             $user = User::where('email', $data['email'])->where('user_type', 'seller')->first();
             // $user->password = Hash::make($data['password']);
             $user->email_verified_at = date('Y-m-d H:m:s');
-            if ($user->shop) {
-                $user->shop->verification_status = 1;
-                $user->shop->save();
-            }
             $user->verification_code = $request->otp;
             $user->save();
 

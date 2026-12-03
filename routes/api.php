@@ -70,8 +70,8 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
         });
     });
 
-    Route::apiResource('carts', CartController::class)->only('destroy');
-    Route::controller(CartController::class)->group(function () {
+    Route::apiResource('carts', CartController::class)->only('destroy')->middleware('api.cart.identity');
+    Route::controller(CartController::class)->middleware('api.cart.identity')->group(function () {
         Route::post('cart-summary', 'summary');
         Route::post('cart-count', 'count');
         Route::post('carts/process', 'process');
@@ -82,7 +82,7 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
         Route::post('updateCartStatus', 'updateCartStatus');
     });
 
-    Route::controller(CheckoutController::class)->group(function () {
+    Route::controller(CheckoutController::class)->middleware('api.cart.identity')->group(function () {
         Route::post('coupon-apply', 'apply_coupon_code');
         Route::post('coupon-remove', 'remove_coupon_code');
     });
@@ -92,11 +92,11 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
         Route::get('coupon-products/{id}', 'getCouponProducts');
     });
 
-    Route::controller(ShippingController::class)->group(function () {
+    Route::controller(ShippingController::class)->middleware('api.cart.identity')->group(function () {
         Route::post('delivery-info', 'getDeliveryInfo');
         Route::post('shipping_cost', 'shipping_cost');
     });
-    Route::post('carriers', [CarrierController::class, 'index']);
+    Route::post('carriers', [CarrierController::class, 'index'])->middleware('api.cart.identity');
 
 
     Route::controller(AddressController::class)->group(function () {
@@ -184,7 +184,7 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
         Route::get('bkash/begin', 'App\Http\Controllers\Api\V2\BkashController@begin')->middleware('auth:sanctum');
         Route::get('nagad/begin', 'App\Http\Controllers\Api\V2\NagadController@begin')->middleware('auth:sanctum');
 
-        Route::get('order/cancel/{id}', 'App\Http\Controllers\Api\V2\OrderController@order_cancel')->middleware('auth:sanctum');
+        Route::post('order/cancel/{id}', 'App\Http\Controllers\Api\V2\OrderController@order_cancel')->middleware('auth:sanctum');
 
         Route::get('profile/counters', 'App\Http\Controllers\Api\V2\ProfileController@counters')->middleware('auth:sanctum');
 

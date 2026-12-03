@@ -14,10 +14,11 @@ class SellerWithdrawResource extends JsonResource
      */
     public function toArray($request)
     {
-        $status = translate('Paid');
-        if($this->status == 0) {
-            $status = translate('Pending');
-        }
+        $status = match ((string) $this->status) {
+            '0' => translate('Pending'),
+            '2' => translate('Rejected'),
+            default => translate('Paid'),
+        };
         return [
             'id' => $this->id,
             'amount' => format_price($this->amount),

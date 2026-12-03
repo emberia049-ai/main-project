@@ -442,13 +442,14 @@ class DeliveryBoyController extends Controller
 
     public function order_collection_form(Request $request)
     {
-        return response()->json(['status' => 'ok']);
+        abort(501, 'Courier collection form is not implemented.');
     }
 
     public function collection_from_delivery_boy(Request $request)
     {
         $admin = Auth::user();
         abort_unless($admin && in_array($admin->user_type, ['admin', 'staff'], true), 403);
+        abort_unless($admin->can('update_order_payment_status'), 403);
         $collectionId = $request->input('collection_id');
         abort_unless(is_numeric($collectionId) && (int) $collectionId > 0, 422);
 

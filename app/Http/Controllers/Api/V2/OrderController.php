@@ -18,7 +18,9 @@ use App\Models\CombinedOrder;
 use App\Models\ProductSellerMap;
 use App\Http\Controllers\AffiliateController;
 use App\Services\CheckoutStock;
+use App\Services\OrderCancellationService;
 use App\Exceptions\StockUnavailable;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
@@ -249,16 +251,15 @@ class OrderController extends Controller
     {
         $order = Order::where('id', $id)->where('user_id', auth()->user()->id)->first();
         if ($order && ($order->delivery_status == 'pending' && $order->payment_status == 'unpaid')) {
-            $order->delivery_status = 'cancelled';
-            $order->save();
-
-            foreach ($order->orderDetails as $key => $orderDetail) {
-                $orderDetail->delivery_status = 'cancelled';
-                $orderDetail->save();
-                product_restock($orderDetail);
+            try {
+                $cancelled = app(OrderCancellationService::class)->cancel((int) $order->id);
+            } catch (ValidationException $exception) {
+                return $this->failed(translate('Something went wrong'));
             }
 
-            return $this->success(translate('Order has been canceled successfully'));
+            return $cancelled
+                ? $this->success(translate('Order has been canceled successfully'))
+                : $this->failed(translate('Something went wrong'));
         } else {
             return  $this->failed(translate('Something went wrong'));
         }

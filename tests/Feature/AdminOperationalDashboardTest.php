@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class AdminOperationalDashboardTest extends TestCase
@@ -15,6 +16,10 @@ class AdminOperationalDashboardTest extends TestCase
     public function test_admin_can_open_the_operational_dashboard(): void
     {
         $admin = $this->user('Report Admin', 'admin');
+        Permission::findOrCreate('view_seller_kyc', 'web');
+        Permission::findOrCreate('view_customer_refunds', 'web');
+        $admin->givePermissionTo('view_seller_kyc');
+        $admin->givePermissionTo('view_customer_refunds');
 
         $this->actingAs($admin)->get(route('admin.operations.dashboard'))
             ->assertOk()

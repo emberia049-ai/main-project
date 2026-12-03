@@ -214,9 +214,17 @@ class ProductController extends Controller
             flash(translate($message))->error();
             return back();
         }
-        $product = $this->productService->store($request->except([
-            '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type'
-        ]));
+        $product = \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+            $product = $this->productService->store($request->except([
+                '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type'
+            ]));
+            $request->merge(['product_id' => $product->id]);
+            $this->productStockService->store($request->only([
+                'colors_active', 'colors', 'choice_no', 'unit_price', 'sku', 'current_stock', 'product_id'
+            ]), $product);
+
+            return $product;
+        }, 3);
         $request->merge(['product_id' => $product->id]);
 
         //Product categories
@@ -232,11 +240,6 @@ class ProductController extends Controller
         //Flash Deal
         $this->productFlashDealService->store($request->only([
             'flash_deal_id', 'flash_discount', 'flash_discount_type'
-        ]), $product);
-
-        //Product Stock
-        $this->productStockService->store($request->only([
-            'colors_active', 'colors', 'choice_no', 'unit_price', 'sku', 'current_stock', 'product_id'
         ]), $product);
 
         // Frequently Bought Products
@@ -364,22 +367,25 @@ class ProductController extends Controller
             return back();
         }
 
-        //Product
-        $product = $this->productService->update($request->except([
-            '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type'
-        ]), $product);
+        $product = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $product) {
+            $product = Product::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
+            $product = $this->productService->update($request->except([
+                '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type'
+            ]), $product);
+            $request->merge(['product_id' => $product->id]);
+            $product->stocks()->delete();
+            $this->productStockService->store($request->only([
+                'colors_active', 'colors', 'choice_no', 'unit_price', 'sku', 'current_stock', 'product_id'
+            ]), $product);
+
+            return $product;
+        }, 3);
 
         $request->merge(['product_id' => $product->id]);
 
         //Product categories
         $product->categories()->sync($request->category_ids);
 
-
-        //Product Stock
-        $product->stocks()->delete();
-        $this->productStockService->store($request->only([
-            'colors_active', 'colors', 'choice_no', 'unit_price', 'sku', 'current_stock', 'product_id'
-        ]), $product);
 
         //Flash Deal
         $this->productFlashDealService->store($request->only([
@@ -429,19 +435,24 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
-        $product = Product::findOrFail($id);
-
-        $product->product_translations()->delete();
-        $product->categories()->detach();
-        $product->stocks()->delete();
-        $product->taxes()->delete();
-        $product->frequently_bought_products()->delete();
-        $product->last_viewed_products()->delete();
-        $product->flash_deal_products()->delete();
-        deleteProductReview($product);
-        if (Product::destroy($id)) {
+        $deleted = \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
+            $product = Product::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+            $product->product_translations()->delete();
+            $product->categories()->detach();
+            $product->stocks()->delete();
+            $product->taxes()->delete();
+            $product->frequently_bought_products()->delete();
+            $product->last_viewed_products()->delete();
+            $product->flash_deal_products()->delete();
+            deleteProductReview($product);
+            Product::destroy($id);
             Cart::where('product_id', $id)->delete();
             Wishlist::where('product_id', $id)->delete();
+
+            return true;
+        }, 3);
+
+        if ($deleted) {
 
             flash(translate('Product has been deleted successfully'))->success();
 
@@ -449,10 +460,10 @@ class ProductController extends Controller
             Artisan::call('cache:clear');
 
             return back();
-        } else {
-            flash(translate('Something went wrong'))->error();
-            return back();
         }
+
+        flash(translate('Something went wrong'))->error();
+        return back();
     }
 
     public function bulk_product_delete(Request $request)
@@ -474,13 +485,15 @@ class ProductController extends Controller
      */
     public function duplicate(Request $request, $id)
     {
-        $product = Product::find($id);
+        $product = Product::with('stocks')->findOrFail($id);
 
-        //Product
-        $product_new = $this->productService->product_duplicate_store($product);
+        $product_new = \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
+            $source = Product::query()->with('stocks')->whereKey($id)->lockForUpdate()->firstOrFail();
+            $copy = $this->productService->product_duplicate_store($source);
+            $this->productStockService->product_duplicate_store($source->stocks, $copy);
 
-        //Product Stock
-        $this->productStockService->product_duplicate_store($product->stocks, $product_new);
+            return $copy;
+        }, 3);
 
         //VAT & Tax
         $this->productTaxService->product_duplicate_store($product->taxes, $product_new);

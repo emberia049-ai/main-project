@@ -270,45 +270,23 @@ class SellerController extends Controller
 
     public function show_verification_request($id)
     {
-        $shop = Shop::findOrFail($id);
-        return view('backend.sellers.verification', compact('shop'));
+        $shop = Shop::with('user')->findOrFail($id);
+
+        return redirect()->route('admin.seller_kyc.index', ['status' => 'pending', 'q' => $shop->user?->name]);
     }
 
     public function approve_seller($id)
     {
-        $shop = Shop::findOrFail($id);
-        $shop->verification_status = 1;
-        $shop->save();
-        Cache::forget('verified_sellers_id');
+        $shop = Shop::with('user')->findOrFail($id);
 
-        $users = User::findMany([$shop->user->id]);
-        $data = array();
-        $data['shop'] = $shop;
-        $data['status'] = 'approved';
-        $data['notification_type_id'] = get_notification_type('shop_verify_request_approved', 'type')->id;
-        Notification::send($users, new ShopVerificationNotification($data));
-
-        flash(translate('Seller has been approved successfully'))->success();
-        return redirect()->route('sellers.index');
+        return redirect()->route('admin.seller_kyc.index', ['status' => 'pending', 'q' => $shop->user?->name]);
     }
 
     public function reject_seller($id)
     {
-        $shop = Shop::findOrFail($id);
-        $shop->verification_status = 0;
-        $shop->verification_info = null;
-        $shop->save();
-        Cache::forget('verified_sellers_id');
+        $shop = Shop::with('user')->findOrFail($id);
 
-        $users = User::findMany([$shop->user->id]);
-        $data = array();
-        $data['shop'] = $shop;
-        $data['status'] = 'rejected';
-        $data['notification_type_id'] = get_notification_type('shop_verify_request_rejected', 'type')->id;
-        Notification::send($users, new ShopVerificationNotification($data));
-
-        flash(translate('Seller verification request has been rejected successfully'))->success();
-        return redirect()->route('sellers.index');
+        return redirect()->route('admin.seller_kyc.index', ['status' => 'pending', 'q' => $shop->user?->name]);
     }
 
 
@@ -326,22 +304,7 @@ class SellerController extends Controller
 
     public function updateApproved(Request $request)
     {
-        $shop = Shop::findOrFail($request->id);
-        $shop->verification_status = $request->status;
-        $shop->save();
-        Cache::forget('verified_sellers_id');
-
-        $status = $request->status == 1 ? 'approved' : 'rejected';
-        $users = User::findMany([$shop->user->id]);
-        $data = array();
-        $data['shop'] = $shop;
-        $data['status'] = $status;
-        $data['notification_type_id'] = $status == 'approved' ? 
-                                        get_notification_type('shop_verify_request_approved', 'type')->id : 
-                                        get_notification_type('shop_verify_request_rejected', 'type')->id;
-
-        Notification::send($users, new ShopVerificationNotification($data));
-        return 1;
+        abort(410, 'Seller verification changes must be made through the document review workflow.');
     }
     public function updatebusinessDirectoryFlag(Request $request)
     {
@@ -379,9 +342,6 @@ class SellerController extends Controller
 
         if ($shop->user->banned == 1) {
             $shop->user->banned = 0;
-            if ($shop->verification_info) {
-                $shop->verification_status = 1;
-            }
             flash(translate('Seller has been unbanned successfully'))->success();
         } else {
             $shop->user->banned = 1;

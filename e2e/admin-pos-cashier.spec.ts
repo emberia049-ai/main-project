@@ -12,6 +12,8 @@ test.describe('Admin POS cashier (browser)', () => {
     await expect(page.getByRole('heading', { name: 'POS cashier' })).toBeVisible()
     await expect(page.getByTestId('pos-barcode-scan')).toBeVisible()
     await expect(page.getByTestId('pos-shipping-address')).toBeVisible()
+    await expect(page.getByTestId('pos-shipping-address')).toHaveAttribute('data-autofill', '0')
+    await expect(page.getByLabel('Street address')).toBeVisible()
     await expect(page.getByTestId('pos-line-discount')).toBeHidden()
     await expect(page.getByTestId('pos-order-discount')).toBeVisible()
   })

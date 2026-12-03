@@ -288,13 +288,13 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/moderation/products/{product}/visibility', 'visibility')->name('admin.moderation.products.visibility');
     });
 
-    Route::get('/seller-kyc', [AdminSellerKycController::class, 'index'])->name('admin.seller_kyc.index');
-    Route::get('/seller-kyc/{document}', [AdminSellerKycController::class, 'show'])->name('admin.seller_kyc.show');
-    Route::post('/seller-kyc/{document}/approve', [AdminSellerKycController::class, 'approve'])->name('admin.seller_kyc.approve');
-    Route::post('/seller-kyc/{document}/reject', [AdminSellerKycController::class, 'reject'])->name('admin.seller_kyc.reject');
-    Route::get('/seller-kyc/{document}/download-url', [AdminSellerKycController::class, 'downloadUrl'])->name('admin.seller_kyc.download_url');
+    Route::get('/seller-kyc', [AdminSellerKycController::class, 'index'])->middleware('permission:view_seller_kyc')->name('admin.seller_kyc.index');
+    Route::get('/seller-kyc/{document}', [AdminSellerKycController::class, 'show'])->middleware('permission:view_seller_kyc')->name('admin.seller_kyc.show');
+    Route::post('/seller-kyc/{document}/approve', [AdminSellerKycController::class, 'approve'])->middleware('permission:review_seller_kyc')->name('admin.seller_kyc.approve');
+    Route::post('/seller-kyc/{document}/reject', [AdminSellerKycController::class, 'reject'])->middleware('permission:review_seller_kyc')->name('admin.seller_kyc.reject');
+    Route::get('/seller-kyc/{document}/download-url', [AdminSellerKycController::class, 'downloadUrl'])->middleware('permission:view_seller_kyc')->name('admin.seller_kyc.download_url');
     Route::get('/seller-kyc/{document}/download', [AdminSellerKycController::class, 'download'])
-        ->middleware('signed')
+        ->middleware(['signed', 'permission:view_seller_kyc'])
         ->name('admin.seller_kyc.download');
 
     Route::get('/cod-remittances', [AdminCodRemittanceController::class, 'index'])->name('admin.cod_remittances.index');
@@ -306,11 +306,11 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::post('/seller-payouts/{payout}/reject', [AdminSellerPayoutController::class, 'reject'])->name('admin.seller_payouts.reject');
     Route::post('/seller-payouts/{payout}/paid', [AdminSellerPayoutController::class, 'paid'])->name('admin.seller_payouts.paid');
 
-    Route::get('/refund-requests', [AdminCustomerRefundWorkflowController::class, 'index'])->name('admin.refund_requests.index');
-    Route::get('/refund-requests/{refund}', [AdminCustomerRefundWorkflowController::class, 'show'])->name('admin.refund_requests.show');
-    Route::post('/refund-requests/{refund}/approve', [AdminCustomerRefundWorkflowController::class, 'approve'])->name('admin.refund_requests.approve');
-    Route::post('/refund-requests/{refund}/reject', [AdminCustomerRefundWorkflowController::class, 'reject'])->name('admin.refund_requests.reject');
-    Route::post('/refund-requests/{refund}/processed', [AdminCustomerRefundWorkflowController::class, 'processed'])->name('admin.refund_requests.processed');
+    Route::get('/refund-requests', [AdminCustomerRefundWorkflowController::class, 'index'])->middleware('permission:view_customer_refunds')->name('admin.refund_requests.index');
+    Route::get('/refund-requests/{refund}', [AdminCustomerRefundWorkflowController::class, 'show'])->middleware('permission:view_customer_refunds')->name('admin.refund_requests.show');
+    Route::post('/refund-requests/{refund}/approve', [AdminCustomerRefundWorkflowController::class, 'approve'])->middleware('permission:review_customer_refunds')->name('admin.refund_requests.approve');
+    Route::post('/refund-requests/{refund}/reject', [AdminCustomerRefundWorkflowController::class, 'reject'])->middleware('permission:review_customer_refunds')->name('admin.refund_requests.reject');
+    Route::post('/refund-requests/{refund}/processed', [AdminCustomerRefundWorkflowController::class, 'processed'])->middleware('permission:process_customer_refunds')->name('admin.refund_requests.processed');
 
     Route::get('/brand-partners', [AdminBrandPartnerPortalController::class, 'activity'])->name('admin.brand_partners.index');
     Route::get('/brand-inquiries', [AdminBrandPartnerPortalController::class, 'inquiries'])->name('admin.brand_inquiries.index');
@@ -335,11 +335,12 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     });
 
     // Seller Withdraw Request
-    Route::resource('/withdraw_requests', SellerWithdrawRequestController::class);
+    Route::get('/withdraw_requests', [SellerWithdrawRequestController::class, 'index'])->name('withdraw_requests.index');
     Route::controller(SellerWithdrawRequestController::class)->group(function () {
         Route::get('/withdraw_requests_all', 'index')->name('withdraw_requests_all');
         Route::post('/withdraw_request/payment_modal', 'payment_modal')->name('withdraw_request.payment_modal');
         Route::post('/withdraw_request/message_modal', 'message_modal')->name('withdraw_request.message_modal');
+        Route::post('/withdraw_requests/{id}/reject', 'reject')->name('withdraw_requests.reject');
     });
 
     // Customer
@@ -574,8 +575,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::get('/seller_orders/{id}/show', 'show')->name('seller_orders.show');
         Route::get('/orders_by_pickup_point/{id}/show', 'show')->name('pick_up_point.order_show');
 
-        Route::post('/bulk-order-status', 'bulk_order_status')->name('bulk-order-status');
-        Route::get('/orders/{id}', 'destroy')->name('admin.order.destroy');
+        Route::post('/orders/{id}/delete', 'destroy')->name('admin.order.destroy');
         
         Route::post('/bulk-order-delete', 'bulk_order_delete')->name('bulk-order-delete');
 
@@ -618,8 +618,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::get('/wallet-history', 'wallet_transaction_history')->name('wallet-history.index');
     });
     Route::get('/deposit-requests', [AdminDepositRequestController::class, 'index'])->name('admin.deposit_requests');
-    Route::get('/deposit-requests/approve/{id}', [WalletController::class, 'approveDeposit'])->name('admin.deposit_request.approve');
-    Route::get('/deposit-requests/reject/{id}', [WalletController::class, 'deposit_requests_reject'])->name('admin.deposit_request.reject');
+    Route::get('/deposit-requests/{id}/receipt', [WalletController::class, 'depositReceipt'])->whereNumber('id')->name('admin.deposit_request.receipt');
+    Route::post('/deposit-requests/approve/{id}', [AdminDepositRequestController::class, 'approve'])->middleware('permission:approve_offline_wallet_recharges')->name('admin.deposit_request.approve');
+    Route::post('/deposit-requests/reject/{id}', [AdminDepositRequestController::class, 'reject'])->middleware('permission:approve_offline_wallet_recharges')->name('admin.deposit_request.reject');
 
     // Earning Report
     Route::group(['prefix' => 'reports'], function () {

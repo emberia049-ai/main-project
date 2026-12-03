@@ -1,0 +1,367 @@
+
+  [30;43;1m WARN [39;49;22m Your XML configuration validates against a deprecated schema. Migrate your XML configuration using "--migrate-configuration"!
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ basic test                                                                                                   0.63s  
+
+   PASS  Tests\Unit\PlatformLedgerTest
+  ✓ split conserves customer merchandise without tax or shipping                                                 0.01s  
+  ✓ discount eats store margin then upstream then platform fee
+  ✓ negative or inverted merchandise is rejected
+
+   PASS  Tests\Feature\AdminCatalogModerationTest
+  ✓ admin can approve and reject a seller with a required reason                                                 1.09s  
+  ✓ non admin cannot moderate sellers or products                                                                4.12s  
+  ✓ category mode approves a product without a product commission rate                                           0.68s  
+  ✓ product wise mode still requires a product commission rate                                                   1.42s  
+  ✓ admin can reject publish and unpublish a product                                                             1.93s  
+  ✓ seller sees pending approved and rejected without audit internals                                            1.41s  
+  ✓ admin moderation screens show decisions                                                                      2.49s  
+
+   PASS  Tests\Feature\AdminCodRemittanceTest
+  ✓ admin sees filtered remittance list and json api                                                             2.74s  
+
+   PASS  Tests\Feature\AdminCommissionConfigurationTest
+  ✓ admin can switch between product wise and category seller mode                                               1.92s  
+  ✓ admin can save minimum seller withdraw threshold                                                             0.63s  
+  ✓ admin can save percentage and flat category commission and seller share                                      3.55s  
+  ✓ negative and invalid commission values are rejected                                                          1.06s  
+  ✓ admin can save seller profile commission as percentage or flat                                               1.01s  
+  ✓ non admin cannot view or update commission configuration                                                     7.50s  
+
+   PASS  Tests\Feature\AdminCommissionInertiaLayoutTest
+  ✓ commission settings use admin layout chrome                                                                  1.48s  
+
+   PASS  Tests\Feature\AdminCourierPayoutsInertiaLayoutTest
+  ✓ courier payouts index uses admin layout chrome                                                               0.82s  
+
+   PASS  Tests\Feature\AdminDashboardOrphanBladeTest
+  ✓ orphan admin dashboard blade paths are removed                                                               0.61s  
+
+   PASS  Tests\Feature\AdminDashboardRefactorTest
+  ✓ admin dashboard renders hallmark components successfully                                                     2.28s  
+  ✓ inhouse top categories ajax endpoint returns graceful empty state or items                                   1.33s  
+  ✓ inhouse top brands ajax endpoint returns graceful empty state or items                                       1.29s  
+  ✓ top sellers products section ajax returns graceful empty state or carousel                                   1.49s  
+
+   PASS  Tests\Feature\AdminDepositRequestInertiaTest
+  ✓ admin sees pending deposit requests in inertia                                                               2.84s  
+
+   PASS  Tests\Feature\AdminFinanceInertiaLayoutTest
+  ✓ cod remittances index uses admin layout chrome                                                               0.99s  
+  ✓ refund requests index uses admin layout chrome                                                               0.82s  
+  ✓ deposit requests index uses admin layout chrome                                                              0.90s  
+
+   PASS  Tests\Feature\AdminFulfillmentInertiaLayoutTest
+  ✓ fulfillment index uses admin layout chrome                                                                   1.17s  
+
+   PASS  Tests\Feature\AdminInertiaLayoutTest
+  ✓ admin dashboard uses dedicated inertia layout                                                                2.49s  
+  ✓ operational dashboard uses dedicated inertia layout                                                          1.28s  
+
+   PASS  Tests\Feature\AdminInertiaNavParityTest
+  ✓ inertia nav covers mvp commerce ops links                                                                    0.58s  
+  ✓ inertia nav hrefs load for admin without server error                                                       16.99s  
+
+   PASS  Tests\Feature\AdminModerationInertiaLayoutTest
+  ✓ product moderation uses admin layout chrome                                                                  2.71s  
+  ✓ seller moderation uses admin layout chrome                                                                   0.89s  
+
+   PASS  Tests\Feature\AdminOperationalDashboardTest
+  ✓ admin can open the operational dashboard                                                                     1.04s  
+  ✓ dashboard counts payout refund and cod metrics                                                               1.94s  
+  ✓ dashboard counts seller metrics                                                                              1.45s  
+  ✓ dashboard counts product metrics                                                                             1.25s  
+  ✓ dashboard counts order metrics                                                                               1.62s  
+  ✓ dashboard counts payment metrics                                                                             1.55s  
+  ✓ dashboard counts moderation metrics                                                                          1.19s  
+  ✓ dashboard counts commission metrics                                                                          1.07s  
+  ✓ dashboard counts fulfillment metrics                                                                         1.07s  
+  ✓ dashboard filters and search results                                                                         3.02s  
+  ✓ non admin users cannot open the dashboard                                                                    7.88s  
+
+   FAIL  Tests\Feature\AdminPhase23And24InertiaLayoutTest
+  ⨯ settings hub uses admin layout chrome                                                                        1.53s  
+  ✓ general settings uses admin layout chrome                                                                    1.41s  
+  ✓ addons index uses admin layout chrome                                                                        1.34s  
+  ✓ brand partners use admin layout chrome                                                                       1.27s  
+  ✓ legacy mega menu hub uses admin layout chrome                                                                0.95s  
+  ✓ pos configuration uses admin layout chrome                                                                   1.49s  
+  ✓ pos manager requires active pos addon                                                                        2.83s  
+
+   PASS  Tests\Feature\AdminPhaseCLegacyInertiaLayoutTest
+  ✓ legacy products index uses admin layout chrome                                                               0.89s  
+  ✓ legacy orders index uses admin layout chrome                                                                 1.30s  
+  ✓ reports hub uses admin layout chrome                                                                         0.77s  
+  ✓ stock report uses admin layout chrome                                                                        1.42s  
+
+   PASS  Tests\Feature\AdminSellerKycInertiaLayoutTest
+  ✓ seller kyc index uses admin layout chrome                                                                    0.71s  
+
+   PASS  Tests\Feature\AdminSellerPayoutsInertiaLayoutTest
+  ✓ seller payouts index uses admin layout chrome                                                                0.71s  
+
+   PASS  Tests\Feature\ApiV2CommerceRemovalTest
+  ✓ legacy commerce api routes are removed                                                                       0.85s  
+
+   PASS  Tests\Feature\BrandPartnerPortalTest
+  ✓ brand partner manages only their products and canonical attributes                                           5.29s  
+  ✓ customers create inquiries and the brand responds                                                            6.10s  
+  ✓ admin sees brand activity and inquiries and others are blocked                                               8.49s  
+  ✓ moderation still gates brand products and no settlement is created                                           1.16s  
+
+   PASS  Tests\Feature\CatalogImportTest
+  ✓ approved seller and store partners browse only published products                                            4.49s  
+  ✓ seller imports a listing with lineage and commercial attributes                                              1.63s  
+  ✓ direct skin import links parent and rejects bad tokens                                                       1.96s  
+  ✓ seller updates only their commercial attributes                                                              1.51s  
+  ✓ invalid commercial values are rejected                                                                       1.36s  
+  ✓ non sellers cannot import or update listings                                                                10.99s  
+  ✓ marketplace shows import policy and optional kyc gate                                                        1.72s  
+
+   PASS  Tests\Feature\CommerceE2ePrepareTest
+  ✓ e2e fixture command is noop when disabled                                                                    1.80s  
+  ✓ e2e fixture service seeds seller and delivered order                                                         2.64s  
+
+   PASS  Tests\Feature\CommerceSmokeTest
+  ✓ smoke storefront and auth entry points                                                                       8.23s  
+  ✓ smoke seller and admin guards without session                                                                2.57s  
+
+   PASS  Tests\Feature\CommissionResolverTest
+  ✓ is product wise mode detection                                                                               0.70s  
+  ✓ category commission tree traversal                                                                           0.50s  
+  ✓ approval gate unblocked in category mode                                                                     0.76s  
+  ✓ calculate order detail split additive mode                                                                   0.63s  
+  ✓ category only uses nearest rate                                                                              0.60s  
+  ✓ seller only flat rate                                                                                        0.60s  
+  ✓ category and seller amounts are added                                                                        0.60s  
+  ✓ product wise percentage and flat                                                                             0.61s  
+  ✓ category mode uses saved global percentage when both rates are zero                                          0.63s  
+  ✓ unconfigured line is flagged when no rate exists                                                             0.60s  
+  ✓ apply resolved commission snapshot writes effective rate                                                     0.75s  
+  ✓ seller listing economics uses float percentage not int cast                                                  0.68s  
+
+   PASS  Tests\Feature\CourierCashReconciliationTest
+  ✓ admin remits one open collection once without payment or earning                                             1.43s  
+  ✓ courier sees only own collections and remitted state                                                         2.11s  
+
+   PASS  Tests\Feature\CourierOperationsTest
+  ✓ admin assignment persists and replacement creates no earning                                                 1.58s  
+  ✓ other courier cannot open order or cancel request                                                            4.84s  
+  ✓ courier cannot mark order paid                                                                               4.02s  
+  ✓ unpaid cod delivery records one collection without payment or earning                                        5.47s  
+
+   PASS  Tests\Feature\CourierPayoutTest
+  ✓ courier sees only their own commission ledger                                                                5.51s  
+  ✓ pending payouts and request are limited to the courier                                                       6.46s  
+  ✓ courier can request partial payout amount                                                                    1.93s  
+  ✓ duplicate and ineligible payout requests are rejected                                                        1.28s  
+  ✓ admin lists filters and opens only authorized detail                                                         8.88s  
+  ✓ admin transitions reject invalid changes and debit only paid payouts                                         6.09s  
+
+   PASS  Tests\Feature\CustomerCheckoutTest
+  ✓ customer can add update and remove an imported listing                                                       2.44s  
+  ✓ checkout snapshots lineage and leaves the order unpaid                                                       2.98s  
+  ✓ invalid skin listing and quantity are rejected                                                               1.36s  
+  ✓ customers cannot change each others cart or orders                                                           3.74s  
+
+   PASS  Tests\Feature\CustomerRefundWorkflowTest
+  ✓ customer can request a refund for a delivered order and see history                                          3.07s  
+  ✓ duplicate refund requests are rejected                                                                       1.03s  
+  ✓ admin lists filters and reviews refund requests                                                              7.64s  
+  ✓ admin transitions reject invalid changes and create no settlement                                            4.70s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ basic test                                                                                                   5.35s  
+
+   PASS  Tests\Feature\FulfillmentTransitionTest
+  ✓ seller pending to confirmed writes order and detail                                                          0.79s  
+  ✓ seller pending to delivered is rejected                                                                      1.41s  
+  ✓ seller delivered paid order creates earning once                                                             1.12s  
+  ✓ admin delivered creates earning once                                                                         1.83s  
+
+   PASS  Tests\Feature\GatewayPaymentIntegrationTest
+  ✓ it starts a gateway session and stores the reference                                                         1.95s  
+  ✓ the return callback confirms payment and credits the seller once                                             2.17s  
+  ✓ the webhook confirms payment and is idempotent on replay                                                     1.95s  
+  ✓ a rejected signature never confirms a payment                                                                1.64s  
+  ✓ a disabled gateway fails closed on checkout                                                                  2.26s  
+  ✓ disabled gateways are not offered at checkout                                                                1.63s  
+  ✓ stripe place order redirects to gateway start                                                                1.83s  
+  ✓ online method is accepted at checkout and offline intents stay manual                                        3.16s  
+
+   PASS  Tests\Feature\KycStagingReadinessTest
+  ✓ kyc staging runbook and s3 disk are configured                                                               0.48s  
+  ✓ kyc staging preflight script checks aws env when disk is aws                                                 0.44s  
+
+   PASS  Tests\Feature\LegacyCheckoutContainmentTest
+  ✓ legacy finalize checkout does not create orders                                                              0.67s  
+  ✓ legacy payment checkout post is blocked                                                                      0.67s  
+  ✓ canonical customer checkout still places orders                                                              1.54s  
+
+   PASS  Tests\Feature\LoginSubmissionTest
+  ✓ admin bighouz account authenticates with plain password                                                      1.03s  
+  ✓ admin authenticates with username identifier                                                                 0.86s  
+  ✓ inertia request redirects admin via 409 location                                                             0.91s  
+  ✓ login flow redirects admin to admin dashboard                                                                0.80s  
+  ✓ login flow rejects nonexistent email                                                                         0.60s  
+  ✓ login flow rejects incorrect password for existing user                                                      0.71s  
+
+   PASS  Tests\Feature\OrderFulfillmentTest
+  ✓ seller sees only orders for their listings                                                                   3.81s  
+  ✓ seller confirms pending and delivers confirmed without earnings                                              1.03s  
+  ✓ seller cannot deliver a pending order                                                                        1.17s  
+  ✓ admin filters orders and changes status without settlement                                                   1.38s  
+  ✓ admin cancels an eligible order and rejects invalid transitions                                              1.26s  
+  ✓ customers couriers and other sellers cannot fulfill orders                                                  12.18s  
+
+   PASS  Tests\Feature\OrderLifecycleTest
+  ✓ paid confirmed delivery credits once then payout debits and refund approval does not reverse                 2.12s  
+  ✓ confirming payment after delivery credits the seller once                                                    1.42s  
+
+   PASS  Tests\Feature\PasteSkinImportTest
+  ✓ paste skin sets parent map on import                                                                         0.74s  
+  ✓ paste skin accepts ten character encrypted hash                                                              0.62s  
+  ✓ unknown pasted skin still imports without parent                                                             0.62s  
+
+   PASS  Tests\Feature\PaymentIntegrationTest
+  ✓ checkout accepts a payment method and still leaves the order unpaid                                          1.55s  
+  ✓ customer creates and updates only their own payment intent                                                   5.25s  
+  ✓ admin sees intent history and status changes create no settlement                                            4.45s  
+  ✓ sellers and couriers cannot create or update payment intents                                                 4.28s  
+
+   PASS  Tests\Feature\PayoutSettlementTest
+  ✓ paid payout debits wallet and settlement once                                                                1.01s  
+  ✓ paid courier payout debits the courier wallet                                                                0.97s  
+  ✓ paid payout rejects an insufficient wallet                                                                   1.56s  
+
+   PASS  Tests\Feature\PlatformLedgerSettlementTest
+  ✓ platform ledger releases paid delivered once                                                                 0.74s  
+  ✓ discount eats store margin and unpaid delivery releases on payment                                           0.71s  
+  ✓ seller paid mark releases delivered unpaid line once                                                         1.53s  
+
+   FAIL  Tests\Feature\PlaywrightHarnessTest
+  ⨯ playwright harness files are present                                                                         0.46s  
+
+   PASS  Tests\Feature\ProductSkinQrTest
+  ✓ product skin qr returns png                                                                                  1.84s  
+  ✓ brand catalog without skin is b2b inquiry                                                                    1.02s  
+  ✓ homepage inertia storefront loads                                                                            4.95s  
+  ✓ product without skin is inquiry without cart price                                                           0.93s  
+  ✓ skin product keeps cart offer                                                                                1.07s  
+  ✓ b2b inquiry stores product quantity contact and required date                                                0.64s  
+
+   PASS  Tests\Feature\RazorpayGatewayIntegrationTest
+  ✓ it starts a gateway session and stores the reference                                                         1.67s  
+  ✓ the return callback confirms payment once                                                                    1.85s  
+  ✓ the webhook confirms payment and is idempotent on replay                                                     1.58s  
+  ✓ a disabled gateway fails closed on checkout                                                                  1.99s  
+
+   PASS  Tests\Feature\SellerKycS3DiskTest
+  ✓ kyc workflow persists upload on configured s3 disk                                                           1.95s  
+  ✓ kyc storage streams download from s3 disk                                                                    0.65s  
+
+   PASS  Tests\Feature\SellerKycTest
+  ✓ seller can upload documents and read status api                                                              3.35s  
+  ✓ admin reviews kyc documents with required rejection reason                                                   3.84s  
+  ✓ admin can fetch signed kyc download url                                                                      2.50s  
+  ✓ fully approved kyc verifies the seller shop                                                                  1.03s  
+
+   PASS  Tests\Feature\SellerMapCommercialTest
+  ✓ seller map records parent and merchandise prices                                                             0.63s  
+  ✓ map resolves store price from skin token                                                                     0.43s  
+  ✓ cart uses store merchandise price for skin                                                                   2.03s  
+  ✓ seller can update commercial via route                                                                       0.59s  
+  ✓ import rejects a price with more than two decimals                                                           0.57s  
+
+   PASS  Tests\Feature\SellerOnboardingTest
+  ✓ seller can register with seller role and is guided to store setup                                            1.10s  
+  ✓ seller can create and update only their own store                                                            2.81s  
+  ✓ store url slug is unique and invalid values are rejected                                                     1.41s  
+  ✓ profile completion and moderation status are visible without audit details                                   1.33s  
+  ✓ seller cannot self approve or change moderation or commission                                                5.03s  
+  ✓ non seller cannot access onboarding or store setup                                                           8.19s  
+
+   PASS  Tests\Feature\SellerPayoutTest
+  ✓ seller sees only their own earnings ledger                                                                   6.68s  
+  ✓ pending payouts and request are limited to the seller                                                        5.95s  
+  ✓ seller can request partial payout amount and pay it                                                          1.63s  
+  ✓ duplicate and ineligible payout requests are rejected                                                        1.00s  
+  ✓ admin lists filters and opens only authorized detail                                                         7.26s  
+  ✓ admin transitions reject invalid changes and debit only paid payouts                                         5.39s  
+
+   PASS  Tests\Feature\StorefrontPolishTest
+  ✓ store partner page and product listing render                                                                5.66s  
+  ✓ cart and checkout pages render for the customer                                                              2.36s  
+  ✓ order history and detail show order and payment status                                                       3.45s  
+  ✓ product detail and account profile use storefront shell                                                      1.74s  
+  ✓ private customer pages reject other users                                                                    4.60s  
+
+   PASS  Tests\Feature\ThreeTierLineageTest
+  ✓ three hop import sets lineage and settles store margin to store partner                                      0.79s  
+  ✓ lineage from import helper counts parent hops                                                                0.55s  
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AdminPhase23And24InertiaLayoutTest > settings hub uses admin layout chrome                     
+  Failed asserting that '<!doctype html>\r\n
+<html lang="en" dir="ltr">\r\n
+<head>\r\n
+    <meta charset="utf-8">\r\n
+    <meta name="viewport" content="width=device-width, initial-scale=1">\r\n
+    <meta name="csrf-token" content="avrUOx6GjeZnUrNu7zR6xatAtavksuNGpqFta9EA">\r\n
+    <script>window.dataLayer = window.dataLayer || [];</script>\r\n
+        <meta name="robots" content="index, follow">\r\n
+    <link rel="canonical" href="http://localhost/admin/settings">\r\n
+    <meta property="og:title" content="Setup &amp; configurations">\r\n
+        <meta property="og:url" content="http://localhost/admin/settings">\r\n
+    <meta property="og:type" content="website">\r\n
+    <script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"WebSite","name":"Bighouz Testing","url":"http:\/\/localhost","potentialAction":{"@type":"SearchAction","target":"http:\/\/localhost\/shop?keyword={search_term_string}","query-input":"required name=search_term_string"}}</script>\r\n
+    <title>Setup &amp; configurations</title>\n
+    <link rel="preconnect" href="https://fonts.googleapis.com">\n
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">\r\n
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />\r\n
+    <link rel="stylesheet" href="http://localhost/assets/css/bighouz-design-tokens.css?v=20261111.08">\r\n
+    <link rel="stylesheet" href="http://localhost/assets/css/bighouz-design-components.css?v=20261111.08">\r\n
+    <link rel="stylesheet" href="http://localhost/assets/css/bighouz-design-system.css?v=20261111.08">\r\n
+    <link rel="modulepreload" href="http://localhost/build/assets/inertia-0ey0x5LY.js" /><script type="module" src="http://localhost/build/assets/inertia-0ey0x5LY.js"></script>    <!-- Prefetch shell before hydration; authoritative overrides ship in the Vue bundle after scoped layout CSS. -->\r\n
+    <link rel="stylesheet" href="http://localhost/assets/css/bighouz-storefront-shell.css?v=20261111.08">\r\n
+    <link rel="stylesheet" href="http://localhost/assets/css/bighouz-home-marketplace.css?v=20261120.m7p1">\r\n
+</head>\r\n
+<body class="bh-inertia bh-homepage">\r\n
+    <div id="app" data-page="{&quot;component&quot;:&quot;Admin\/Settings\/Hub&quot;,&quot;props&quot;:{&quot;errors&quot;:{},&quot;app&quot;:{&quot;name&quot;:&quot;Bighouz Testing&quot;,&quot;locale&quot;:&quot;en&quot;,&quot;logo&quot;:&quot;http:\/\/localhost\/public\/uploads\/all\/yJBFNC2BHvWHJdUlzNIhHmUGSE2fI8gStpTi1Xsb.png&quot;,&quot;currency&quot;:&quot;PKR (PKR)&quot;},&quot;routes&quot;:{&quot;index&quot;:&quot;http:\/\/localhost\/admin\/settings&quot;},&quot;labels&quot;:{&quot;adminNavigation&quot;:&quot;Admin navigation&quot;,&quot;skipToContent&quot;:&quot;Skip to main content&quot;,&quot;menuSearch&quot;:&quot;Search menu&quot;,&quot;logout&quot;:&quot;Log out&quot;,&quot;viewStorefront&quot;:&quot;View storefront&quot;},&quot;auth&quot;:{&quot;user&quot;:{&quot;id&quot;:29408,&quot;name&quot;:&quot;Phase 23 24 Admin&quot;,&quot;user_type&quot;:&quot;admin&quot;,&quot;seller_type&quot;:null,&quot;avatarUrl&quot;:null,&quot;accountUrl&quot;:&quot;http:\/\/localhost\/dashboard&quot;}},&quot;cartCount&quot;:0,&quot;showCart&quot;:false,&quot;navigationCategories&quot;:[{&quot;id&quot;:91,&quot;name&quot;:&quot;PV Structure&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/pv-structure-songt&quot;},{&quot;id&quot;:90,&quot;name&quot;:&quot;Tools and Hardware&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/tools-and-hardware-tdjkf&quot;},{&quot;id&quot;:89,&quot;name&quot;:&quot;LED Lights&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/led-lights-zwyhz&quot;},{&quot;id&quot;:86,&quot;name&quot;:&quot;Electrical Accessories&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/electrical-accessories-7bnqm&quot;},{&quot;id&quot;:83,&quot;name&quot;:&quot;Wire and Cables&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/wire-and-cables-txfot&quot;},{&quot;id&quot;:80,&quot;name&quot;:&quot;VFD\u0027s&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/vfds-rswjs&quot;},{&quot;id&quot;:76,&quot;name&quot;:&quot;Batteries&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/batteries-i29mr&quot;},{&quot;id&quot;:73,&quot;name&quot;:&quot;Inverters&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/inverters-zuye8&quot;},{&quot;id&quot;:70,&quot;name&quot;:&quot;Solar Panels&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/solar-panel-ui0rq&quot;}],&quot;navigationCategoryTree&quot;:[{&quot;id&quot;:91,&quot;name&quot;:&quot;PV Structure&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/pv-structure-songt&quot;,&quot;children&quot;:[{&quot;id&quot;:92,&quot;name&quot;:&quot;Aluminum L2\/L3&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/aluminum-l2l3-zclip&quot;,&quot;children&quot;:[]}]},{&quot;id&quot;:90,&quot;name&quot;:&quot;Tools and Hardware&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/tools-and-hardware-tdjkf&quot;,&quot;children&quot;:[]},{&quot;id&quot;:89,&quot;name&quot;:&quot;LED Lights&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/led-lights-zwyhz&quot;,&quot;children&quot;:[]},{&quot;id&quot;:86,&quot;name&quot;:&quot;Electrical Accessories&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/electrical-accessories-7bnqm&quot;,&quot;children&quot;:[{&quot;id&quot;:87,&quot;name&quot;:&quot;AC-Type&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/AC-Type-yvcZP&quot;,&quot;children&quot;:[]},{&quot;id&quot;:88,&quot;name&quot;:&quot;DC-Type&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/DC-Type-l1SP0&quot;,&quot;children&quot;:[]}]},{&quot;id&quot;:83,&quot;name&quot;:&quot;Wire and Cables&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/wire-and-cables-txfot&quot;,&quot;children&quot;:[{&quot;id&quot;:84,&quot;name&quot;:&quot;Standard&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/Standard-CpNou&quot;,&quot;children&quot;:[]},{&quot;id&quot;:85,&quot;name&quot;:&quot;Flexible&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/Flexible-ClN1s&quot;,&quot;children&quot;:[]}]},{&quot;id&quot;:80,&quot;name&quot;:&quot;VFD\u0027s&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/vfds-rswjs&quot;,&quot;children&quot;:[{&quot;id&quot;:81,&quot;name&quot;:&quot;MPPT&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/MPPT-h249y&quot;,&quot;children&quot;:[]},{&quot;id&quot;:82,&quot;name&quot;:&quot;PWM&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/pwm-xlpv9&quot;,&quot;children&quot;:[]}]},{&quot;id&quot;:76,&quot;name&quot;:&quot;Batteries&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/batteries-i29mr&quot;,&quot;children&quot;:[{&quot;id&quot;:77,&quot;name&quot;:&quot;Lithium-Type&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/lithium-type-mppbo&quot;,&quot;children&quot;:[]},{&quot;id&quot;:78,&quot;name&quot;:&quot;VRLA-Type&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/VRLA-Type-zgMVq&quot;,&quot;children&quot;:[]},{&quot;id&quot;:79,&quot;name&quot;:&quot;Flooded-Type&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/Flooded-Type-RA4i3&quot;,&quot;children&quot;:[]},{&quot;id&quot;:102,&quot;name&quot;:&quot;Accessories&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/Accessories-7nUub&quot;,&quot;children&quot;:[]}]},{&quot;id&quot;:73,&quot;name&quot;:&quot;Inverters&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/inverters-zuye8&quot;,&quot;children&quot;:[{&quot;id&quot;:74,&quot;name&quot;:&quot;ON-Grid Inverter&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/ON-Grid-Inverter-QRHsC&quot;,&quot;children&quot;:[]},{&quot;id&quot;:75,&quot;name&quot;:&quot;Hybrid Inverter&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/Hybrid-Inverter-RI3xN&quot;,&quot;children&quot;:[]},{&quot;id&quot;:99,&quot;name&quot;:&quot;EV-Charger&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/ev-charger-wfjvp&quot;,&quot;children&quot;:[]},{&quot;id&quot;:100,&quot;name&quot;:&quot;Accessories&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/accessories-hc35r&quot;,&quot;children&quot;:[]},{&quot;id&quot;:103,&quot;name&quot;:&quot;Integrated System&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/integrated-system-cl2rn&quot;,&quot;children&quot;:[{&quot;id&quot;:104,&quot;name&quot;:&quot;Energy Storage System (All in One)&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/energy-storage-system-all-in-one-uf2dp&quot;}]}]},{&quot;id&quot;:70,&quot;name&quot;:&quot;Solar Panels&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/solar-panel-ui0rq&quot;,&quot;children&quot;:[{&quot;id&quot;:71,&quot;name&quot;:&quot;Bifacial Solar Panel&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/bifacial-solar-panel-enl9a&quot;,&quot;children&quot;:[]},{&quot;id&quot;:72,&quot;name&quot;:&quot;Monofacial Solar Panel&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/Monofacial-Solar-Panel-ED0uN&quot;,&quot;children&quot;:[]},{&quot;id&quot;:101,&quot;name&quot;:&quot;Accessories&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/category\/Accessories-S3z3a&quot;,&quot;children&quot;:[]}]}],&quot;homeFeatureFlags&quot;:{&quot;skin_trademark&quot;:false,&quot;show_industrial_depth&quot;:false,&quot;unverified_claims&quot;:false,&quot;locale_selector&quot;:false,&quot;currency_selector&quot;:false},&quot;sellerNav&quot;:null,&quot;adminContext&quot;:{&quot;name&quot;:&quot;Phase 23 24 Admin&quot;,&quot;email&quot;:&quot;phase-23-24-admin@bighouz.test&quot;,&quot;siteName&quot;:&quot;2026-BIGHOUZ&quot;,&quot;logoUrl&quot;:&quot;http:\/\/localhost\/public\/uploads\/all\/kSQtZMxvLOmIr4fWNKOVISzOtp5T7IhJPNB6ck37.png&quot;},&quot;adminNav&quot;:[{&quot;title&quot;:&quot;Command \u0026 Telemetry&quot;,&quot;items&quot;:[{&quot;label&quot;:&quot;Dashboard&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin&quot;},{&quot;label&quot;:&quot;Operational dashboard&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/operations\/dashboard&quot;}]},{&quot;title&quot;:&quot;Marketplace ops&quot;,&quot;items&quot;:[{&quot;label&quot;:&quot;Seller approvals&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/moderation\/sellers&quot;},{&quot;label&quot;:&quot;Seller KYC&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/seller-kyc&quot;},{&quot;label&quot;:&quot;Product moderation&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/moderation\/products&quot;},{&quot;label&quot;:&quot;Brand partners&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/brand-partners&quot;},{&quot;label&quot;:&quot;Brand inquiries&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/brand-inquiries&quot;},{&quot;label&quot;:&quot;Order fulfillment&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/fulfillment\/orders&quot;},{&quot;label&quot;:&quot;All products&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/products\/all&quot;},{&quot;label&quot;:&quot;Reports&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/reports&quot;}]},{&quot;title&quot;:&quot;Finance&quot;,&quot;items&quot;:[{&quot;label&quot;:&quot;Seller payouts&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/seller-payouts&quot;},{&quot;label&quot;:&quot;Courier payouts&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/courier-payouts&quot;},{&quot;label&quot;:&quot;COD remittances&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/cod-remittances&quot;},{&quot;label&quot;:&quot;Customer refunds&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/refund-requests&quot;},{&quot;label&quot;:&quot;Deposit requests&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/deposit-requests&quot;}]},{&quot;title&quot;:&quot;Configuration&quot;,&quot;items&quot;:[{&quot;label&quot;:&quot;Setup hub&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/settings&quot;},{&quot;label&quot;:&quot;General settings&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/general-setting&quot;},{&quot;label&quot;:&quot;Addon manager&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/addons&quot;},{&quot;label&quot;:&quot;Commission settings&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/vendor_commission&quot;},{&quot;label&quot;:&quot;Legacy admin index&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/legacy-admin&quot;},{&quot;label&quot;:&quot;All orders&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/all_orders&quot;}]}],&quot;adminRoutes&quot;:{&quot;logout&quot;:&quot;http:\/\/localhost\/logout&quot;,&quot;storefront&quot;:&quot;http:\/\/localhost&quot;},&quot;pageTitle&quot;:&quot;Setup \u0026 configurations&quot;,&quot;links&quot;:[{&quot;label&quot;:&quot;General settings&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/general-setting&quot;},{&quot;label&quot;:&quot;Feature activation&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/activation&quot;},{&quot;label&quot;:&quot;Commission settings&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/vendor_commission&quot;},{&quot;label&quot;:&quot;Payment methods&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/payment-method&quot;},{&quot;label&quot;:&quot;Shipping configuration&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/shipping_configuration&quot;},{&quot;label&quot;:&quot;Order configuration&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/order-configuration&quot;},{&quot;label&quot;:&quot;Addon manager&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/addons&quot;},{&quot;label&quot;:&quot;Legacy mega-menu index&quot;,&quot;href&quot;:&quot;http:\/\/localhost\/admin\/legacy-admin&quot;}]},&quot;url&quot;:&quot;\/admin\/settings&quot;,&quot;version&quot;:&quot;dd1d8974b1be7c9914b3da2a8619a7d9&quot;}"></div>\r\n
+</body>\r\n
+</html>\r\n
+' [ASCII](length: 14225) contains "Setup &#038; configurations" [ASCII](length: 27).
+
+  at tests\Feature\AdminPhase23And24InertiaLayoutTest.php:24
+     20▕         $this->actingAs($admin)->get(route('admin.settings.index'))
+     21▕             ->assertOk()
+     22▕             ->assertSee('Admin\/Settings\/Hub', false)
+     23▕             ->assertSee('adminNav', false)
+  ➜  24▕             ->assertSee('configurations', false);
+     25▕     }
+     26▕ 
+     27▕     public function test_general_settings_uses_admin_layout_chrome(): void
+     28▕     {
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\PlaywrightHarnessTest > playwright harness files are present                                   
+  Failed asserting that 16 is identical to 13.
+
+  at tests\Feature\PlaywrightHarnessTest.php:38
+     34▕         $this->assertStringContainsString('workers: 1', $playwrightConfig);
+     35▕ 
+     36▕         $this->assertSame(6, $this->countPlaywrightTests($root.'/e2e/commerce-smoke.spec.ts'));
+     37▕         $this->assertSame(2, $this->countPlaywrightTests($root.'/e2e/signed-in-commerce.spec.ts'));
+  ➜  38▕         $this->assertSame(13, $this->countPlaywrightTests($root.'/e2e/admin-inertia.spec.ts'));
+     39▕         $this->assertSame(1, $this->countPlaywrightTests($root.'/e2e/signed-in-customer-checkout.spec.ts'));
+     40▕         $this->assertSame(22, $this->countPlaywrightTests($root.'/e2e/commerce-smoke.spec.ts')
+     41▕             + $this->countPlaywrightTests($root.'/e2e/signed-in-commerce.spec.ts')
+     42▕             + $this->countPlaywrightTests($root.'/e2e/admin-inertia.spec.ts')
+
+  1   tests\Feature\PlaywrightHarnessTest.php:38
+
+
+  Tests:    2 failed, 192 passed (1595 assertions)
+  Duration: 446.40s
+

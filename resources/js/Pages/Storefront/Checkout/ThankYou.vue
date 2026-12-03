@@ -1,23 +1,15 @@
 <script setup>
-import { Head, Link, router } from '@inertiajs/vue3'
+import { Head, Link } from '@inertiajs/vue3'
 import StorefrontLayout from '../../../Layouts/StorefrontLayout.vue'
 
 defineOptions({ layout: StorefrontLayout })
-const props = defineProps({
+defineProps({
     pageTitle: { type: String, required: true },
     orderId: { type: Number, required: true },
     order: { type: Object, default: null },
     routes: { type: Object, required: true },
     labels: { type: Object, required: true },
 })
-function uploadReceipts(e) {
-    const files = e.target.files
-    if (! files || ! files.length) return
-    const data = new FormData()
-    data.append('order_id', props.orderId)
-    for (const f of files) data.append('payment_receipts[]', f)
-    window.axios.post(props.routes.uploadReceipts, data).then(() => router.reload())
-}
 </script>
 
 <template>
@@ -39,10 +31,6 @@ function uploadReceipts(e) {
                             </tbody>
                         </table>
                     </template>
-                    <label class="bh-btn bh-btn--secondary bh-mb">
-                        {{ labels.uploadReceipts }}
-                        <input type="file" multiple accept="image/*,.pdf" class="bh-hidden" @change="uploadReceipts">
-                    </label>
                     <div class="bh-mt">
                         <Link :href="routes.home" class="bh-btn bh-btn--primary">{{ labels.backToHome }}</Link>
                         <Link :href="routes.purchaseHistory" class="bh-btn bh-btn--ghost">{{ labels.viewOrders }}</Link>

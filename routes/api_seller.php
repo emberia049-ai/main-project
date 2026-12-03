@@ -33,6 +33,7 @@ Route::group(['prefix' => 'v2/seller', 'middleware' => ['app_language']], functi
             Route::post('shop-update', 'update');
             Route::get('shop-verify-form', 'getVerifyForm');
             Route::post('shop-verify-info-store', 'store_verify_info');
+            Route::get('kyc/status', 'kyc_status');
         });
 
         //Refund Section
@@ -153,7 +154,7 @@ Route::group(['prefix' => 'v2/seller', 'middleware' => ['app_language']], functi
             Route::post('pos/add-to-cart', 'addToCart');
             Route::post('pos/update-cart', 'updateQuantity');
             Route::get('pos/delete-cart/{id}', 'removeFromCart');
-            Route::post('pos/order-place', 'orderStore');
+            Route::post('pos/order-place', 'orderStore')->middleware('seller');
             Route::post('pos/user-cart-data', 'getUserCartData');
             Route::get('pos/configuration', 'posConfiguration');
             Route::post('pos/configuration/update', 'posConfigurationUpdate');

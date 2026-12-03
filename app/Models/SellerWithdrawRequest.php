@@ -9,6 +9,8 @@ class SellerWithdrawRequest extends Model
 {
     use PreventDemoModeChanges;
 
+    protected $fillable = ['user_id', 'amount', 'message', 'status', 'viewed'];
+
     public function user()
     {
         return $this->belongsTo(User::class);

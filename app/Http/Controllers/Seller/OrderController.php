@@ -248,33 +248,31 @@ class OrderController extends Controller
 
         if ($request->status == 'delivered') {
             $order = $deliveryEarning->deliver((int) $order->id, $authUser);
+        } elseif ($request->status == 'cancelled') {
+            abort_unless(
+                app(\App\Services\OrderCancellationService::class)->cancelSellerLines((int) $order->id, (int) $authUser->id),
+                422,
+                'This seller order line is already cancelled.'
+            );
+            $order = $order->fresh();
         } else {
             $order->delivery_viewed = '0';
             $order->delivery_status = $request->status;
             $order->save();
         }
 
-        if ($request->status == 'cancelled' && $order->payment_type == 'wallet') {
-            $user = User::where('id', $order->user_id)->first();
-            $user->balance += $order->grand_total;
-            $user->save();
-        }
-
         // If the order is cancelled and the seller commission is calculated, deduct seller earning
-        if($request->status == 'cancelled' && $order->payment_status == 'paid' && $order->commission_calculated == 1){
+        if($request->status == 'cancelled' && $order->delivery_status === 'cancelled' && $order->payment_status == 'paid' && $order->commission_calculated == 1){
             $sellerEarning = $order->commissionHistory->seller_earning;
             $shop = $order->shop;
             $shop->admin_to_pay -= $sellerEarning;
             $shop->save();
         }
 
-        foreach ($order->orderDetails->where('seller_id', $authUser->id) as $key => $orderDetail) {
-            $orderDetail->delivery_status = $request->status;
-            // $orderDetail->save();
-
-            $orderDetail->save();
-            if ($request->status == 'cancelled') {
-                product_restock($orderDetail);
+        if ($request->status !== 'cancelled') {
+            foreach ($order->orderDetails->where('seller_id', $authUser->id) as $key => $orderDetail) {
+                $orderDetail->delivery_status = $request->status;
+                $orderDetail->save();
             }
         }
 
@@ -390,38 +388,24 @@ class OrderController extends Controller
     }
 
     // Update Payment Status
-    public function update_payment_status(Request $request, DeliveryEarning $deliveryEarning)
+    public function update_payment_status(Request $request)
     {
-        $order = Order::findOrFail($request->order_id);
-        $wasUnpaid = $order->payment_status !== 'paid';
-        $order->payment_status_viewed = '0';
-        $order->save();
-
-        foreach ($order->orderDetails->where('seller_id', Auth::user()->id) as $key => $orderDetail) {
-            $orderDetail->payment_status = $request->status;
-            $orderDetail->save();
+        $authUser = Auth::user();
+        $request->validate([
+            'order_id' => ['required', 'integer', 'min:1'],
+            'status' => ['required', 'in:paid'],
+        ]);
+        $order = $this->restrictToSeller(Order::query(), $authUser)->findOrFail($request->order_id);
+        abort_unless($order->payment_type === 'cash_on_delivery', 403, 'Only collected cash-on-delivery payments can be confirmed manually.');
+        $confirmation = app(\App\Services\ManualCodPaymentConfirmation::class)->confirm((int) $order->id, $authUser);
+        $order = $confirmation['order']->fresh(['user']);
+        if (!$confirmation['changed']) {
+            return 1;
         }
-        
-        $status = 'paid';
-        foreach ($order->orderDetails as $key => $orderDetail) {
-            if ($orderDetail->payment_status != 'paid') {
-                $status = 'unpaid';
-            }
-        }
-        $order->payment_status = $status;
-        $order->save();
 
 
         if ($order->payment_status == 'paid' && $order->commission_calculated == 0) {
             calculateCommissionAffilationClubPoint($order);
-        }
-
-        if ($wasUnpaid && $order->payment_status === 'paid') {
-            foreach ($order->orderDetails->where('seller_id', Auth::user()->id) as $orderDetail) {
-                if ($orderDetail->delivery_status === 'delivered') {
-                    $deliveryEarning->releaseDetail((int) $order->id, (int) $orderDetail->id, Auth::user());
-                }
-            }
         }
 
         // Payment Status change email notification to Admin, seller, Customer

@@ -11,6 +11,8 @@ use App\Models\Upload;
 use App\Models\Product;
 use App\Utility\CartUtility;
 use App\Utility\EmailUtility;
+use App\Services\OrderCancellationService;
+use Illuminate\Validation\ValidationException;
 use Cookie;
 use Carbon\Carbon;
 use Inertia\Inertia;
@@ -171,19 +173,20 @@ class PurchaseHistoryController extends Controller
     {
         $order = Order::where('id', $id)->where('user_id', auth()->user()->id)->first();
         if ($order && ($order->delivery_status == 'pending' && $order->payment_status == 'unpaid')) {
-            $order->delivery_status = 'cancelled';
-            $order->save();
-
-            foreach ($order->orderDetails as $key => $orderDetail) {
-                $orderDetail->delivery_status = 'cancelled';
-                $orderDetail->save();
-                product_restock($orderDetail);
+            try {
+                $cancelled = app(OrderCancellationService::class)->cancel((int) $order->id);
+            } catch (ValidationException $exception) {
+                $cancelled = false;
             }
 
-            // Order paid notification to Customer, Seller, & Admin
-            EmailUtility::order_email($order, 'cancelled'); 
+            if ($cancelled) {
+                // Order cancellation notification to Customer, Seller, & Admin
+                EmailUtility::order_email($order, 'cancelled');
 
-            flash(translate('Order has been canceled successfully'))->success();
+                flash(translate('Order has been canceled successfully'))->success();
+            } else {
+                flash(translate('Something went wrong'))->error();
+            }
         } else {
             flash(translate('Something went wrong'))->error();
         }
@@ -332,6 +335,7 @@ class PurchaseHistoryController extends Controller
             'orderDetails' => translate('Order Details'),
             'downloadInvoice' => translate('Download Invoice'),
             'cancel' => translate('Cancel'),
+            'confirmCancel' => translate('Are you sure you want to cancel this order?'),
             'confirmDelete' => translate('Are you sure you want to delete this?'),
             'pagination' => translate('Pagination'),
         ];

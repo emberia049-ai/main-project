@@ -12,6 +12,7 @@ const props = defineProps({
     total: { type: String, default: '0.00' },
     totalLabel: { type: String, default: '' },
     paymentMethods: { type: Array, default: () => [] },
+    checkoutKey: { type: String, required: true },
     routes: { type: Object, required: true },
 })
 
@@ -60,15 +61,19 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
             <form class="bh-checkout__card" :action="routes.place" method="POST">
                 <h2>Checkout</h2>
                 <input type="hidden" name="_token" :value="csrf">
+                <input type="hidden" name="checkout_key" :value="checkoutKey">
+                <p v-if="!paymentMethods.length" class="bh-checkout__note" role="status">
+                    Checkout is unavailable until an approved payment method is configured.
+                </p>
                 <label>Recipient name<input name="name" autocomplete="name"></label>
                 <label>Phone<input name="phone" autocomplete="tel"></label>
                 <label>Delivery address<textarea name="address"></textarea></label>
                 <label>Payment method
-                    <select name="payment_method">
+                    <select name="payment_method" required :disabled="!paymentMethods.length">
                         <option v-for="method in paymentMethods" :key="method.value" :value="method.value">{{ method.label }}</option>
                     </select>
                 </label>
-                <button type="submit" class="bh-checkout__submit bh-btn bh-btn--primary">Place order</button>
+                <button type="submit" class="bh-checkout__submit bh-btn bh-btn--primary" :disabled="!paymentMethods.length || !items.length">Place order</button>
             </form>
         </div>
     </section>

@@ -174,6 +174,7 @@ class PlatformLedgerSettlementTest extends TestCase
             'seller_id' => $storeId,
             'payment_status' => 'paid',
             'delivery_status' => 'pending',
+            'payment_type' => 'cash_on_delivery',
             'coupon_discount' => $couponRupees,
             'created_at' => $stamp,
             'updated_at' => $stamp,

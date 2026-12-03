@@ -6,14 +6,15 @@ use App\Http\Requests\CouponRequest;
 use Illuminate\Http\Request;
 use App\Models\Coupon;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class CouponController extends Controller
 {
     public function __construct() {
         // Staff Permission Check
         $this->middleware(['permission:view_all_coupons'])->only('index');
-        $this->middleware(['permission:add_coupon'])->only('create');
-        $this->middleware(['permission:edit_coupon'])->only('edit');
+        $this->middleware(['permission:add_coupon'])->only('create', 'store', 'get_coupon_form');
+        $this->middleware(['permission:edit_coupon'])->only('edit', 'update', 'updateStatus', 'get_coupon_form_edit');
         $this->middleware(['permission:delete_coupon'])->only('destroy');
     }
 
@@ -75,7 +76,7 @@ class CouponController extends Controller
      */
     public function edit($id)
     {
-        $coupon = Coupon::findOrFail(decrypt($id));
+        $coupon = Coupon::where('user_id', get_admin()->id)->findOrFail(decrypt($id));
         return view('backend.marketing.coupons.edit', compact('coupon'));
     }
 
@@ -88,6 +89,7 @@ class CouponController extends Controller
      */
     public function update(CouponRequest $request, Coupon $coupon)
     {
+        abort_unless((int) $coupon->user_id === (int) get_admin()->id, 404);
         $coupon->update($request->validated());
         flash(translate('Coupon has been updated successfully'))->success();
         return redirect()->route('coupon.index');
@@ -101,7 +103,7 @@ class CouponController extends Controller
      */
     public function destroy($id)
     {
-        Coupon::destroy($id);
+        Coupon::where('user_id', get_admin()->id)->whereKey($id)->delete();
         flash(translate('Coupon has been deleted successfully'))->success();
         return redirect()->route('coupon.index');
     }
@@ -124,34 +126,44 @@ class CouponController extends Controller
     public function get_coupon_form_edit(Request $request)
     {
         if($request->coupon_type == "product_base") {
-            $coupon = Coupon::findOrFail($request->id);
+            $coupon = Coupon::where('user_id', get_admin()->id)->findOrFail($request->id);
             $admin_id = get_admin()->id;
             $products = filter_products(\App\Models\Product::where('user_id', $admin_id))->get();
             return view('partials.coupons.product_base_coupon_edit',compact('coupon', 'products'));
         }
         elseif($request->coupon_type == "cart_base"){
-            $coupon = Coupon::findOrFail($request->id);
+            $coupon = Coupon::where('user_id', get_admin()->id)->findOrFail($request->id);
             return view('partials.coupons.cart_base_coupon_edit',compact('coupon'));
         }
         elseif($request->coupon_type == "welcome_base"){
-            $coupon = Coupon::findOrFail($request->id);
+            $coupon = Coupon::where('user_id', get_admin()->id)->findOrFail($request->id);
             return view('partials.coupons.welcome_base_coupon_edit',compact('coupon'));
         }
     }
 
     public function updateStatus(Request $request)
     {
-        foreach (Coupon::where('type', 'welcome_base')->get() as $welcome_coupon) {
-            $welcome_coupon->status = 0;
-            $welcome_coupon->save();
-        }
-        
-        $coupon = Coupon::findOrFail($request->id);
-        $coupon->status = $request->status;
-        if ($coupon->save()) {
-            return 1;
-        }
-        return 0;
+        $data = $request->validate([
+            'id' => ['required', 'integer'],
+            'status' => ['required', 'boolean'],
+        ]);
+        $adminId = get_admin()->id;
+
+        DB::transaction(function () use ($data, $adminId): void {
+            $coupon = Coupon::where('user_id', $adminId)->findOrFail($data['id']);
+
+            if ($coupon->type === 'welcome_base') {
+                Coupon::where('user_id', $adminId)
+                    ->where('type', 'welcome_base')
+                    ->whereKeyNot($coupon->id)
+                    ->update(['status' => 0]);
+            }
+
+            $coupon->status = (int) $data['status'];
+            $coupon->save();
+        });
+
+        return 1;
     }
 
 }

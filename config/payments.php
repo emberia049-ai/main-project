@@ -9,7 +9,7 @@ return [
     |
     | Credentials come from the environment and are never hardcoded. The
     | gateway is fail-closed: when it is disabled or unconfigured every call
-    | throws, and orders simply stay on cash on delivery or manual transfer.
+    | throws; checkout rejects COD and manual-transfer fallbacks.
     |
     */
 

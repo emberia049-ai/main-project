@@ -57,6 +57,18 @@ class CheckoutStockTest extends TestCase
         self::assertSame(0, (int)$this->table('product_stocks')->where('id',22)->value('qty'));
     }
 
+    public function testAmbiguousDuplicateVariantRowsFailClosedWithoutDecrement(): void
+    {
+        $this->table('product_stocks')->insert(['id'=>12,'product_id'=>1,'variant'=>'A','qty'=>8]);
+        try {
+            $this->stock->reserve($this->carts([[1,'A',1]]));
+            self::fail('Ambiguous variant stock was accepted.');
+        } catch (StockUnavailable $e) {
+            self::assertStringContainsString('One', $e->getMessage());
+        }
+        self::assertSame([1,8], $this->table('product_stocks')->whereIn('id',[11,12])->orderBy('id')->pluck('qty')->map(fn($v)=>(int)$v)->all());
+    }
+
     public function testOuterCheckoutFailureRollsBackReservationAndOrderWrites(): void
     {
         try {

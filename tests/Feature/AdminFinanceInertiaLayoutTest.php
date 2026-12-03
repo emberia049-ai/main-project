@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class AdminFinanceInertiaLayoutTest extends TestCase
@@ -52,6 +53,8 @@ class AdminFinanceInertiaLayoutTest extends TestCase
         $admin->name = 'Finance Layout Admin';
         $admin->user_type = 'admin';
         $admin->save();
+        Permission::findOrCreate('view_customer_refunds', 'web');
+        $admin->givePermissionTo('view_customer_refunds');
 
         return $admin;
     }

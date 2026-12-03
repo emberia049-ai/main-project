@@ -13,7 +13,7 @@ class CustomerRefundWorkflowController extends Controller
 {
     public function index(Request $request, CustomerRefundWorkflow $workflow)
     {
-        $this->admin();
+        $this->admin('view_customer_refunds');
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'status' => ['nullable', 'in:pending,approved,rejected,processed'],
@@ -42,7 +42,7 @@ class CustomerRefundWorkflowController extends Controller
 
     public function show(int $refund, CustomerRefundWorkflow $workflow)
     {
-        $this->admin();
+        $this->admin('view_customer_refunds');
 
         return Inertia::render('Admin/RefundRequests/Show', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Refund request',
@@ -59,22 +59,22 @@ class CustomerRefundWorkflowController extends Controller
 
     public function approve(int $refund, CustomerRefundWorkflow $workflow)
     {
-        return $this->change($refund, 'approved', 'Refund request approved.', $workflow);
+        return $this->change($refund, 'approved', 'Refund request approved.', 'review_customer_refunds', $workflow);
     }
 
     public function reject(int $refund, CustomerRefundWorkflow $workflow)
     {
-        return $this->change($refund, 'rejected', 'Refund request rejected.', $workflow);
+        return $this->change($refund, 'rejected', 'Refund request rejected.', 'review_customer_refunds', $workflow);
     }
 
     public function processed(int $refund, CustomerRefundWorkflow $workflow)
     {
-        return $this->change($refund, 'processed', 'Refund request processed.', $workflow);
+        return $this->change($refund, 'processed', 'Refund request processed.', 'process_customer_refunds', $workflow);
     }
 
-    private function change(int $refund, string $status, string $notice, CustomerRefundWorkflow $workflow)
+    private function change(int $refund, string $status, string $notice, string $permission, CustomerRefundWorkflow $workflow)
     {
-        $this->admin();
+        $this->admin($permission);
         try {
             $workflow->transition($refund, $status);
         } catch (ValidationException $exception) {
@@ -84,9 +84,9 @@ class CustomerRefundWorkflowController extends Controller
         return back()->with('success', $notice);
     }
 
-    private function admin(): void
+    private function admin(string $permission): void
     {
         $user = auth()->user();
-        abort_unless($user && $user->user_type === 'admin', 404);
+        abort_unless($user && $user->user_type === 'admin' && $user->can($permission), 404);
     }
 }

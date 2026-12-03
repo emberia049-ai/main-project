@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 use Auth;
 use Carbon\Carbon;
 use Storage;
+use Illuminate\Support\Facades\DB;
 
 //class ProductsImport implements ToModel, WithHeadingRow, WithValidation
 class ProductsImport implements ToCollection, WithHeadingRow, WithValidation, ToModel
@@ -44,7 +45,7 @@ class ProductsImport implements ToCollection, WithHeadingRow, WithValidation, To
                     $approved = 0;
                 }
 
-                $productId = Product::create([
+                $productData = [
                     'name' => $row['name'],
                     'description' => $row['description'],
                     'added_by' => $user->user_type == 'seller' ? 'seller' : 'admin',
@@ -66,22 +67,25 @@ class ProductsImport implements ToCollection, WithHeadingRow, WithValidation, To
                     'slug' => preg_replace('/[^A-Za-z0-9\-]/', '', str_replace(' ', '-', strtolower($row['slug']))) . '-' . Str::random(5),
                     'thumbnail_img' => $this->downloadThumbnail($row['thumbnail_img']),
                     'photos' => $this->downloadGalleryImages($row['photos']),
-                ]);
-                ProductStock::create([
-                    'product_id' => $productId->id,
-                    'qty' => $row['current_stock'],
-                    'price' => $row['unit_price'],
-                    'sku' => $row['sku'],
-                    'variant' => '',
-                ]);
-                if($row['multi_categories'] != null){
-                    foreach (explode(',', $row['multi_categories']) as $category_id) {
-                        ProductCategory::insert([
-                            "product_id" => $productId->id,
-                            "category_id" => $category_id
-                        ]);
+                ];
+                DB::transaction(function () use ($productData, $row): void {
+                    $product = Product::create($productData);
+                    ProductStock::create([
+                        'product_id' => $product->id,
+                        'qty' => $row['current_stock'],
+                        'price' => $row['unit_price'],
+                        'sku' => $row['sku'],
+                        'variant' => '',
+                    ]);
+                    if ($row['multi_categories'] != null) {
+                        foreach (explode(',', $row['multi_categories']) as $categoryId) {
+                            ProductCategory::insert([
+                                'product_id' => $product->id,
+                                'category_id' => $categoryId,
+                            ]);
+                        }
                     }
-                }
+                }, 3);
             }
 
             flash(translate('Products imported successfully'))->success();

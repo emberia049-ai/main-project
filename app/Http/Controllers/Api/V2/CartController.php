@@ -18,7 +18,7 @@ class CartController extends Controller
         $user  = $request->user_id != null ? User::where('id', $request->user_id)->first() : null;
         $items = ($user != null) ?
                 Cart::where('user_id', $user->id)->active()->get() :
-                ($request->has('temp_user_id') ? Cart::where('temp_user_id', $request->temp_user_id)->active()->get() : [] );
+                ($request->has('temp_user_id') ? Cart::whereNull('user_id')->where('temp_user_id', $request->temp_user_id)->active()->get() : [] );
 
         if ($items->isEmpty()) {
             return response()->json([
@@ -64,7 +64,7 @@ class CartController extends Controller
         $temp_user_id = $request->temp_user_id;
         $items  = ($user_id != null) ?
                     Cart::where('user_id', $user_id)->active()->get() :
-                    ($temp_user_id != null ? Cart::where('temp_user_id', $temp_user_id)->active()->get() : [] );
+                    ($temp_user_id != null ? Cart::whereNull('user_id')->where('temp_user_id', $temp_user_id)->active()->get() : [] );
 
         return response()->json([
             'count' => sizeof($items),
@@ -79,7 +79,7 @@ class CartController extends Controller
 
         $owner_ids = ($user_id != null) ?
             Cart::where('user_id', $user_id)->active()->select('owner_id')->groupBy('owner_id')->pluck('owner_id')->toArray() :
-            ($temp_user_id != null ? Cart::where('temp_user_id', $temp_user_id)->active()->select('owner_id')->groupBy('owner_id')->pluck('owner_id')->toArray() : [] );
+            ($temp_user_id != null ? Cart::whereNull('user_id')->where('temp_user_id', $temp_user_id)->active()->select('owner_id')->groupBy('owner_id')->pluck('owner_id')->toArray() : [] );
 
 
         $currency_symbol = currency_symbol();
@@ -91,7 +91,7 @@ class CartController extends Controller
                 $shop = array();
                 $shop_items_raw_data = ($user_id != null) ?
                     Cart::where('user_id', $user_id)->where('owner_id', $owner_id)->active()->get()->toArray() :
-                    ($temp_user_id != null ? Cart::where('temp_user_id', $temp_user_id)->where('owner_id', $owner_id)->active()->get()->toArray() : [] );
+                    ($temp_user_id != null ? Cart::whereNull('user_id')->where('temp_user_id', $temp_user_id)->where('owner_id', $owner_id)->active()->get()->toArray() : [] );
                 $shop_items_data = array();
                 if (!empty($shop_items_raw_data)) {
                     foreach ($shop_items_raw_data as $shop_items_raw_data_item) {
@@ -149,12 +149,12 @@ class CartController extends Controller
 
     public function add(Request $request)
     {
-        $user_id =  $request->user_id != null ? $request->user_id : null;
-        $temp_user_id = session('temp_user_id');
+        $user_id = $request->user() ? $request->user()->getAuthIdentifier() : null;
+        $temp_user_id = $user_id === null ? ($request->input('temp_user_id') ?: session('temp_user_id')) : null;
         if($user_id != null) {
             $carts = Cart::where('user_id', $user_id)->active()->get();
         } else {
-            $carts = Cart::where('temp_user_id', $temp_user_id)->active()->get();
+            $carts = Cart::whereNull('user_id')->where('temp_user_id', $temp_user_id)->active()->get();
         }
 
         $check_auction_in_cart = CartUtility::check_auction_in_cart($carts);
@@ -254,7 +254,7 @@ class CartController extends Controller
     }
     public function changeQuantity(Request $request)
     {
-        $cart = Cart::find($request->id);
+        $cart = $this->ownedCartQuery($request)->whereKey($request->id)->first();
         if ($cart != null) {
             $product = Product::find($cart->product_id);
             if ($product->auction_product == 1) {
@@ -282,7 +282,10 @@ class CartController extends Controller
         if (!empty($cart_ids)) {
             $i = 0;
             foreach ($cart_ids as $cart_id) {
-                $cart_item = Cart::where('id', $cart_id)->first();
+                $cart_item = $this->ownedCartQuery($request)->whereKey($cart_id)->first();
+                if ($cart_item === null || !isset($cart_quantities[$i]) || !is_numeric($cart_quantities[$i]) || (int) $cart_quantities[$i] < 1) {
+                    return response()->json(['result' => false, 'message' => translate('Invalid cart item')], 200);
+                }
                 $product = Product::where('id', $cart_item->product_id)->first();
 
                 if ($product->min_qty > $cart_quantities[$i]) {
@@ -312,10 +315,22 @@ class CartController extends Controller
         }
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        Cart::destroy($id);
+        $this->ownedCartQuery($request)->whereKey($id)->delete();
         return response()->json(['result' => true, 'message' => translate('Product is successfully removed from your cart')], 200);
+    }
+
+    private function ownedCartQuery(Request $request)
+    {
+        if ($request->user() !== null) {
+            return Cart::where('user_id', $request->user()->getAuthIdentifier())->whereNull('temp_user_id');
+        }
+
+        $tempUserId = $request->input('temp_user_id') ?: session('temp_user_id');
+        return $tempUserId
+            ? Cart::whereNull('user_id')->where('temp_user_id', $tempUserId)
+            : Cart::whereRaw('1 = 0');
     }
 
     public function guestCustomerInfoCheck(Request $request){
@@ -335,7 +350,7 @@ class CartController extends Controller
         $temp_user_id = $request->temp_user_id;
         $carts  = ($user_id != null) ?
                     Cart::where('user_id', $user_id)->get() :
-                    ($temp_user_id != null ? Cart::where('temp_user_id', $temp_user_id)->get() : [] );
+                    ($temp_user_id != null ? Cart::whereNull('user_id')->where('temp_user_id', $temp_user_id)->get() : [] );
 
         $carts->toQuery()->update(['status' => 0]);
         if($product_ids != null){

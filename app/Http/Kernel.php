@@ -47,6 +47,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\CheckForMaintenanceMode::class,
             \App\Http\Middleware\SetTempUserId::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
+            \App\Http\Middleware\BlockUnapprovedPaymentRoutes::class,
         ],
 
         'api' => [
@@ -55,6 +56,7 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\CheckForMaintenanceMode::class,
             \App\Http\Middleware\EnsureSystemKey::class,
+            \App\Http\Middleware\BlockUnapprovedPaymentRoutes::class,
         ],
     ];
 
@@ -69,6 +71,7 @@ class Kernel extends HttpKernel
         'prevent_db_action' => PreventDatabaseAction::class,
         'app_language' => AppLanguage::class,
         'app_user_unbanned' => IsAppUserUnbanned::class,
+        'api.cart.identity' => \App\Http\Middleware\BindApiCartIdentity::class,
         'admin' => IsAdmin::class,
         'seller' => IsSeller::class,
         'customer' => IsCustomer::class,

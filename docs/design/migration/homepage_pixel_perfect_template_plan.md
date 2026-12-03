@@ -1,7 +1,7 @@
 # Bighouz Homepage Pixel-Perfect Template Implementation Plan
 Reference Template: media_1793716738544_4a208f56.jpg
 Standard: Hallmark Design System and Precision Industrial UI Specification
-HAQ Mission: 32aab214aeed (full-vue-inertia-migration)
+Work item: full-vue-inertia-migration (historical tracking reference)
 
 ---
 

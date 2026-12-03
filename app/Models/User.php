@@ -95,7 +95,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function wallets()
     {
-        return $this->hasMany(Wallet::class)->orderBy('created_at', 'desc');
+        return $this->hasMany(Wallet::class)->where('offline_payment', 0)->orderByDesc('id');
     }
 
     public function club_point()
@@ -163,12 +163,8 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(SellerCategoryPreference::class);
     }
-    public function getBalanceAttribute()
+    public function getBalanceAttribute($value = null)
     {
-        // Option 1: if each user has one wallet only
-        return $this->wallets()->first()?->amount ?? 0;
-
-        // Option 2: if user has multiple wallets and you want to sum them
-        // return $this->wallets()->sum('amount');
+        return Wallet::accountFor((int) $this->getKey(), false)?->amount ?? $value ?? 0;
     }
 }

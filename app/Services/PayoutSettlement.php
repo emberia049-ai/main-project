@@ -28,7 +28,7 @@ class PayoutSettlement
             throw new HttpException(409, 'The payout beneficiary no longer exists.');
         }
 
-        $wallet = Wallet::query()->where('user_id', $userId)->latest('id')->first();
+        $wallet = Wallet::accountFor($userId, true);
         $available = number_format((float) ($wallet->amount ?? 0), 2, '.', '');
         if (!$wallet || bccomp($available, $payout, 2) === -1) {
             throw new HttpException(409, 'The wallet balance is not enough for this payout.');
@@ -54,7 +54,7 @@ class PayoutSettlement
                 throw new HttpException(409, 'The payout beneficiary no longer exists.');
             }
 
-            $wallet = Wallet::query()->where('user_id', $userId)->latest('id')->lockForUpdate()->first();
+            $wallet = Wallet::accountFor($userId, false, true);
             $available = number_format((float) ($wallet->amount ?? 0), 2, '.', '');
             if (!$wallet || bccomp($available, $payout, 2) === -1) {
                 throw new HttpException(409, 'The wallet balance is not enough for this payout.');

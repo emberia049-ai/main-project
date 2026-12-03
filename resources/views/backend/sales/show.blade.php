@@ -84,7 +84,7 @@
 
                     <div class="col-md-2 ml-auto">
                         <label for="update_payment_status">{{ translate('Payment Status') }}</label>
-                        @if (auth()->user()->can('update_order_payment_status') && $payment_status == 'unpaid')
+                        @if ($canConfirmCodPayment && auth()->user()->can('update_order_payment_status') && $payment_status == 'unpaid')
                             {{-- <select class="form-control aiz-selectpicker" data-minimum-results-for-search="Infinity" id="update_payment_status"> --}}
                             <select class="form-control aiz-selectpicker" data-minimum-results-for-search="Infinity" id="update_payment_status" onchange="confirm_payment_status()">
                                 <option value="unpaid" @if ($payment_status == 'unpaid') selected @endif>

@@ -142,68 +142,14 @@ class ShopController extends Controller
 
     public function verify_form()
     {
-        if (Auth::user()->shop->verification_info == null) {
-            $shop = Auth::user()->shop;
-            $elements = collect(json_decode(get_setting('verification_form') ?: '[]') ?: [])->map(static fn ($element, $key): array => [
-                'key' => (int) $key, 'type' => $element->type, 'label' => $element->label,
-                'options' => isset($element->options) ? (json_decode($element->options, true) ?: []) : [],
-            ])->values()->all();
-            return Inertia::render('Seller/Shop/VerifyForm', [
-                'pageTitle' => translate('Shop Verification'),
-                'shopSlug' => $shop->slug,
-                'visitUrl' => route('shop.visit', $shop->slug),
-                'elements' => $elements,
-                'routes' => ['store' => route('seller.shop.verify.store')],
-                'labels' => array_map(static fn ($v): string => translate($v), ['visitShop' => 'Visit Shop', 'verificationInfo' => 'Verification info', 'chooseFile' => 'Choose file', 'apply' => 'Apply']),
-            ]);
-        } else {
-            flash(translate('Sorry! You have sent verification request already.'))->error();
-            return back();
-        }
+        return redirect()->route('seller.kyc.index');
     }
 
     public function verify_form_store(Request $request)
     {
-        $data = array();
-        $i = 0;
-        foreach (json_decode(BusinessSetting::where('type', 'verification_form')->first()->value) as $key => $element) {
-            $item = array();
-            if ($element->type == 'text') {
-                $item['type'] = 'text';
-                $item['label'] = $element->label;
-                $item['value'] = $request['element_' . $i];
-            } elseif ($element->type == 'select' || $element->type == 'radio') {
-                $item['type'] = 'select';
-                $item['label'] = $element->label;
-                $item['value'] = $request['element_' . $i];
-            } elseif ($element->type == 'multi_select') {
-                $item['type'] = 'multi_select';
-                $item['label'] = $element->label;
-                $item['value'] = json_encode($request['element_' . $i]);
-            } elseif ($element->type == 'file') {
-                $item['type'] = 'file';
-                $item['label'] = $element->label;
-                $item['value'] = $request['element_' . $i]->store('uploads/verification_form');
-            }
-            array_push($data, $item);
-            $i++;
-        }
-        $shop = Auth::user()->shop;
-        $shop->verification_info = json_encode($data);
-        if ($shop->save()) {
-            $users = User::findMany([User::where('user_type', 'admin')->first()->id]);
-            $data = array();
-            $data['shop'] = $shop;
-            $data['status'] = 'submitted';
-            $data['notification_type_id'] = get_notification_type('shop_verify_request_submitted', 'type')->id;
-            Notification::send($users, new ShopVerificationNotification($data));
-            
-            flash(translate('Your shop verification request has been submitted successfully!'))->success();
-            return redirect()->route('seller.dashboard');
-        }
-
-        flash(translate('Sorry! Something went wrong.'))->error();
-        return back();
+        return redirect()->route('seller.kyc.index')->withErrors([
+            'document' => 'The verification form has moved. Submit each required document through the private KYC page.',
+        ]);
     }
 
     public function show()

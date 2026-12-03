@@ -1,0 +1,21 @@
+PHPUnit 10.5.53 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.26
+Configuration: G:\.web-projects\naveed-bhi\main-project\phpunit.xml
+
+F                                                                   1 / 1 (100%)
+
+Time: 00:00.682, Memory: 44.00 MB
+
+Payout Settlement (Tests\Feature\PayoutSettlement)
+ ✘ Paid payout rejects an insufficient wallet
+   │
+   │ Expected response status code [409] but received 302.
+   │ Failed asserting that 302 is identical to 409.
+   │
+   │ G:\.web-projects\naveed-bhi\main-project\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:148
+   │ G:\.web-projects\naveed-bhi\main-project\tests\Feature\PayoutSettlementTest.php:80
+   │
+
+FAILURES!
+Tests: 1, Assertions: 3, Failures: 1, PHPUnit Deprecations: 1.

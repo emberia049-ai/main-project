@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class AdminSellerKycInertiaLayoutTest extends TestCase
@@ -28,6 +29,8 @@ class AdminSellerKycInertiaLayoutTest extends TestCase
         $admin->name = 'KYC Layout Admin';
         $admin->user_type = 'admin';
         $admin->save();
+        Permission::findOrCreate('view_seller_kyc', 'web');
+        $admin->givePermissionTo('view_seller_kyc');
 
         return $admin;
     }

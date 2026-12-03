@@ -33,11 +33,13 @@ class WalletCheckoutTest extends TestCase
         $this->app->instance('db', $this->db->getDatabaseManager());
         $this->app->bind('db.schema', fn () => $this->db->getConnection()->getSchemaBuilder());
         $schema = $this->db->getConnection()->getSchemaBuilder();
-        $schema->create('wallets', function (Blueprint $t) { $t->increments('id'); $t->integer('user_id'); $t->decimal('amount', 19, 2); $t->timestamps(); });
+        $schema->create('users', function (Blueprint $t) { $t->increments('id'); $t->decimal('balance', 19, 2)->default(0); $t->timestamps(); });
+        $schema->create('wallets', function (Blueprint $t) { $t->increments('id'); $t->integer('user_id'); $t->decimal('amount', 19, 2); $t->boolean('offline_payment')->default(0); $t->boolean('approval')->default(1); $t->timestamps(); });
         $schema->create('wallet_transactions', function (Blueprint $t) { $t->increments('id'); $t->integer('wallet_id'); $t->integer('user_id'); $t->integer('order_id'); $t->decimal('amount', 19, 2); $t->string('type'); $t->string('source'); $t->integer('source_user_id'); $t->string('description'); $t->timestamps(); });
         $schema->create('combined_orders', function (Blueprint $t) { $t->increments('id'); $t->integer('user_id'); $t->decimal('grand_total', 19, 2); });
         (require dirname(__DIR__, 2).'/database/migrations/2026_10_27_100000_create_wallet_payment_attempts.php')->up();
         $this->table('wallets')->insert(['id' => 1, 'user_id' => 11, 'amount' => '100.00', 'created_at' => now(), 'updated_at' => now()]);
+        $this->table('users')->insert(['id' => 11, 'balance' => '100.00']);
         $this->checkout = new WalletCheckout();
     }
 

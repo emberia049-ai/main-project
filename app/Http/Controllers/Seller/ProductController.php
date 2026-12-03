@@ -594,6 +594,10 @@ class ProductController extends Controller
         abort_unless($request->canUpdate($product), 403);
 
         DB::transaction(function () use ($request, $product) {
+            // Checkout locks the product before variant rows. Take the same
+            // parent lock before replacing stock rows so both operations serialize.
+            $product = Product::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
+            abort_unless($request->canUpdate($product), 403);
             $product = $this->productService->update($request->except([
                 '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type',
                 // Identity and ownership come from the route and principal.
@@ -744,7 +748,7 @@ class ProductController extends Controller
 
     public function duplicate($id)
     {
-        $product = Product::find($id);
+        $product = Product::with('stocks')->findOrFail($id);
 
         if (Auth::user()->id != $product->user_id) {
             flash(translate('This product is not yours.'))->warning();
@@ -758,11 +762,14 @@ class ProductController extends Controller
             }
         }
 
-        //Product
-        $product_new = $this->productService->product_duplicate_store($product);
+        $product_new = DB::transaction(function () use ($id) {
+            $source = Product::query()->with('stocks')->whereKey($id)->lockForUpdate()->firstOrFail();
+            abort_unless((int) Auth::user()->id === (int) $source->user_id, 403);
+            $copy = $this->productService->product_duplicate_store($source);
+            $this->productStockService->product_duplicate_store($source->stocks, $copy);
 
-        //Product Stock
-        $this->productStockService->product_duplicate_store($product->stocks, $product_new);
+            return $copy;
+        }, 3);
 
         //VAT & Tax
         $this->productTaxService->product_duplicate_store($product->taxes, $product_new);
@@ -781,35 +788,32 @@ class ProductController extends Controller
 
     public function destroy($id)
     {
-        $product = Product::findOrFail($id);
-
-        if (Auth::user()->id != $product->user_id) {
+        $initial = Product::findOrFail($id);
+        if ((int) Auth::user()->id !== (int) $initial->user_id) {
             flash(translate('This product is not yours.'))->warning();
             return back();
         }
 
-        $product->product_translations()->delete();
-        $product->categories()->detach();
-        $product->stocks()->delete();
-        $product->taxes()->delete();
-        $product->frequently_bought_products()->delete();
-        $product->last_viewed_products()->delete();
-        $product->flash_deal_products()->delete();
-        deleteProductReview($product);
-        if (Product::destroy($id)) {
+        DB::transaction(function () use ($id) {
+            $product = Product::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+            abort_unless((int) Auth::user()->id === (int) $product->user_id, 403);
+            $product->product_translations()->delete();
+            $product->categories()->detach();
+            $product->stocks()->delete();
+            $product->taxes()->delete();
+            $product->frequently_bought_products()->delete();
+            $product->last_viewed_products()->delete();
+            $product->flash_deal_products()->delete();
+            deleteProductReview($product);
+            Product::destroy($id);
             Cart::where('product_id', $id)->delete();
             Wishlist::where('product_id', $id)->delete();
+        }, 3);
 
-            flash(translate('Product has been deleted successfully'))->success();
-
-            Artisan::call('view:clear');
-            Artisan::call('cache:clear');
-
-            return back();
-        } else {
-            flash(translate('Something went wrong'))->error();
-            return back();
-        }
+        flash(translate('Product has been deleted successfully'))->success();
+        Artisan::call('view:clear');
+        Artisan::call('cache:clear');
+        return back();
     }
     public function imported_product_destroy($id)
     {

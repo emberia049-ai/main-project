@@ -12,26 +12,55 @@ use App\Models\Shop;
 use App\Models\User;
 use Session;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\DB;
 use App\Notifications\PayoutNotification;
 use App\Utility\EmailUtility;
 
 class CommissionController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:pay_to_seller')->only('pay_to_seller');
+    }
+
     //redirect to payment controllers according to selected payment gateway for seller payment
     public function pay_to_seller(Request $request)
     {
-        $data['shop_id'] = $request->shop_id;
-        $data['amount'] = $request->amount;
-        $data['payment_method'] = $request->payment_option;
-        $data['payment_withdraw'] = $request->payment_withdraw;
-        $data['withdraw_request_id'] = $request->withdraw_request_id;
+        $validated = $request->validate([
+            'shop_id' => ['required', 'integer', 'exists:shops,id'],
+            'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
+            'payment_option' => ['nullable', 'in:cash,bank_payment'],
+            'payment_withdraw' => ['nullable', 'in:withdraw_request'],
+            'withdraw_request_id' => ['required_if:payment_withdraw,withdraw_request', 'nullable', 'integer'],
+            'txn_code' => ['nullable', 'string', 'max:255'],
+        ]);
 
-        if ($request->txn_code != null) {
-            $data['txn_code'] = $request->txn_code;
+        $shop = Shop::query()->findOrFail($validated['shop_id']);
+        $amount = bcadd((string) $validated['amount'], '0.00', 2);
+        if (($validated['payment_withdraw'] ?? null) === 'withdraw_request') {
+            abort_unless(in_array($validated['payment_option'] ?? null, ['cash', 'bank_payment'], true), 422, translate('Select a valid payout method.'));
+            $withdrawal = SellerWithdrawRequest::query()
+                ->whereKey($validated['withdraw_request_id'])
+                ->where('user_id', $shop->user_id)
+                ->where('status', '0')
+                ->firstOrFail();
+            abort_unless(bccomp(bcadd((string) $withdrawal->amount, '0.00', 2), $amount, 2) === 0, 409, translate('Payout amount must match the pending request.'));
+            abort_unless(bccomp(bcadd((string) $shop->admin_to_pay, '0.00', 2), $amount, 2) >= 0, 409, translate('Seller payable balance is no longer sufficient.'));
         }
-        else {
-            $data['txn_code'] = null;
+        if (($validated['payment_option'] ?? null) === 'cash') {
+            abort_unless((int) $shop->cash_on_delivery_status === 1, 422, translate('Cash payout is not enabled for this seller.'));
         }
+        if (($validated['payment_option'] ?? null) === 'bank_payment') {
+            abort_unless((int) $shop->bank_payment_status === 1, 422, translate('Bank payout is not enabled for this seller.'));
+        }
+
+        $data['shop_id'] = (int) $validated['shop_id'];
+        $data['amount'] = $amount;
+        $data['payment_method'] = $validated['payment_option'] ?? null;
+        $data['payment_withdraw'] = $validated['payment_withdraw'] ?? null;
+        $data['withdraw_request_id'] = $validated['withdraw_request_id'] ?? null;
+
+        $data['txn_code'] = $validated['txn_code'] ?? null;
 
         $request->session()->put('payment_type', 'seller_payment');
         $request->session()->put('payment_data', $data);
@@ -44,18 +73,26 @@ class CommissionController extends Controller
         }
         else {
             $payment_data = $request->session()->get('payment_data');
+            abort_unless(empty($payment_data['payment_withdraw']), 422, translate('Select a supported payout method.'));
+            [$shop] = DB::transaction(function () use ($payment_data) {
+                $shop = Shop::query()->whereKey($payment_data['shop_id'])->lockForUpdate()->firstOrFail();
+                $amount = bcadd((string) $payment_data['amount'], '0.00', 2);
+                $currentDue = bcadd((string) ($shop->admin_to_pay ?? '0'), '0.00', 2);
+                $dueToAdmin = bccomp($currentDue, '0.00', 2) < 0 ? bcsub('0.00', $currentDue, 2) : '0.00';
+                abort_unless(bccomp($currentDue, '0.00', 2) <= 0 && bccomp($amount, $dueToAdmin, 2) <= 0, 409, translate('Amount exceeds the amount due to admin.'));
+                $shop->admin_to_pay = bcadd($currentDue, $amount, 2);
+                $shop->save();
 
-            $shop = Shop::findOrFail($payment_data['shop_id']);
-            $shop->admin_to_pay = $shop->admin_to_pay + $payment_data['amount'];
-            $shop->save();
+                $payment = new Payment;
+                $payment->seller_id = $shop->user->id;
+                $payment->amount = $amount;
+                $payment->payment_method = 'Seller paid to admin';
+                $payment->txn_code = $payment_data['txn_code'];
+                $payment->payment_details = null;
+                $payment->save();
 
-            $payment = new Payment;
-            $payment->seller_id = $shop->user->id;
-            $payment->amount = $payment_data['amount'];
-            $payment->payment_method = 'Seller paid to admin';
-            $payment->txn_code = $payment_data['txn_code'];
-            $payment->payment_details = null;
-            $payment->save();
+                return [$shop];
+            });
 
             flash(translate('Payment completed'))->success();
             return redirect()->route('sellers.index');
@@ -64,24 +101,38 @@ class CommissionController extends Controller
 
     //redirects to this method after successfull seller payment
     public function seller_payment_done($payment_data, $payment_details){
-        $shop = Shop::findOrFail($payment_data['shop_id']);
-        $shop->admin_to_pay = $shop->admin_to_pay - $payment_data['amount'];
-        $shop->save();
+        [$shop, $seller_withdraw_request] = DB::transaction(function () use ($payment_data, $payment_details) {
+            $shop = Shop::query()->whereKey($payment_data['shop_id'])->lockForUpdate()->firstOrFail();
+            $amount = bcadd((string) $payment_data['amount'], '0.00', 2);
+            abort_unless(bccomp(bcadd((string) $shop->admin_to_pay, '0.00', 2), $amount, 2) >= 0, 409, translate('Seller payable balance is no longer sufficient.'));
 
-        $payment = new Payment;
-        $payment->seller_id = $shop->user->id;
-        $payment->amount = $payment_data['amount'];
-        $payment->payment_method = $payment_data['payment_method'];
-        $payment->txn_code = $payment_data['txn_code'];
-        $payment->payment_details = $payment_details;
-        $payment->save();
+            $withdrawal = null;
+            if (($payment_data['payment_withdraw'] ?? null) === 'withdraw_request') {
+                $withdrawal = SellerWithdrawRequest::query()
+                    ->whereKey($payment_data['withdraw_request_id'])
+                    ->where('user_id', $shop->user_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+                abort_unless((string) $withdrawal->status === '0', 409, translate('This payout request has already been decided.'));
+                abort_unless(bccomp(bcadd((string) $withdrawal->amount, '0.00', 2), $amount, 2) === 0, 409, translate('Payout amount must match the pending request.'));
+                $withdrawal->status = '1';
+                $withdrawal->viewed = '1';
+                $withdrawal->save();
+            }
 
-        if ($payment_data['payment_withdraw'] == 'withdraw_request') {
-            $seller_withdraw_request = SellerWithdrawRequest::findOrFail($payment_data['withdraw_request_id']);
-            $seller_withdraw_request->status = '1';
-            $seller_withdraw_request->viewed = '1';
-            $seller_withdraw_request->save();
-        }
+            $shop->admin_to_pay = bcsub(bcadd((string) $shop->admin_to_pay, '0.00', 2), $amount, 2);
+            $shop->save();
+
+            $payment = new Payment;
+            $payment->seller_id = $shop->user->id;
+            $payment->amount = $amount;
+            $payment->payment_method = $payment_data['payment_method'];
+            $payment->txn_code = $payment_data['txn_code'];
+            $payment->payment_details = $payment_details;
+            $payment->save();
+
+            return [$shop, $withdrawal];
+        });
 
         // Seller Payout Notification to seller
         $users = User::findMany($shop->user->id);

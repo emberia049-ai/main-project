@@ -3,11 +3,48 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ProductSkinQrTest extends TestCase
 {
+    private ?int $currencyId = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->currencyId = DB::table('currencies')->insertGetId([
+            'name' => 'Test currency',
+            'symbol' => 'Rs',
+            'exchange_rate' => 1,
+            'status' => 1,
+            'code' => 'TST',
+        ]);
+        DB::table('business_settings')->updateOrInsert(
+            ['type' => 'system_default_currency'],
+            ['value' => (string) $this->currencyId]
+        );
+        DB::table('business_settings')->updateOrInsert(
+            ['type' => 'vendor_system_activation'],
+            ['value' => '1']
+        );
+        Cache::forget('business_settings');
+        Cache::forget('system_default_currency');
+    }
+
+    protected function tearDown(): void
+    {
+        DB::table('business_settings')->where('type', 'vendor_system_activation')->delete();
+        DB::table('business_settings')->where('type', 'system_default_currency')->delete();
+        if ($this->currencyId) {
+            DB::table('currencies')->where('id', $this->currencyId)->delete();
+        }
+        Cache::forget('business_settings');
+        Cache::forget('system_default_currency');
+        parent::tearDown();
+    }
+
     public function test_product_skin_qr_returns_png(): void
     {
         $productId = null;
@@ -27,6 +64,7 @@ class ProductSkinQrTest extends TestCase
                 'slug' => $slug,
                 'user_id' => $brandId,
                 'added_by' => 'seller',
+                'category_id' => 1,
                 'unit_price' => 1000,
                 'approved' => 1,
                 'published' => 1,
@@ -81,6 +119,7 @@ class ProductSkinQrTest extends TestCase
                 'slug' => $slug,
                 'user_id' => $brandId,
                 'added_by' => 'seller',
+                'category_id' => 1,
                 'unit_price' => 1000,
                 'approved' => 1,
                 'published' => 1,
@@ -151,6 +190,7 @@ class ProductSkinQrTest extends TestCase
                 'slug' => $slug,
                 'user_id' => $sellerId,
                 'added_by' => 'seller',
+                'category_id' => 1,
                 'unit_price' => 2500,
                 'approved' => 1,
                 'published' => 1,
@@ -192,6 +232,7 @@ class ProductSkinQrTest extends TestCase
                 'slug' => $slug,
                 'user_id' => $sellerId,
                 'added_by' => 'seller',
+                'category_id' => 1,
                 'unit_price' => 1800,
                 'approved' => 1,
                 'published' => 1,
@@ -252,6 +293,7 @@ class ProductSkinQrTest extends TestCase
                 'slug' => 'inquiry-product-' . uniqid(),
                 'user_id' => $sellerId,
                 'added_by' => 'seller',
+                'category_id' => 1,
                 'unit_price' => 900,
                 'approved' => 1,
                 'published' => 1,

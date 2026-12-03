@@ -1,0 +1,26 @@
+PHPUnit 10.5.53 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.26
+Configuration: G:\.web-projects\naveed-bhi\main-project\phpunit.xml
+
+F                                                                   1 / 1 (100%)
+
+Time: 00:00.670, Memory: 42.00 MB
+
+Commission Resolver (Tests\Feature\CommissionResolver)
+ Γ£ÿ Apply resolved commission snapshot writes effective rate
+   Γöé
+   Γöé Failed asserting that two strings are identical.
+   Γöé --- Expected
+   Γöé +++ Actual
+   Γöé @@ @@
+   Γöé -'10'
+   Γöé +'10.00'
+   Γöé
+   Γöé G:\.web-projects\naveed-bhi\main-project\tests\Feature\CommissionResolverTest.php:411
+   Γöé G:\.web-projects\naveed-bhi\main-project\tests\Feature\CommissionResolverTest.php:327
+   Γöé G:\.web-projects\naveed-bhi\main-project\tests\Feature\CommissionResolverTest.php:394
+   Γöé
+
+FAILURES!
+Tests: 1, Assertions: 3, Failures: 1, PHPUnit Deprecations: 1.

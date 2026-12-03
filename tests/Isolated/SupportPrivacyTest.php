@@ -214,7 +214,7 @@ class SupportPrivacyTest extends TestCase
         ]);
         $views=new class { public array $calls=[]; public function make($view,$data=[],$mergeData=[]) { $this->calls[]=$data; return new \Symfony\Component\HttpFoundation\Response('queue'); } };
         $this->app->instance('view',$views);
-        $request=Request::create('/admin/support_ticket','GET',['needs_attention'=>1]); $request->setUserResolver(fn ()=>$this->actor(90,'staff',['view_all_support_tickets'])); $this->app->instance('request',$request);
+        $request=Request::create('/admin/support_ticket','GET',['needs_attention'=>1]); $request->setUserResolver(fn ()=>$this->actor(90,'staff',['view_all_support_tickets'])); $this->app->instance('request',$request); \Illuminate\Pagination\PaginationState::resolveUsing($this->app);
         (new \App\Http\Controllers\SupportTicketController())->admin_index($request);
         $ids=$views->calls[0]['tickets']->pluck('id')->sort()->values()->all(); self::assertSame([101,301],$ids);
         $this->table('support_case_progress')->where('ticket_id',201)->update(['owner_id'=>92]);

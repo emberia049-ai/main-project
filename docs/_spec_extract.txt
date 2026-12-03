@@ -1,0 +1,487 @@
+
+BIGHOUZ  /  PRODUCT EXPERIENCE
+Homepage Design & Engineering Specification
+Section-by-section implementation guide  |  Website + Commerce + Connected Ecosystem
+Version 1.0  •  11 November 2026  •  Status: Proposed implementation baseline
+Scope: universal multi-industry homepage, desktop/tablet/mobile, Laravel + Vue/Inertia migration-aware, public customer/partner-facing interface.
+
+Visual source: approved AI homepage preview. This is a visual concept, not an exact production screen or confirmed catalog. Source requirements: 24-page architecture specification and 21-page provisional patent specification.
+
+1. Executive implementation brief
+Build a universal, buyer-first, multi-industry commerce homepage that clearly explains Bighouz as a connected ecosystem for Brands, Seller Partners, Store Partners and Buyers. The page must support direct marketplace discovery and partner lead generation while introducing the SKIN / D-SKIN technology at an understandable level. The website must remain functional before it becomes decorative.
+1.1 Definition of done
+A responsive working homepage with all sections, keyboard-accessible navigation, functional links and recoverable error states.
+Product/category/brand information rendered from approved real records; no invented brands, prices, specifications, certifications or offers.
+Lead destinations and user intents clearly routed: Explore Marketplace, Become a Partner, Product Inquiry and relevant store/offer path.
+Page looks related to approved Bighouz social creatives: white/lavender surfaces, navy text, purple-magenta emphasis, restrained neon illustrations.
+Page speed, content accuracy, accessibility, SEO and event tracking pass explicit acceptance checks.
+1.2 Source precedence and unresolved business rules
+Priority
+Reference
+How to apply
+1
+Confirmed project decisions
+Universal brand; buyer-first commerce; primary #742B70; dark navy navigation; Vue/Inertia migration direction.
+2
+Master Technical Requirement & Architecture Specification (24pp)
+Five stakeholders, canonical/variable attributes, SKIN/D-SKIN, role-specific storefront routing, approval workflow.
+3
+Provisional Patent Specification (21pp)
+Product identity/lineage design basis; not proof of granted patent or deployed functionality.
+4
+Approved social visual system + homepage preview
+Visual composition only; illustrative products, pricing, brand marks and badges must be replaced with verified data.
+OPEN DECISION — The architecture PDF describes Bighouz strictly as a technology/escrow intermediary (no inventory ownership), whereas the separate Bighouz 2.1 business discussion selected a hybrid-by-offer model including first-party Bighouz offers. Until policy is signed off, do not make universal “we are seller of record” or “we never sell directly” claims in homepage copy. Seller-of-record must be determined per offer.
+OPEN DECISION — The architecture PDF describes main-site Brand pages as B2B quantity inquiry and store-specific paths as B2C cart. Do not silently merge these flows. Validate with product and commercial owners before activation.
+OPEN DECISION — Payment escrow, automated payout, live SKIN features, registered IP, 100% genuine guarantees, certified brands, shipping promises and verified partner counts cannot be advertised as live without independent operational/legal evidence.
+2. Information architecture and section order
+#
+Section / ID
+Business purpose
+Main CTA
+01
+Utility strip / utility
+Delivery, support, language / currency
+Support
+02
+Primary header / header
+Logo, search, account, wishlist, cart
+Search
+03
+Category navigation / nav
+Browse across industries
+All Categories
+04
+Hero / hero
+Explain Bighouz and split buyer/partner intent
+Explore Marketplace
+05
+Trust/value rail / benefits
+Concrete product and commerce benefits
+Learn More
+06
+Category discovery / categories
+Entry points to available verticals
+View All Categories
+07
+Business partner pathways / partners
+Acquisition: Brand, Seller, Store
+Become a Partner
+08
+Technology explainer / technology
+SKIN and connected commerce differentiated
+How It Works
+09
+Featured products/offers / featured
+Revenue and product discovery
+View All Products
+10
+Brand directory / brands
+Origin/manufacturer discovery
+View All Brands
+11
+How the ecosystem works / journey
+Help novice visitors understand transactions
+Explore How It Works
+12
+Social proof & trust / proof
+Evidence-based confidence
+View Policies
+13
+Editorial/education / insights
+SEO and learning
+Explore Guides
+14
+Bottom CTA / final-cta
+Buyer/partner conversion
+Explore / Partner
+15
+Footer / footer
+Support, legal, categories, company
+Contact
+Sections 11–13 are recommended supplements beyond the visual mockup; mark hidden until credible content/assets exist. The core preview sections remain the immediate implementation scope.
+3. Global design system and tokens
+Token
+Specification
+Usage
+Primary purple
+#742B70 (confirmed direction)
+Logo accent, selected states, brand cues
+Commerce magenta
+#B00860 (working; sample/verify production CSS)
+Main CTA, gradient end, highlights
+Industrial navy
+#091B33 (working)
+Text, nav, footer, technology surfaces
+Technology cyan
+#00C6E8 (working)
+Technical accents ONLY, not every CTA
+Soft lavender
+#F6F2FB (working)
+Alternate section backgrounds, hero
+Primary text
+#0C1930 (working)
+Longform readability
+Muted text
+#64748B (working)
+Supporting description
+Border
+#E5E8F2 (working)
+Cards, inputs, separators
+Error / success
+Use semantic accessible tokens
+Form validation, order state; never color alone
+Important: only #742B70 is an explicitly locked color from prior decisions. The remaining tokens are implementation proposals derived from screenshots and previous creative prompts, not pixel-measured CSS exports.
+3.1 Type scale & layout grid
+Fonts: Plus Jakarta Sans (headlines) and Inter (interface) recommended, subject to licensing/performance check; system sans fallback required.
+Desktop max-width: 1280px content; 12-column grid; gutters 24px; outer page padding 32px for 1440px+ views.
+Tablet: 8 columns, 20px gutters, 24px horizontal padding. Mobile: 4 columns, 16px gutter, 16px horizontal padding.
+H1: clamp(34px, 3.6vw, 58px); H2: clamp(28px, 2.5vw, 40px); H3: 20–26px; body 16px; meta 13–14px.
+Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 80, 96 px; section vertical padding desktop 64–88px; mobile 40–56px.
+Radius: input/button 10–12px, card 16–20px, pills 999px. Border 1px neutral; shadows subtle and consistent; avoid shadow on every nested item.
+Primary button: >=44px hit height, 14–16px semibold, contrasting white text; secondary button outlined or neutral; disabled and loading states defined.
+Focus ring visible at >=2px; hover states must not be sole feedback; every interaction works by keyboard and touch.
+3.2 Motion, illustration, and product imagery
+Use glowing linked nodes, 3D laptop, product identity layer and wave curves only in Hero, Partner, SKIN and bottom CTA areas.
+Use genuine products with clean cropped photography in category/product cards. 3D illustrations may express categories but must not depict a purchasable SKU unless accurate.
+Animated glow: 6–12s loop maximum, low amplitude; cursor hover 2–4px transform, 150–220ms; no motion essential to task completion.
+Respect prefers-reduced-motion and serve a static image. Store hero assets locally/CDN, responsive image srcset, AVIF/WebP and explicit dimensions.
+Original ampersand silhouette must be preserved, traced from approved logo asset; do not use newly improvised lookalike ampersands.
+4. Page layout mechanics and top-to-bottom hierarchy
+Desktop at 1440px: utility strip ~28–36px; header ~72–84px; navigation ~44–52px; hero ~460–560px, followed by benefits rail ~80px. All heights are design targets, not rigid pixel locks. Standard content max-width 1280px. Navigation may remain sticky after scroll while utility bar and large header collapse, provided scroll performance remains acceptable.
+At 768–1023px: hero content stacks or compresses with readable copy; side illustrations max 50% width only if text survives. At <=767px: one column, full-width CTA, hero image below copy, no clipped decorative glows; floating cards reduced to two-to-four small nodes or replaced by a simple vector.
+5. Component-by-component implementation specifications
+S01 — Utility bar / utility
+Purpose — Provide lightweight logistical context and B2B discovery without competing with shopping.
+Visual / layout — 30–36px neutral #F6F2FB band; max-width aligned; left: deliver-to location (if implemented); right: help, business/partner, locale/currency. 12–13px medium.
+Required content — Delivery location label, Help/Support, For Business/Partner, language; currency only if actually supported.
+Interaction & state — Location opens validated selector; locale persists for session/account; otherwise omit nonfunctional selector.
+Data / integration — Localization config, delivery coverage service; no hardcoded blanket nationwide promise.
+Responsive behavior — Mobile show one context cue plus overflow menu; collapse links rather than wrapping.
+Expected output — Stable top strip with no dead links.
+Acceptance criteria — All links clickable, keyboard reachable; location copy never claims unverified service coverage.
+S02 — Primary header / header
+Purpose — Establish brand, high-intent search, account and commerce access.
+Visual / layout — White surface; left original ampersand and BIGHOUZ wordmark; central search at 40–48px height; right account, wishlist, cart with labels desktop. Nav icon baseline consistent.
+Required content — Logo, search placeholder “Search products, brands or models”, account link, wishlist count, cart count; optional notifications only if real.
+Interaction & state — Submit on Enter, results/suggestions debounced, clear search, empty/no results, login guest mode, cart updates; no empty links.
+Data / integration — Search index/DB query with approved products and offers, auth session, cart service; show real counts.
+Responsive behavior — Mobile: logo + search icon + cart; search expands into overlay; sticky compact bar.
+Expected output — Discoverable omnichannel search.
+Acceptance criteria — Search results relevant and accessible; no layout shift when counts change; account state accurate.
+S03 — Category navigation / nav
+Purpose — Expose all industries without pinning brand to solar.
+Visual / layout — Navy horizontal bar; magenta All Categories chip left; concise nav entries generated from active top-level taxonomies, not fixed solar-only list.
+Required content — All Categories, Products, Brands, Stores, Partner Program, About (prioritize based on usage).
+Interaction & state — Desktop mega menu: categories, subcategories, featured links; hover + click + keyboard supported; close Escape/outside click.
+Data / integration — Published category hierarchy; only include active/categories with inventory or approved info destinations.
+Responsive behavior — Mobile drawer with accordion, search, profile actions; do not force horizontal scroll through 10 items.
+Expected output — Universal taxonomy-led discovery.
+Acceptance criteria — Correct destinations, usable at 320px, no hover-only interaction or inaccessible menus.
+S04 — Hero / hero
+Purpose — Answer “What is Bighouz?” and separate buyer versus business-partner intent above fold.
+Visual / layout — Two-column white/lavender composition 45% text / 55% illustration. Left eyebrow “Connected Commerce for Everyone”, headline “One Platform. Multiple Opportunities.”, 2-line description, two CTAs. Right 3D-connected laptop graphic with Brands/Sellers/Stores/Buyers nodes. Soft wave at bottom.
+Required content — Eyebrow; H1; supporting copy “Connecting brands, sellers, stores and buyers across industries”; CTAs Explore Marketplace and Become a Partner.
+Interaction & state — If carousel used: at most 3 slides, manual controls, no auto-rotation by default. Main CTA navigates catalog; secondary goes partner entry page.
+Data / integration — Hero config via CMS; tracked links; local optimized illustration; copy reviewed for claims.
+Responsive behavior — Mobile text first, two CTAs stacked or 2 columns only if fit; illustration remains visually secondary, approx 260–340px height.
+Expected output — Clear brand identity and two paths within one screen.
+Acceptance criteria — H1 only once; primary CTA above fold mobile; meaningful text HTML (not baked into image); decorative art aria-hidden.
+S05 — Benefits / value proposition rail
+Purpose — Translate technical strengths to immediately understandable advantages.
+Visual / layout — Four inline segments in one rounded white card below hero; minimalist magenta/purple icons with vertical separators.
+Required content — Structured Product Information; Connected Business Network; Multiple Commerce Roles; Wider Business Opportunities. Avoid guaranteed outcome copy.
+Interaction & state — Each card can link to an explanatory anchor/landing section, or be non-clickable; no fake affordance.
+Data / integration — Static CMS labels and optional anchor destinations.
+Responsive behavior — 4 columns desktop; 2x2 tablet; stacked or 2x2 on mobile with no 8px microtext.
+Expected output — Fast skim of differentiated value.
+Acceptance criteria — Each benefit readable at 320px; cards not misleadingly clickable; no unverifiable promises.
+S06 — Product categories / categories
+Purpose — Give real entry points to multi-industry catalog.
+Visual / layout — White section; left H2 “Explore Product Categories”; right “View All Categories”. Image-led equal-height cards (6 desktop examples + More Categories). Cards 180–220px high, 16px corners, neutral shadow.
+Required content — Use only real active categories; icons/images must match category. Solar/Energy may appear as one vertical, alongside Electrical, Electronics, Home & Living, Tools etc only if catalogs exist.
+Interaction & state — Whole card link; hover border/shadow; image subtle scale; empty categories omitted or lead to “coming soon” only if explicitly desired.
+Data / integration — Category API: id, title, slug, item_count, image, status, sort_order, child tree. Count computed live/cached.
+Responsive behavior — Desktop 6-7 across; tablet 3 across; mobile 2 across; swipe carousel optional but grid preferred for discovery.
+Expected output — Real category landing pages, not illustrative filler.
+Acceptance criteria — No category links to zero-product dead ends unless intentionally supported; image alt text present.
+S07 — Partner pathways / partners
+Purpose — Acquire Brand, Seller and Store Partner leads with role-specific value proposition.
+Visual / layout — Soft lavender section; H2 “Grow Your Business with Bighouz”; left concise intro, 3 cards with magenta line icons, short text and arrow CTA.
+Required content — Brand Partner: register product origin/canonical information; Seller Partner: commercial listings/distribution; Store Partner: storefront and margin opportunities. CTAs “Explore Brand Partnership”, “Explore Seller Partnership”, “Explore Store Partnership”.
+Interaction & state — Cards route to corresponding landing/onboarding page; preserve role in source parameter. Forms do not start payment before showing eligibility/terms.
+Data / integration — Partner program config, eligibility, onboarding routes, lead event schema, form tracking.
+Responsive behavior — Desktop 3 equal cards plus compact intro; tablet 2+1 layout; mobile stacked.
+Expected output — Each role clearly differentiated and lead flow functioning.
+Acceptance criteria — No earnings guarantees; approved policies/fees visible on partner pages; all CTA destinations distinct.
+S08 — SKIN technology explainer / technology
+Purpose — Demonstrate defensible differentiation without confusing retail visitors.
+Visual / layout — Full-width navy-violet band with gradient glows; left headline “Smarter Product Identity with SKIN”, center chip/lineage illustration, right 3 concise benefits. 64–80px vertical padding.
+Required content — Three claims: Structured Product Information, Connected Product Lineage, Rule-Based Multi-Party Commerce. Link “Understand SKIN”. Do not use ™ or patent grant words without IP clearance.
+Interaction & state — Animated lineage path only if reduced-motion respected. Learn More opens dedicated plain-language page, not patent PDF by default.
+Data / integration — Content-approved feature status. SKIN = Structured Key-Based Identity Number; D-SKIN derivative linked identity; product records need approved canonical data.
+Responsive behavior — Mobile stacks copy→graphic→benefits; graphic may replace with lightweight static SVG.
+Expected output — Explainer readable in under 15 seconds; link to deeper details.
+Acceptance criteria — No “cryptographically verified in production” statement without tests; clear planned/live wording; contrast ≥4.5:1 text.
+S09 — Featured product offers / featured
+Purpose — Convert browsing intent into real offers while preserving merchant responsibility.
+Visual / layout — White section with H2 “Featured Products” and “View All Products”; 4–5 cards desktop, 2 tablet, 1–2 mobile. Each card includes image, name/model, seller/merchant when needed, price, units, shipping info and primary action.
+Required content — Real product title, currency PKR, approved thumbnail, availability, seller-of-record/merchant (where required), final shown offer price and status. Avoid unverified mock prices.
+Interaction & state — Card action based on actual offer type: Choose Options for variants, View Details, Request Quote for B2B, Add to Cart only when purchase-enabled. Wishlist optional with auth gating.
+Data / integration — Canonical product + published offers join; display price derived from permitted offer; inventory check; role and offer type; policy.
+Responsive behavior — Desktop 5 columns if card ≥210px; otherwise 4; mobile 1–2 with legible buttons.
+Expected output — Buyers reach valid product or inquiry flow with transparent merchant.
+Acceptance criteria — Prices match PDP/checkout; no action available when SKU inactive; no misleading sale/discount badges; no cross-merchant price ambiguity.
+S10 — Brand directory / brands
+Purpose — Let visitors browse actual manufacturers and origin entities and discover authentic product data.
+Visual / layout — Light section with heading “Explore Brands” or “Brands on Bighouz”; verified logo tiles all equal height with neutral backgrounds.
+Required content — Only approved published brand names/logos; optional count if accurate. Brand partnership badges only with contractual evidence.
+Interaction & state — Tile links to brand page; optional alphabetical filter on directory.
+Data / integration — brands table/media; approved status; relationship verification field; approved images.
+Responsive behavior — 6 tiles desktop, 3 tablet, 2 mobile; no tiny illegible logos.
+Expected output — Working brand directory.
+Acceptance criteria — Trademark/logo permissions; no implication of authorized dealership solely from catalog availability.
+S11 — How ecosystem works / journey (recommended add-on)
+Purpose — Clarify buying vs. partner flows, and the role of product lineage.
+Visual / layout — Clean white/light section with 3-step summary cards and an optional role-tab switcher. Avoid visually repeating S04 ring artwork.
+Required content — Discover product → Identify offer or inquiry type → Complete purchase/inquiry through approved route. Partner mini-path: register → list/import (if available) → manage offers.
+Interaction & state — Tabs are proper buttons with keyboard behavior; actions lead to detailed help.
+Data / integration — CMS content and feature flags for launched processes.
+Responsive behavior — Horizontal steps desktop, vertical numbered list mobile.
+Expected output — Visitors can understand the difference between B2B inquiry and B2C checkout.
+Acceptance criteria — No claim one universal checkout path when requirements differ; legal seller explained in offer context.
+S12 — Trust & policies / proof (conditional)
+Purpose — Reduce perceived risk through verifiable evidence and clear policies.
+Visual / layout — Plain background, policy cards or verified testimonials. Minimal visuals—avoid flashy claims.
+Required content — Links to Refunds & Returns, Delivery Coverage, Partner Verification policy, Support, Privacy. Testimonials only if permission and verifiable.
+Interaction & state — Contact/support links work; FAQ accordions accessible.
+Data / integration — Published policy pages and real SLA/config; no placeholder contact.
+Responsive behavior — Two columns desktop, stacked mobile.
+Expected output — Trust through information, not unsubstantiated seals.
+Acceptance criteria — Remove “100% genuine”, “certified”, “nationwide insured”, or 6,000 cycle claims without auditable product/provider proof.
+S13 — Insights and education / insights (conditional)
+Purpose — Create evergreen entry points for cross-category education and partner trust.
+Visual / layout — 3 editorial cards with editorial photography/icon, category, title, excerpt, read time and link.
+Required content — Product buying guides, commerce explainers, partner onboarding; no fabricated publication dates or article thumbnails.
+Interaction & state — Card navigates article; View All Guides link.
+Data / integration — Published blog CMS, canonical URL, category, meta, author, updated_at.
+Responsive behavior — 3 desktop, 2 tablet, 1 mobile.
+Expected output — SEO-ready helpful content when it actually exists.
+Acceptance criteria — No empty cards; no auto-generated thin content; factual product advice reviewed.
+S14 — Final CTA / final-cta
+Purpose — Present a closing conversion path without conflicting with primary hero.
+Visual / layout — Large magenta-purple wave strip; left short headline; right two actions; generous safe contrast.
+Required content — “Be part of connected commerce.” CTAs Explore Marketplace and Become a Partner.
+Interaction & state — Separate click targets and event names; no modal unless necessary.
+Data / integration — Links to catalog and partner route.
+Responsive behavior — One-column on mobile; prevent CTA below clipped SVG wave.
+Expected output — Clear end-of-page action.
+Acceptance criteria — Both destinations working; text always HTML on top of background.
+S15 — Footer / footer
+Purpose — Provide navigational, policy and organizational closure.
+Visual / layout — Dark navy 4-column footer; original logo light lockup; muted blue-gray text; magenta hover accents. Separate bottom legal strip.
+Required content — About Bighouz, Browse Categories, Partner Program, Support/Contact, Privacy, Terms, Refunds/Returns, Social Links, copyright.
+Interaction & state — Email/phone clickable; no dead social links; newsletter only with consent flow.
+Data / integration — Site navigation CMS; site config contact details validated; legal page URLs.
+Responsive behavior — 2 columns tablet; accordion sections mobile optional; footer end must remain readable.
+Expected output — Complete navigation and trust/legal access.
+Acceptance criteria — Copyright year auto; contact accurate; WCAG focus/contrast; no unverified partners/payment methods badges.
+6. Interaction and UX state matrix
+Element
+Loading
+Empty / invalid
+Success
+Search
+Skeleton/small spinner
+No results + suggestions
+Results routed with query preserved
+Category grid
+6-card skeleton
+Hide zero-active group or explain
+Correct category destinations
+Featured products
+Card skeleton
+Show curated fallback only if verified
+Price, merchant, stock in sync
+Cart
+Small badge spinner
+Guest/cart-empty state
+Added item confirmation
+Partner CTA/form
+Button loading
+Field errors; retry; no data loss
+Success confirmation + next step
+Newsletter (optional)
+Submitting
+Consent/email validation
+Opt-in confirmation
+Hero assets
+Background + text stable
+Static fallbacks
+No CLS after decode
+7. Backend data contracts (recommended frontend DTOs)
+These are suggested Vue-facing response shapes, not statements that the existing Laravel endpoints already provide these keys. Adapt to actual schema after repository review.
+home.hero  { id, eyebrow, headline, body, primary_cta:{label,url}, secondary_cta:{label,url}, artwork_url, alt, status }
+home.categories  [{ id, name, slug, image_url, published_product_count, order }]
+home.partnerRoles  [{ type:"brand|seller|store", title, description, benefits[], landing_url, enabled }]
+home.featuredOffers  [{ offer_id, product_id, title, image_url, brand, merchant_name, merchant_id, price_pkr, stock_status, offer_type:"retail|inquiry", cta_type, url, approved }]
+home.brands  [{ id, name, slug, logo_url, approved, relationship_label? }]
+home.siteConfig  { primary_navigation[], footer_groups[], support_contact, shipping_regions[], locale_options[] }
+Required safeguards: only admin-approved published canonical product entries and eligible offer records appear; price and stock resolved by selected offer; never assume a catalog origin implies Bighouz is the legal seller. If product does not have valid identity/lineage under enforced rules, the listing must not be published or transacted.
+7.1 Frontend and app organization
+Laravel + Inertia + Vue approach: Page Home.vue, reusable Header, Navigation, Hero, CategoryGrid, PartnerPaths, TechnologyFeature, OfferCard, BrandGrid, Footer components. Component names are suggestions, not mandatory.
+Render initial homepage content server-side with Inertia page props where feasible; lazy fetch only below-fold volatile lists if necessary. Avoid N+1 category/offer queries.
+Use CSS variables/tokens in one theme file; enforce shared button/card primitives. Keep page content editable through site content config/CMS rather than hardcoded marketing copy.
+Use server-driven feature flags for not-yet-live SKIN public demo, subscription program, custom stores, settlement descriptions, newsletter and partner onboarding.
+Always provide source and merchant context on offer-facing routes; do not mix B2B inquiry and retail cart flows silently.
+8. Accessibility, SEO, performance and security gates
+8.1 Accessibility
+Target WCAG 2.2 AA; 4.5:1 normal text contrast; 3:1 large text/UI component boundaries where applicable.
+Keyboard functional menus, sliders, inputs and dialogs; skip-to-content link; visible focus; logical heading H1/H2/H3 structure.
+Forms have labels and linked errors; inline controls hit areas >=24x24px minimum (prefer >=44px for major targets); announce cart updates via aria-live.
+Logo alt “Bighouz”; decorative hero/technology graphics use empty alt/aria-hidden; actual product images have meaningful product identifiers.
+Reduced-motion CSS, 200% zoom, reflow at 320px viewport without horizontal page scroll.
+8.2 Performance (proposed budgets)
+Core Web Vitals targets at 75th percentile: LCP ≤2.5s, INP ≤200ms, CLS ≤0.1 under real-user monitoring.
+Homepage hero artwork served as AVIF/WebP with appropriate sizes and preload only primary above-the-fold asset. Keep image video out of critical load.
+Set image width/height or aspect ratio; lazy-load below-fold cards; reduce heavy shadow/blur and continuous glow animation.
+Mobile initial JS and CSS bundle measured and constrained; defer noncritical tracking and decoration; use CDN caching/ETags for public taxonomy.
+8.3 SEO and security
+Unique HTML title and description; canonical to homepage; Organization/WebSite structured data only with verified business details; search actions only if functional.
+Navigation anchors use crawlable URLs; correct index/noindex policy for search/filter pages and offer variants.
+Technical blueprint reports prior Japanese keyword/merchant-feed compromise; audit server, sitemap, GSC owners and Merchant Center before major campaign/SEO relaunch. Treat incident as documented report, not a confirmed current compromise.
+Never implement destructive cleanup commands directly from the PDF without secure forensic backup, incident-response review and coordinated rollout.
+Sanitize CMS HTML; validate all user inputs server-side; protect partner/account endpoints; avoid exposing private tokens in rendered HTML.
+9. Tracking and growth instrumentation
+Event
+Trigger
+Required properties
+home_view
+Homepage becomes visible
+device_class, locale, experiment_id
+hero_cta_click
+Main or partner CTA
+cta_id, destination, variant
+search_submit
+Search submitted
+query_length, results_count; do not expose PII
+category_click
+Category tile
+category_id, position
+partner_role_click
+Partner path chosen
+role, source_section
+featured_offer_click
+Product / quote click
+offer_id, product_id, merchant_id, offer_type
+brand_click
+Brand tile
+brand_id, position
+technology_learn_click
+SKIN learn more
+source_section
+footer_navigation
+Footer destination
+link_id
+KPIs: qualified product sessions, search-to-product visits, inquiry completion, buyer cart-to-checkout conversion where enabled, partner applications by role, landing-page engagement, revenue attributed to valid offers. Do not set made-up baselines.
+10. QA and acceptance test checklist
+☐ All source copy refers to universal multi-industry commerce, not solar-only positioning.
+☐ No placeholder brand logo, invented price/model, fabricated stock count or unsupported certification.
+☐ Desktop 1440px, 1280px, 1024px, tablet 768px, mobile 390px and 320px reviewed.
+☐ All CTAs navigate to accurate, enabled destination; no dead-end pages.
+☐ Search: submit, clear, results, no-result, keyboard and screen reader states.
+☐ Menus: click, Escape, focus, mobile accordion; no hover-only controls.
+☐ All product cards reflect approved records and accurate B2B inquiry versus B2C offer behavior.
+☐ Seller-of-record and refund/delivery policy display at correct offer/checkout steps.
+☐ No payment provider/escrow claim without provider confirmation and production test.
+☐ Hero visual has accessible text overlay and does not create layout shift.
+☐ All cards have meaningful alt/empty decorative alt and safe focus outline.
+☐ Reduced motion, 200% zoom, 320px reflow and dark-mode system contrast reviewed if supported.
+☐ Public homepage metadata, robots, sitemap and structured data verified.
+☐ GSC/Merchant Center security follow-up and ownership audited before paid acquisition.
+☐ Lighthouse and real-world CWV measured; error monitoring in place.
+11. Build order and deliverable handoff
+Sprint
+Implement
+Required output / evidence
+1 — Foundations
+Tokens, type, header/nav, footer, approved routes
+Responsive shell screenshots + accessible nav tests
+2 — Discovery
+Hero, benefit rail, categories, search
+Home desktop/mobile + real category/search API test
+3 — Partner
+Partner roles and destinations, intro copy
+Three role-specific landing routes + CTA tracking
+4 — Catalog
+Featured offers, brand directory
+Real catalog bindings, merchant/price/offer checks
+5 — Differentiation
+SKIN explainer, optional journey/trust/insights
+Feature flag + approved claims + static mobile fallback
+6 — Release
+QA, SEO/security follow-up, performance, analytics
+Signed checklist, event validation, deployment notes
+12. Asset production checklist
+Master BIGHOUZ logo: original ampersand vector/SVG on light/dark backgrounds, favicon/app icons; approval required before final trace.
+Hero artwork: desktop 1600×900 or larger source, transparent/soft background; mobile alternate 750×700; do not bake main heading/CTA into image.
+Three partner-role icons consistent style (Brand/Seller/Store); line icon/vector and optional PNG/WebP export.
+SKIN explainer image: optional desktop 1200×800 and mobile 720×500; label artwork conceptual.
+Category thumbnails: minimum 600×600 each, cover-safe; product photography from licensed supplier/catalog.
+Brand logos: approved vector or high-resolution assets, correct aspect ratio and neutral tile background.
+Decorative lavender curves/waves as CSS/SVG under text; avoid rendering crucial text inside PNG.
+Documents: copy deck, link map, event map, feature status ledger, approved claim inventory and product data source map.
+13. Copy deck — approved draft for initial implementation
+Section
+Suggested copy / CTA
+Hero eyebrow
+Connected Commerce for Everyone
+Hero H1
+One Platform. Multiple Opportunities.
+Hero subtext
+Connecting brands, sellers, stores and buyers through a smarter, connected commerce ecosystem.
+Hero CTA 1 / 2
+Explore Marketplace / Become a Partner
+Categories H2
+Explore Product Categories
+Partners H2
+Grow Your Business with Bighouz
+Partners intro
+Different business roles. New ways to connect through one ecosystem.
+Technology H2
+Smarter Product Identity with SKIN
+Technology subtext
+A structured approach to product information, authorized downstream listings and connected product relationships.
+Featured H2
+Featured Products
+Brands H2
+Explore Brands
+Bottom CTA
+Be Part of a Connected Commerce Ecosystem
+Copy remains draft and must undergo legal/commercial/product validation. Do not display “SKIN™” without verified trademark rights. Avoid describing any future technical ability as live before tested.
+14. Reference mapping / evidence and boundaries
+Reference
+Relevant material
+Spec impact
+Architecture PDF pp. 1–3
+Five stakeholders; canonical/variable attributes; lineage and routing
+Header, partners, SKIN, buyer/inquiry types
+Architecture PDF pp. 4–8
+Commission modes, site/security issues, implementation roadmap
+Feature flags, policy caution, SEO/security gates
+Patent PDF pp. 1–4
+SKIN, D-SKIN, directed lineage graph, dual attribute architecture
+Technology section content
+Patent PDF pp. 11–18
+Identity enforcement, settlement rules, controls and further claims
+Do not promise implementation without tests
+Approved homepage preview
+Layout sequence and visual mood
+Hero/category/partner/SKIN/product/brand sections
+Social launch creatives
+Purple-magenta/lavender/navy branding
+Stylistic continuity
+Current website screenshots supplied
+Navy header, magenta controls, current specialist product focus
+Existing UX baseline, not universal taxonomy mandate
+Document authorship note: This is a design and engineering implementation proposal based on the provided sources and screenshots. It is not a completed codebase audit, verified legal opinion, patent status determination, or claim that listed platform modules already function in production.

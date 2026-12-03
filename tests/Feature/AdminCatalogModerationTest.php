@@ -14,6 +14,8 @@ class AdminCatalogModerationTest extends TestCase
         parent::setUp();
         $migration = require base_path('database/migrations/2026_11_24_170000_add_catalog_moderation_reasons.php');
         $migration->up();
+        (require base_path('database/migrations/2026_11_28_120000_create_seller_kyc_documents.php'))->up();
+        (require base_path('database/migrations/2026_11_28_140000_add_storage_disk_to_seller_kyc_documents.php'))->up();
     }
 
     public function test_admin_can_approve_and_reject_a_seller_with_a_required_reason(): void
@@ -34,6 +36,26 @@ class AdminCatalogModerationTest extends TestCase
             $this->assertSame(0, (int) $shop->verification_status);
             $this->assertSame('Documents are incomplete', $shop->profile_rejection_reason);
             $this->assertSame(1, DB::table('moderation_actions')->where('subject_type', 'shop')->where('subject_id', $ids['shop'])->where('action', 'rejected')->count());
+
+            $this->actingAs($admin)->post(route('admin.moderation.sellers.decide', $ids['shop']), [
+                'action' => 'approve',
+            ])->assertStatus(422);
+            $this->assertSame(0, (int) DB::table('shops')->where('id', $ids['shop'])->value('verification_status'));
+
+            foreach (['government_id', 'business_registration'] as $documentType) {
+                DB::table('seller_kyc_documents')->insert([
+                    'seller_id' => $ids['seller'],
+                    'document_type' => $documentType,
+                    'original_name' => $documentType.'.pdf',
+                    'storage_path' => $ids['seller'].'/'.$documentType.'.pdf',
+                    'storage_disk' => 'seller_kyc',
+                    'status' => 'approved',
+                    'reviewed_by' => $ids['admin'],
+                    'reviewed_at' => now(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
 
             $this->actingAs($admin)->post(route('admin.moderation.sellers.decide', $ids['shop']), [
                 'action' => 'approve',
@@ -241,6 +263,7 @@ class AdminCatalogModerationTest extends TestCase
 
     private function cleanup(array $ids): void
     {
+        DB::table('seller_kyc_documents')->where('seller_id', $ids['seller'])->delete();
         DB::table('moderation_actions')->whereIn('subject_id', [$ids['shop'], $ids['product']])->delete();
         DB::table('products')->where('id', $ids['product'])->delete();
         DB::table('shops')->where('id', $ids['shop'])->delete();

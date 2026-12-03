@@ -1,0 +1,11 @@
+2026-12-03T05:28:33.038324Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-03T05:28:33.273564Z 0 [System] [MY-010116] [Server] F:\wamp64\bin\mysql\mysql9.1.0\bin\mysqld.exe (mysqld 9.1.0) starting as process 6816
+2026-12-03T05:28:33.322135Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-03T05:28:33.989456Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-03T05:28:34.676612Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-03T05:28:34.678837Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2026-12-03T05:28:34.892267Z 0 [System] [MY-010931] [Server] F:\wamp64\bin\mysql\mysql9.1.0\bin\mysqld.exe: ready for connections. Version: '9.1.0'  socket: ''  port: 13317  MySQL Community Server - GPL.
+2026-12-03T05:28:36.300814Z 13 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 9.1.0).
+2026-12-03T05:28:36.302093Z 0 [System] [MY-013105] [Server] F:\wamp64\bin\mysql\mysql9.1.0\bin\mysqld.exe: Normal shutdown.
+2026-12-03T05:28:37.495406Z 0 [System] [MY-010910] [Server] F:\wamp64\bin\mysql\mysql9.1.0\bin\mysqld.exe: Shutdown complete (mysqld 9.1.0)  MySQL Community Server - GPL.
+2026-12-03T05:28:37.496613Z 0 [System] [MY-015016] [Server] MySQL Server - end.

@@ -261,7 +261,7 @@ class SupportTicketAuthorizationTest extends TestCase
         })->setRawAttributes(['id'=>$id,'user_type'=>$role,'banned'=>$banned]);
         if ($user) { $user->grants=$grants; }
         $this->request=Request::create('/support_ticket/reply','POST',['reply'=>'New reply','status'=>'open','user_id'=>22]);
-        $this->request->setUserResolver(fn ()=>$user); $this->request->headers->set('referer','http://localhost/support_ticket'); $this->app->instance('request',$this->request);
+        $this->request->setUserResolver(fn ()=>$user); $this->request->headers->set('referer','http://localhost/support_ticket'); $this->app->instance('request',$this->request); \Illuminate\Pagination\PaginationState::resolveUsing($this->app);
         $routes=new RouteCollection();
         foreach ([
             'support_ticket.index' => ['GET', 'support_ticket'],

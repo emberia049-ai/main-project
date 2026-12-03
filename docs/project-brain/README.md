@@ -1,0 +1,7 @@
+# Project brain
+
+Start with [current state](CURRENT_STATE.md), then [working rules](PROJECT_RULES.md), [decisions and open questions](DECISIONS.md), and the [completion plan](../audit/BIGHOUZ_COMPLETION_PLAN_2026-12-02.md). Phase 1 deliverables: [closeout](../audit/PHASE1_CLOSEOUT_2026-12-02.md), [working decisions](../audit/PHASE1_WORKING_DECISIONS_2026-12-02.md), and [catalog contract](../audit/PHASE1_CATALOG_CONTRACT_2026-12-02.md). Phase 2 current findings and evidence: [authorization and sensitive-route audit](../audit/PHASE2_AUTHORIZATION_AND_SENSITIVE_ROUTES_2026-12-02.md). For current implementation paths, use [the code architecture map](../code-architecture.md) and [machine-readable code index](../code-index.json). For the current audit and requirement evidence, see [the 2 Dec audit](../audit/BIGHOUZ_AUDIT_2026-12-02.md) and [68-row traceability](../audit/BIGHOUZ_TRACEABILITY_2026-12-02.csv).
+
+## How to keep this brain accurate
+
+Update the current state only from dated repo or execution evidence. Preserve old snapshots and label claims as historical when a newer run conflicts. Distinguish user-delegated working decisions from named business-owner approval, and never claim external evidence from a recommendation. For code changes, record exact scope, changed files, commands, environment, results and remaining limits. Do not describe planned or source-only evidence as runtime acceptance. The generated `BIGHOUZ_SOURCE_MANIFEST_2026-12-02.csv` defines the reviewed documentation inventory.

@@ -79,25 +79,24 @@ class CustomerRefundWorkflow
     public function transition(int $refundId, string $status): void
     {
         $this->ensureTable();
-        $row = DB::table('customer_refund_requests')->where('id', $refundId)->first();
-        abort_unless($row, 404);
-        if ($row->status === 'processed') {
-            throw ValidationException::withMessages(['refund' => 'This refund is already processed.']);
-        }
-        $allowed = [
-            'pending' => ['approved', 'rejected'],
-            'approved' => ['processed'],
-        ];
-        if (! in_array($status, $allowed[$row->status] ?? [], true)) {
-            throw ValidationException::withMessages(['refund' => 'That refund status change is not allowed.']);
-        }
-        $history = json_decode($row->history, true) ?: [];
-        $history[] = $this->entry($status);
-        DB::table('customer_refund_requests')->where('id', $refundId)->update([
-            'status' => $status,
-            'history' => json_encode($history),
-            'updated_at' => now(),
-        ]);
+        DB::transaction(function () use ($refundId, $status): void {
+            $row = DB::table('customer_refund_requests')->where('id', $refundId)->lockForUpdate()->first();
+            abort_unless($row, 404);
+            $allowed = [
+                'pending' => ['approved', 'rejected'],
+                'approved' => ['processed'],
+            ];
+            if (! in_array($status, $allowed[$row->status] ?? [], true)) {
+                throw ValidationException::withMessages(['refund' => 'That refund status change is not allowed.']);
+            }
+            $history = json_decode($row->history, true) ?: [];
+            $history[] = $this->entry($status);
+            DB::table('customer_refund_requests')->where('id', $refundId)->update([
+                'status' => $status,
+                'history' => json_encode($history),
+                'updated_at' => now(),
+            ]);
+        }, 3);
     }
 
     public function adminRows(?string $status, string $search): array

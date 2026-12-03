@@ -17,7 +17,7 @@ class AizUploadController extends Controller
     public function index(Request $request)
     {
 
-        $all_uploads = (auth()->user()->user_type == 'seller') ? Upload::where('user_id', auth()->user()->id) : Upload::query();
+        $all_uploads = $this->visibleUploads($request);
         $search = null;
         $sort_by = null;
 
@@ -315,14 +315,9 @@ class AizUploadController extends Controller
         return $uploads->paginate(60)->appends(request()->query());
     }
 
-    public function destroy($id)
+    public function destroy($id, Request $request)
     {
-        $upload = Upload::findOrFail($id);
-
-        if (auth()->user()->user_type == 'seller' && $upload->user_id != auth()->user()->id) {
-            flash(translate("You don't have permission for deleting this!"))->error();
-            return back();
-        }
+        $upload = $this->visibleUploads($request)->findOrFail($id);
         try {
             if (env('FILESYSTEM_DRIVER') != 'local') {
                 Storage::disk(env('FILESYSTEM_DRIVER'))->delete($upload->file_name);
@@ -345,7 +340,7 @@ class AizUploadController extends Controller
     {
         if ($request->id) {
             foreach ($request->id as $file_id) {
-                $this->destroy($file_id);
+                $this->destroy($file_id, $request);
             }
             return 1;
         } else {
@@ -355,8 +350,9 @@ class AizUploadController extends Controller
 
     public function get_preview_files(Request $request)
     {
-        $ids = explode(',', $request->ids);
-        $files = Upload::whereIn('id', $ids)->get();
+        $ids = array_values(array_filter(explode(',', (string) $request->input('ids')), static fn ($id) => filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false));
+        abort_unless($ids && count($ids) <= 60, 422);
+        $files = $this->visibleUploads($request)->whereIn('id', $ids)->get();
         $new_file_array = [];
         foreach ($files as $file) {
             $file['file_name'] = my_asset($file->file_name);
@@ -397,11 +393,12 @@ class AizUploadController extends Controller
     }
 
     //Download project attachment
-    public function attachment_download($id)
+    public function attachment_download(Request $request, $id)
     {
-        $project_attachment = Upload::find($id);
+        $project_attachment = $this->visibleUploads($request)->findOrFail($id);
         try {
             $file_path = public_path($project_attachment->file_name);
+            abort_unless(is_file($file_path), 404);
             return Response::download($file_path);
         } catch (\Exception $e) {
             flash(translate('File does not exist!'))->error();
@@ -411,10 +408,23 @@ class AizUploadController extends Controller
     //Download project attachment
     public function file_info(Request $request)
     {
-        $file = Upload::findOrFail($request['id']);
+        $file = $this->visibleUploads($request)->findOrFail($request->input('id'));
 
         return (auth()->user()->user_type == 'seller')
             ? view('seller.uploads.info', compact('file'))
             : view('backend.uploaded_files.info', compact('file'));
+    }
+
+    private function visibleUploads(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user && !$user->banned, 403);
+
+        $uploads = Upload::query();
+        if ($user->user_type !== 'admin') {
+            $uploads->where('user_id', $user->getAuthIdentifier());
+        }
+
+        return $uploads;
     }
 }

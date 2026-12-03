@@ -110,7 +110,7 @@ Route::get('/support-files/{ticket}/{attachment}', [SupportAttachmentController:
     ->middleware('auth')->name('support_attachments.download');
 
 // AIZ Uploader
-Route::controller(AizUploadController::class)->group(function () {
+Route::middleware('auth')->controller(AizUploadController::class)->group(function () {
     Route::post('/aiz-uploader', 'show_uploader');
     Route::post('/aiz-uploader/upload', 'upload');
     Route::get('/aiz-uploader/get-uploaded-files', 'get_uploaded_files');
@@ -359,7 +359,7 @@ Route::group(['middleware' => ['customer', 'verified', 'unbanned']], function ()
     Route::controller(PurchaseHistoryController::class)->group(function () {
         Route::get('/my-orders', 'customerorders')->name('customerorders.index');
         Route::get('/purchase_history/details/{id}', 'purchase_history_details')->name('purchase_history.details');
-        Route::get('/purchase_history/destroy/{id}', 'order_cancel')->name('purchase_history.destroy');
+        Route::post('/purchase_history/destroy/{id}', 'order_cancel')->name('purchase_history.destroy');
         Route::get('digital-purchase-history', 'digital_index')->name('digital_purchase_history.index');
         Route::get('/digital-products/download/{id}', 'download')->name('digital-products.download');
 
@@ -425,9 +425,9 @@ Route::controller(AddressController::class)->group(function () {
 Route::group(['middleware' => ['auth']], function () {
 
     Route::post('/wallet-deposit-request', [WalletController::class, 'submitDepositRequest'])->name('wallet.deposit.store');
-    Route::post('/wallet-deposit-approve/{id}', [WalletController::class, 'approve'])->name('wallet.deposit.approve');
 
     Route::get('/deposit-requests/',  [WalletController::class, 'customer_deposit_requests'])->name('customer.deposit-requests');
+    Route::get('/deposit-requests/{id}/receipt', [WalletController::class, 'depositReceipt'])->whereNumber('id')->name('customer.deposit-receipt');
 
     // Reviews
     Route::resource('/reviews', ReviewController::class);

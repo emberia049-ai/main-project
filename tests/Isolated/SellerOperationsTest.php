@@ -331,6 +331,7 @@ class SellerOperationsTest extends TestCase
         $this->request->setUserResolver(fn () => $user);
         $this->request->setLaravelSession($this->app->make('session'));
         $this->app->instance('request', $this->request);
+        \Illuminate\Pagination\PaginationState::resolveUsing($this->app);
 
         $guard = new class($user) {
             public function __construct(private ?User $user) {}

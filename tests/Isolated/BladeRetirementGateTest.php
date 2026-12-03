@@ -446,7 +446,18 @@ class BladeRetirementGateTest extends TestCase
         self::assertStringContainsString("Inertia::render('Storefront/Home/Index'", $controllerContent, 'HomeController must return Inertia Storefront/Home/Index');
 
         $vueHome = file_get_contents(dirname(__DIR__, 2) . '/resources/js/Pages/Storefront/Home/Index.vue');
-        foreach (['bh-discovery', 'bh-equipment-hero', 'bh-equipment-guide', 'bh-buying-strip', 'bh-catalog-finder', 'bh-family-section', 'bh-application-section'] as $contract) {
+        foreach ([
+            'HomeCategoryGrid',
+            'v-if="sortedDiscoveryCategories.length"',
+            'HomeCompareHint',
+            'HomeFeaturedOffers',
+            'HomeProductRail',
+            'HomePartnerPaths',
+            'HomeTechnology',
+            'HomeTrustStrip',
+            'compareHref',
+            'cardRoutes.skinExplain',
+        ] as $contract) {
             self::assertStringContainsString($contract, $vueHome, "Storefront/Home/Index.vue must contain {$contract}");
         }
 
@@ -518,6 +529,8 @@ class BladeRetirementGateTest extends TestCase
             'wallet.recharge' => ['POST', 'wallet/recharge'],
             'wallet.deposit.store' => ['POST', 'wallet/deposit/store'],
             'customer.deposit-requests' => ['GET', 'customer/deposit-requests'],
+            'customer.refunds.index' => ['GET', 'customer/refunds'],
+            'customer.refunds.create' => ['GET', 'customer/refunds/create/{order}'],
             'wishlists.index' => ['GET', 'wishlists'],
             'support_ticket.index' => ['GET', 'support_ticket'],
             'support_ticket.store' => ['POST', 'support_ticket/store'],

@@ -19,10 +19,13 @@ class PaymentIntentRecorder
                 'order' => 'This order is not pending.',
             ]);
         }
-        if (DB::table('payment_intents')->where('order_id', $order->id)->exists()) {
-            throw ValidationException::withMessages([
-                'order' => 'A payment intent already exists for this order.',
-            ]);
+        $existing = DB::table('payment_intents')->where('order_id', $order->id)->first();
+        if ($existing) {
+            if ($existing->method === $order->payment_type && $existing->status === 'pending'
+                && (float) $existing->amount === (float) ($order->grand_total ?? 0)) {
+                return $existing;
+            }
+            throw ValidationException::withMessages(['order' => 'A payment intent already exists for this order.']);
         }
 
         // Determine method and gateway from the order's payment_type

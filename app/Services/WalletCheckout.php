@@ -20,7 +20,7 @@ class WalletCheckout
         $clientMinor = $clientAmount === null ? null : $this->minor($clientAmount, 422, 'Invalid wallet amount.');
 
         return DB::transaction(function () use ($actor, $idempotencyKey, $clientMinor, $createOrder, $finalize) {
-            $wallet = Wallet::where('user_id', $actor->getAuthIdentifier())->orderByDesc('id')->lockForUpdate()->first();
+            $wallet = Wallet::accountFor((int) $actor->getAuthIdentifier(), true, true);
             abort_unless($wallet, 409, 'Wallet is not available.');
 
             $attempts = DB::table('wallet_payment_attempts');

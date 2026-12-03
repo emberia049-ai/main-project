@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class OrderLifecycleTest extends TestCase
@@ -118,11 +119,15 @@ class OrderLifecycleTest extends TestCase
             return User::findOrFail($id);
         };
 
+        $admin = $make('Lifecycle Admin', 'admin');
+        Permission::findOrCreate('review_customer_refunds', 'web');
+        $admin->givePermissionTo('review_customer_refunds');
+
         return [
             'customer' => $make('Lifecycle Customer', 'customer'),
             'seller' => $make('Lifecycle Seller', 'seller', 'store_partner'),
             'courier' => $make('Lifecycle Courier', 'delivery_boy'),
-            'admin' => $make('Lifecycle Admin', 'admin'),
+            'admin' => $admin,
         ];
     }
 

@@ -169,7 +169,14 @@ class PosController extends Controller
     public function orderStore(Request $request)
     {
         $response = PosUtility::orderStore($request->except(['_token']));
-        return $response['success'] ? $this->success($response['message']) : $this->success($response['message']);
+        if (!$response['success']) {
+            return response()->json([
+                'result' => false,
+                'message' => $response['message'],
+            ], 422);
+        }
+
+        return $this->success($response['message']);
     }
 
 }

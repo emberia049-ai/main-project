@@ -187,6 +187,23 @@ class SellerKycWorkflow
         return true;
     }
 
+    public function hasApprovedRequiredDocuments(int $sellerId): bool
+    {
+        if (!Schema::hasTable('seller_kyc_documents')) {
+            return false;
+        }
+
+        $approvedTypes = DB::table('seller_kyc_documents')
+            ->where('seller_id', $sellerId)
+            ->where('status', 'approved')
+            ->whereIn('document_type', array_keys(self::DOCUMENT_TYPES))
+            ->distinct()
+            ->pluck('document_type')
+            ->all();
+
+        return count(array_intersect(array_keys(self::DOCUMENT_TYPES), $approvedTypes)) === count(self::DOCUMENT_TYPES);
+    }
+
     public function reject(int $documentId, int $adminId, string $reason): void
     {
         $reason = trim($reason);

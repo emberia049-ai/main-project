@@ -1,0 +1,43 @@
+npm notice run test:e2e
+npm notice run cross-env COMMERCE_E2E_FIXTURES=1 playwright test
+
+Running 27 tests using 2 workers
+
+(node:27348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [guest] › e2e\admin-inertia.spec.ts:5:5 › Admin Inertia layout (browser) › signed-in admin dashboard shows admin workspace chrome (8.4s)
+  ok  2 [guest] › e2e\admin-inertia.spec.ts:15:5 › Admin Inertia layout (browser) › signed-in admin product moderation uses shared workspace (13.3s)
+  ok  4 [guest] › e2e\admin-inertia.spec.ts:31:5 › Admin Inertia layout (browser) › signed-in admin seller payouts uses shared workspace (6.1s)
+  ok  3 [guest] › e2e\admin-inertia.spec.ts:23:5 › Admin Inertia layout (browser) › signed-in admin seller KYC uses shared workspace (11.0s)
+  ok  5 [guest] › e2e\admin-inertia.spec.ts:39:5 › Admin Inertia layout (browser) › signed-in admin courier payouts uses shared workspace (6.5s)
+  ok  6 [guest] › e2e\admin-inertia.spec.ts:47:5 › Admin Inertia layout (browser) › signed-in admin order fulfillment uses shared workspace (8.8s)
+  ok  7 [guest] › e2e\admin-inertia.spec.ts:55:5 › Admin Inertia layout (browser) › signed-in admin COD remittances uses shared workspace (7.0s)
+  ok  8 [guest] › e2e\admin-inertia.spec.ts:63:5 › Admin Inertia layout (browser) › signed-in admin refund requests uses shared workspace (6.4s)
+  ok  9 [guest] › e2e\admin-inertia.spec.ts:71:5 › Admin Inertia layout (browser) › signed-in admin deposit requests uses shared workspace (6.4s)
+  ok 10 [guest] › e2e\admin-inertia.spec.ts:79:5 › Admin Inertia layout (browser) › signed-in admin commission settings uses shared workspace (7.2s)
+  ok 11 [guest] › e2e\admin-inertia.spec.ts:87:5 › Admin Inertia layout (browser) › signed-in admin legacy products uses shared workspace (7.0s)
+  ok 12 [guest] › e2e\admin-inertia.spec.ts:94:5 › Admin Inertia layout (browser) › signed-in admin legacy orders uses shared workspace (6.4s)
+  ok 13 [guest] › e2e\admin-inertia.spec.ts:101:5 › Admin Inertia layout (browser) › signed-in admin reports hub uses shared workspace (6.1s)
+  ok 14 [guest] › e2e\admin-inertia.spec.ts:108:5 › Admin Inertia layout (browser) › signed-in admin settings hub uses shared workspace (6.3s)
+  ok 15 [guest] › e2e\admin-inertia.spec.ts:115:5 › Admin Inertia layout (browser) › signed-in admin addon install uses shared workspace (7.8s)
+  ok 16 [guest] › e2e\admin-inertia.spec.ts:122:5 › Admin Inertia layout (browser) › signed-in admin brand partners uses shared workspace (8.3s)
+  ok 17 [guest] › e2e\admin-inertia.spec.ts:129:5 › Admin Inertia layout (browser) › signed-in admin legacy mega menu hub uses shared workspace (11.0s)
+  -  18 [guest] › e2e\admin-pos-cashier.spec.ts:5:3 › Admin POS cashier (browser) › signed-in admin opens POS cashier when addon is active
+  ok 19 [guest] › e2e\commerce-smoke.spec.ts:4:5 › Commerce smoke (browser) › storefront home loads (6.3s)
+  ok 20 [guest] › e2e\commerce-smoke.spec.ts:10:5 › Commerce smoke (browser) › customer login page loads (6.4s)
+  ok 21 [guest] › e2e\commerce-smoke.spec.ts:17:5 › Commerce smoke (browser) › guest checkout redirects to customer login (1.6s)
+  ok 22 [guest] › e2e\commerce-smoke.spec.ts:24:5 › Commerce smoke (browser) › seller KYC is not public (3.4s)
+  ok 23 [guest] › e2e\commerce-smoke.spec.ts:29:5 › Commerce smoke (browser) › admin seller payouts require auth (3.3s)
+  ok 24 [guest] › e2e\commerce-smoke.spec.ts:34:5 › Commerce smoke (browser) › admin dashboard requires auth (2.2s)
+(node:28812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 26 [signed-in] › e2e\signed-in-commerce.spec.ts:39:5 › Signed-in commerce (browser) › seller requests a partial payout (6.2s)
+  ok 25 [signed-in] › e2e\signed-in-commerce.spec.ts:15:5 › Signed-in commerce (browser) › seller uploads a KYC document (9.5s)
+  ok 27 [signed-in] › e2e\signed-in-customer-checkout.spec.ts:7:5 › Signed-in customer checkout (browser) › customer places a cash on delivery order (5.1s)
+
+  1 skipped
+  26 passed (1.8m)

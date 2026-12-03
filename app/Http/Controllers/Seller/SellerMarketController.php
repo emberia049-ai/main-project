@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Crypt;
 use Inertia\Inertia;
 use App\Models\Category;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 class SellerMarketController extends Controller
 {
@@ -195,37 +196,72 @@ class SellerMarketController extends Controller
                 ),
             ];
         }
-        foreach ($pending as $row) {
-            $product = $row['product'];
-            $skin = $row['skin'];
-            $encrypted = Crypt::encryptString($skin);
-            $encryptedHash = Str::limit(base64_encode(hash('sha256', $encrypted)), 10, '');
-            $lineage = ProductSellerMap::lineageFromImport($seller_id, $row['parent_id']);
-            $map = ProductSellerMap::create([
-                'product_id' => $product->id,
-                'seller_id' => $seller_id,
-                'source_seller_id' => $product->user_id,
-                'parent_map_id' => $row['parent_id'],
-                'lineage_depth' => $lineage['lineage_depth'],
-                'store_partner_id' => $lineage['store_partner_id'],
-                'upstream_merchandise_paisa' => $row['upstream'],
-                'store_merchandise_paisa' => $row['store'],
-                'commercial_stock' => $row['commercial_stock'],
-                'est_shipping_days' => $row['est_shipping_days'],
-                'is_live' => true,
-                'original_skin' => $skin,
-                'encrypted_hash' => $encryptedHash,
-                'encrypted_value' => $encrypted,
-                'sku' => $product->stocks->first()?->sku,
-                'imported' => 1,
-            ]);
+        $createdMaps = DB::transaction(function () use ($pending, $seller_id): array {
+            $productIds = collect($pending)->pluck('product.id')->map(static fn ($id): int => (int) $id)->unique()->sort()->values();
+            $products = Product::query()->whereIn('id', $productIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $parentMapIds = collect($pending)->pluck('parent_id')->filter()->map(static fn ($id): int => (int) $id)->unique()->sort()->values();
+            $parents = $parentMapIds->isNotEmpty()
+                ? ProductSellerMap::query()->whereIn('id', $parentMapIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id')
+                : collect();
+
+            $created = [];
+            foreach ($pending as $row) {
+                $product = $products->get((int) $row['product']->id);
+                if (!$product || (int) $product->approved !== 1 || (int) $product->published !== 1 || (int) $product->auction_product === 1 || (int) $product->user_id === $seller_id) {
+                    throw ValidationException::withMessages(['product_ids' => 'A selected product is no longer available to import.']);
+                }
+                if ($row['parent_id'] !== null) {
+                    $parent = $parents->get((int) $row['parent_id']);
+                    if (!$parent || (int) $parent->product_id !== (int) $product->id || (int) $parent->seller_id === $seller_id) {
+                        throw ValidationException::withMessages(['skin_codes' => 'The selected parent SKIN is no longer valid for this product.']);
+                    }
+                }
+                $product->load('stocks');
+                $skin = $row['skin'];
+                $exists = ProductSellerMap::query()->where([
+                    'product_id' => $product->id,
+                    'seller_id' => $seller_id,
+                    'source_seller_id' => $product->user_id,
+                    'original_skin' => $skin,
+                ])->exists();
+                if ($exists) {
+                    continue;
+                }
+
+                $encrypted = Crypt::encryptString($skin);
+                $encryptedHash = Str::limit(base64_encode(hash('sha256', $encrypted)), 10, '');
+                $lineage = ProductSellerMap::lineageFromImport($seller_id, $row['parent_id']);
+                $created[] = ProductSellerMap::create([
+                    'product_id' => $product->id,
+                    'seller_id' => $seller_id,
+                    'source_seller_id' => $product->user_id,
+                    'parent_map_id' => $row['parent_id'],
+                    'lineage_depth' => $lineage['lineage_depth'],
+                    'store_partner_id' => $lineage['store_partner_id'],
+                    'upstream_merchandise_paisa' => $row['upstream'],
+                    'store_merchandise_paisa' => $row['store'],
+                    'commercial_stock' => $row['commercial_stock'],
+                    'est_shipping_days' => $row['est_shipping_days'],
+                    'is_live' => true,
+                    'original_skin' => $skin,
+                    'encrypted_hash' => $encryptedHash,
+                    'encrypted_value' => $encrypted,
+                    'sku' => $product->stocks->first()?->sku,
+                    'imported' => 1,
+                ]);
+            }
+
+            return $created;
+        }, 3);
+
+        foreach ($createdMaps as $map) {
             Log::info('seller_map.commercial_recorded', [
                 'map_id' => $map->id,
-                'product_id' => $product->id,
+                'product_id' => $map->product_id,
                 'seller_id' => $seller_id,
-                'parent_map_id' => $row['parent_id'],
-                'upstream_merchandise_paisa' => $row['upstream'],
-                'store_merchandise_paisa' => $row['store'],
+                'parent_map_id' => $map->parent_map_id,
+                'upstream_merchandise_paisa' => $map->upstream_merchandise_paisa,
+                'store_merchandise_paisa' => $map->store_merchandise_paisa,
                 'actor_id' => $seller_id,
             ]);
         }

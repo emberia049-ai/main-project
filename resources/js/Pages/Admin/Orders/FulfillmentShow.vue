@@ -43,7 +43,7 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
         <ul>
             <li v-for="item in order.items" :key="`${item.name}-${item.quantity}`">{{ item.name }} · quantity {{ item.quantity }} · {{ item.price }}</li>
         </ul>
-        <form :action="routes.paid" method="POST">
+        <form v-if="order.canConfirmPayment" :action="routes.paid" method="POST">
             <input type="hidden" name="_token" :value="csrf">
             <button type="submit">Mark paid</button>
         </form>

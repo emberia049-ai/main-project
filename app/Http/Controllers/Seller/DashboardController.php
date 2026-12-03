@@ -62,7 +62,7 @@ class DashboardController extends Controller
                                 ->get()->pluck('total', 'date');  
 
         $authUser = auth()->user();
-        $wallet = Wallet::where('user_id', $authUser->id)->first();
+        $wallet = Wallet::accountFor((int) $authUser->id, false);
         $sellerType = $authUser->seller_type;
         $data['wallet_amount'] = $wallet?->amount ?? 0;
         $data['wallet_amount_formatted'] = single_price($data['wallet_amount']);

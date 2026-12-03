@@ -18,6 +18,7 @@ use App\Models\Product;
 use App\Models\Shop;
 use App\Models\User;
 use App\Notifications\AppEmailVerificationNotification;
+use App\Services\SellerKycWorkflow;
 use Illuminate\Http\Request;
 use App\Utility\SearchUtility;
 use Carbon\Carbon;
@@ -246,43 +247,40 @@ class ShopController extends Controller
 
     public function getVerifyForm()
     {
-        $forms = BusinessSetting::where('type', 'verification_form')->first();
-        return response()->json(json_decode($forms->value));
+        $this->assertKycSeller();
+
+        return response()->json(collect(SellerKycWorkflow::DOCUMENT_TYPES)->map(fn ($label, $type) => [
+            'document_type' => $type,
+            'label' => $label,
+            'accepted_formats' => ['pdf', 'jpg', 'jpeg', 'png'],
+            'max_size_kb' => 5120,
+        ])->values());
     }
 
     public function store_verify_info(Request $request)
     {
-        $data = array();
-        $i = 0;
-        foreach (json_decode(BusinessSetting::where('type', 'verification_form')->first()->value) as $key => $element) {
-            $item = array();
-            if ($element->type == 'text') {
-                $item['type'] = 'text';
-                $item['label'] = $element->label;
-                $item['value'] = $request['element_' . $i];
-            } elseif ($element->type == 'select' || $element->type == 'radio') {
-                $item['type'] = 'select';
-                $item['label'] = $element->label;
-                $item['value'] = $request['element_' . $i];
-            } elseif ($element->type == 'multi_select') {
-                $item['type'] = 'multi_select';
-                $item['label'] = $element->label;
-                $item['value'] = json_encode($request['element_' . $i]);
-            } elseif ($element->type == 'file') {
-                $item['type'] = 'file';
-                $item['label'] = $element->label;
-                $item['value'] = $request['element_' . $i]->store('uploads/verification_form');
-            }
-            array_push($data, $item);
-            $i++;
-        }
+        $seller = $this->assertKycSeller();
+        $data = $request->validate([
+            'document_type' => ['required', 'in:'.implode(',', array_keys(SellerKycWorkflow::DOCUMENT_TYPES))],
+            'document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ]);
+        $id = app(SellerKycWorkflow::class)->upload($seller->id, $data['document_type'], $data['document']);
 
-        $shop = auth()->user()->shop;
-        $shop->verification_info = json_encode($data);
-        if ($shop->save()) {
-            return $this->success(translate('Your shop verification request has been submitted successfully!'));
-        }
+        return response()->json(['result' => true, 'document_id' => $id, 'status' => 'pending'], 201);
+    }
 
-        return $this->failed(translate('Something Went Wrong!'));
+    public function kyc_status()
+    {
+        $seller = $this->assertKycSeller();
+
+        return response()->json(app(SellerKycWorkflow::class)->statusPayload($seller->id));
+    }
+
+    private function assertKycSeller(): User
+    {
+        $seller = auth()->user();
+        abort_unless($seller && $seller->user_type === 'seller' && !(bool) $seller->banned, 404);
+
+        return $seller;
     }
 }

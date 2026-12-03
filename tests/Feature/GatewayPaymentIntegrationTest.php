@@ -54,7 +54,7 @@ class GatewayPaymentIntegrationTest extends TestCase
         $this->markDelivered($order, $catalog['seller']);
 
         // The gateway now reports the same session as paid.
-        $this->mockGateway(new GatewayResult('paid', $session, null, ['order_id' => $order->id]));
+        $this->mockGateway($this->paidResult($order, $session));
 
         $this->actingAs($catalog['customer'])
             ->get(route('customer.payment.gateway.return', $order->id).'?session_id='.$session)
@@ -98,7 +98,7 @@ class GatewayPaymentIntegrationTest extends TestCase
             'type' => 'checkout.session.completed',
             'data' => ['object' => ['id' => $session, 'metadata' => ['order_id' => (string) $order->id]]],
         ]);
-        $verified = new GatewayResult('paid', $session, null, ['order_id' => $order->id, 'webhook_id' => $eventId]);
+        $verified = $this->paidResult($order, $session, $eventId);
 
         $this->mockGateway(new GatewayResult('pending', $session, null), $verified);
 
@@ -116,6 +116,30 @@ class GatewayPaymentIntegrationTest extends TestCase
             ->assertOk();
         $this->assertSame(1, DB::table('delivery_earning_operations')->where('order_id', $order->id)->where('beneficiary_user_id', $catalog['seller'])->count());
         $this->assertSame(1, DB::table('wallet_transactions')->where('order_id', $order->id)->where('type', 'credit')->count());
+    }
+
+    public function test_a_paid_gateway_result_with_the_wrong_amount_cannot_confirm_the_order(): void
+    {
+        $catalog = $this->listing('GW-WRONG-AMOUNT');
+        $order = $this->placedOrder($catalog, 'stripe');
+        $session = 'cs_wrong_amount_'.uniqid();
+        $this->mockGateway(new GatewayResult('pending', $session, 'https://checkout.stripe.test/'.$session));
+        $this->actingAs($catalog['customer'])->post(route('customer.payment.gateway.start', $order->id));
+
+        $this->mockGateway(new GatewayResult('paid', $session, null, [
+            'order_id' => (string) $order->id,
+            'amount_minor' => (int) round((float) $order->grand_total * 100) - 1,
+            'currency' => 'PKR',
+        ]));
+
+        $this->actingAs($catalog['customer'])
+            ->get(route('customer.payment.gateway.return', $order->id).'?session_id='.$session)
+            ->assertRedirect(route('customer.payment.show', $order->id))
+            ->assertSessionHasErrors('payment');
+
+        $this->assertSame('unpaid', DB::table('orders')->where('id', $order->id)->value('payment_status'));
+        $this->assertSame('pending', DB::table('payment_intents')->where('order_id', $order->id)->value('status'));
+        $this->assertSame(0, DB::table('delivery_earning_operations')->where('order_id', $order->id)->count());
     }
 
     public function test_a_rejected_signature_never_confirms_a_payment(): void
@@ -303,9 +327,24 @@ class GatewayPaymentIntegrationTest extends TestCase
             'phone' => '03001234567',
             'address' => '14 Mall Road Lahore',
             'payment_method' => $method,
+            'checkout_key' => (string) \Illuminate\Support\Str::uuid(),
         ])->assertRedirect();
 
         return Order::where('user_id', $customer->id)->latest('id')->first();
+    }
+
+    private function paidResult(Order $order, string $reference, ?string $webhookId = null): GatewayResult
+    {
+        $meta = [
+            'order_id' => (string) $order->id,
+            'amount_minor' => (int) round((float) $order->grand_total * (int) config('payments.stripe.minor_unit', 100)),
+            'currency' => config('payments.stripe.currency'),
+        ];
+        if ($webhookId !== null) {
+            $meta['webhook_id'] = $webhookId;
+        }
+
+        return new GatewayResult('paid', $reference, null, $meta);
     }
 
     private function user(string $name, string $type): User

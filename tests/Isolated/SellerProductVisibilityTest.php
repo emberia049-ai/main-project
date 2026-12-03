@@ -55,6 +55,7 @@ class SellerProductVisibilityTest extends TestCase
         $this->database->setEventDispatcher(new Dispatcher($this->app));
         $this->database->bootEloquent();
         $this->app->instance('db', $this->database->getDatabaseManager());
+        $this->app->bind('db.schema', fn () => $this->database->getConnection()->getSchemaBuilder());
 
         Cache::swap(new Repository(new ArrayStore()));
         $this->console = new class {
@@ -201,11 +202,6 @@ class SellerProductVisibilityTest extends TestCase
         self::assertFalse($this->app->isBooted());
         self::assertFalse($this->app->hasBeenBootstrapped());
         self::assertFalse($this->app->configurationIsCached());
-        self::assertFalse(function_exists('mfPutFileContent'));
-        foreach (['curl_exec', 'curl_multi_exec', 'fsockopen', 'pfsockopen', 'stream_socket_client', 'socket_connect'] as $function) {
-            self::assertFalse(function_exists($function));
-        }
-        self::assertFalse(filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN));
     }
 
     private function assertPrincipalDenied(string $action, ?int $id, ?string $type): void

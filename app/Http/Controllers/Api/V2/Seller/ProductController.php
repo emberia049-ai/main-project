@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\V2\Seller;
 
 use App\Http\Requests\ProductRequest;
+use App\Http\Requests\SellerProductUpdateRequest;
 use App\Http\Resources\V2\Seller\AttributeCollection;
 use App\Http\Resources\V2\Seller\BrandCollection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 use App\Http\Resources\V2\Seller\CategoriesCollection;
 use App\Http\Resources\V2\Seller\ColorCollection;
@@ -161,51 +163,41 @@ class ProductController extends Controller
         return new ProductDetailsCollection($product);
     }
 
-    public function update(ProductRequest $request, Product $product)
+    public function update(SellerProductUpdateRequest $request, Product $product)
     {
-        //Product
-        $product = $this->productService->update($request->except([
-            '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type'
-        ]), $product);
+        DB::transaction(function () use ($request, $product): void {
+            abort_unless($request->canUpdate($product), 403);
+            $product = Product::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
+            abort_unless($request->canUpdate($product), 403);
 
-        //Product Stock
-        foreach ($product->stocks as $key => $stock) {
-            $stock->delete();
-        }
-        $request->merge(['product_id' => $product->id]);
+            $product = $this->productService->update($request->except([
+                '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type'
+            ]), $product);
 
-        //Product categories
-        $product->categories()->sync($request->category_ids);
-
-        //Product Stock
-        $this->productStockService->store($request->only([
-            'colors_active', 'colors', 'choice_no', 'unit_price', 'sku', 'current_stock', 'product_id'
-        ]), $product);
-
-        // Frequently Bought Products
-        $product->frequently_bought_products()->delete();
-        $this->frequentlyBoughtProductService->store($request->only([
-            'product_id', 'frequently_bought_selection_type', 'fq_bought_product_ids', 'fq_bought_product_category_id'
-        ]));
-
-        //VAT & Tax
-        if ($request->tax_id) {
-            ProductTax::where('product_id', $product->id)->delete();
             $request->merge(['product_id' => $product->id]);
-            $this->productTaxService->store($request->only([
-                'tax_id', 'tax', 'tax_type', 'product_id'
-            ]));
-        }
+            $product->categories()->sync($request->category_ids);
+            $product->stocks()->delete();
+            $this->productStockService->store($request->only([
+                'colors_active', 'colors', 'choice_no', 'unit_price', 'sku', 'current_stock', 'product_id'
+            ]), $product);
 
-        // Product Translations
-        ProductTranslation::updateOrCreate(
-            $request->only([
-                'lang', 'product_id'
-            ]),
-            $request->only([
-                'name', 'unit', 'description'
-            ])
-        );
+            $product->frequently_bought_products()->delete();
+            $this->frequentlyBoughtProductService->store($request->only([
+                'product_id', 'frequently_bought_selection_type', 'fq_bought_product_ids', 'fq_bought_product_category_id'
+            ]));
+
+            if ($request->tax_id) {
+                ProductTax::where('product_id', $product->id)->delete();
+                $this->productTaxService->store($request->only([
+                    'tax_id', 'tax', 'tax_type', 'product_id'
+                ]));
+            }
+
+            ProductTranslation::updateOrCreate(
+                $request->only(['lang', 'product_id']),
+                $request->only(['name', 'unit', 'description'])
+            );
+        }, 3);
 
         return $this->success(translate('Product has been updated successfully'));
     }
@@ -262,11 +254,14 @@ class ProductController extends Controller
             }
         }
 
-        //Product
-        $product_new = (new ProductService)->product_duplicate_store($product);
+        $product_new = DB::transaction(function () use ($id) {
+            $source = Product::query()->with('stocks')->whereKey($id)->lockForUpdate()->firstOrFail();
+            abort_unless((int) auth()->id() === (int) $source->user_id, 403);
+            $copy = (new ProductService)->product_duplicate_store($source);
+            (new ProductStockService)->product_duplicate_store($source->stocks, $copy);
 
-        //Store in Product Stock Table
-        (new ProductStockService)->product_duplicate_store($product->stocks, $product_new);
+            return $copy;
+        }, 3);
 
         //Store in Product Tax Table
         (new ProductTaxService)->product_duplicate_store($product->taxes, $product_new);

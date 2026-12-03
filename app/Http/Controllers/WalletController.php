@@ -93,15 +93,15 @@ class WalletController extends Controller
     public function wallet_payment_done($payment_data, $payment_details)
     {
         $user = Auth::user();
-        $user->balance = $user->balance + $payment_data['amount'];
-        $user->save();
-
-        $wallet = new Wallet;
-        $wallet->user_id = $user->id;
-        $wallet->amount = $payment_data['amount'];
-        $wallet->payment_method = $payment_data['payment_method'];
-        $wallet->payment_details = $payment_details;
-        $wallet->save();
+        $wallet = Wallet::accountFor((int) $user->id, true);
+        abort_unless($wallet && Wallet::credit([
+            'wallet_id' => $wallet->id,
+            'user_id' => $user->id,
+            'amount' => $payment_data['amount'],
+            'source' => 'gateway_wallet_recharge:'.(string) ($payment_data['payment_method'] ?? 'gateway'),
+            'sourceUserId' => $user->id,
+            'description' => 'Confirmed wallet recharge: '.(string) ($payment_data['payment_method'] ?? 'gateway'),
+        ]), 503, 'Wallet recharge could not be recorded.');
 
         Session::forget('payment_data');
         Session::forget('payment_type');
@@ -112,94 +112,46 @@ class WalletController extends Controller
 
     public function offline_recharge(Request $request)
     {
-        $wallet = new Wallet;
-        $wallet->user_id = Auth::user()->id;
-        $wallet->amount = $request->amount;
-        $wallet->payment_method = $request->payment_option;
-        $wallet->payment_details = $request->trx_id;
-        $wallet->approval = 0;
-        $wallet->offline_payment = 1;
-        $wallet->reciept = $request->photo;
-        $wallet->save();
-        flash(translate('Offline Recharge has been done. Please wait for response.'))->success();
-        return redirect()->route('wallet.index');
+        return $this->submitDepositRequest($request);
     }
 
     public function offline_recharge_request(Request $request)
     {
-        $wallets = Wallet::where('offline_payment', 1);
-        $type = null;
-        if ($request->type != null) {
-            $wallets = $wallets->where('approval', $request->type);
-            $type = $request->type;
-        }
-        $wallets = $wallets->orderBy('id','desc')->paginate(10);
-        return view('manual_payment_methods.wallet_request', compact('wallets', 'type'));
-    }
-
-    public function updateApproved(Request $request)
-    {
-        $wallet = Wallet::findOrFail($request->id);
-        $wallet->approval = $request->status;
-        if ($request->status == 1) {
-            $user = $wallet->user;
-            $user->balance = $user->balance + $wallet->amount;
-            $user->save();
-        } else {
-            $user = $wallet->user;
-            $user->balance = $user->balance - $wallet->amount;
-            $user->save();
-        }
-        if ($wallet->save()) {
-            return 1;
-        }
-        return 0;
+        return redirect()->route('admin.deposit_requests');
     }
     public function submitDepositRequest(Request $request)
     {
         $request->validate([
-            'amount' => 'required|numeric|min:1',
-            'payment_receipt' => 'required|file|mimes:jpg,jpeg,png,pdf',
+            'amount' => ['required', 'string', 'regex:/^(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,2})?$/', 'numeric', 'min:1', 'max:999999999999.99'],
+            'payment_method' => ['nullable', 'string', 'max:100'],
+            'payment_receipt' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);
 
-        $path = $request->file('payment_receipt')->store('wallet_deposit_receipts', 'public');
+        $path = $request->file('payment_receipt')->store('wallet_deposit_receipts', 'support_private');
 
         \App\Models\CustomerWalletDepositRequest::create([
             'user_id' => auth()->id(),
             'amount' => $request->amount,
             'payment_receipt' => $path,
             'status' => 'pending',
-            'payment_method' => $request->payment_method ?? ''
+            'payment_method' => $request->input('payment_method', '')
         ]);
 
         return redirect('/deposit-requests');
     }
-    public function approveDeposit($id)
+    public function depositReceipt(Request $request, int $id)
     {
-        $request = \App\Models\CustomerWalletDepositRequest::findOrFail($id);
-
-        if ($request->status !== 'pending') {
-            return back()->with('error', 'Request already processed.');
+        $deposit = \App\Models\CustomerWalletDepositRequest::query()->whereKey($id)->firstOrFail();
+        $actor = $request->user();
+        abort_unless($actor && ((int) $deposit->user_id === (int) $actor->getAuthIdentifier()
+            || (in_array($actor->user_type, ['admin', 'staff'], true) && $actor->can('view_all_offline_wallet_recharges'))), 403);
+        $path = (string) $deposit->payment_receipt;
+        abort_unless($path !== '' && !str_contains($path, '..') && !str_starts_with($path, '/'), 404);
+        foreach (['support_private', 'public', 'local'] as $disk) {
+            $storage = \Illuminate\Support\Facades\Storage::disk($disk);
+            if ($storage->exists($path)) return $storage->download($path, basename($path));
         }
-
-        // Add to wallet
-        $credit_status = \App\Models\Wallet::credit([
-            'wallet_id' =>auth()->user()->wallets->first()->id,
-            'user_id' => $request->user_id,
-            'amount' => $request->amount,
-            'type' => 'credit',
-            'source' => 'manual_deposit',
-            'description' => `PKR $request->amount successfully deposited.`,
-        ]);
-        if($credit_status){
-            $request->update(['status' => 'approved']);
-
-            return back()->with('success', 'Deposit approved and wallet updated.');
-        } else {
-            
-            return back()->with('error', 'Deposit failed');
-        }
-        
+        abort(404);
     }
     public function customer_deposit_requests(Request $request){
 
@@ -214,7 +166,7 @@ class WalletController extends Controller
                 'id' => $r->id,
                 'amount' => (float) $r->amount,
                 'formattedAmount' => function_exists('single_price') ? single_price($r->amount) : 'PKR ' . number_format($r->amount, 2),
-                'paymentReceiptUrl' => !empty($r->payment_receipt) ? asset('storage/' . $r->payment_receipt) : null,
+                'paymentReceiptUrl' => !empty($r->payment_receipt) ? route('customer.deposit-receipt', ['id' => $r->id]) : null,
                 'status' => $r->status,
                 'paymentMethod' => $r->payment_method ?: 'DEPOSIT',
                 'date' => optional($r->created_at)->format('F j, Y'),

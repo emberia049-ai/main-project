@@ -1,0 +1,45 @@
+# Secrets and local environment. Never commit real values.
+.env
+.env.*
+!.env.example
+
+# Database dumps and dump trees. Migrations stay tracked.
+*.sql
+*.sql.gz
+*.dump
+/db/
+/sqlupdates/
+
+# Dependencies and local scratch trees.
+/vendor/
+/node_modules/
+/temp/
+
+# Laravel runtime. Do not ignore storage/ or bootstrap/ as a whole.
+/storage/app/private/
+/storage/logs/
+/storage/framework/cache/
+/storage/framework/sessions/
+/storage/framework/views/
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
+
+# Uploaded and generated public files. Do not ignore public/ or public/build.
+/public/hot
+/public/uploads/
+/public/storage/
+/public/logs/
+
+# IDE, OS, and local tool caches.
+.idea/
+.vscode/
+.cursor/
+.zcode/
+.gemini/
+.DS_Store
+Thumbs.db
+
+# Local logs and test cache.
+npm-debug.log*
+yarn-error.log*
+.phpunit.result.cache

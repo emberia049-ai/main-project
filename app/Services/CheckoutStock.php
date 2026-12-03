@@ -16,13 +16,22 @@ class CheckoutStock
     public function reserve(Collection $carts): void
     {
         $requirements = [];
+        $productIds = $carts->pluck('product_id')->map(static fn ($id): int => (int) $id)->unique()->sort()->values();
+        $products = Product::query()
+            ->without('thumbnail')
+            ->whereIn('id', $productIds)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+
         foreach ($carts as $cart) {
             $quantity = filter_var($cart->quantity, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             if ($quantity === false) {
                 throw new StockUnavailable();
             }
 
-            $product = Product::query()->without('thumbnail')->find($cart->product_id);
+            $product = $products->get((int) $cart->product_id);
             if (!$product) {
                 throw new StockUnavailable();
             }
@@ -30,13 +39,15 @@ class CheckoutStock
                 continue;
             }
 
-            $stock = ProductStock::query()
+            $matchingStocks = ProductStock::query()
                 ->where('product_id', $product->id)
                 ->where('variant', (string) $cart->variation)
-                ->first();
-            if (!$stock) {
+                ->orderBy('id')
+                ->get();
+            if ($matchingStocks->count() !== 1) {
                 throw new StockUnavailable((string) $product->name);
             }
+            $stock = $matchingStocks->first();
 
             if (!isset($requirements[$stock->id])) {
                 $requirements[$stock->id] = ['quantity' => 0, 'name' => (string) $product->name];

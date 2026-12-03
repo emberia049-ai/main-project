@@ -6,15 +6,21 @@ use App\Enums\DeliveryStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\AdminInertiaChrome;
-use App\Services\DeliveryEarning;
 use App\Services\PaymentIntentRecorder;
+use App\Services\OrderCancellationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class OrderFulfillmentController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['permission:view_all_orders|view_inhouse_orders|view_seller_orders|view_pickup_point_orders|view_all_offline_payment_orders'])->only(['index', 'show']);
+        $this->middleware(['permission:update_order_payment_status'])->only(['markPaid', 'markPaymentFailed', 'markPaymentCancelled']);
+        $this->middleware(['permission:update_order_delivery_status'])->only(['markDelivered', 'cancel']);
+    }
+
     public function index(Request $request)
     {
         $orders = $this->filtered($request)->paginate(15)->withQueryString();
@@ -53,6 +59,8 @@ class OrderFulfillmentController extends Controller
                 'customer' => optional($order->user)->name ?: 'Guest',
                 'email' => optional($order->user)->email,
                 'paymentStatus' => $order->payment_status,
+                'canConfirmPayment' => auth()->user()?->can('update_order_payment_status')
+                    && app(\App\Services\ManualCodPaymentConfirmation::class)->canConfirm($order),
                 'deliveryStatus' => $order->delivery_status,
                 'courier' => optional($order->delivery_boy)->name ?: 'Unassigned',
                 'items' => $order->orderDetails->map(static fn ($detail): array => [
@@ -81,20 +89,14 @@ class OrderFulfillmentController extends Controller
             return back()->withErrors(['payment' => 'This order is already paid.']);
         }
         if ($recorder->present($order)) {
-            return $this->intentStatus($order, $recorder, 'paid', 'Order marked paid.');
-        }
-
-        DB::transaction(function () use ($order) {
-            $order->payment_status = 'paid';
-            $order->save();
-            foreach ($order->orderDetails as $detail) {
-                $detail->payment_status = 'paid';
-                $detail->save();
+            if ($order->payment_type === 'cash_on_delivery') {
+                app(\App\Services\ManualCodPaymentConfirmation::class)->confirm((int) $order->id, auth()->user());
+                return back()->with('success', 'Collected cash-on-delivery payment confirmed.');
             }
-            app(DeliveryEarning::class)->releaseDelivered($order, auth()->user());
-        });
-
-        return back()->with('success', 'Order marked paid.');
+            abort(403, 'Payments must be confirmed by the verified gateway callback.');
+        }
+        app(\App\Services\ManualCodPaymentConfirmation::class)->confirm((int) $order->id, auth()->user());
+        return back()->with('success', 'Collected cash-on-delivery payment confirmed.');
     }
 
     public function markPaymentFailed(Order $order, PaymentIntentRecorder $recorder)
@@ -126,11 +128,18 @@ class OrderFulfillmentController extends Controller
     public function cancel(Order $order)
     {
         $current = DeliveryStatus::tryFromLoose((string) $order->delivery_status);
+        if ($current === DeliveryStatus::Cancelled) {
+            return back()->withErrors(['delivery' => 'Order is already cancelled.']);
+        }
         if ($current === null || !$current->canTransitionTo(DeliveryStatus::Cancelled)) {
             return back()->withErrors(['delivery' => 'This order cannot be cancelled.']);
         }
 
-        $this->writeDeliveryStatus($order, 'cancelled');
+        try {
+            app(OrderCancellationService::class)->cancel((int) $order->id);
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
 
         return back()->with('success', 'Order cancelled.');
     }

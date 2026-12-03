@@ -324,10 +324,10 @@ function preflight_split_target(string $target): ?array
     if (preg_match('/^`((?:[^`]|``)*)`\.(\*|`(?:[^`]|``)*`)$/', $target, $match) === 1) {
         $schema = str_replace('``', '`', $match[1]);
         $object = $match[2] === '*' ? '*' : str_replace('``', '`', trim($match[2], '`'));
-        return [$schema, $object];
+        return [$schema, $object, true];
     }
     if (preg_match('/^([A-Za-z0-9_%\\\\]+)\.(\*|[A-Za-z0-9_]+)$/', $target, $match) === 1) {
-        return [$match[1], $match[2]];
+        return [$match[1], $match[2], false];
     }
     return null;
 }
@@ -352,7 +352,7 @@ function preflight_schema_shape(string $schema): array
     return [$pattern, $literal];
 }
 
-function preflight_classify(array $privileges, string $schema, string $object, string $database, bool $semanticsKnown): array
+function preflight_classify(array $privileges, string $schema, string $object, string $database, bool $semanticsKnown, bool $quotedSchema = false): array
 {
     $issues = [];
     $global = $schema === '*' && $object === '*';
@@ -366,7 +366,7 @@ function preflight_classify(array $privileges, string $schema, string $object, s
         }
         return $issues;
     }
-    [$pattern, $literal] = preflight_schema_shape($schema);
+    [$pattern, $literal] = $quotedSchema ? [false, $schema] : preflight_schema_shape($schema);
     $objectPattern = false;
     if ($object !== '*') {
         [$objectPattern] = preflight_schema_shape($object);
@@ -424,7 +424,7 @@ function preflight_review_lines(array $lines, string $database, bool $semanticsK
                 $issues[] = 'unrecognized_syntax';
                 continue;
             }
-            foreach (preflight_classify($privileges, $target[0], $target[1], $database, $semanticsKnown) as $issue) {
+            foreach (preflight_classify($privileges, $target[0], $target[1], $database, $semanticsKnown, $target[2] ?? false) as $issue) {
                 $issues[] = $issue;
             }
             continue;

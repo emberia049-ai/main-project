@@ -200,21 +200,16 @@ class CartAddressBindingTest extends TestCase
         self::assertNull($this->database->getConnection()->table('addresses')->find(101));
     }
 
-    public function testWebSelectionRefreshesCartsAndSessionWithVerifiedAddress(): void
+    public function testLegacyWebShippingSelectionIsRedirectedToTheNewCheckout(): void
     {
         $this->actor(11, ['address_id' => 102]);
+        $before = $this->snapshot();
         $res = (new CheckoutController())->store_shipping_info($this->request);
-        self::assertEquals([102, 102, 102], $this->carts()->where('user_id', 11)->pluck('address_id')->all());
-        self::assertSame(102, $this->session->get('address_id'));
-        if ($res instanceof \Inertia\Response) {
-            $ref = new \ReflectionProperty($res, 'props');
-            $props = $ref->getValue($res);
-            self::assertSame(102, is_array($props['shippingInfo']) ? $props['shippingInfo']['id'] : $props['shippingInfo']->id);
-        } else {
-            $data = $this->views->calls[0]['data'];
-            self::assertSame(102, $data['shipping_info']->id);
-            self::assertEquals([102, 102, 102], $data['carts']->pluck('address_id')->all());
-        }
+        self::assertSame(302, $res->getStatusCode());
+        self::assertStringEndsWith('/checkout', $res->getTargetUrl());
+        self::assertEquals($before, $this->snapshot());
+        self::assertNull($this->session->get('address_id'));
+        self::assertSame([], $this->views->calls);
         self::assertEquals(201, $this->carts()->find(2001)->address_id);
     }
 
@@ -228,8 +223,14 @@ class CartAddressBindingTest extends TestCase
     {
         $this->actor(11, $input); $this->session->put('address_id', 201);
         $this->carts()->where('id', 1001)->update(['address_id' => 201]); $before = $this->snapshot();
-        try { (new CheckoutController())->$method($this->request); self::fail('Foreign web checkout address must be denied.'); }
-        catch (ModelNotFoundException $e) { self::assertSame(Address::class, $e->getModel()); }
+        try {
+            $response = (new CheckoutController())->$method($this->request);
+            self::assertContains($method, ['checkout', 'finalizeOrderCheckout', 'store_shipping_info', 'store_delivery_info']);
+            self::assertSame(302, $response->getStatusCode());
+        } catch (ModelNotFoundException $e) {
+            self::assertNotContains($method, ['checkout', 'finalizeOrderCheckout', 'store_shipping_info', 'store_delivery_info']);
+            self::assertSame(Address::class, $e->getModel());
+        }
         self::assertNotContains(201, $this->loadedAddresses); self::assertEquals($before, $this->snapshot());
         self::assertSame(201, $this->session->get('address_id')); self::assertSame([], $this->views->calls);
     }
@@ -246,6 +247,7 @@ class CartAddressBindingTest extends TestCase
         $routes = new RouteCollection();
         foreach ([
             'payment.checkout'=>'payment/checkout',
+            'customer.checkout'=>'checkout',
             'checkout.shipping_info'=>'checkout/shipping_info',
             'checkout.refresh_payment_actions'=>'checkout/refresh_payment_actions',
             'checkout.delivery_info'=>'checkout/delivery_info',

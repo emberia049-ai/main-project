@@ -226,15 +226,13 @@
                                 @endif
                             </td> --}}
                             <td>
-                                <label class="aiz-switch aiz-switch-success mb-0">
-                                    <input
-                                        @can('approve_seller') onchange="update_approved(this)" @endcan
-                                        value="{{ $shop->id }}" type="checkbox"
-                                        <?php if($shop->verification_status == 1) echo "checked";?>
-                                        @cannot('approve_seller') disabled @endcan
-                                    >
-                                    <span class="slider round"></span>
-                                </label>
+                                @can('view_seller_kyc')
+                                    <a href="{{ route('admin.seller_kyc.index', ['status' => 'pending', 'q' => $shop->user->name]) }}" class="btn btn-sm btn-soft-primary">
+                                        {{ $shop->verification_status == 1 ? translate('Verified') : translate('Review KYC') }}
+                                    </a>
+                                @else
+                                    <span>{{ $shop->verification_status == 1 ? translate('Verified') : translate('Pending') }}</span>
+                                @endcan
                             </td>
                             <td>
                                 <label class="aiz-switch aiz-switch-success mb-0">
@@ -560,27 +558,6 @@
             });
         }
 
-        function update_approved(el){
-            if('{{env('DEMO_MODE')}}' == 'On'){
-                AIZ.plugins.notify('info', '{{ translate('Data can not change in demo mode.') }}');
-                return;
-            }
-
-            if(el.checked){
-                var status = 1;
-            }
-            else{
-                var status = 0;
-            }
-            $.post('{{ route('sellers.approved') }}', {_token:'{{ csrf_token() }}', id:el.value, status:status}, function(data){
-                if(data == 1){
-                    AIZ.plugins.notify('success', '{{ translate('Approved sellers updated successfully') }}');
-                }
-                else{
-                    AIZ.plugins.notify('danger', '{{ translate('Something went wrong') }}');
-                }
-            });
-        }
         function update_business_directory_flag(el){
           
 

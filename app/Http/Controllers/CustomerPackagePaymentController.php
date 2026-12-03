@@ -29,19 +29,30 @@ class CustomerPackagePaymentController extends Controller
 
     public function offline_payment_approval(Request $request)
     {
-        $package_payment    = CustomerPackagePayment::findOrFail($request->id);
-        $package_details    = CustomerPackage::findOrFail($package_payment->customer_package_id);
+        abort_unless($request->user() && $request->user()->can('approve_offline_customer_package_payments'), 403);
+        $id = filter_var($request->input('id'), FILTER_VALIDATE_INT);
+        $status = $request->input('status');
+        abort_unless($id !== false && $id > 0 && in_array($status, [0, 1, '0', '1'], true), 422);
+        $validated = ['id' => $id, 'status' => (int) $status];
 
-        $package_payment->approval      = $request->status;
-        if($package_payment->save()){
-            $user                       = $package_payment->user;
-            $user->customer_package_id  = $package_payment->customer_package_id;
-            $user->remaining_uploads    = $user->remaining_uploads + $package_details->product_upload;
-            if($user->save()){
-                return 1;
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($validated) {
+            $payment = CustomerPackagePayment::whereKey($validated['id'])->where('offline_payment', 1)->lockForUpdate()->firstOrFail();
+            $targetStatus = (int) $validated['status'];
+            if ((int) $payment->approval === $targetStatus) return 1;
+            // Package entitlements may already have been consumed, so approval cannot be reversed here.
+            abort_if((int) $payment->approval === 1, 409, 'An approved package payment cannot be reverted here.');
+
+            if ($targetStatus === 1) {
+                $package = CustomerPackage::findOrFail($payment->customer_package_id);
+                $user = $payment->user()->lockForUpdate()->firstOrFail();
+                $user->customer_package_id = $payment->customer_package_id;
+                $user->remaining_uploads = (int) $user->remaining_uploads + (int) $package->product_upload;
+                $user->save();
             }
-        }
-        return 0;
+            $payment->approval = $targetStatus;
+            $payment->save();
+            return 1;
+        });
     }
 
     /**

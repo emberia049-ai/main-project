@@ -39,8 +39,8 @@ class OrderController extends Controller
 
     public function getOrderItems($id)
     {
-        $order_id = Order::select('id')->where('id', $id)->where('seller_id', auth()->user()->id)->first();
-        $order_query = OrderDetail::where('order_id', $order_id->id);
+        $order = Order::select('id')->where('id', $id)->where('seller_id', auth()->user()->id)->firstOrFail();
+        $order_query = OrderDetail::where('order_id', $order->id)->where('seller_id', auth()->user()->id);
 
         return  OrderItemResource::collection($order_query->get());
     }

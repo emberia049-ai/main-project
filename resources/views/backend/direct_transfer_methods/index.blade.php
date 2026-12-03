@@ -48,7 +48,7 @@
                                             <td>@if(!empty($item->status))<span class="badge badge-warning w-auto">{{ $item->status }}</span>@endif</td>
                                             <td>{{ $item->payment_method }}</td>
                                             <td>@if(!empty($item->payment_receipt))
-                                                <a href="{{ asset('storage/' . $item->payment_receipt) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                <a href="{{ route('admin.deposit_request.receipt', ['id' => $item->id]) }}" class="btn btn-sm btn-outline-primary">
                                                     View Receipt
                                                 </a>
                                             @endif</td>
@@ -56,13 +56,14 @@
                                            
                                             <td>
                                                 <div class="d-flex ">
-                                                    <a href="{{ route('admin.deposit_request.approve', $item->id) }}" class="btn btn-success btn-sm me-2">
+                                                    <form method="POST" action="{{ route('admin.deposit_request.approve', ['id' => $item->id]) }}">@csrf
+                                                    <button type="submit" class="btn btn-success btn-sm me-2">
                                                         <i class="la la-check fs-15"></i>
-                                                    </a>
-                                                    <a href="
-                                                    {{ route('admin.deposit_request.reject', $item->id) }}" class="btn btn-danger btn-sm">
+                                                    </button></form>
+                                                    <form method="POST" action="{{ route('admin.deposit_request.reject', ['id' => $item->id]) }}">@csrf
+                                                    <button type="submit" class="btn btn-danger btn-sm">
                                                         <i class="la la-close fs-15"></i>
-                                                    </a>
+                                                    </button></form>
                                                         
                                                 </div>
                                             </td>

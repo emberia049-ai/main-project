@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\CheckoutStock;
 use App\Services\PosCashierCatalog;
 use App\Services\PosCartPricing;
 use Illuminate\Support\Collection;
@@ -102,13 +103,13 @@ class PosUtility
             return ['success' => false, 'message' => translate('Product not available')];
         }
 
-        $lineGross = PosCartPricing::lineGross($cart, $product);
-        $computed = PosCartPricing::computeLineDiscountAmount($lineGross, $type, $value);
+        $lineGrossMinor = PosCartPricing::lineGrossMinor($cart, $product);
+        $computed = PosCartPricing::computeLineDiscountMinor($lineGrossMinor, $type, $value);
         if (isset($computed['message'])) {
             return ['success' => false, 'message' => $computed['message']];
         }
 
-        $cart->discount = $computed['amount'];
+        $cart->discount = PosCartPricing::fromMinor($computed['minor']);
         $cart->save();
 
         return ['success' => true, 'message' => translate('Discount applied')];
@@ -146,21 +147,29 @@ class PosUtility
             return ['success' => false, 'message' => translate('Cart session is invalid')];
         }
 
-        $carts = get_pos_user_cart($userId ?: null, $userId ? null : $tempUserId);
-        if ($carts->isEmpty()) {
-            return ['success' => false, 'message' => translate('Your cart is empty')];
-        }
-
-        $customer = self::resolveCustomer($userId, $payload);
-        if (!$customer) {
-            return ['success' => false, 'message' => translate('Select or enter a customer')];
-        }
-
         $paymentOption = (string) ($payload['payment_option'] ?? 'cash');
         $markPaid = $paymentOption === 'cash';
 
         try {
-            $orderId = DB::transaction(function () use ($carts, $customer, $payload, $markPaid, $paymentOption, $userId, $tempUserId) {
+            $orderId = DB::transaction(function () use ($payload, $markPaid, $paymentOption, $userId, $tempUserId) {
+                $carts = Cart::query()
+                    ->where('owner_id', self::ownerId())
+                    ->where('user_id', $userId)
+                    ->where('temp_user_id', $userId ? null : $tempUserId)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get();
+                if ($carts->isEmpty()) {
+                    throw new \RuntimeException(translate('Your cart is empty'));
+                }
+
+                app(CheckoutStock::class)->reserve($carts);
+
+                $customer = self::resolveCustomer($userId, $payload);
+                if (!$customer) {
+                    throw new \RuntimeException(translate('Select or enter a customer'));
+                }
+
                 $shippingAddress = json_encode([
                     'name' => (string) ($payload['customer_name'] ?? $customer->name),
                     'phone' => (string) ($payload['customer_phone'] ?? $customer->phone ?? ''),
@@ -193,55 +202,53 @@ class PosUtility
                 $order->date = time();
                 $order->save();
 
-                $subtotal = 0.0;
-                $tax = 0.0;
+                $subtotalMinor = 0;
+                $taxMinor = 0;
 
                 foreach ($carts as $cartItem) {
-                    $product = Product::with('stocks')->find($cartItem->product_id);
+                    $product = Product::with(['stocks', 'taxes'])->find($cartItem->product_id);
                     if (!$product) {
                         continue;
                     }
-                    $lineGross = PosCartPricing::lineGross($cartItem, $product);
-                    $lineDisc = PosCartPricing::lineDiscountAmount($cartItem, $product);
-                    $lineSubtotal = $lineGross - $lineDisc;
-                    $lineTax = PosCartPricing::lineTax($cartItem, $product);
-                    $subtotal += $lineSubtotal;
-                    $tax += $lineTax;
+                    $lineGrossMinor = PosCartPricing::lineGrossMinor($cartItem, $product);
+                    $lineDiscountMinor = PosCartPricing::lineDiscountMinor($cartItem, $product);
+                    $lineSubtotalMinor = $lineGrossMinor - $lineDiscountMinor;
+                    $lineTaxMinor = PosCartPricing::lineTaxMinor($cartItem, $product);
+                    $subtotalMinor += $lineSubtotalMinor;
+                    $taxMinor += $lineTaxMinor;
 
                     $detail = new OrderDetail;
                     $detail->order_id = $order->id;
                     $detail->seller_id = $product->user_id;
                     $detail->product_id = $product->id;
                     $detail->variation = $cartItem->variation;
-                    $detail->price = round($lineSubtotal, 2);
-                    $detail->tax = round($lineTax, 2);
+                    $detail->price = PosCartPricing::fromMinor($lineSubtotalMinor);
+                    $detail->tax = PosCartPricing::fromMinor($lineTaxMinor);
                     $detail->shipping_cost = 0;
                     $detail->shipping_type = 'home_delivery';
                     $detail->quantity = (int) $cartItem->quantity;
                     $detail->save();
 
-                    self::decrementStock($product, (string) $cartItem->variation, (int) $cartItem->quantity);
                 }
 
-                $orderDiscount = PosCartPricing::computeOrderDiscountAmount(
-                    $subtotal + $tax,
+                $orderDiscountMinor = PosCartPricing::computeOrderDiscountMinor(
+                    $subtotalMinor + $taxMinor,
                     (string) ($payload['order_discount_type'] ?? ''),
                     (float) ($payload['order_discount_value'] ?? 0)
                 );
-                $grandTotal = round(max(0, $subtotal + $tax - $orderDiscount), 2);
+                $grandTotalMinor = max(0, $subtotalMinor + $taxMinor - $orderDiscountMinor);
+                $orderDiscount = PosCartPricing::fromMinor($orderDiscountMinor);
+                $grandTotal = PosCartPricing::fromMinor($grandTotalMinor);
                 $order->grand_total = $grandTotal;
+                $order->coupon_discount = round($orderDiscount, 2);
                 $order->save();
                 $combined->grand_total = $grandTotal;
                 $combined->save();
 
-                Cart::query()
-                    ->where('owner_id', self::ownerId())
-                    ->when($userId, fn ($q) => $q->where('user_id', $userId))
-                    ->when(!$userId, fn ($q) => $q->where('temp_user_id', $tempUserId))
-                    ->delete();
+                Cart::query()->where('owner_id', self::ownerId())->whereIn('id', $carts->pluck('id'))->delete();
 
                 return $order->id;
-            });
+            }, 3);
         } catch (\Throwable $e) {
             return ['success' => false, 'message' => $e->getMessage()];
         }
@@ -271,18 +278,6 @@ class PosUtility
         }
 
         return $product->stocks->first()?->qty;
-    }
-
-    private static function decrementStock(Product $product, string $variation, int $quantity): void
-    {
-        foreach ($product->stocks as $stock) {
-            if ((string) $stock->variant === $variation) {
-                $stock->qty = max(0, (int) $stock->qty - $quantity);
-                $stock->save();
-
-                return;
-            }
-        }
     }
 
     /**

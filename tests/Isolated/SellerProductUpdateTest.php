@@ -51,9 +51,12 @@ class SellerProductUpdateTest extends TestCase
     private ProductController $controller;
     private object $console;
     private Store $session;
+    private string|false $previousDefaultLanguage = false;
 
     protected function setUp(): void
     {
+        $this->previousDefaultLanguage = getenv('DEFAULT_LANGUAGE');
+        putenv('DEFAULT_LANGUAGE=en');
         $this->app = new Application(dirname(__DIR__, 2));
         $this->app->instance('config', new Config(['app' => ['locale' => 'en']]));
         Facade::clearResolvedInstances();
@@ -63,6 +66,7 @@ class SellerProductUpdateTest extends TestCase
         $this->database->setEventDispatcher(new Dispatcher($this->app));
         $this->database->bootEloquent();
         $this->app->instance('db', $this->database->getDatabaseManager());
+        $this->app->bind('db.schema', fn () => $this->database->getConnection()->getSchemaBuilder());
         Cache::swap(new Repository(new ArrayStore()));
         $this->console = new class {
             public array $commands = [];
@@ -95,6 +99,8 @@ class SellerProductUpdateTest extends TestCase
 
     protected function tearDown(): void
     {
+        if ($this->previousDefaultLanguage === false) putenv('DEFAULT_LANGUAGE');
+        else putenv('DEFAULT_LANGUAGE='.$this->previousDefaultLanguage);
         Product::clearBootedModels();
         Model::unsetConnectionResolver();
         Model::unsetEventDispatcher();

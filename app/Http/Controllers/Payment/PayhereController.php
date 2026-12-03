@@ -295,16 +295,16 @@ class PayhereController extends Controller
 
     public static function wallet_success($id, $amount, $payment_details)
     {
-        $user = User::find($id);
-        $user->balance = $user->balance + $amount;
-        $user->save();
-
-        $wallet = new Wallet;
-        $wallet->user_id = $user->id;
-        $wallet->amount = $amount;
-        $wallet->payment_method = 'payhere';
-        $wallet->payment_details = json_encode($payment_details);
-        $wallet->save();
+        $user = User::findOrFail($id);
+        $wallet = Wallet::accountFor((int) $user->id, true);
+        abort_unless($wallet && Wallet::credit([
+            'wallet_id' => $wallet->id,
+            'user_id' => $user->id,
+            'amount' => $amount,
+            'source' => 'gateway_wallet_recharge:payhere',
+            'sourceUserId' => $user->id,
+            'description' => 'Confirmed Payhere wallet recharge',
+        ]), 503, 'Wallet recharge could not be recorded.');
     }
 
     public static function wallet_incomplete()

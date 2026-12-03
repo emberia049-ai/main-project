@@ -140,14 +140,7 @@ class DeliveryEarning
                 continue;
             }
 
-            $wallet = Wallet::query()->where('user_id', $entry['user_id'])->latest('id')->lockForUpdate()->first();
-            if (!$wallet) {
-                $wallet = new Wallet();
-                $wallet->user_id = $entry['user_id'];
-                $wallet->amount = '0.00';
-                $wallet->save();
-                $wallet = Wallet::query()->whereKey($wallet->id)->lockForUpdate()->firstOrFail();
-            }
+            $wallet = Wallet::accountFor((int) $entry['user_id'], true, true);
 
             $newBalanceMinor = bcadd($this->toMinor($wallet->amount), $minor, 0);
             $wallet->amount = $this->fromMinor($newBalanceMinor);

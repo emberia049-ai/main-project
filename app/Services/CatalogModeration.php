@@ -41,6 +41,12 @@ class CatalogModeration
 
     public function approveSeller(Shop $shop, User $admin): void
     {
+        abort_unless(
+            app(SellerKycWorkflow::class)->hasApprovedRequiredDocuments((int) $shop->user_id),
+            422,
+            'Both required KYC documents must be approved before seller verification.'
+        );
+
         $shop->verification_status = 1;
         $shop->profile_rejection_reason = null;
         $shop->save();

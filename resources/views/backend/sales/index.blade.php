@@ -9,15 +9,12 @@
                     <h5 class="mb-md-0 h6">{{ translate('All Orders') }}</h5>
                 </div>
 
-                @canany(['delete_order', 'export_order'])
+                @can('export_order')
                     <div class="dropdown mb-2 mb-md-0">
                         <button class="btn border dropdown-toggle" type="button" data-toggle="dropdown">
                             {{ translate('Bulk Action') }}
                         </button>
                         <div class="dropdown-menu dropdown-menu-right">
-                            @can('delete_order')
-                                <a class="dropdown-item confirm-alert" href="javascript:void(0)"  data-target="#bulk-delete-modal">{{ translate('Delete selection') }}</a>
-                            @endcan
                             @can('export_order')
                                 <a class="dropdown-item" href="javascript:void(0)" onclick="order_bulk_export()">{{ translate('Export') }}</a>
                             @endcan
@@ -100,7 +97,7 @@
                 <table class="table aiz-table mb-0">
                     <thead>
                         <tr>
-                            @if (auth()->user()->can('delete_order') || auth()->user()->can('export_order'))
+                            @if (auth()->user()->can('export_order'))
                                 <th>
                                     <div class="form-group">
                                         <div class="aiz-checkbox-inline">
@@ -135,7 +132,7 @@
                         @foreach ($orders as $key => $order)
                         @if ($order->orders->isNotEmpty())
                             <tr>
-                                @if (auth()->user()->can('delete_order'))
+                                @if (auth()->user()->can('export_order'))
                                     <td>
                                         <div class="form-group">
                                             <div class="aiz-checkbox-inline">
@@ -256,14 +253,6 @@
                                         title="{{ translate('Download Invoice') }}">
                                         <i class="las la-download"></i>
                                     </a>
-                                    @can('delete_order')
-                                        <a href="#"
-                                            class="btn btn-soft-danger btn-icon btn-circle btn-sm confirm-delete"
-                                            data-href="{{ route('admin.order.destroy', $order->id) }}"
-                                            title="{{ translate('Delete') }}">
-                                            <i class="las la-trash"></i>
-                                        </a>
-                                    @endcan
                                 </td>
                             </tr>
                             @endif
@@ -281,12 +270,6 @@
 @endsection
 
 @section('modal')
-    <!-- Delete modal -->
-    @include('modals.delete_modal')
-
-    <!-- Bulk Delete modal -->
-    @include('modals.bulk_delete_modal')
-
     {{-- Bulk Unpaid Order Payment Notification --}}
     <div id="complete_unpaid_order_payment" class="modal fade">
         <div class="modal-dialog modal-md modal-dialog-centered" style="max-width: 540px;">
@@ -326,26 +309,6 @@
         function sort_orders(el){
             $("#sort_orders").submit()
         }
-        function bulk_delete() {
-            var data = new FormData($('#sort_orders')[0]);
-            $.ajax({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                url: "{{ route('bulk-order-delete') }}",
-                type: 'POST',
-                data: data,
-                cache: false,
-                contentType: false,
-                processData: false,
-                success: function(response) {
-                    if (response == 1) {
-                        location.reload();
-                    }
-                }
-            });
-        }
-        
         function order_bulk_export (){
             var url = '{{route('order-bulk-export')}}';
             $("#sort_orders").attr("action", url);

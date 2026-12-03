@@ -16,10 +16,12 @@ class AdminInertiaNavParityTest extends TestCase
         $nav = app(AdminInertiaNav::class);
         $hrefs = $nav->hrefs();
 
-        $this->assertGreaterThanOrEqual(15, count($hrefs));
+        $this->assertGreaterThanOrEqual(14, count($hrefs));
         $this->assertContains(route('admin.deposit_requests'), $hrefs);
         $this->assertContains(route('admin.brand_partners.index'), $hrefs);
         $this->assertContains(route('admin.brand_inquiries.index'), $hrefs);
+        $this->assertNotContains(route('admin.seller_kyc.index'), $hrefs);
+        $this->assertNotContains(route('admin.refund_requests.index'), $hrefs);
     }
 
     public function test_inertia_nav_hrefs_load_for_admin_without_server_error(): void

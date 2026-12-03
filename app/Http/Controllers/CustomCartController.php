@@ -39,6 +39,7 @@ class CustomCartController extends Controller
     {
         $productId = $request->product_id;
         $skinCode = $request->skin_code;  // Skin code to uniquely identify variations
+        $variation = (string) $request->input('variation', '');
         $userId = Auth::id() ?? null;
         $tempUserId = session('temp_user_id');
         session(['guest_cart_id' => $tempUserId]);
@@ -59,6 +60,7 @@ class CustomCartController extends Controller
         // Check if the same product with the same skin code exists
         $cartItem = Cart::where('product_id', $productId)
             ->where('skin_code', $skinCode)
+            ->where('variation', $variation)
             ->where(function ($query) use ($userId, $tempUserId) {
                 if ($userId) {
                     $query->where('user_id', $userId);
@@ -69,7 +71,7 @@ class CustomCartController extends Controller
     
         $new_qty = $cartItem ?  $cartItem->quantity + $quantity : $quantity ;
         try {
-            $checkout->assertStock($product, $sellerMap, (int) $new_qty);
+            $checkout->assertStock($product, $sellerMap, (int) $new_qty, $variation);
         } catch (ValidationException $exception) {
             return $this->cartError($request, $exception);
         }
@@ -85,6 +87,7 @@ class CustomCartController extends Controller
             $cartData = [
                 'product_id' => $product->id,
                 'skin_code' => $skinCode,  // Store unique skin code
+                'variation' => $variation,
                 'user_id' => $userId,
                 'temp_user_id' => $tempUserId,
                 'price' => $unitPrice,
@@ -161,7 +164,7 @@ class CustomCartController extends Controller
             try {
                 $quantity = $checkout->assertQuantity($request->quantity);
                 $sellerMap = $checkout->assertPurchasable($product, $this->resolveSellerMap($cartItem->skin_code));
-                $checkout->assertStock($product, $sellerMap, $quantity);
+                $checkout->assertStock($product, $sellerMap, $quantity, (string) ($cartItem->variation ?? ''));
             } catch (ValidationException $exception) {
                 return $this->cartError($request, $exception);
             }
@@ -246,6 +249,7 @@ class CustomCartController extends Controller
             $ret->price_int = $unitPrice;
             $ret->image = $product->thumbnail ? my_asset($product->thumbnail->file_name) : static_asset('assets/img/placeholder.jpg');
             $ret->quantity = $qty;
+            $ret->variation = (string) ($item->variation ?? '');
             if ($usesMapPrice) {
                 $ret->discounted_price = format_price($unitPrice);
                 $ret->discounted_price_int = $unitPrice;

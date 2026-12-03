@@ -11,7 +11,7 @@ class AdminInertiaNav
      */
     public function sections(): array
     {
-        return [
+        $sections = [
             [
                 'title' => 'Command & Telemetry',
                 'items' => [
@@ -54,6 +54,22 @@ class AdminInertiaNav
                 ],
             ],
         ];
+
+        if (!auth()->user()?->can('view_seller_kyc')) {
+            $sections[1]['items'] = array_values(array_filter(
+                $sections[1]['items'],
+                fn (array $item): bool => $item['label'] !== 'Seller KYC'
+            ));
+        }
+
+        if (!auth()->user()?->can('view_customer_refunds')) {
+            $sections[2]['items'] = array_values(array_filter(
+                $sections[2]['items'],
+                fn (array $item): bool => $item['label'] !== 'Customer refunds'
+            ));
+        }
+
+        return $sections;
     }
 
     /**

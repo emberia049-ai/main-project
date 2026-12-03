@@ -76,13 +76,14 @@ class StorefrontShellDesignTest extends TestCase
         self::assertStringContainsString('bh-primary-nav__deal', $this->nav);
         self::assertStringNotContainsString(".font-family-text{", $this->nav);
 
-        self::assertStringContainsString('--bh-shell: 82.5rem', $this->tokens);
-        self::assertStringContainsString('--bh-header-utility: 33px', $this->tokens);
-        self::assertStringContainsString('--bh-header-main: 81px', $this->tokens);
-        self::assertStringContainsString('--bh-header-nav: 53px', $this->tokens);
-        self::assertStringContainsString('--bh-gradient-action: linear-gradient(180deg', $this->tokens);
-        self::assertStringContainsString('linear-gradient(110deg, #a91560', $this->tokens);
-        self::assertStringNotContainsString('#742b70', strtolower($this->tokens.$this->css));
+        self::assertStringContainsString('--bh-shell: 80rem', $this->tokens);
+        self::assertStringContainsString('--bh-header-utility: 36px', $this->tokens);
+        self::assertStringContainsString('--bh-header-main: 76px', $this->tokens);
+        self::assertStringContainsString('--bh-header-nav: 48px', $this->tokens);
+        self::assertStringContainsString('--bh-gradient-action: linear-gradient(135deg, #b00860 0%, #9a0754 52%, #742b70 100%)', $this->tokens);
+        self::assertStringContainsString('--bh-spec-lavender: #f6f2fb', $this->tokens);
+        self::assertStringContainsString('--bh-spec-industrial-navy: #091b33', $this->tokens);
+        self::assertStringContainsString('--bh-spec-purple-700: #742b70', $this->tokens);
         self::assertStringContainsString('background:var(--bh-gradient-action)!important', $this->css);
         self::assertStringContainsString('.bh-utility-bar__inner{min-height:32px', $this->css);
         self::assertStringContainsString('.bh-primary-nav{min-width:0;border-top:1px solid var(--bh-border)}', $this->css);

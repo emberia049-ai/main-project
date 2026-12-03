@@ -493,7 +493,7 @@ if (!function_exists('commerce_harness_root')) {
 
     function commerce_harness_assert_manifest_shape(array $manifest): void
     {
-        if (($manifest['version'] ?? '') !== '1' || ($manifest['harness_id'] ?? '') !== 'bighouz-commerce-harness') {
+        if (($manifest['version'] ?? '') !== '2' || ($manifest['harness_id'] ?? '') !== 'bighouz-commerce-harness') {
             commerce_harness_fail('schema manifest is unusable');
         }
         if ((int) ($manifest['baseline_table_count'] ?? 0) !== 118) {
@@ -503,7 +503,7 @@ if (!function_exists('commerce_harness_root')) {
         if (!is_array($extras)) {
             commerce_harness_fail('schema manifest is unusable');
         }
-        foreach (['delivery_earning_operations', 'migrations', 'commerce_harness_marker'] as $name) {
+        foreach (['delivery_earning_operations', 'customer_wallet_deposit_requests', 'migrations', 'commerce_harness_marker'] as $name) {
             if (!isset($extras[$name]) || !is_string($extras[$name]) || $extras[$name] === '') {
                 commerce_harness_fail('schema manifest is unusable');
             }
@@ -650,19 +650,19 @@ if (!function_exists('commerce_harness_root')) {
             });
             commerce_harness_assert_account('harness_user@127.0.0.1', 'harness_user');
             $allow = ['shops' => true, 'commerce_harness_marker' => true];
-            if (commerce_harness_reset_decision(null, ['shops'], $allow, 'bighouz-commerce-harness', '1', 'bighouz_commerce_harness', 'harness_user@127.0.0.1') === 'allow') {
+            if (commerce_harness_reset_decision(null, ['shops'], $allow, 'bighouz-commerce-harness', '2', 'bighouz_commerce_harness', 'harness_user@127.0.0.1') === 'allow') {
                 commerce_harness_fail('unmarked schema was accepted for reset');
             }
             $marker = [
-                'harness_id' => 'bighouz-commerce-harness', 'manifest_version' => '1', 'state' => 'incomplete',
+                'harness_id' => 'bighouz-commerce-harness', 'manifest_version' => '2', 'state' => 'incomplete',
                 'database_name' => 'bighouz_commerce_harness', 'account' => 'harness_user@127.0.0.1',
             ];
-            if (commerce_harness_reset_decision($marker, ['shops', 'commerce_harness_marker'], $allow, 'bighouz-commerce-harness', '1', 'bighouz_commerce_harness', 'harness_user@127.0.0.1') !== 'allow') {
+            if (commerce_harness_reset_decision($marker, ['shops', 'commerce_harness_marker'], $allow, 'bighouz-commerce-harness', '2', 'bighouz_commerce_harness', 'harness_user@127.0.0.1') !== 'allow') {
                 commerce_harness_fail('matching incomplete marker was rejected');
             }
             $wrong = $marker;
-            $wrong['manifest_version'] = '2';
-            if (commerce_harness_reset_decision($wrong, ['shops'], $allow, 'bighouz-commerce-harness', '1', 'bighouz_commerce_harness', 'harness_user@127.0.0.1') === 'allow') {
+            $wrong['manifest_version'] = '1';
+            if (commerce_harness_reset_decision($wrong, ['shops'], $allow, 'bighouz-commerce-harness', '2', 'bighouz_commerce_harness', 'harness_user@127.0.0.1') === 'allow') {
                 commerce_harness_fail('changed manifest marker was accepted');
             }
             if (commerce_harness_execution_block_reason(true) === null || commerce_harness_execution_block_reason(false) !== null) {

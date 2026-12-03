@@ -70,6 +70,8 @@ class CustomerCheckoutTest extends TestCase
         $detail = OrderDetail::where('order_id', $order->id)->first();
         $this->assertSame($catalog['product'], (int) $detail->product_id);
         $this->assertSame($catalog['map'], (int) $detail->seller_map_id);
+        $this->assertTrue((bool) $detail->commercial_stock_consumed);
+        $this->assertSame(2, (int) ProductSellerMap::findOrFail($catalog['map'])->commercial_stock);
         $this->assertSame('CHECKOUT-PUMP', $detail->item_skin);
         $this->assertSame(2, (int) $detail->lineage_depth);
         $this->assertSame(2, (int) $detail->quantity);

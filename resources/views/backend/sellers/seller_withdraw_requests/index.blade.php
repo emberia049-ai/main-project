@@ -34,15 +34,23 @@
                                 <td>
                                     @if ($seller_withdraw_request->status == 1)
                                     <span class="badge badge-inline badge-success">{{translate('Paid')}}</span>
+                                    @elseif ($seller_withdraw_request->status == 2)
+                                    <span class="badge badge-inline badge-danger">{{translate('Rejected')}}</span>
                                     @else
                                     <span class="badge badge-inline badge-info">{{translate('Pending')}}</span>
                                     @endif
                                 </td>
                                 <td class="text-right">
-                                    <a onclick="show_seller_payment_modal('{{$seller_withdraw_request->user_id}}','{{ $seller_withdraw_request->id }}');" class="btn btn-soft-warning btn-icon btn-circle btn-sm" href="javascript:void(0);" title="{{ translate('Pay Now') }}">
-                                        <i class="las la-money-bill"></i>
-                                    </a>
                                     @can('pay_to_seller')
+                                        @if ((string) $seller_withdraw_request->status === '0')
+                                            <a onclick="show_seller_payment_modal('{{$seller_withdraw_request->user_id}}','{{ $seller_withdraw_request->id }}');" class="btn btn-soft-warning btn-icon btn-circle btn-sm" href="javascript:void(0);" title="{{ translate('Pay Now') }}">
+                                                <i class="las la-money-bill"></i>
+                                            </a>
+                                            <form action="{{ route('withdraw_requests.reject', $seller_withdraw_request->id) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ translate('Reject this pending payout request?') }}')">
+                                                @csrf
+                                                <button type="submit" class="btn btn-soft-danger btn-icon btn-circle btn-sm" title="{{ translate('Reject') }}"><i class="las la-times"></i></button>
+                                            </form>
+                                        @endif
                                         <a onclick="show_message_modal('{{ $seller_withdraw_request->id }}');" class="btn btn-soft-success btn-icon btn-circle btn-sm" href="javascript:void(0);" title="{{ translate('Message View') }}">
                                             <i class="las la-eye"></i>
                                         </a>
