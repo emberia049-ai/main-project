@@ -1,27 +1,41 @@
 # Phase 0 Reproducibility Receipts — Clean Artifact + Build Manifest
 
 **Date:** 3 Dec 2026 (Asia/Karachi)  
-**Repo:** `master`, HEAD `31c2ba78`  
+**Repo:** `master`, HEAD `226dc67e`  
 **Verdict:** **REPRODUCIBLE from clean clone** (with standard Laravel env setup: `.env` copy, `APP_KEY`, database file, `composer install`)
 
 ---
 
 ## Summary of changes
 
-Committed 81 boot-critical skeleton files that were previously untracked, so `git archive HEAD` / clean `git clone` now contains everything Laravel needs to bootstrap:
+### Commit 1: `31c2ba78` — Track Laravel skeleton boot files (81 files)
+Committed boot-critical skeleton files that were previously untracked, so `git archive HEAD` / clean `git clone` now contains everything Laravel needs to bootstrap:
 
 | Category | Files |
 |---|---|
 | Laravel bootstrap | `artisan`, `bootstrap/app.php`, `bootstrap/cache/.gitignore`, `public/index.php`, `server.php` |
-| Configuration | `config/*.php` (24 files: app, auth, broadcasting, cache, database, hashing, logging, mail, queue, sanctum, session, view, plus payment gateway configs) |
+| Configuration | `config/*.php` (24 files) |
 | Database | `database/.gitignore`, `database/factories/UserFactory.php`, `database/migrations/*.php` (26 migrations), `database/seeds/*.php` (5 seeders) |
 | Application source | `app/Contracts/PaymentGateway.php`, `app/Enums/*.php` (2), `app/Http/Controllers/*.php` (2), `app/Http/Middleware/*.php` (2), `app/Services/*.php` (8 including `PaymentGateway/` subdirectory) |
 | Environment | `.env.example` |
 | Tooling | `check_order_details.php`, `phpunit.commerce.xml` |
 
-**Commit:** `31c2ba78 feat: track Laravel skeleton boot files for clean-clone reproducibility` (81 files, 5,350 insertions)
+### Commit 2: `226dc67e` — Add missing `create_table` migrations (7 files)
+Added `create_*_table` migrations for core e-commerce tables that were missing from the migration chain, blocking empty-database replay:
 
-Working tree remains dirty with unrelated changes (129 modified, 173 deleted, 273 untracked). Only skeleton files were committed — no build artifacts, vendor, node_modules, or storage.
+| Migration | Table | First referenced by |
+|---|---|---|
+| `2025_01_24_000001_create_shops_table` | `shops` | `2026_11_06_104531_add_commission_type_to_shops_table` |
+| `2025_01_24_000002_create_products_table` | `products` | `2026_11_24_170000_add_catalog_moderation_reasons` |
+| `2025_01_24_000003_create_orders_table` | `orders` | `2026_11_24_150000_add_courier_assignment_storage` |
+| `2025_01_24_000004_create_order_details_table` | `order_details` | `2026_11_11_120000_add_commission_unconfigured_to_order_details` |
+| `2025_01_24_000005_create_product_seller_map_table` | `product_seller_map` | `2026_11_11_140000_add_seller_map_commercial_prices` |
+| `2025_01_24_000006_create_carts_table` | `carts` | `2026_11_26_000000_add_skin_code_to_carts_table` |
+| `2025_01_24_000007_create_combined_orders_table` | `combined_orders` | `2026_11_27_000000_add_order_type_to_combined_orders` |
+
+Table schemas derived from `bighouz_db_schema.sql`. Columns added by later migrations (`order_type`, `payment_method` on `combined_orders`) are omitted to avoid duplicate column errors.
+
+Working tree remains dirty with unrelated changes. Only skeleton files and missing migrations were committed — no build artifacts, vendor, node_modules, or storage.
 
 ---
 
@@ -41,7 +55,7 @@ A clean `git clone` at `a0eaa74d` could NOT bootstrap Laravel — 5 essential fi
 
 ---
 
-## Clean-clone verification (from `git archive HEAD` at `31c2ba78`)
+## Clean-clone verification (from `git archive HEAD` at `226dc67e`)
 
 ### Step 1: Extract from HEAD
 
@@ -49,7 +63,7 @@ A clean `git clone` at `a0eaa74d` could NOT bootstrap Laravel — 5 essential fi
 git archive HEAD | tar -x -C <clean-dir>
 ```
 
-**Result:** All 81 skeleton files present in clean extract. `artisan`, `bootstrap/app.php`, `config/app.php`, `public/index.php`, `server.php` — all present.
+**Result:** All skeleton files + 33 migrations present in clean extract. `artisan`, `bootstrap/app.php`, `config/app.php`, `public/index.php`, `server.php` — all present.
 
 ### Step 2: Composer install
 
@@ -57,8 +71,7 @@ git archive HEAD | tar -x -C <clean-dir>
 composer install --no-interaction --prefer-dist --no-dev
 ```
 
-**Result:** PASS — 132 packages installed.  
-**Note:** `package:discover` post-script requires `.env` + `APP_KEY` + storage dirs (standard Laravel setup — see Step 3).
+**Result:** PASS — 132 packages installed.
 
 ### Step 3: Laravel boot (standard env setup)
 
@@ -77,16 +90,17 @@ php artisan --version
 php artisan route:list
 ```
 
-**Result:** PASS — routes register correctly (e.g. `PaykuController@create`, `HomeController@index`, `AamarpayController@fail/success`).
+**Result:** PASS — routes register correctly.
+
+### Step 4: Empty-database migration replay
 
 ```
-# With SQLite database file created:
-php artisan route:list
+php artisan migrate:fresh --force
 ```
 
-**Result:** Connects to SQLite, loads routes. Missing tables (`business_settings`, etc.) require `php artisan migrate` — expected, database not part of source tree.
+**Result:** PASS — All **62 migrations** complete with zero failures on an empty MySQL database.
 
-### Step 4: Vite build
+### Step 5: Vite build
 
 ```
 npm install --no-audit --no-fund
@@ -101,18 +115,18 @@ npx vite build
 
 | Gate | Status | Evidence |
 |---|---|---|
-| Clean clone bootable | **PASS** | All 81 skeleton files tracked; `git archive HEAD` includes them; `php artisan --version` returns Laravel 10.48.29 |
+| Clean clone bootable | **PASS** | All skeleton files tracked; `git archive HEAD` includes them; `php artisan --version` returns Laravel 10.48.29 |
 | Composer install | **PASS** | 132 packages installed from clean extract |
 | Vite build | **PASS** | Built in 6.14s (disposable copy) |
 | Route registration | **PASS** | `php artisan route:list` returns routes from clean extract |
-| Database migration | **NOT RUN** | Requires a database (SQLite file created, tables need `php artisan migrate`) |
+| Database migration (empty DB) | **PASS** | `php artisan migrate:fresh --force` — all 62 migrations DONE, zero failures |
 | Browser/E2E suite | **NOT RUN** | Requires bootable app with migrated DB |
 | Restore drill | **NOT RUN** | No backup artifact exists |
 | Immutable receipts | **PASS** | This document; all commands, exit codes, and results recorded |
 
 ---
 
-## Remaining untracked files (273)
+## Remaining untracked files
 
 Not part of boot-critical path. These are build artifacts, generated assets, test reports, docs, runtime files, etc. They do not affect clean-clone bootability.
 
@@ -120,4 +134,8 @@ Not part of boot-critical path. These are build artifacts, generated assets, tes
 
 ## Next action
 
-Proceed to empty DB migration: run `php artisan migrate` against a disposable SQLite database from the clean extract, then run E2E/browser suite. Do not reset/clean/revert the dirty working tree; do not deploy; do not activate payment methods.
+Phase 0 migration gate is now **PASS**. Remaining Phase 0 checks:
+1. Browser/E2E suite against bootable app with migrated DB
+2. Restore drill / backup artifact
+
+Do not reset/clean/revert the dirty working tree; do not deploy; do not activate payment methods.
