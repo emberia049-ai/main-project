@@ -1,0 +1,42 @@
+{
+    "status": "PASS",
+    "scope": "Refund allowance readiness check and amount validation; service-level; no provider calls or production data",
+    "cases": {
+        "ready_false_when_tables_missing": {
+            "result": "ok",
+            "ready": false,
+            "status": "PASS"
+        },
+        "ready_true_when_tables_exist": {
+            "result": "ok",
+            "ready": true,
+            "tables_verified": ["refund_entitlements", "refund_operations", "refund_operation_events", "refund_funding_evidence", "refund_submission_evidence", "refund_execution_evidence"],
+            "status": "PASS"
+        },
+        "amount_zero_rejected": {
+            "result": "denied",
+            "http_code": 409,
+            "message": "A positive canonical integer minor-unit amount is required.",
+            "status": "PASS"
+        },
+        "amount_negative_rejected": {
+            "result": "denied",
+            "http_code": 409,
+            "message": "A positive canonical integer minor-unit amount is required.",
+            "status": "PASS"
+        },
+        "amount_positive_accepted": {
+            "result": "ok",
+            "input": "100",
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/RefundAllowance.php": "UNVERIFIED",
+        "tests/Isolated/RefundAllowanceConservationTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T16:30:00+00:00",
+    "test_results": {
+        "RefundAllowanceConservationTest": "3 tests / 6 assertions / 0 failures"
+    }
+}

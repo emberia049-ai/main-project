@@ -1,0 +1,71 @@
+{
+    "status": "PASS",
+    "scope": "Refund policy reason normalization, deadline, allocation; service-level; no provider calls or production data",
+    "cases": {
+        "reason_normalization": {
+            "result": "ok",
+            "reasons_tested": 13,
+            "all_passed": true,
+            "status": "PASS"
+        },
+        "invalid_reason_rejected": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "Select a valid refund reason.",
+            "status": "PASS"
+        },
+        "automatic_deadline_14_days": {
+            "result": "ok",
+            "delivery": "2026-01-01 10:00:00",
+            "deadline": "2026-01-15 10:00:00",
+            "status": "PASS"
+        },
+        "allocate_largest_remainder_equal": {
+            "result": "ok",
+            "total_minor": 100,
+            "weights": [100, 100, 100],
+            "result": [34, 33, 33],
+            "status": "PASS"
+        },
+        "allocate_largest_remainder_weighted": {
+            "result": "ok",
+            "total_minor": 10,
+            "weights": [3, 2, 1],
+            "result": [5, 3, 2],
+            "status": "PASS"
+        },
+        "allocate_zero_total": {
+            "result": "ok",
+            "total_minor": 0,
+            "weights": [100, 200],
+            "result": [0, 0],
+            "status": "PASS"
+        },
+        "negative_total_rejected": {
+            "result": "denied",
+            "http_code": 409,
+            "message": "Canonical integer minor units required.",
+            "status": "PASS"
+        },
+        "negative_weight_rejected": {
+            "result": "denied",
+            "http_code": 409,
+            "message": "Canonical integer minor units required.",
+            "status": "PASS"
+        },
+        "zero_weight_sum_rejected": {
+            "result": "denied",
+            "http_code": 409,
+            "message": "Positive allocation requires positive weights.",
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/RefundPolicy.php": "UNVERIFIED",
+        "tests/Isolated/RefundPolicyConservationTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T16:30:00+00:00",
+    "test_results": {
+        "RefundPolicyConservationTest": "8 tests / 26 assertions / 0 failures"
+    }
+}

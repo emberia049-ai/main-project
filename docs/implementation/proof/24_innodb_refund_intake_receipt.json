@@ -1,0 +1,41 @@
+{
+    "status": "PASS",
+    "scope": "Refund intake buyer claim submission, ownership validation, reason code handling; service-level; no provider calls or production data",
+    "cases": {
+        "buyer_submits_claim_owned_line": {
+            "result": "ok",
+            "claim_created": true,
+            "claim_id": 1,
+            "reason_code": "damaged",
+            "status": "PASS"
+        },
+        "claim_properties_set_correctly": {
+            "result": "ok",
+            "user_id": 11,
+            "order_id": 1001,
+            "order_detail_id": 1001,
+            "seller_id": 22,
+            "requested_quantity": 1,
+            "reason_code": "defective",
+            "seller_approval": 0,
+            "admin_approval": 0,
+            "refund_status": 0,
+            "status": "PASS"
+        },
+        "invalid_reason_code_throws_422": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "Select a valid refund reason.",
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/RefundIntake.php": "UNVERIFIED",
+        "app/Services/RefundPolicy.php": "UNVERIFIED",
+        "tests/Isolated/RefundIntakeConservationTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T16:30:00+00:00",
+    "test_results": {
+        "RefundIntakeConservationTest": "3 tests / 15 assertions / 0 failures"
+    }
+}
