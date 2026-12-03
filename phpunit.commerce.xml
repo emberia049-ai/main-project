@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit backupGlobals="false"
+         backupStaticAttributes="false"
+         bootstrap="tests/Commerce/bootstrap.php"
+         colors="true"
+         cacheResult="false"
+         convertErrorsToExceptions="true"
+         convertNoticesToExceptions="true"
+         convertWarningsToExceptions="true"
+         processIsolation="false"
+         stopOnFailure="false">
+    <testsuites>
+        <testsuite name="commerce">
+            <file>tests/Feature/CommissionResolverTest.php</file>
+            <file>tests/Feature/SellerMapCommercialTest.php</file>
+            <file>tests/Feature/PasteSkinImportTest.php</file>
+            <file>tests/Feature/ThreeTierLineageTest.php</file>
+            <file>tests/Feature/PlatformLedgerSettlementTest.php</file>
+            <file>tests/Feature/ProductSkinQrTest.php</file>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="BCRYPT_ROUNDS" value="4" force="true"/>
+        <env name="CACHE_DRIVER" value="array" force="true"/>
+        <env name="SESSION_DRIVER" value="array" force="true"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <env name="MAIL_DRIVER" value="array" force="true"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
+        <server name="SERVER_NAME" value="localhost"/>
+        <server name="HTTP_HOST" value="localhost"/>
+    </php>
+</phpunit>
