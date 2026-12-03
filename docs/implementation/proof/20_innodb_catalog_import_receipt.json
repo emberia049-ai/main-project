@@ -1,0 +1,96 @@
+{
+    "status": "PASS",
+    "scope": "Catalog import, lineage, KYC gating, commercial snapshot; service-level; no provider calls or production data",
+    "cases": {
+        "direct_import_lineage_depth_one": {
+            "result": "ok",
+            "lineage_depth": 1,
+            "parent_map_id": null,
+            "commercial_attributes_preserved": true,
+            "status": "PASS"
+        },
+        "self_import_rejected": {
+            "result": "denied",
+            "message": "You cannot import your own product.",
+            "status": "PASS"
+        },
+        "unapproved_product_rejected": {
+            "result": "denied",
+            "message": "That product is not approved.",
+            "status": "PASS"
+        },
+        "unpublished_product_rejected": {
+            "result": "denied",
+            "message": "That product is not published.",
+            "status": "PASS"
+        },
+        "duplicate_import_rejected": {
+            "result": "denied",
+            "message": "You already imported this product.",
+            "status": "PASS"
+        },
+        "kyc_gating_blocks_import": {
+            "result": "denied",
+            "message": "Complete KYC approval before importing new listings.",
+            "status": "PASS"
+        },
+        "token_import_second_hop_lineage": {
+            "result": "ok",
+            "lineage_depth": 2,
+            "parent_map_id_linked": true,
+            "source_seller_preserved": true,
+            "status": "PASS"
+        },
+        "self_token_import_rejected": {
+            "result": "denied",
+            "message": "You cannot import your own SKIN.",
+            "status": "PASS"
+        },
+        "invalid_token_rejected": {
+            "result": "denied",
+            "message": "That SKIN or D-SKIN was not found.",
+            "status": "PASS"
+        },
+        "legacy_token_resolve_original_skin": {
+            "result": "ok",
+            "token_match": "original_skin",
+            "status": "PASS"
+        },
+        "legacy_token_resolve_encrypted_hash": {
+            "result": "ok",
+            "token_match": "encrypted_hash",
+            "status": "PASS"
+        },
+        "legacy_token_unknown_returns_null": {
+            "result": "ok",
+            "result": null,
+            "status": "PASS"
+        },
+        "multi_hop_lineage_depth": {
+            "result": "ok",
+            "no_parent_depth": 1,
+            "with_parent_depth": 2,
+            "store_partner_propagated": true,
+            "status": "PASS"
+        },
+        "commercial_snapshot_on_order_detail": {
+            "result": "ok",
+            "seller_map_id_copied": true,
+            "parent_map_id_copied": true,
+            "upstream_merchandise_paisa_copied": true,
+            "store_merchandise_paisa_copied": true,
+            "lineage_depth_copied": true,
+            "store_partner_id_copied": true,
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/CatalogImport.php": "UNVERIFIED",
+        "app/Models/ProductSellerMap.php": "UNVERIFIED",
+        "tests/Isolated/CatalogImportLineageConservationTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T14:30:00+00:00",
+    "test_results": {
+        "CatalogImportLineageConservationTest": "14 tests / 43 assertions / 0 failures"
+    }
+}

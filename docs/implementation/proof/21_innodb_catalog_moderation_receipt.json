@@ -1,0 +1,120 @@
+{
+    "status": "PASS",
+    "scope": "Catalog moderation (approve/reject seller/product); service-level; no provider calls or production data",
+    "cases": {
+        "seller_state_approved": {
+            "result": "ok",
+            "verification_status": 1,
+            "status": "PASS"
+        },
+        "seller_state_pending": {
+            "result": "ok",
+            "verification_status": 0,
+            "no_rejection_reason": true,
+            "status": "PASS"
+        },
+        "seller_state_rejected": {
+            "result": "ok",
+            "verification_status": 0,
+            "rejection_reason_set": true,
+            "status": "PASS"
+        },
+        "product_state_approved": {
+            "result": "ok",
+            "approved": 1,
+            "published": 1,
+            "status": "PASS"
+        },
+        "product_state_pending": {
+            "result": "ok",
+            "approved": 0,
+            "published": 0,
+            "no_rejection_reason": true,
+            "status": "PASS"
+        },
+        "product_state_rejected": {
+            "result": "ok",
+            "approved": 0,
+            "published": 0,
+            "rejection_reason_set": true,
+            "status": "PASS"
+        },
+        "approve_seller_requires_kyc": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "Both required KYC documents must be approved before seller verification.",
+            "status": "PASS"
+        },
+        "approve_seller_with_kyc": {
+            "result": "ok",
+            "verification_status": 1,
+            "rejection_reason_cleared": true,
+            "status": "PASS"
+        },
+        "reject_seller_requires_reason": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "A rejection reason is required.",
+            "status": "PASS"
+        },
+        "reject_seller_sets_reason": {
+            "result": "ok",
+            "verification_status": 0,
+            "rejection_reason_set": true,
+            "status": "PASS"
+        },
+        "approve_product_requires_commission": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "A product commission rate is required before approval.",
+            "status": "PASS"
+        },
+        "approve_product_with_commission": {
+            "result": "ok",
+            "approved": 1,
+            "rejection_reason_cleared": true,
+            "status": "PASS"
+        },
+        "reject_product_requires_reason": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "A rejection reason is required.",
+            "status": "PASS"
+        },
+        "reject_product_unpublishes": {
+            "result": "ok",
+            "approved": 0,
+            "published": 0,
+            "rejection_reason_set": true,
+            "status": "PASS"
+        },
+        "set_published_requires_approved": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "Only an approved product can be published.",
+            "status": "PASS"
+        },
+        "set_published_toggles": {
+            "result": "ok",
+            "publish": true,
+            "unpublish": true,
+            "status": "PASS"
+        },
+        "moderation_actions_recorded": {
+            "result": "ok",
+            "audit_trail_written": true,
+            "actor_user_id_recorded": true,
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/CatalogModeration.php": "UNVERIFIED",
+        "app/Services/SellerKycWorkflow.php": "UNVERIFIED",
+        "app/Services/CommissionResolverService.php": "UNVERIFIED",
+        "tests/Isolated/CatalogModerationConservationTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T14:30:00+00:00",
+    "test_results": {
+        "CatalogModerationConservationTest": "13 tests / 36 assertions / 0 failures"
+    }
+}
