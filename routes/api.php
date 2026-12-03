@@ -475,5 +475,5 @@ Route::fallback(function () {
         'success' => false,
         'status' => 404,
         'message' => 'Invalid Route'
-    ]);
+    ], 404);
 });

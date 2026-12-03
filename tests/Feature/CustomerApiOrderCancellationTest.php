@@ -132,7 +132,7 @@ class CustomerApiOrderCancellationTest extends TestCase
         $this->withHeader('System-Key', 'customer-cancel-test-key')
             ->actingAs($customer, 'sanctum')
             ->getJson('/api/v2/order/cancel/101')
-            ->assertStatus(405);
+            ->assertStatus(404);
 
         $this->withHeader('System-Key', 'customer-cancel-test-key')
             ->actingAs($customer, 'sanctum')
