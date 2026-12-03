@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use App\Http\Middleware\HandleInertiaRequests;
+use Spatie\Permission\Middlewares\PermissionMiddleware;
 use Tests\TestCase;
 
 class AdminFulfillmentCancellationRestockTest extends TestCase
@@ -63,6 +64,8 @@ class AdminFulfillmentCancellationRestockTest extends TestCase
             $table->unsignedInteger('commercial_stock')->nullable();
             $table->timestamps();
         });
+
+        $this->withoutMiddleware(PermissionMiddleware::class);
 
         DB::table('orders')->insert(['id' => 101, 'delivery_status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('order_details')->insert([
