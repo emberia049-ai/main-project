@@ -1,0 +1,44 @@
+{
+    "status": "PASS",
+    "scope": "Support rich text sanitization and rendering; service-level; no provider calls or production data",
+    "cases": {
+        "clean_removes_disallowed_tags": {
+            "result": "ok",
+            "input": "<script>alert(1)</script><p>Hello <b>bold</b></p>",
+            "output_contains": ["<p>Hello", "<b>bold</b>"],
+            "output_excludes": ["<script>", "</script>"],
+            "status": "PASS"
+        },
+        "clean_allows_allowed_tags": {
+            "result": "ok",
+            "allowed_tags_preserved": ["p", "br", "b", "i", "u", "ul", "ol", "blockquote"],
+            "status": "PASS"
+        },
+        "clean_handles_empty_input": {
+            "result": "ok",
+            "empty_string": "",
+            "null_input": "",
+            "status": "PASS"
+        },
+        "render_returns_html_string": {
+            "result": "ok",
+            "returns_HtmlString": true,
+            "status": "PASS"
+        },
+        "render_handles_unsafe_html": {
+            "result": "ok",
+            "input": "<script>alert(1)</script><p>Safe</p>",
+            "output_excludes": ["<script>"],
+            "output_contains": ["<p>Safe</p>"],
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/SupportRichText.php": "UNVERIFIED",
+        "tests/Isolated/SupportRichTextConservationTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T18:30:00+00:00",
+    "test_results": {
+        "SupportRichTextConservationTest": "5 tests / 20 assertions / 0 failures"
+    }
+}

@@ -1,0 +1,91 @@
+{
+    "status": "PASS",
+    "scope": "Brand partner portal products, inquiries, ownership validation; service-level; no provider calls or production data",
+    "cases": {
+        "brand_creates_product_with_translations": {
+            "result": "ok",
+            "product_created": true,
+            "translation_stored": true,
+            "approved": false,
+            "published": false,
+            "status": "PASS"
+        },
+        "brand_updates_product_attributes": {
+            "result": "ok",
+            "name_updated": true,
+            "unit_updated": true,
+            "description_updated": true,
+            "approval_reset": true,
+            "translation_updated": true,
+            "status": "PASS"
+        },
+        "brand_cannot_update_another_brands_product": {
+            "result": "denied",
+            "http_code": 404,
+            "status": "PASS"
+        },
+        "brand_cannot_update_invalid_category": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "Choose a valid category.",
+            "status": "PASS"
+        },
+        "brand_creates_and_replies_to_inquiry": {
+            "result": "ok",
+            "inquiry_created": true,
+            "reply_stored": true,
+            "status": "PASS"
+        },
+        "duplicate_reply_rejected": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "This inquiry already has a response.",
+            "status": "PASS"
+        },
+        "customer_creates_inquiry_approved_product": {
+            "result": "ok",
+            "claim_created": true,
+            "status": "PASS"
+        },
+        "customer_rejected_unapproved_product": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "This product is not open for a B2B inquiry.",
+            "status": "PASS"
+        },
+        "customer_rejected_unpublished_product": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "This product is not open for a B2B inquiry.",
+            "status": "PASS"
+        },
+        "customer_rejected_invalid_quantity": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "Enter the inquiry quantity, contact, and required date.",
+            "status": "PASS"
+        },
+        "customer_rejected_invalid_date": {
+            "result": "denied",
+            "http_code": 422,
+            "message": "Enter the inquiry quantity, contact, and required date.",
+            "status": "PASS"
+        },
+        "customer_views_own_inquiry": {
+            "result": "ok",
+            "view_has_id": true,
+            "product_name": "Test Product",
+            "state": "open",
+            "contains_note": true,
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/BrandPartnerPortal.php": "UNVERIFIED",
+        "tests/Isolated/BrandPartnerPortalConservationTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T18:30:00+00:00",
+    "test_results": {
+        "BrandPartnerPortalConservationTest": "12 tests / 46 assertions / 0 failures"
+    }
+}

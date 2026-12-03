@@ -1,0 +1,63 @@
+{
+    "status": "PASS",
+    "scope": "Support attachments validation, storage, rollback, message association; service-level; no provider calls or production data",
+    "cases": {
+        "ready_false_when_table_missing": {
+            "result": "ok",
+            "ready": false,
+            "status": "PASS"
+        },
+        "ready_true_when_table_exists": {
+            "result": "ok",
+            "ready": true,
+            "status": "PASS"
+        },
+        "validate_rejects_legacy_media_ids": {
+            "result": "denied",
+            "http_code": 409,
+            "message": "Please upload support files using the private attachment field.",
+            "status": "PASS"
+        },
+        "validate_accepts_file_uploads": {
+            "result": "ok",
+            "files_accepted": 1,
+            "status": "PASS"
+        },
+        "store_saves_attachment_with_metadata": {
+            "result": "ok",
+            "storage_key_stored": true,
+            "ticket_id_linked": true,
+            "user_id_linked": true,
+            "mime_stored": true,
+            "sha256_stored": true,
+            "size_stored": true,
+            "status": "PASS"
+        },
+        "rollback_deletes_files_only": {
+            "result": "ok",
+            "database_records_preserved": true,
+            "files_deleted_from_storage": true,
+            "status": "PASS"
+        },
+        "for_message_returns_attachments": {
+            "result": "ok",
+            "returns_ticket_attachments": true,
+            "returns_reply_attachments": true,
+            "status": "PASS"
+        },
+        "rollback_deletes_only_matching_keys": {
+            "result": "ok",
+            "matching_key_rolled_back": true,
+            "other_keys_preserved": true,
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/SupportAttachments.php": "UNVERIFIED",
+        "tests/Isolated/SupportAttachmentsConservationTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T18:30:00+00:00",
+    "test_results": {
+        "SupportAttachmentsConservationTest": "8 tests / 12 assertions / 0 failures"
+    }
+}
