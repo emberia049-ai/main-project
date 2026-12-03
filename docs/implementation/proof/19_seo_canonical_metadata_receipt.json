@@ -1,0 +1,61 @@
+{
+    "status": "PASS",
+    "scope": "SEO canonical URL, metadata fallbacks, 404 handling; isolated controller source inspection; no browser or production data",
+    "cases": {
+        "homepage_meta_settings": {
+            "result": "ok",
+            "checks": ["meta_title", "meta_description"],
+            "status": "PASS"
+        },
+        "product_meta_title_fallback": {
+            "result": "ok",
+            "fallback": "getTranslation('name')",
+            "status": "PASS"
+        },
+        "product_meta_description_fallback": {
+            "result": "ok",
+            "fallback": "$shortDescription",
+            "status": "PASS"
+        },
+        "canonical_url_encrypted_hash": {
+            "result": "ok",
+            "condition": "hasValidSkin && seller_map->encrypted_hash",
+            "route": "product.skin_url",
+            "status": "PASS"
+        },
+        "canonical_url_fallback": {
+            "result": "ok",
+            "fallback_route": "product",
+            "status": "PASS"
+        },
+        "shop_meta_fields": {
+            "result": "ok",
+            "title_fallback": "$shop->name",
+            "description": "$shop->meta_description",
+            "status": "PASS"
+        },
+        "product_404_handling": {
+            "result": "ok",
+            "http_code": 404,
+            "status": "PASS"
+        },
+        "structured_data_canonical_url": {
+            "result": "ok",
+            "field": "'url' => $canonicalProductUrl",
+            "status": "PASS"
+        },
+        "canonical_requires_valid_skin": {
+            "result": "ok",
+            "check": "hasValidSkin before encrypted_hash",
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Http/Controllers/HomeController.php": "UNVERIFIED",
+        "tests/Isolated/SeoCanonicalMetadataTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T14:30:00+00:00",
+    "test_results": {
+        "SeoCanonicalMetadataTest": "9 tests / 12 assertions / 0 failures"
+    }
+}

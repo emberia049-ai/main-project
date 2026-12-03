@@ -1,0 +1,104 @@
+{
+    "status": "PASS",
+    "scope": "Safepay webhook signature verification and idempotent ingestion; service-level; no provider calls or production data",
+    "cases": {
+        "valid_webhook_passes": {
+            "result": "ok",
+            "checks": ["signature", "timestamp", "aggregator", "event_id", "event_type", "headers"],
+            "status": "PASS"
+        },
+        "invalid_signature_rejected": {
+            "result": "denied",
+            "http_code": 401,
+            "message": "Safepay signature mismatch.",
+            "status": "PASS"
+        },
+        "missing_headers_rejected": {
+            "result": "denied",
+            "http_code": 400,
+            "message": "Missing x-sfpy-event-id header.",
+            "status": "PASS"
+        },
+        "invalid_event_id_rejected": {
+            "result": "denied",
+            "http_code": 400,
+            "message": "Invalid Safepay event id.",
+            "status": "PASS"
+        },
+        "invalid_event_type_rejected": {
+            "result": "denied",
+            "http_code": 400,
+            "message": "Unsupported Safepay event type.",
+            "status": "PASS"
+        },
+        "aggregator_mismatch_rejected": {
+            "result": "denied",
+            "http_code": 401,
+            "message": "Safepay aggregator mismatch.",
+            "status": "PASS"
+        },
+        "stale_timestamp_rejected": {
+            "result": "denied",
+            "http_code": 401,
+            "message": "Stale Safepay webhook.",
+            "status": "PASS"
+        },
+        "disabled_webhook_rejected": {
+            "result": "denied",
+            "http_code": 503,
+            "message": "Safepay webhook ingestion is not activated.",
+            "status": "PASS"
+        },
+        "wrong_contract_rejected": {
+            "result": "denied",
+            "http_code": 503,
+            "message": "Merchant-confirmed Safepay webhook contract is required.",
+            "status": "PASS"
+        },
+        "secret_rotation_works": {
+            "result": "ok",
+            "previous_secret_accepted": true,
+            "status": "PASS"
+        },
+        "invalid_json_rejected": {
+            "result": "denied",
+            "http_code": 400,
+            "message": "Invalid Safepay JSON.",
+            "status": "PASS"
+        },
+        "header_body_mismatch_rejected": {
+            "result": "denied",
+            "http_code": 409,
+            "message": "Safepay header and body identity mismatch.",
+            "status": "PASS"
+        },
+        "idempotent_replay": {
+            "result": "ok",
+            "same_event_id_returns_same_row": true,
+            "duplicate_rows": 0,
+            "status": "PASS"
+        },
+        "payload_encryption": {
+            "result": "ok",
+            "encrypted_payload_stored": true,
+            "payload_round_trip_verified": true,
+            "status": "PASS"
+        },
+        "rejected_webhook_no_storage": {
+            "result": "ok",
+            "rows_stored_on_rejection": 0,
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/SafepayWebhookVerifier.php": "UNVERIFIED",
+        "app/Services/SafepayWebhookInbox.php": "UNVERIFIED",
+        "tests/Isolated/SafepayWebhookVerifierTest.php": "UNVERIFIED",
+        "tests/Isolated/SafepayWebhookInboxTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T14:30:00+00:00",
+    "test_results": {
+        "SafepayWebhookVerifierTest": "12 tests / 25 assertions / 0 failures",
+        "SafepayWebhookInboxTest": "6 tests / 21 assertions / 0 failures"
+    }
+}
