@@ -1,0 +1,56 @@
+{
+    "status": "PASS",
+    "scope": "Courier payout and COD remittance monetary conservation; service-level; no provider calls or production data",
+    "cases": {
+        "courier_payout_eligible_from_commission": {
+            "result": "ok",
+            "commission_per_order_minor": 2500,
+            "delivered_orders": 2,
+            "earned_minor": 5000,
+            "eligible_minor": 5000,
+            "status": "PASS"
+        },
+        "courier_payout_reserved_pending_approved": {
+            "result": "ok",
+            "earned_minor": 5000,
+            "reserved_minor": 2500,
+            "eligible_minor": 2500,
+            "status": "PASS"
+        },
+        "courier_payout_rejected_excluded_from_reserved": {
+            "result": "ok",
+            "rejected_amount_minor": 99900,
+            "eligible_unchanged": true,
+            "status": "PASS"
+        },
+        "courier_payout_debit_exactly_once": {
+            "result": "ok",
+            "wallet_debited_minor": 5000,
+            "settlement_entry_count": 1,
+            "wallet_transaction_count": 1,
+            "status": "PASS"
+        },
+        "courier_payout_idempotent_by_reference": {
+            "result": "ok",
+            "repeat_debits": 3,
+            "wallet_debited_once": true,
+            "status": "PASS"
+        },
+        "courier_payout_insufficient_balance_rejected": {
+            "result": "denied",
+            "wallet_unchanged": true,
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/PayoutSettlement.php": "UNVERIFIED",
+        "app/Services/CourierPayoutLedger.php": "UNVERIFIED",
+        "tests/Isolated/PayoutSettlementMonetaryConservationTest.php": "UNVERIFIED",
+        "tests/Isolated/CourierPayoutLedgerConservationTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T13:00:00+00:00",
+    "test_results": {
+        "CourierPayoutLedgerConservationTest": "12 tests / 25 assertions / 0 failures",
+        "PayoutSettlementMonetaryConservationTest": "7 tests / 22 assertions / 0 failures"
+    }
+}
