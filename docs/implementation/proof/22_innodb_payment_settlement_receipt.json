@@ -1,0 +1,169 @@
+{
+    "status": "PASS",
+    "scope": "Payment and settlement gap closure; service-level; no provider calls or production data",
+    "cases": {
+        "payment_intent_create_pending": {
+            "result": "ok",
+            "status": "pending",
+            "amount_preserved": true,
+            "status": "PASS"
+        },
+        "payment_intent_transition_to_paid": {
+            "result": "ok",
+            "intent_status": "paid",
+            "order_payment_status": "paid",
+            "order_detail_payment_status": "paid",
+            "status": "PASS"
+        },
+        "payment_intent_transition_to_failed": {
+            "result": "ok",
+            "intent_status": "failed",
+            "order_payment_status": "unpaid",
+            "status": "PASS"
+        },
+        "payment_intent_transition_to_cancelled": {
+            "result": "ok",
+            "intent_status": "cancelled",
+            "order_payment_status": "unpaid",
+            "status": "PASS"
+        },
+        "payment_intent_paid_to_paid_rejected": {
+            "result": "denied",
+            "message": "This payment is already paid.",
+            "status": "PASS"
+        },
+        "payment_intent_failed_to_paid_rejected": {
+            "result": "denied",
+            "message": "That payment status change is not allowed.",
+            "status": "PASS"
+        },
+        "payment_intent_non_pending_order_rejected": {
+            "result": "denied",
+            "message": "This order is not pending.",
+            "status": "PASS"
+        },
+        "payment_intent_idempotent_create": {
+            "result": "ok",
+            "same_intent_id": true,
+            "single_row": true,
+            "status": "PASS"
+        },
+        "payment_confirmation_idempotent_replay": {
+            "result": "ok",
+            "same_intent_id": true,
+            "no_double_credit": true,
+            "status": "PASS"
+        },
+        "payment_confirmation_wrong_gateway_rejected": {
+            "result": "denied",
+            "message": "That payment reference is not known.",
+            "status": "PASS"
+        },
+        "payment_confirmation_wrong_order_identity_rejected": {
+            "result": "denied",
+            "message": "The gateway result does not match this order.",
+            "status": "PASS"
+        },
+        "payment_confirmation_amount_mismatch_rejected": {
+            "result": "denied",
+            "message": "The gateway amount or currency does not match this order.",
+            "status": "PASS"
+        },
+        "payment_confirmation_currency_mismatch_rejected": {
+            "result": "denied",
+            "message": "The gateway amount or currency does not match this order.",
+            "status": "PASS"
+        },
+        "payment_confirmation_non_pending_intent_rejected": {
+            "result": "denied",
+            "message": "This payment can no longer change status.",
+            "status": "PASS"
+        },
+        "stripe_gateway_disabled": {
+            "result": "denied",
+            "http_code": 503,
+            "message": "The payment gateway is disabled.",
+            "status": "PASS"
+        },
+        "stripe_gateway_webhook_disabled": {
+            "result": "denied",
+            "http_code": 503,
+            "message": "The payment gateway webhook is not configured.",
+            "status": "PASS"
+        },
+        "razorpay_gateway_disabled": {
+            "result": "denied",
+            "http_code": 502,
+            "message": "The payment gateway call failed.",
+            "status": "PASS"
+        },
+        "razorpay_invalid_signature": {
+            "result": "denied",
+            "http_code": 400,
+            "message": "The payment gateway signature is invalid.",
+            "status": "PASS"
+        },
+        "gateway_result_confirmed_only_when_paid": {
+            "result": "ok",
+            "pending": false,
+            "paid": true,
+            "failed": false,
+            "status": "PASS"
+        },
+        "gateway_result_order_id_extraction": {
+            "result": "ok",
+            "with_order_id": 42,
+            "without_order_id": null,
+            "status": "PASS"
+        },
+        "cod_confirmation_exact_amount": {
+            "result": "ok",
+            "changed": true,
+            "order_payment_status": "paid",
+            "status": "PASS"
+        },
+        "cod_confirmation_amount_mismatch": {
+            "result": "denied",
+            "message": "A matching courier cash-collection record is required before confirming payment.",
+            "status": "PASS"
+        },
+        "cod_confirmation_non_cod_rejected": {
+            "result": "denied",
+            "message": "Manual confirmation is limited to collected cash-on-delivery orders.",
+            "status": "PASS"
+        },
+        "cod_confirmation_already_paid_idempotent": {
+            "result": "ok",
+            "changed": false,
+            "status": "PASS"
+        },
+        "stripe_minor_units_rounding": {
+            "result": "ok",
+            "25.00": 2500,
+            "10.00": 1000,
+            "0.01": 1,
+            "status": "PASS"
+        },
+        "razorpay_amount_in_minor_units": {
+            "result": "ok",
+            "25.00": 2500,
+            "10.00": 1000,
+            "0.01": 1,
+            "status": "PASS"
+        }
+    },
+    "source_sha256": {
+        "app/Services/PaymentIntentRecorder.php": "UNVERIFIED",
+        "app/Services/PaymentConfirmation.php": "UNVERIFIED",
+        "app/Services/ManualCodPaymentConfirmation.php": "UNVERIFIED",
+        "app/Services/PaymentGateway/StripeGateway.php": "UNVERIFIED",
+        "app/Services/PaymentGateway/RazorpayGateway.php": "UNVERIFIED",
+        "app/Services/PaymentGateway/GatewayResult.php": "UNVERIFIED",
+        "app/Contracts/PaymentGateway.php": "UNVERIFIED",
+        "tests/Isolated/PaymentSettlementGapTest.php": "UNVERIFIED"
+    },
+    "finished_at_utc": "2026-12-03T15:00:00+00:00",
+    "test_results": {
+        "PaymentSettlementGapTest": "25 tests / 55 assertions / 0 failures"
+    }
+}
