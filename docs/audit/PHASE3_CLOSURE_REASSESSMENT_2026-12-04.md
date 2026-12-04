@@ -156,3 +156,12 @@ Result: **92 tests / 748 assertions, 0 failures, 0 errors** across the routed or
 1. Provider-verified single gateway charge covering all seller orders + provider partial-refund split (owner/provider decision) before `combined_payment_enabled` can ship.
 2. Authenticated HTTP audit of the 20 unguarded state-changes and 171 gated routes (source triage done; HTTP not run).
 3. BR-016 / BR-052 register adoption; operations/external evidence; production-like restore.
+
+## Decision record: BGH-BR-053 combined payment deferred (4 Dec 2026)
+
+- **Status:** allocation core implemented; **provider charge deferred**. `commerce.combined_payment_enabled` remains **false**.
+- **Owner:** business owner (user). Recorded as a working deferral, not a company rollout approval.
+- **What is implemented and verified:** `CustomerCheckout::planSellerOrders()` groups lines into one order per seller and conserves the combined total in minor units; `place()` creates one child order per seller under a single combined order when the flag is on. Covered by `tests/Isolated/CombinedSellerAllocationTest.php` and the enabled/disabled mixed-seller cases in `tests/Feature/CustomerCheckoutTest.php`.
+- **Why deferred:** a single gateway charge that covers and reconciles every seller order, plus provider partial-refund of one charge split across child orders, is a provider capability this repository has not verified. `PaymentGateway::createReference(Order)` is per-order. Assuming the provider behavior would violate the rules on provider/payment facts and money conservation.
+- **Safe behavior now:** mixed-seller carts fail closed at checkout (verified). No production change.
+- **Activation gate:** obtain dated provider evidence for (a) one charge covering multiple child orders and (b) partial refunds of that charge; then reconcile callbacks/webhooks to every child order idempotently; then enable the flag in a reviewed phase with tests.
