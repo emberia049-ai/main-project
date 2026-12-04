@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "date_utc": "2026-12-04T05:20:00Z",
+  "scope": "Routed Phase 3 order/checkout/payment/cancellation/refund/ledger suites on MySQL bighouz_test after fixture-baseline repair and stale-test updates to the hardened checkout contract.",
+  "environment": {
+    "php": "8.2.26",
+    "phpunit": "10.5.53",
+    "db": "mysql bighouz_test (127.0.0.1:3306), server 9.1.0",
+    "config": "phpunit.xml"
+  },
+  "command": "php vendor/bin/phpunit tests/Feature/CustomerApiOrderCancellationTest.php tests/Feature/AdminFulfillmentCancellationRestockTest.php tests/Feature/SellerScopedOrderCancellationTest.php tests/Feature/SellerPosApiOrderPlacementTest.php tests/Feature/PosCashierCheckoutCompletionTest.php tests/Feature/OrderLifecycleTest.php tests/Feature/FulfillmentTransitionTest.php tests/Feature/CustomerRefundWorkflowTest.php tests/Feature/LegacyCheckoutContainmentTest.php tests/Feature/GatewayPaymentIntegrationTest.php tests/Feature/CustomerCheckoutConcurrentTest.php tests/Feature/CustomerCheckoutTest.php tests/Feature/PaymentIntegrationTest.php tests/Feature/RazorpayGatewayIntegrationTest.php tests/Feature/PlatformLedgerSettlementTest.php tests/Feature/PayoutSettlementTest.php tests/Feature/CommissionResolverTest.php tests/Feature/SellerMapCommercialTest.php tests/Feature/SellerKycTest.php tests/Feature/ProductSkinQrTest.php --no-coverage",
+  "result": {
+    "tests": 92,
+    "assertions": 748,
+    "failures": 0,
+    "errors": 0,
+    "phpunit_deprecations": 1
+  },
+  "baseline_repair_applied": [
+    "Inserted missing business_settings.system_default_currency (and baseline currencies USD(1)/EUR(9)/PKR(29)) via database/seeds/BaselineCommerceSeeder.php; wired as first DatabaseSeeder step.",
+    "Applied migrations missing from bighouz_test: 2026_12_03_120000_add_checkout_key_to_combined_orders, 2026_11_28_120000_create_seller_kyc_documents, 2026_11_28_140000_add_storage_disk_to_seller_kyc_documents, 2026_12_02_100000_add_offline_wallet_request_fields, 2026_12_03_000000_add_commercial_stock_consumed_to_order_details.",
+    "Fixed tests that deleted global business_settings rows without restore (ProductSkinQrTest, SellerMapCommercialTest, SellerKycTest)."
+  ],
+  "stale_tests_updated_to_hardened_contract": [
+    "CustomerCheckoutTest: place via enabled gateway (stripe), assert unpaid order + gateway.start redirect.",
+    "LegacyCheckoutContainmentTest: canonical checkout places a gateway order.",
+    "GatewayPaymentIntegrationTest: disabled-gateway fails closed by placing then disabling; manual method rejected at checkout.",
+    "PaymentIntegrationTest: gateway-only checkout; admin gateway order cannot be force-marked paid (403); admin needs Spatie permissions; seller COD confirmation requires matching courier_cod_collections evidence.",
+    "RazorpayGatewayIntegrationTest: disabled-gateway test places via enabled razorpay.",
+    "FulfillmentTransitionTest: admin delivery route granted update_order_delivery_status; delivered transition seeded from on_the_way.",
+    "PlatformLedgerSettlementTest: seller COD confirmation test seeds matching courier collection evidence."
+  ],
+  "known_limitations": [
+    "These are routed HTTP tests on the shared bighouz_test database, not production-like restore/backfill evidence.",
+    "Checkout is fail-closed for COD/manual and mixed-seller; only enabled gateway methods place orders.",
+    "No provider network calls are exercised; gateways are config-enabled and, where needed, mocked via the PaymentGateway contract."
+  ]
+}

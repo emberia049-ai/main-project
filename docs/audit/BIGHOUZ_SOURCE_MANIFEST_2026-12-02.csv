@@ -157,3 +157,38 @@ main-project/docs/implementation/TODO.md,implementation-plan,existing bounded re
 main-project/docs/audit/PHASE2_AUTHORIZATION_AND_SENSITIVE_ROUTES_2026-12-02.md,phase2-audit,current source review; execution evidence and remaining security findings
 https://razorpay.com/docs/api/orders/create/,provider-documentation,reviewed 2026-12-03 for Razorpay order receipt uniqueness and create retry behavior; external capability still needs account-level verification
 https://github.com/razorpay/razorpay-php/blob/master/documents/order.md,provider-sdk-documentation,reviewed 2026-12-03 for PHP SDK order create/list methods and receipt filtering; SDK/runtime behavior remains unverified
+main-project/bighouz_db_schema.sql,legacy-schema-reference,ignored local schema-only snapshot reviewed for categories DDL; no row data present; dated 2026-10-19 and not proof of current production schema
+main-project/docs/audit/PHASE0_MYSQL_MIGRATION_ACCEPTANCE_2026-12-04.md,phase0-acceptance,pre-implementation migration cases for empty InnoDB replay and legacy-table preservation
+main-project/docs/audit/PHASE0_REPRODUCIBILITY_RECEIPTS_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE2_CLOSEOUT_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE2_ROUTE_AUDIT_HIGH_PRIORITY_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE2_UPLOAD_REMEDIATION_PLAN_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE2_WALLET_RECONCILIATION_APPROACH_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE3_ACCEPTANCE_CASES_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE3_CLOSEOUT_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE3_DB_ROUTE_RECEIPTS_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE3_PAYMENT_DELETE_ROUTE_RECEIPT_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE3_SELLER_ORDER_ROUTE_RECEIPT_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE3_SLICE_1_SELLER_POS_ORDER_PLACEMENT_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE3_SLICE_2_CHECKOUT_CONCURRENT_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE3_SLICE_3_CANCELLATION_CONSERVATION_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE3_SLICE_4_RESOLVE_BLOCKERS_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE3_WORKING_DECISIONS_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE4_SLICE_1_MONEY_CONSERVATION_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE4_SLICE_2_PAYMENT_SETTLEMENT_GAPS_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE5_SLICE_1_SECURITY_SEO_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE5_SLICE_2_REFUND_REMEDY_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE6_SLICE_1_CATALOG_IDENTITY_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/audit/PHASE7_SLICE_1_BUYER_PARTNER_OPS_2026-12-03.md,phase-evidence,current dated phase status and implementation evidence reviewed for completion audit
+main-project/docs/implementation/proof/17_innodb_checkout_stock_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/18_innodb_safepay_webhook_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/19_seo_canonical_metadata_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/20_innodb_catalog_import_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/21_innodb_catalog_moderation_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/22_innodb_payment_settlement_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/23_innodb_refund_policy_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/24_innodb_refund_intake_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/25_innodb_refund_allowance_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/26_innodb_brand_partner_portal_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/27_innodb_support_rich_text_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit
+main-project/docs/implementation/proof/28_innodb_support_attachments_receipt.json,execution-receipt,synthetic or isolated phase verification receipt reviewed; scope limits remain in corresponding audit

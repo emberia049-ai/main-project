@@ -1,0 +1,51 @@
+{
+    "status": "PASS",
+    "date_utc": "2026-12-03T21:50:45+00:00",
+    "scope": "Synthetic checkout last-unit reservation concurrency through shared CheckoutStock service on live local MySQL; no provider calls or production data",
+    "server": {
+        "version": "9.1.0",
+        "port": 3306
+    },
+    "cases": {
+        "concurrent_last_unit": {
+            "status": "PASS",
+            "simultaneous_innodb_waiters": 2,
+            "connection_ids": [
+                656,
+                657
+            ],
+            "results": [
+                {
+                    "result": "denied",
+                    "message": "The requested quantity is not available for Last unit"
+                },
+                {
+                    "result": "ok",
+                    "marker": 1002
+                }
+            ],
+            "remaining_qty": 0,
+            "order_markers": 1,
+            "assertions": {
+                "exactly_one_ok": true,
+                "exactly_one_denied": true,
+                "no_oversell": true,
+                "single_marker": true
+            }
+        }
+    },
+    "source_sha256": {
+        "app/Services/CheckoutStock.php": "2a21f736d5a422cdbc11abc77705696985bae090d9d988c546bb89ccc87e4e25",
+        "app/Models/Product.php": "bb14e2156df0792c7bfaa2275004784a26fc1b7a903c4559019e3a9cd890731e",
+        "app/Models/ProductStock.php": "1f4e12d259027e912394c93926e582ae57585dcb4ec82fba9f7f48a4ac144f13",
+        "tests/Concurrency/phase3_stock_worker.php": "31888ae77ede08ec6e7eeb64d204466fc9ad4d260d1b7fd2dda87d99605bd3cf",
+        "tests/Concurrency/phase3_innodb.php": "4b3911c6a4b76d2dd59ba0ad5844a60015d91d3e255a5042ab660dd3e0598602"
+    },
+    "engines": {
+        "order_markers": "InnoDB",
+        "product_stocks": "InnoDB",
+        "products": "InnoDB"
+    },
+    "fixture_database_and_user_removed": true,
+    "finished_at_utc": "2026-12-03T21:50:46+00:00"
+}

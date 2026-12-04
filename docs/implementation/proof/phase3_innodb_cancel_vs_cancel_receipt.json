@@ -1,0 +1,51 @@
+{
+    "status": "PASS",
+    "date_utc": "2026-12-04T05:23:29+00:00",
+    "scope": "Synthetic double-cancellation (cancel-vs-cancel) concurrency through OrderCancellationService on live local MySQL; no provider calls or production data",
+    "server": {
+        "version": "9.1.0",
+        "port": 3306
+    },
+    "cases": {
+        "cancel_vs_cancel": {
+            "status": "PASS",
+            "simultaneous_innodb_waiters": 2,
+            "connection_ids": [
+                143,
+                144
+            ],
+            "results": [
+                {
+                    "result": "replay"
+                },
+                {
+                    "result": "cancelled"
+                }
+            ],
+            "restored_stock_qty": 1,
+            "restored_pool": 1,
+            "order_delivery_status": "cancelled",
+            "assertions": {
+                "exactly_one_commit": true,
+                "exactly_one_replay": true,
+                "stock_restored_once": true,
+                "pool_restored_once": true,
+                "order_cancelled": true
+            }
+        }
+    },
+    "source_sha256": {
+        "app/Services/OrderCancellationService.php": "aab86f8f03f359f395581f6bd09c26e7073e6a5df2ff047843e79c5bf52817c5",
+        "tests/Concurrency/phase3_cancel_worker.php": "bfb793ee02694c5ebaccc2e51d8d4060dc256f20fa9cd25a98b33dea7d888cf6",
+        "tests/Concurrency/phase3_cancel_innodb.php": "07a19b4552ddfa4f3b0006adf2a2dbc072a156ffd69ef90b85b8613a018a3879"
+    },
+    "engines": {
+        "order_details": "InnoDB",
+        "orders": "InnoDB",
+        "product_seller_map": "InnoDB",
+        "product_stocks": "InnoDB",
+        "products": "InnoDB"
+    },
+    "fixture_database_and_user_removed": true,
+    "finished_at_utc": "2026-12-04T05:23:35+00:00"
+}

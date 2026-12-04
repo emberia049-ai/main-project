@@ -1,0 +1,58 @@
+{
+    "status": "PASS",
+    "date_utc": "2026-12-04T05:21:40+00:00",
+    "scope": "Synthetic seller commercial-pool last-unit reservation concurrency through CustomerCheckout::place on live local MySQL; no provider calls or production data",
+    "server": {
+        "version": "9.1.0",
+        "port": 3306
+    },
+    "cases": {
+        "seller_pool_last_unit": {
+            "status": "PASS",
+            "simultaneous_innodb_waiters": 2,
+            "connection_ids": [
+                139,
+                138
+            ],
+            "results": [
+                {
+                    "result": "ok",
+                    "customer": 2
+                },
+                {
+                    "result": "denied",
+                    "errors": {
+                        "quantity": [
+                            "The requested quantity is greater than the available seller offer stock."
+                        ]
+                    }
+                }
+            ],
+            "remaining_commercial_stock": 0,
+            "orders_created": 1,
+            "assertions": {
+                "exactly_one_ok": true,
+                "exactly_one_denied": true,
+                "no_oversell": true,
+                "single_order": true
+            }
+        }
+    },
+    "source_sha256": {
+        "app/Services/CustomerCheckout.php": "a158a9a6575b7a7673a31fc8a4b8fd9ca3cacbd7b9755c566250970e46dbc0ea",
+        "app/Models/ProductSellerMap.php": "4081a543cf4de52f73a66e9bb5a91a85c63f04f64203c7b1bef08297bb14e0f8",
+        "tests/Concurrency/phase3_pool_worker.php": "49ee2e1cbe3f60958ccb39af5a8c043a4ce7f45b723206003f74bfb4ff613ac5",
+        "tests/Concurrency/phase3_pool_innodb.php": "28691578456274bd5f0e722a084faa48c88d3c8924f2046e6634ecebc26bc2a2"
+    },
+    "engines": {
+        "carts": "InnoDB",
+        "combined_orders": "InnoDB",
+        "order_details": "InnoDB",
+        "orders": "InnoDB",
+        "product_seller_map": "InnoDB",
+        "product_stocks": "InnoDB",
+        "products": "InnoDB"
+    },
+    "fixture_database_and_user_removed": true,
+    "finished_at_utc": "2026-12-04T05:21:47+00:00"
+}
