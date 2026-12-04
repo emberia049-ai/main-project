@@ -1,0 +1,11 @@
+{
+  "project_id": "main-project",
+  "workspace_path": "G:\\.web-projects\\naveed-bhi\\main-project",
+  "project_type": "laravel-fullstack",
+  "default_role": "builder",
+  "lifecycle_roles": [
+    "architect",
+    "builder",
+    "verifier"
+  ]
+}

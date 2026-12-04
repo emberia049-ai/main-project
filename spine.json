@@ -1,0 +1,16 @@
+{
+  "project_name": "main-project",
+  "project_type": "laravel-fullstack",
+  "default_role": "builder",
+  "lifecycle_roles": [
+    "architect",
+    "builder",
+    "verifier"
+  ],
+  "suggested_role": "builder",
+  "developer_profile": "collaborative",
+  "domain_packs": [
+    "pack.erp_accounting",
+    "pack.ops_regional_pk"
+  ]
+}

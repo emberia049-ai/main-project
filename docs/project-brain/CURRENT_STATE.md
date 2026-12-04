@@ -1,6 +1,12 @@
 # Current project state
 
-**As of:** 3 Dec 2026. **Repo:** `master`, HEAD `a0eaa74d`; working tree is dirty.
+**Current checkout observed:** 4 Dec 2026. **Repo:** `master`, HEAD `a66b78b7d4fdd0b4407b9368093c7071620ae053`; working tree is dirty. Sections below retain their own historical dates unless explicitly refreshed.
+
+## Phase 0 execution refresh (4 Dec 2026)
+
+The current checkout baseline is `master`, HEAD `a66b78b7d4fdd0b4407b9368093c7071620ae053`, with an active dirty working tree. The dated [Phase 0 MySQL receipt](../audit/PHASE0_MYSQL_MIGRATION_RECEIPT_2026-12-04.md) records 56-migration empty InnoDB replay, a no-op second replay, synthetic legacy-category preservation, and a synthetic backup/restore drill. The isolated suite passes 720 tests / 6,325 assertions with no failures, errors, warnings, or risky tests; three PHP deprecations and one PHPUnit XML deprecation remain. A clean archived checkout at this HEAD installed Composer/npm dependencies and built 445 Vite modules; Composer scripts were skipped and dependency/autoload warnings remain. Route registration listed 1,469 routes when pointed at a separate disposable database populated from the ignored local schema-only snapshot.
+
+Phase 0 is **OPEN / PARTIAL**. The migration-created schema contains 51 tables and lacks 97 table names present in the dated local snapshot; `route:list` fails against the migration-created empty schema because `business_settings` is missing. The 118-table snapshot is not an authoritative current schema baseline. Clean empty-schema route registration and browser/E2E are therefore blocked; current deployed schema, production-like restore, staging and release approval remain unverified. Do not close Phase 0 or import the old snapshot wholesale on this evidence.
 
 ## Confirmed source-level slices
 
