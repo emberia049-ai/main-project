@@ -16,6 +16,8 @@ class LegacyCheckoutContainmentTest extends TestCase
     {
         parent::setUp();
         config(['commerce.contain_legacy_checkout' => true]);
+        // Canonical checkout accepts only an enabled gateway method.
+        config(['payments.stripe.enabled' => true]);
     }
 
     public function test_legacy_finalize_checkout_does_not_create_orders(): void
@@ -68,9 +70,13 @@ class LegacyCheckoutContainmentTest extends TestCase
             'name' => 'Canonical Buyer',
             'phone' => '03001234567',
             'address' => '9 Canal Road Lahore',
-        ])->assertRedirect(route('customerorders.index'));
+            'payment_method' => 'stripe',
+        ])->assertRedirect();
 
         $this->assertSame($before + 1, Order::where('user_id', $customer->id)->count());
+        $order = Order::where('user_id', $customer->id)->latest('id')->first();
+        $this->assertSame('unpaid', $order->payment_status);
+        $this->assertSame('stripe', $order->payment_type);
     }
 
     private function customer(): User

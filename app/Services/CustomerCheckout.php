@@ -246,8 +246,8 @@ class CustomerCheckout
                 }
             }
 
-            $sellerIds = collect($prepared)->pluck('map.seller_id')->map(fn ($id) => (int) $id)->unique()->values();
-            if ($sellerIds->count() > 1) {
+            $plan = $this->planSellerOrders($prepared);
+            if (count($plan['orders']) > 1 && !config('commerce.combined_payment_enabled', false)) {
                 throw ValidationException::withMessages([
                     'cart' => 'This cart contains more than one seller. Mixed-seller payment is unavailable until one payment can cover and reconcile every seller order.',
                 ]);
@@ -266,44 +266,44 @@ class CustomerCheckout
             $combined->grand_total = 0;
             $combined->save();
 
-            $sellerId = (int) $sellerIds->first();
-            $order = new Order();
-            $order->combined_order_id = $combined->id;
-            $order->user_id = $customer->id;
-            $order->seller_id = $sellerId;
-            $order->shipping_address = $combined->shipping_address;
-            $order->payment_type = $method;
-            $order->payment_status = 'unpaid';
-            $order->delivery_status = 'pending';
-            $order->delivery_viewed = '0';
-            $order->payment_status_viewed = '0';
-            $order->code = date('Ymd-His').random_int(10, 99);
-            $order->date = time();
-            $order->grand_total = 0;
-            $order->save();
+            // One child order per seller, each carrying its own lines and lineage
+            // snapshots; the combined order carries the single conserved total.
+            foreach ($plan['orders'] as $sellerPlan) {
+                $order = new Order();
+                $order->combined_order_id = $combined->id;
+                $order->user_id = $customer->id;
+                $order->seller_id = $sellerPlan['seller_id'];
+                $order->shipping_address = $combined->shipping_address;
+                $order->payment_type = $method;
+                $order->payment_status = 'unpaid';
+                $order->delivery_status = 'pending';
+                $order->delivery_viewed = '0';
+                $order->payment_status_viewed = '0';
+                $order->code = date('Ymd-His').random_int(10, 99);
+                $order->date = time();
+                $order->grand_total = $sellerPlan['total_minor'] / 100;
+                $order->save();
 
-            $total = 0.0;
-            foreach ($prepared as $line) {
-                $product = $line['product'];
-                $map = $line['map'];
-                $quantity = $line['quantity'];
-                $detail = new OrderDetail();
-                $detail->order_id = $order->id;
-                $detail->seller_id = $map->seller_id;
-                $detail->product_id = $product->id;
-                $detail->price = round($line['unit_price'] * $quantity, 2);
-                $detail->tax = 0;
-                $detail->shipping_cost = 0;
-                $detail->shipping_type = 'home_delivery';
-                $detail->quantity = $quantity;
-                $detail->variation = $line['variation'];
-                $detail->item_skin = $map->original_skin;
-                $detail->item_enc_skin = $map->encrypted_hash;
-                $detail->commercial_stock_consumed = $map->commercial_stock !== null;
-                $map->applyCommercialSnapshot($detail);
-                $detail->save();
-                $lineTotal = (float) $detail->price;
-                $total += $lineTotal;
+                foreach ($sellerPlan['lines'] as $line) {
+                    $product = $line['product'];
+                    $map = $line['map'];
+                    $quantity = $line['quantity'];
+                    $detail = new OrderDetail();
+                    $detail->order_id = $order->id;
+                    $detail->seller_id = $map->seller_id;
+                    $detail->product_id = $product->id;
+                    $detail->price = round($line['unit_price'] * $quantity, 2);
+                    $detail->tax = 0;
+                    $detail->shipping_cost = 0;
+                    $detail->shipping_type = 'home_delivery';
+                    $detail->quantity = $quantity;
+                    $detail->variation = $line['variation'];
+                    $detail->item_skin = $map->original_skin;
+                    $detail->item_enc_skin = $map->encrypted_hash;
+                    $detail->commercial_stock_consumed = $map->commercial_stock !== null;
+                    $map->applyCommercialSnapshot($detail);
+                    $detail->save();
+                }
             }
 
             foreach ($stockRequirements as $stockId => $required) {
@@ -316,10 +316,8 @@ class CustomerCheckout
                 $map->commercial_stock = (int) $map->commercial_stock - $required;
                 $map->save();
             }
-            $order->grand_total = $total;
-            $order->save();
 
-            $combined->grand_total = $total;
+            $combined->grand_total = $plan['total_minor'] / 100;
             $combined->save();
             Cart::query()->where('user_id', $customer->id)->whereIn('id', $carts->pluck('id'))->delete();
 
@@ -334,6 +332,31 @@ class CustomerCheckout
             }
             throw $exception;
         }
+    }
+
+    /**
+     * Group prepared checkout lines into one order per seller, conserving the
+     * combined total exactly in minor units. Pure: performs no I/O.
+     *
+     * @param  array<int, array{product: Product, map: ProductSellerMap, quantity: int, unit_price: float}>  $prepared
+     * @return array{orders: array<int, array{seller_id: int, total_minor: int, lines: array<int, array>}>, total_minor: int}
+     */
+    public function planSellerOrders(array $prepared): array
+    {
+        $orders = [];
+        $totalMinor = 0;
+        foreach ($prepared as $line) {
+            $sellerId = (int) $line['map']->seller_id;
+            $lineMinor = (int) round(((float) $line['unit_price']) * 100) * (int) $line['quantity'];
+            if (!isset($orders[$sellerId])) {
+                $orders[$sellerId] = ['seller_id' => $sellerId, 'total_minor' => 0, 'lines' => []];
+            }
+            $orders[$sellerId]['lines'][] = $line;
+            $orders[$sellerId]['total_minor'] += $lineMinor;
+            $totalMinor += $lineMinor;
+        }
+
+        return ['orders' => array_values($orders), 'total_minor' => $totalMinor];
     }
 
     private function assertLineage(ProductSellerMap $map): void

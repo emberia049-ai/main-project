@@ -10,10 +10,20 @@ use Tests\TestCase;
 class ProductSkinQrTest extends TestCase
 {
     private ?int $currencyId = null;
+    private bool $hadSystemCurrency = false;
+    private ?string $originalSystemCurrency = null;
+    private bool $hadVendorActivation = false;
+    private ?string $originalVendorActivation = null;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $existingSystem = DB::table('business_settings')->where('type', 'system_default_currency')->first();
+        $this->hadSystemCurrency = (bool) $existingSystem;
+        $this->originalSystemCurrency = $existingSystem->value ?? null;
+        $existingVendor = DB::table('business_settings')->where('type', 'vendor_system_activation')->first();
+        $this->hadVendorActivation = (bool) $existingVendor;
+        $this->originalVendorActivation = $existingVendor->value ?? null;
         $this->currencyId = DB::table('currencies')->insertGetId([
             'name' => 'Test currency',
             'symbol' => 'Rs',
@@ -35,14 +45,23 @@ class ProductSkinQrTest extends TestCase
 
     protected function tearDown(): void
     {
-        DB::table('business_settings')->where('type', 'vendor_system_activation')->delete();
-        DB::table('business_settings')->where('type', 'system_default_currency')->delete();
+        $this->restoreSetting('vendor_system_activation', $this->hadVendorActivation, $this->originalVendorActivation);
+        $this->restoreSetting('system_default_currency', $this->hadSystemCurrency, $this->originalSystemCurrency);
         if ($this->currencyId) {
             DB::table('currencies')->where('id', $this->currencyId)->delete();
         }
         Cache::forget('business_settings');
         Cache::forget('system_default_currency');
         parent::tearDown();
+    }
+
+    private function restoreSetting(string $type, bool $existed, ?string $value): void
+    {
+        if ($existed) {
+            DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => $value]);
+        } else {
+            DB::table('business_settings')->where('type', $type)->delete();
+        }
     }
 
     public function test_product_skin_qr_returns_png(): void

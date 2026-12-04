@@ -13,10 +13,15 @@ use Tests\TestCase;
 class SellerKycTest extends TestCase
 {
     private ?int $currencyId = null;
+    private bool $hadSystemCurrency = false;
+    private ?string $originalSystemCurrency = null;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $existingSystem = DB::table('business_settings')->where('type', 'system_default_currency')->first();
+        $this->hadSystemCurrency = (bool) $existingSystem;
+        $this->originalSystemCurrency = $existingSystem->value ?? null;
         $this->currencyId = DB::table('currencies')->insertGetId([
             'name' => 'Test currency', 'symbol' => 'Rs', 'exchange_rate' => 1, 'status' => 1, 'code' => 'TST',
         ]);
@@ -36,7 +41,11 @@ class SellerKycTest extends TestCase
 
     protected function tearDown(): void
     {
-        DB::table('business_settings')->where('type', 'system_default_currency')->delete();
+        if ($this->hadSystemCurrency) {
+            DB::table('business_settings')->updateOrInsert(['type' => 'system_default_currency'], ['value' => $this->originalSystemCurrency]);
+        } else {
+            DB::table('business_settings')->where('type', 'system_default_currency')->delete();
+        }
         if ($this->currencyId) {
             DB::table('currencies')->where('id', $this->currencyId)->delete();
         }

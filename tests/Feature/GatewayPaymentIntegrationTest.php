@@ -165,10 +165,10 @@ class GatewayPaymentIntegrationTest extends TestCase
 
     public function test_a_disabled_gateway_fails_closed_on_checkout(): void
     {
-        config(['payments.stripe.enabled' => false]);
-
         $catalog = $this->listing('GW-OFF');
-        $order = $this->placedOrder($catalog, 'cash_on_delivery');
+        $order = $this->placedOrder($catalog, 'stripe');
+
+        config(['payments.stripe.enabled' => false]);
         DB::table('orders')->where('id', $order->id)->update(['payment_type' => 'stripe']);
 
         $response = $this->actingAs($catalog['customer'])
@@ -220,7 +220,7 @@ class GatewayPaymentIntegrationTest extends TestCase
         $this->assertSame(1, DB::table('payment_intents')->where('order_id', $order->id)->count());
     }
 
-    public function test_online_method_is_accepted_at_checkout_and_offline_intents_stay_manual(): void
+    public function test_online_method_is_accepted_at_checkout_and_manual_is_rejected(): void
     {
         $catalog = $this->listing('GW-CHK');
 
@@ -236,10 +236,19 @@ class GatewayPaymentIntegrationTest extends TestCase
         $this->assertSame('stripe', DB::table('payment_intents')->where('order_id', $order->id)->value('method'));
         $this->assertSame('stripe', DB::table('payment_intents')->where('order_id', $order->id)->value('gateway'));
 
-        // A non-gateway order keeps the existing manual status controls.
-        $manual = $this->placedOrder($catalog, 'manual');
-        $this->actingAs($catalog['customer'])->post(route('customer.payment.gateway.start', $manual->id))
-            ->assertSessionHasErrors('payment');
+        // Offline/manual methods are rejected at checkout (fail-closed): only an
+        // enabled gateway method may place an order.
+        $this->actingAs($catalog['customer'])->postJson('/cart/add', [
+            'product_id' => $catalog['product'],
+            'skin_code' => $catalog['skin'],
+            'quantity' => 1,
+        ])->assertOk();
+        $this->actingAs($catalog['customer'])->post(route('customer.checkout.store'), [
+            'name' => 'Gateway Buyer',
+            'phone' => '03001234567',
+            'address' => '14 Mall Road Lahore',
+            'payment_method' => 'manual',
+        ])->assertSessionHasErrors('payment_method');
     }
 
     private function mockGateway(GatewayResult $create, ?GatewayResult $webhook = null): void

@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
+        require_once __DIR__.'/BaselineCommerceSeeder.php';
+        $this->call(BaselineCommerceSeeder::class);
         require_once __DIR__.'/OfflinePaymentApprovalPermissionsSeeder.php';
         $this->call(OfflinePaymentApprovalPermissionsSeeder::class);
         require_once __DIR__.'/SellerKycPermissionsSeeder.php';

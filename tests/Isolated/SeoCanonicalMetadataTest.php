@@ -78,7 +78,7 @@ class SeoCanonicalMetadataTest extends TestCase
         $source = file($reflection->getFileName());
         $body = implode('', array_slice($source, $reflection->getStartLine() - 1, $reflection->getEndLine() - $reflection->getStartLine() + 1));
 
-        self::assertStringContainsString("route('product', $detailedProduct->slug", $body,
+        self::assertStringContainsString("route('product', \$detailedProduct->slug", $body,
             'Canonical URL should fall back to standard product route');
     }
 

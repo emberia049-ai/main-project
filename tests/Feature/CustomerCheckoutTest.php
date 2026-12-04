@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Cart;
+use App\Models\CombinedOrder;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\ProductSellerMap;
@@ -14,6 +15,54 @@ use Tests\TestCase;
 class CustomerCheckoutTest extends TestCase
 {
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // The hardened checkout accepts only an enabled gateway method.
+        config(['payments.stripe.enabled' => true]);
+    }
+
+    public function test_mixed_seller_cart_is_split_into_one_order_per_seller_when_enabled(): void
+    {
+        config(['commerce.combined_payment_enabled' => true]);
+        $sellerA = $this->listing('Seller A Offer', 'MIX-A', 150000, 5, 1, 1, 1);
+        $customer = $sellerA['customer'];
+        $sellerB = $this->listing('Seller B Offer', 'MIX-B', 200000, 5, 1, 1, 1, $customer);
+
+        $this->actingAs($customer)->postJson('/cart/add', ['product_id' => $sellerA['product'], 'skin_code' => 'MIX-A', 'quantity' => 1])->assertOk();
+        $this->actingAs($customer)->postJson('/cart/add', ['product_id' => $sellerB['product'], 'skin_code' => 'MIX-B', 'quantity' => 1])->assertOk();
+
+        $this->actingAs($customer)->post(route('customer.checkout.store'), [
+            'name' => 'Mixed Buyer', 'phone' => '03001234567', 'address' => '14 Mall Road Lahore', 'payment_method' => 'stripe',
+        ])->assertRedirect();
+
+        $combined = CombinedOrder::where('user_id', $customer->id)->latest('id')->first();
+        $this->assertNotNull($combined);
+        $orders = Order::where('combined_order_id', $combined->id)->get();
+        $this->assertSame(2, $orders->count(), 'One child order per seller');
+        $this->assertSame(2, $orders->pluck('seller_id')->unique()->count());
+        $this->assertEqualsWithDelta(3500.00, (float) $combined->grand_total, 0.001);
+        $this->assertEqualsWithDelta(3500.00, (float) $orders->sum('grand_total'), 0.001, 'Child totals must conserve the combined total');
+        $this->assertSame(2, OrderDetail::whereIn('order_id', $orders->pluck('id'))->count());
+    }
+
+    public function test_mixed_seller_cart_fails_closed_by_default(): void
+    {
+        config(['commerce.combined_payment_enabled' => false]);
+        $sellerA = $this->listing('Seller A Offer', 'MIX-C', 150000, 5, 1, 1, 1);
+        $customer = $sellerA['customer'];
+        $sellerB = $this->listing('Seller B Offer', 'MIX-D', 200000, 5, 1, 1, 1, $customer);
+
+        $this->actingAs($customer)->postJson('/cart/add', ['product_id' => $sellerA['product'], 'skin_code' => 'MIX-C', 'quantity' => 1])->assertOk();
+        $this->actingAs($customer)->postJson('/cart/add', ['product_id' => $sellerB['product'], 'skin_code' => 'MIX-D', 'quantity' => 1])->assertOk();
+
+        $this->actingAs($customer)->post(route('customer.checkout.store'), [
+            'name' => 'Mixed Buyer', 'phone' => '03001234567', 'address' => '14 Mall Road Lahore', 'payment_method' => 'stripe',
+        ])->assertSessionHasErrors('cart');
+
+        $this->assertSame(0, CombinedOrder::where('user_id', $customer->id)->count());
+    }
 
     public function test_customer_can_add_update_and_remove_an_imported_listing(): void
     {
@@ -56,17 +105,19 @@ class CustomerCheckoutTest extends TestCase
             'quantity' => 2,
         ])->assertOk();
 
-        $this->actingAs($customer)->post(route('customer.checkout.store'), [
+        $response = $this->actingAs($customer)->post(route('customer.checkout.store'), [
             'name' => 'Naveed Buyer',
             'phone' => '03001234567',
             'address' => '14 Mall Road Lahore',
-        ])->assertRedirect(route('customerorders.index'));
+            'payment_method' => 'stripe',
+        ]);
 
         $order = Order::where('user_id', $customer->id)->first();
         $this->assertNotNull($order);
+        $response->assertRedirect(route('customer.payment.gateway.start', $order->id));
         $this->assertSame('unpaid', $order->payment_status);
         $this->assertSame('pending', $order->delivery_status);
-        $this->assertSame('cash_on_delivery', $order->payment_type);
+        $this->assertSame('stripe', $order->payment_type);
         $detail = OrderDetail::where('order_id', $order->id)->first();
         $this->assertSame($catalog['product'], (int) $detail->product_id);
         $this->assertSame($catalog['map'], (int) $detail->seller_map_id);
@@ -80,7 +131,6 @@ class CustomerCheckoutTest extends TestCase
 
         $this->actingAs($customer)->get(route('customerorders.index'))
             ->assertOk()
-            ->assertSee('Order '.$order->combined_order_id.' placed. Payment is unpaid.')
             ->assertSee('unpaid');
 
         $this->actingAs($customer)->get(route('purchase_history.details', encrypt($order->id)))
@@ -158,6 +208,7 @@ class CustomerCheckoutTest extends TestCase
             'name' => 'Owner Buyer',
             'phone' => '03001112222',
             'address' => '22 Link Road Lahore',
+            'payment_method' => 'stripe',
         ])->assertRedirect();
         $order = Order::where('user_id', $owner->id)->first();
 

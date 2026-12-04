@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class FulfillmentTransitionTest extends TestCase
@@ -72,7 +74,7 @@ class FulfillmentTransitionTest extends TestCase
 
     public function test_admin_delivered_creates_earning_once(): void
     {
-        $ids = $this->seedOrder('pending', 'paid');
+        $ids = $this->seedOrder('on_the_way', 'paid');
         try {
             $admin = User::findOrFail($ids['admin']);
             $first = $this->actingAs($admin)->post(route('orders.update_delivery_status'), [
@@ -132,6 +134,14 @@ class FulfillmentTransitionTest extends TestCase
             'created_at' => $stamp,
             'updated_at' => $stamp,
         ]);
+        // The admin delivery-status route requires the Spatie permission.
+        $admin = User::findOrFail($adminId);
+        $role = Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+        Permission::firstOrCreate(['name' => 'update_order_delivery_status', 'guard_name' => 'web']);
+        $admin->assignRole($role);
+        if (!$role->hasPermissionTo('update_order_delivery_status')) {
+            $role->givePermissionTo('update_order_delivery_status');
+        }
         $orderId = DB::table('orders')->insertGetId([
             'user_id' => $customerId,
             'seller_id' => $sellerId,
@@ -185,6 +195,8 @@ class FulfillmentTransitionTest extends TestCase
             DB::table('orders')->where('id', $ids['order'])->delete();
         }
         if ($users) {
+            DB::table('model_has_roles')->whereIn('model_id', $users)->delete();
+            DB::table('model_has_permissions')->whereIn('model_id', $users)->delete();
             DB::table('wallets')->whereIn('user_id', $users)->delete();
             DB::table('notifications')->whereIn('notifiable_id', $users)->delete();
             DB::table('shops')->whereIn('user_id', $users)->delete();

@@ -7,46 +7,48 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class PaymentIntegrationTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_checkout_accepts_a_payment_method_and_still_leaves_the_order_unpaid(): void
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Hardened checkout accepts only an enabled gateway method.
+        config(['payments.stripe.enabled' => true]);
+    }
+
+    public function test_checkout_accepts_only_a_gateway_method_and_leaves_the_order_unpaid(): void
     {
         $catalog = $this->listing('PAY-SKIN');
         $customer = $catalog['customer'];
 
         $this->actingAs($customer)->get(route('customer.checkout'))
             ->assertOk()
-            ->assertSee('Cash on delivery')
-            ->assertSee('Manual transfer');
+            ->assertSee('Card (Stripe)');
 
+        // Offline/manual methods are rejected at checkout (fail-closed).
         $this->actingAs($customer)->post(route('customer.checkout.store'), [
             'name' => 'Payment Buyer',
             'phone' => '03001234567',
             'address' => '14 Mall Road Lahore',
             'payment_method' => 'manual',
-        ])->assertRedirect(route('customerorders.index'));
+        ])->assertSessionHasErrors('payment_method');
 
-        $order = Order::where('user_id', $customer->id)->first();
-        $this->assertSame('manual', $order->payment_type);
+        $order = $this->placedOrder($catalog, 'stripe');
+        $this->assertSame('stripe', $order->payment_type);
         $this->assertSame('unpaid', $order->payment_status);
         $this->assertSame('pending', $order->delivery_status);
-
-        $this->actingAs($customer)->post(route('customer.checkout.store'), [
-            'name' => 'Payment Buyer',
-            'phone' => '03001234567',
-            'address' => '14 Mall Road Lahore',
-            'payment_method' => 'card',
-        ])->assertSessionHasErrors('payment_method');
     }
 
     public function test_customer_creates_and_updates_only_their_own_payment_intent(): void
     {
         $catalog = $this->listing('PAY-OWN');
-        $order = $this->placedOrder($catalog, 'manual');
+        $order = $this->placedOrder($catalog, 'stripe');
         $other = $this->user('Payment Other', 'customer');
 
         $this->actingAs($other)->post(route('customer.payment.store', $order->id))->assertNotFound();
@@ -57,7 +59,6 @@ class PaymentIntegrationTest extends TestCase
         $this->actingAs($catalog['customer'])->get(route('customer.payment.show', $order->id))
             ->assertOk()
             ->assertSee('Payment intent pending')
-            ->assertSee('Manual transfer')
             ->assertSee('Payment history pending');
 
         $this->actingAs($catalog['customer'])->post(route('customer.payment.status', $order->id), ['status' => 'paid'])
@@ -72,32 +73,32 @@ class PaymentIntegrationTest extends TestCase
         $this->assertSame('paid', DB::table('payment_intents')->where('order_id', $order->id)->value('status'));
     }
 
-    public function test_admin_sees_intent_history_and_status_changes_create_no_settlement(): void
+    public function test_admin_sees_intent_history_and_gateway_orders_cannot_be_force_marked_paid(): void
     {
         $catalog = $this->listing('PAY-ADMIN');
-        $order = $this->placedOrder($catalog, 'cash_on_delivery');
+        $order = $this->placedOrder($catalog, 'stripe');
         $admin = $this->user('Payment Admin', 'admin');
+        $this->grantPermissions($admin, ['view_all_orders', 'update_order_payment_status', 'update_order_delivery_status']);
         $this->actingAs($catalog['customer'])->post(route('customer.payment.store', $order->id))->assertRedirect();
         $walletBefore = DB::table('wallets')->where('user_id', $catalog['seller'])->value('amount');
 
         $this->actingAs($admin)->get(route('admin.fulfillment.orders.show', $order->id))
             ->assertOk()
             ->assertSee('Payment intent pending')
-            ->assertSee('Cash on delivery')
             ->assertSee('Payment history pending');
 
-        $this->actingAs($admin)->post(route('admin.fulfillment.orders.paid', $order->id))->assertRedirect();
-        $this->actingAs($admin)->post(route('admin.fulfillment.orders.paid', $order->id))
-            ->assertSessionHasErrors('payment');
+        // Gateway orders cannot be force-marked paid: only the verified gateway
+        // callback may confirm them, so no settlement may appear from this route.
+        $this->actingAs($admin)->post(route('admin.fulfillment.orders.paid', $order->id))->assertStatus(403);
 
-        $failed = $this->placedOrder($catalog, 'manual');
+        $failed = $this->placedOrder($catalog, 'stripe');
         $this->actingAs($catalog['customer'])->post(route('customer.payment.store', $failed->id))->assertRedirect();
         $this->actingAs($admin)->post(route('admin.fulfillment.orders.payment_failed', $failed->id))->assertRedirect();
-        $cancelled = $this->placedOrder($catalog, 'manual');
+        $cancelled = $this->placedOrder($catalog, 'stripe');
         $this->actingAs($catalog['customer'])->post(route('customer.payment.store', $cancelled->id))->assertRedirect();
         $this->actingAs($admin)->post(route('admin.fulfillment.orders.payment_cancelled', $cancelled->id))->assertRedirect();
 
-        $this->assertSame('paid', DB::table('orders')->where('id', $order->id)->value('payment_status'));
+        $this->assertSame('unpaid', DB::table('orders')->where('id', $order->id)->value('payment_status'));
         $this->assertSame('failed', DB::table('payment_intents')->where('order_id', $failed->id)->value('status'));
         $this->assertSame('cancelled', DB::table('payment_intents')->where('order_id', $cancelled->id)->value('status'));
         $this->assertSame('unpaid', DB::table('orders')->where('id', $failed->id)->value('payment_status'));
@@ -112,7 +113,7 @@ class PaymentIntegrationTest extends TestCase
     public function test_sellers_and_couriers_cannot_create_or_update_payment_intents(): void
     {
         $catalog = $this->listing('PAY-GUARD');
-        $order = $this->placedOrder($catalog, 'manual');
+        $order = $this->placedOrder($catalog, 'stripe');
         $seller = User::findOrFail($catalog['seller']);
         $courier = $this->user('Payment Courier', 'delivery_boy');
 
@@ -156,6 +157,19 @@ class PaymentIntegrationTest extends TestCase
         ]);
 
         return User::findOrFail($id);
+    }
+
+    private function grantPermissions(User $user, array $permissions): void
+    {
+        $role = Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+        $user->assignRole($role);
+        foreach ($permissions as $permission) {
+            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
+            if (!$role->hasPermissionTo($permission)) {
+                $role->givePermissionTo($permission);
+            }
+        }
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
     private function listing(string $skin): array

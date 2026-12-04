@@ -546,6 +546,7 @@ class CatalogImportLineageConservationTest extends TestCase
             $table->string('document_type');
             $table->string('status')->default('pending');
             $table->string('rejection_reason')->nullable();
+            $table->timestamp('reviewed_at')->nullable();
             $table->timestamps();
         });
     }

@@ -90,6 +90,31 @@ class PlatformLedgerSettlementTest extends TestCase
                 DB::table('orders')->where('id', $ids['order'])->update(['commission_calculated' => 1]);
             }
             DB::table('users')->where('id', $ids['store'])->update(['email_verified_at' => now(), 'banned' => 0]);
+
+            // Manual COD confirmation now requires matching courier collection evidence.
+            $courierId = DB::table('users')->insertGetId([
+                'name' => 'Ledger Courier',
+                'email' => 'ledger_courier_' . uniqid() . '@test.com',
+                'user_type' => 'delivery_boy',
+                'banned' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $ids['courier'] = $courierId;
+            DB::table('orders')->where('id', $ids['order'])->update([
+                'payment_status' => 'unpaid',
+                'grand_total' => 11500,
+                'assign_delivery_boy' => $courierId,
+            ]);
+            DB::table('courier_cod_collections')->insert([
+                'order_id' => $ids['order'],
+                'delivery_boy_id' => $courierId,
+                'amount' => 11500,
+                'reference' => 'cod_' . uniqid(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
             $this->assertSame(0, DB::table('delivery_earning_operations')->where('order_id', $ids['order'])->count());
 
             $seller = User::findOrFail($ids['store']);
@@ -102,6 +127,34 @@ class PlatformLedgerSettlementTest extends TestCase
             $this->assertGreaterThan(0, $count);
             $pay()->assertOk();
             $this->assertSame($count, DB::table('delivery_earning_operations')->where('order_id', $ids['order'])->count());
+        } finally {
+            $this->cleanup($ids);
+        }
+    }
+
+    public function test_wallet_balances_reconcile_to_the_earning_ledger(): void
+    {
+        $ids = $this->seedLine(0);
+        try {
+            DB::table('orders')->where('id', $ids['order'])->update(['payment_status' => 'paid', 'grand_total' => 11500]);
+
+            (new DeliveryEarning())->deliver($ids['order'], User::find($ids['store']));
+
+            $ledger = DB::table('delivery_earning_operations')
+                ->where('order_id', $ids['order'])
+                ->selectRaw('beneficiary_user_id, SUM(amount_minor) AS total_minor')
+                ->groupBy('beneficiary_user_id')
+                ->pluck('total_minor', 'beneficiary_user_id');
+
+            $this->assertGreaterThan(0, $ledger->count());
+            foreach ($ledger as $userId => $totalMinor) {
+                $walletMinor = (int) round(((float) DB::table('wallets')->where('user_id', $userId)->value('amount')) * 100);
+                $this->assertSame((int) $totalMinor, $walletMinor, "Wallet for user {$userId} must equal its earning ledger");
+            }
+
+            $ledgerSum = (int) DB::table('delivery_earning_operations')->where('order_id', $ids['order'])->sum('amount_minor');
+            $paidMinor = (int) round(((float) DB::table('orders')->where('id', $ids['order'])->value('grand_total')) * 100);
+            $this->assertSame($paidMinor, $ledgerSum, 'Earning ledger must conserve the paid order total');
         } finally {
             $this->cleanup($ids);
         }
@@ -223,8 +276,9 @@ class PlatformLedgerSettlementTest extends TestCase
 
     private function cleanup(array $ids): void
     {
-        $users = array_filter([$ids['admin'] ?? null, $ids['source'] ?? null, $ids['store'] ?? null]);
+        $users = array_filter([$ids['admin'] ?? null, $ids['source'] ?? null, $ids['store'] ?? null, $ids['courier'] ?? null]);
         if (!empty($ids['order'])) {
+            DB::table('courier_cod_collections')->where('order_id', $ids['order'])->delete();
             DB::table('delivery_earning_operations')->where('order_id', $ids['order'])->delete();
             DB::table('wallet_transactions')->where('order_id', $ids['order'])->delete();
         }

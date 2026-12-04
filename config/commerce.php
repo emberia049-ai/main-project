@@ -19,4 +19,9 @@ return [
 
     // When true, sellers must have fully approved KYC before catalog import (default off).
     'import_requires_kyc_approved' => filter_var(env('COMMERCE_IMPORT_REQUIRES_KYC', false), FILTER_VALIDATE_BOOLEAN),
+
+    // When true, a cart spanning multiple sellers is split into one child order per
+    // seller under a single combined total. Default off (fail closed) until one
+    // gateway charge is verified to cover and reconcile every seller order.
+    'combined_payment_enabled' => filter_var(env('COMMERCE_COMBINED_PAYMENT', false), FILTER_VALIDATE_BOOLEAN),
 ];

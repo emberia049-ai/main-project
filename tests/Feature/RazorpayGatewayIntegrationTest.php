@@ -109,7 +109,7 @@ class RazorpayGatewayIntegrationTest extends TestCase
     public function test_a_disabled_gateway_fails_closed_on_checkout(): void
     {
         $catalog = $this->listing('RZP-OFF');
-        $order = $this->placedOrder($catalog, 'manual');
+        $order = $this->placedOrder($catalog, 'razorpay');
         DB::table('orders')->where('id', $order->id)->update(['payment_type' => 'razorpay']);
         $this->app->forgetInstance(PaymentGateway::class);
         config(['payments.razorpay.enabled' => false]);
