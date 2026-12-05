@@ -97,6 +97,10 @@ class CustomerCheckoutController extends Controller
     {
         $methods = [];
 
+        if (config('commerce.customer_checkout_cod_only')) {
+            return [['value' => 'cash_on_delivery', 'label' => 'Cash on delivery']];
+        }
+
         foreach ($this->enabledGatewayConfigs() as $key => $config) {
             $methods[] = [
                 'value' => $key,
@@ -116,7 +120,7 @@ class CustomerCheckoutController extends Controller
      */
     public function getAllowedPaymentMethods(): array
     {
-        return array_keys($this->enabledGatewayConfigs());
+        return app(CustomerCheckout::class)->allowedPaymentMethods();
     }
 
     /**

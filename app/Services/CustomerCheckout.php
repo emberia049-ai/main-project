@@ -128,18 +128,32 @@ class CustomerCheckout
     public function place(User $customer, array $shipping, ?string $checkoutKey = null): CombinedOrder
     {
         $method = $shipping['payment_method'] ?? null;
+        if (!is_string($method) || !in_array($method, $this->allowedPaymentMethods(), true)) {
+            throw ValidationException::withMessages([
+                'payment_method' => 'Choose an approved, enabled payment method.',
+            ]);
+        }
+
+        return $this->placeOrder($customer, $shipping, $method, $checkoutKey);
+    }
+
+    public function allowedPaymentMethods(): array
+    {
+        if (config('commerce.customer_checkout_cod_only')) {
+            return ['cash_on_delivery'];
+        }
+
         $enabledMethods = [];
         foreach (config('payments', []) as $key => $paymentConfig) {
             if (is_array($paymentConfig) && ($paymentConfig['type'] ?? null) === 'gateway' && ($paymentConfig['enabled'] ?? false)) {
                 $enabledMethods[] = (string) $key;
             }
         }
-        if (!is_string($method) || !in_array($method, $enabledMethods, true)) {
-            throw ValidationException::withMessages([
-                'payment_method' => 'Choose an approved, enabled payment method.',
-            ]);
-        }
+        return $enabledMethods;
+    }
 
+    private function placeOrder(User $customer, array $shipping, string $method, ?string $checkoutKey): CombinedOrder
+    {
         try {
             return DB::transaction(function () use ($customer, $shipping, $method, $checkoutKey) {
             if ($checkoutKey !== null) {

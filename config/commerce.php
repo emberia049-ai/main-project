@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'customer_checkout_cod_only' => filter_var(env('CUSTOMER_CHECKOUT_COD_ONLY', false), FILTER_VALIDATE_BOOLEAN),
+
     // Prefer an explicit stable user id in production. If absent, delivery
     // earnings fail closed unless exactly one admin user exists.
     'earning_admin_user_id' => env('EARNING_ADMIN_USER_ID'),

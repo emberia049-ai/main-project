@@ -24,6 +24,12 @@ php artisan migrate --force
 
 `npm run build` writes the Vite manifest to `public/build`. That directory is served by the storefront and is not ignored. Remove `public/hot` on the server so Laravel uses the built assets instead of a Vite dev server.
 
+## COD and POS release settings
+
+- Set `CUSTOMER_CHECKOUT_COD_ONLY=true` on the target before caching configuration. Customer COD orders are placed unpaid and follow the existing collection and confirmation flow.
+- Use the established application database as the migration baseline. Rehearse both checkout migrations against a copy of that database. The InnoDB conversion can lock and rebuild legacy tables. Take a restorable backup and schedule the conversion within a maintenance window.
+- Enable the POS addon where required and give cashier operators the appropriate permission. Smoke check an unpaid customer COD order and a paid POS cash sale, including the stock change for each.
+
 ## Cache
 
 ```bash
