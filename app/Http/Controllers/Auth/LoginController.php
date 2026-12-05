@@ -58,12 +58,19 @@ class LoginController extends Controller
             'password' => 'required|string',
         ]);
         
-        // Retrieve the user based on email, username, or phone (any role: admin, seller, customer)
         $identifier = $request->email;
-        $user = User::where('email', $identifier)
-            ->orWhere('username', $identifier)
-            ->orWhere('phone', $identifier)
-            ->first();
+        $user = User::where('email', $identifier)->first();
+        if (!$user) {
+            $schema = (new User)->getConnection()->getSchemaBuilder();
+            foreach (['username', 'phone'] as $column) {
+                if ($schema->hasColumn('users', $column)) {
+                    $user = User::where($column, $identifier)->first();
+                    if ($user) {
+                        break;
+                    }
+                }
+            }
+        }
         $user_type = $user ? $user->user_type : ($request->input('user_type') ?: 'customer');
     
         // Check if the user exists and verify the password
