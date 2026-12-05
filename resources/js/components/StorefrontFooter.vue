@@ -792,6 +792,7 @@ const defaultCategories = computed(() => {
 
     .bh-footer-b2b-btn {
         width: 100%;
+        box-sizing: border-box;
     }
 
     .bh-footer-bottom__inner {

@@ -2240,6 +2240,7 @@ details[open] .bh-chevron {
     /* Sticky Mobile Top App Bar */
     .bh-storefront-shell__mobile-top {
         display: flex;
+        box-sizing: border-box;
         align-items: center;
         justify-content: space-between;
         padding: 8px var(--bh-space-4);
@@ -2315,6 +2316,17 @@ details[open] .bh-chevron {
         display: flex;
         align-items: center;
         gap: 8px;
+    }
+
+    @media (max-width: 359px) {
+        .bh-storefront-shell__mobile-top {
+            padding-inline: 8px;
+        }
+
+        .bh-mobile-top-left,
+        .bh-mobile-top-tools {
+            gap: 4px;
+        }
     }
 
     .bh-mobile-top-icon {
@@ -2446,6 +2458,7 @@ details[open] .bh-chevron {
     /* Swipeable Horizontal Category Chips Strip */
     .bh-mobile-category-strip {
         display: block;
+        box-sizing: border-box;
         width: 100% !important;
         max-width: 100% !important;
         background: var(--bh-surface);
@@ -3145,6 +3158,7 @@ details[open] .bh-chevron {
     .bh-storefront-shell__bottom-nav a,
     .bh-bottom-nav-btn {
         display: flex;
+        box-sizing: border-box;
         flex-direction: column;
         align-items: center;
         justify-content: center;

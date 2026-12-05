@@ -80,3 +80,22 @@ defineProps({
         </div>
     </section>
 </template>
+
+<style scoped>
+.bh-seller-dashboard .bh-grid > .bh-card {
+    min-width: 0;
+}
+
+.bh-seller-dashboard .bh-metric-card .bh-btn {
+    box-sizing: border-box;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .bh-seller-dashboard .bh-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+</style>
