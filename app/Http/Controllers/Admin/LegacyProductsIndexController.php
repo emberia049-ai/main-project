@@ -10,6 +10,11 @@ use Inertia\Inertia;
 
 class LegacyProductsIndexController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:show_all_products');
+    }
+
     public function index(Request $request, AdminLegacyProductList $list)
     {
         $page = $list->paginate($request);

@@ -69,6 +69,34 @@ class AdminInertiaNav
             ));
         }
 
+        $user = auth()->user();
+        if ($user?->user_type === 'admin' && $user->can('pos_manager') && addon_is_activated('pos_system')) {
+            $sections[0]['items'][] = ['label' => 'POS cashier', 'href' => route('poin-of-sales.index')];
+        }
+
+        if ($user?->can('view_product_categories')) {
+            $sections[1]['items'][] = ['label' => 'Categories', 'href' => route('categories.index')];
+        }
+
+        $hidden = [];
+        if (!$user?->can('show_all_products')) {
+            $hidden[] = 'All products';
+        }
+        if (!$user?->canAny(['view_all_orders', 'view_inhouse_orders', 'view_seller_orders', 'view_pickup_point_orders', 'view_all_offline_payment_orders'])) {
+            $hidden[] = 'All orders';
+            $hidden[] = 'Order fulfillment';
+        }
+        if ($user?->user_type !== 'admin') {
+            $hidden[] = 'Legacy admin index';
+        }
+        foreach ($sections as &$section) {
+            $section['items'] = array_values(array_filter(
+                $section['items'],
+                fn (array $item): bool => !in_array($item['label'], $hidden, true)
+            ));
+        }
+        unset($section);
+
         return $sections;
     }
 

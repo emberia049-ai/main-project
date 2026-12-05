@@ -34,7 +34,7 @@
                 @endcan
 
                 <!-- POS Addon-->
-                @if (addon_is_activated('pos_system') && (auth()->user()->can('pos_manager') || auth()->user()->can('pos_configuration')))
+                @if (addon_is_activated('pos_system') && ((auth()->user()->user_type === 'admin' && auth()->user()->can('pos_manager')) || auth()->user()->can('pos_configuration')))
                     <li class="aiz-side-nav-item">
                         <a href="#" class="aiz-side-nav-link">
                             <div class="aiz-side-nav-icon">
@@ -56,13 +56,13 @@
                             <span class="aiz-side-nav-arrow"></span>
                         </a>
                         <ul class="aiz-side-nav-list level-2">
-                            @can('pos_manager')
+                            @if (auth()->user()->user_type === 'admin' && auth()->user()->can('pos_manager'))
                                 <li class="aiz-side-nav-item">
                                     <a href="{{route('poin-of-sales.index')}}" class="aiz-side-nav-link {{ areActiveRoutes(['poin-of-sales.index', 'poin-of-sales.create'])}}">
                                         <span class="aiz-side-nav-text">{{translate('POS Manager')}}</span>
                                     </a>
                                 </li>
-                            @endcan
+                            @endif
                             @can('pos_configuration')
                                 <li class="aiz-side-nav-item">
                                     <a href="{{route('poin-of-sales.activation')}}" class="aiz-side-nav-link">
