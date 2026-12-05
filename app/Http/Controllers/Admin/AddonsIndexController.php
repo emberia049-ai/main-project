@@ -21,7 +21,7 @@ class AddonsIndexController extends Controller
             'addons' => $list->installed(),
             'demoMode' => env('DEMO_MODE') === 'On',
             'marketplace' => [
-                'externalUrl' => 'https://activeitzone.com/activation/addon',
+                'externalUrl' => route('addons.marketplace'),
                 'installRoute' => route('addons.create'),
             ],
             'routes' => [
@@ -32,5 +32,19 @@ class AddonsIndexController extends Controller
                 'legacyHub' => route('admin.legacy.hub'),
             ],
         ]));
+    }
+
+    public function marketplace()
+    {
+        return response()->json([
+            [
+                'name' => 'Bighouz Addon Marketplace',
+                'link' => null,
+                'image' => static_asset('assets/img/placeholder.jpg'),
+                'short_description' => 'Official Bighouz addons will be listed here.',
+                'price' => null,
+                'purchase' => null,
+            ],
+        ]);
     }
 }

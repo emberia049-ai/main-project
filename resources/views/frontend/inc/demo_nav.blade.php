@@ -54,7 +54,7 @@
                 <!-- Grocery Store -->
                 <div class="col-md-6 my-3">
                     <div class="demo-img-content">
-                        <a href="https://demo.activeitzone.com/ecommerce-grocery/" target="_blank" class="h-100 w-100">
+                        <a href="{{ url('/demo/grocery') }}" class="h-100 w-100">
                             <img src="{{ static_asset('assets/img/demo/demo_thumb_grocery.png') }}">
                         </a>
                     </div>
@@ -63,7 +63,7 @@
                 <!-- Electronics Shop -->
                 <div class="col-md-6 my-3">
                     <div class="demo-img-content">
-                        <a href="https://demo.activeitzone.com/ecommerce-electronics/" target="_blank" class="h-100 w-100">
+                        <a href="{{ url('/demo/electronics') }}" class="h-100 w-100">
                             <img src="{{ static_asset('assets/img/demo/demo_thumb_technology.png') }}">
                         </a>
                     </div>
@@ -72,7 +72,7 @@
                 <!-- Fashion Store -->
                 <div class="col-md-6 my-3">
                     <div class="demo-img-content">
-                        <a href="https://demo.activeitzone.com/ecommerce-fashion/" target="_blank" class="h-100 w-100">
+                        <a href="{{ url('/demo/fashion') }}" class="h-100 w-100">
                             <img src="{{ static_asset('assets/img/demo/demo_thumb_fashion.png') }}">
                         </a>
                     </div>
@@ -81,7 +81,7 @@
                 <!-- Automobile Store -->
                 <div class="col-md-6 my-3">
                     <div class="demo-img-content">
-                        <a href="https://demo.activeitzone.com/ecommerce-automobile/" target="_blank" class="h-100 w-100">
+                        <a href="{{ url('/demo/automobile') }}" class="h-100 w-100">
                             <img src="{{ static_asset('assets/img/demo/demo_thumb_automobile.png') }}">
                         </a>
                     </div>
@@ -90,7 +90,7 @@
                 <!-- Furniture Store -->
                 <div class="col-md-6 my-3">
                     <div class="demo-img-content">
-                        <a href="https://demo.activeitzone.com/ecommerce-furniture/" target="_blank" class="h-100 w-100">
+                        <a href="{{ url('/demo/furniture') }}" class="h-100 w-100">
                             <img src="{{ static_asset('assets/img/demo/demo_thumb_furniture.png') }}">
                         </a>
                     </div>
@@ -99,7 +99,7 @@
                 <!-- Medical Store -->
                 <div class="col-md-6 my-3">
                     <div class="demo-img-content">
-                        <a href="https://demo.activeitzone.com/ecommerce-medical/" target="_blank" class="h-100 w-100">
+                        <a href="{{ url('/demo/medical') }}" class="h-100 w-100">
                             <img src="{{ static_asset('assets/img/demo/demo_thumb_medical.png') }}">
                         </a>
                     </div>
@@ -108,7 +108,7 @@
                 <!-- Sports Store -->
                 <div class="col-md-6 my-3">
                     <div class="demo-img-content">
-                        <a href="https://demo.activeitzone.com/ecommerce-sports/" target="_blank" class="h-100 w-100">
+                        <a href="{{ url('/demo/sports') }}" class="h-100 w-100">
                             <img src="{{ static_asset('assets/img/demo/demo_thumb_sports.png') }}">
                         </a>
                     </div>
@@ -117,7 +117,7 @@
                 <!-- Construction Store -->
                 <div class="col-md-6 my-3">
                     <div class="demo-img-content">
-                        <a href="https://demo.activeitzone.com/ecommerce-construction/" target="_blank" class="h-100 w-100">
+                        <a href="{{ url('/demo/construction') }}" class="h-100 w-100">
                             <img src="{{ static_asset('assets/img/demo/demo_thumb_construction.png') }}">
                         </a>
                     </div>
@@ -126,7 +126,7 @@
                 <!-- Megamart -->
                 <div class="col-md-6 my-3">
                     <div class="demo-img-content">
-                        <a href="https://demo.activeitzone.com/ecommerce-megamart/" target="_blank" class="h-100 w-100">
+                        <a href="{{ url('/demo/megamart') }}" class="h-100 w-100">
                             <img src="{{ static_asset('assets/img/demo/demo_thumb_megamart.png') }}">
                         </a>
                     </div>
@@ -135,7 +135,7 @@
                 <!-- Beauty Store -->
                 <div class="col-md-6 my-3">
                     <div class="demo-img-content">
-                        <a href="https://demo.activeitzone.com/ecommerce-beauty-store/" target="_blank" class="h-100 w-100">
+                        <a href="{{ url('/demo/beauty') }}" class="h-100 w-100">
                             <img src="{{ static_asset('assets/img/demo/demo_thumb_beauty.png') }}">
                         </a>
                     </div>

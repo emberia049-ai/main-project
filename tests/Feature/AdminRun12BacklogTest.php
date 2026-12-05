@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Admin\AddonsIndexController;
 use Tests\TestCase;
 
 class AdminRun12BacklogTest extends TestCase
@@ -20,6 +21,17 @@ class AdminRun12BacklogTest extends TestCase
         $vue = (string) file_get_contents(base_path('resources/js/Pages/Admin/Addons/Index.vue'));
         $this->assertStringContainsString('admin-addons-marketplace', $vue);
         $controller = (string) file_get_contents(base_path('app/Http/Controllers/Admin/AddonsIndexController.php'));
-        $this->assertStringContainsString('activeitzone.com/activation/addon', $controller);
+        $this->assertStringContainsString("route('addons.marketplace')", $controller);
+        $this->assertStringContainsString('Bighouz Addon Marketplace', $controller);
+    }
+
+    public function test_addon_marketplace_response_matches_legacy_view_contract(): void
+    {
+        $payload = (new AddonsIndexController())->marketplace()->getData(true);
+
+        $this->assertCount(1, $payload);
+        $this->assertSame('Bighouz Addon Marketplace', $payload[0]['name']);
+        $this->assertNull($payload[0]['link']);
+        $this->assertArrayHasKey('short_description', $payload[0]);
     }
 }

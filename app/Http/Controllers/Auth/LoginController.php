@@ -452,19 +452,15 @@ class LoginController extends Controller
         return Inertia::render('Auth/DemoLogin', [
             'pageTitle' => translate('Demo Login'),
             'links' => [
-                ['label' => translate('Login as Customer'), 'href' => 'https://demo.activeitzone.com/ecommerce/users/login'],
-                ['label' => translate('Login as Admin'), 'href' => 'https://demo.activeitzone.com/ecommerce/login'],
-                ['label' => translate('Login as Seller'), 'href' => 'https://demo.activeitzone.com/ecommerce/seller/login'],
-                ['label' => translate('Login as Delivery Boy'), 'href' => 'https://demo.activeitzone.com/ecommerce/deliveryboy/login'],
+                ['label' => translate('Login as Customer'), 'href' => route('user.login')],
+                ['label' => translate('Login as Admin'), 'href' => route('admin.login')],
+                ['label' => translate('Login as Seller'), 'href' => route('seller.login')],
+                ['label' => translate('Login as Delivery Boy'), 'href' => route('deliveryboy.login')],
             ],
-            'appLinks' => [
-                ['label' => translate('Customer Mobile App'), 'href' => 'https://codecanyon.net/item/active-ecommerce-flutter-app/31466365'],
-                ['label' => translate('Seller’s Mobile App'), 'href' => 'https://codecanyon.net/item/active-ecommerce-seller-app/38842276'],
-                ['label' => translate('Delivery Boy Mobile App'), 'href' => 'https://codecanyon.net/item/active-ecommerce-delivery-boy-flutter-app/32173746'],
-            ],
+            'appLinks' => [],
             'labels' => [
-                'demoNote' => translate('The above links of Login will forward you to main demo.'),
-                'mobileApps' => translate('Mobile Apps for NSD SOFT eCommerce'),
+                'demoNote' => translate('Use the links above to access demo accounts.'),
+                'mobileApps' => translate('Mobile Apps for Bighouz'),
                 'socialLinks' => [
                     ['label' => 'Docs', 'href' => '#'],
                     ['label' => 'Tutorial', 'href' => 'https://www.youtube.com/watch?v=FFjausSYe3M'],

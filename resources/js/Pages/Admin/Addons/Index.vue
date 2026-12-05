@@ -26,8 +26,8 @@ const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('co
             </div>
         </header>
         <section class="bh-admin-addons__marketplace" data-testid="admin-addons-marketplace">
-            <h2>Active Addons marketplace</h2>
-            <p>Browse paid addons on the external marketplace. Install or update packages using the zip uploader — the in-app marketplace tab script stays on legacy Blade only.</p>
+            <h2>Bighouz Addon Marketplace</h2>
+            <p>Browse available Bighouz addons. Install or update packages using the zip uploader.</p>
             <div class="bh-admin-addons__marketplace-actions">
                 <a class="bh-btn bh-btn--secondary" :href="marketplace.externalUrl" target="_blank" rel="noopener noreferrer">Open marketplace</a>
                 <Link class="bh-btn bh-btn--primary" :href="marketplace.installRoute">Install from zip</Link>

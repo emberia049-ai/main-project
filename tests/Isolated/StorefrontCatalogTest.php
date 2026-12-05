@@ -9,7 +9,10 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderDetail;
+use App\Models\Product;
 use App\Models\User;
+use App\Services\StorefrontProductCardBuilder;
+use App\Services\NewestProductsSectionQuery;
 use Illuminate\Config\Repository;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Eloquent\Model;
@@ -56,6 +59,7 @@ class StorefrontCatalogTest extends TestCase
 
         Cache::swap(new \Illuminate\Cache\Repository(new \Illuminate\Cache\ArrayStore()));
         Cache::put('business_settings', collect([
+            (object) ['type' => 'homepage_select', 'value' => 'classic'],
             (object) ['type' => 'decimal_separator', 'value' => 1],
             (object) ['type' => 'no_of_decimals', 'value' => 2],
             (object) ['type' => 'symbol_format', 'value' => 1],
@@ -148,7 +152,35 @@ class StorefrontCatalogTest extends TestCase
             $t->string('slug')->nullable();
             $t->string('thumbnail_img')->nullable();
             $t->decimal('unit_price', 19, 2)->default(100.00);
+            $t->integer('approved')->default(0);
+            $t->integer('published')->default(0);
+            $t->integer('todays_deal')->default(0);
+            $t->integer('category_id')->nullable();
+            $t->integer('user_id')->nullable();
+            $t->integer('discount')->default(0);
+            $t->string('discount_type')->default('amount');
+            $t->integer('auction_product')->default(0);
+            $t->integer('wholesale_product')->default(0);
+            $t->decimal('rating', 8, 2)->default(0);
             $t->timestamps();
+        });
+
+        $schema->create('product_stocks', function (Blueprint $t) {
+            $t->increments('id');
+            $t->integer('product_id');
+            $t->string('sku')->nullable();
+            $t->timestamps();
+        });
+
+        $schema->create('product_taxes', function (Blueprint $t) {
+            $t->increments('id');
+            $t->integer('product_id');
+            $t->timestamps();
+        });
+
+        $schema->create('product_categories', function (Blueprint $t) {
+            $t->integer('product_id');
+            $t->integer('category_id');
         });
 
         $schema->create('orders', function (Blueprint $t) {
@@ -299,6 +331,167 @@ class StorefrontCatalogTest extends TestCase
         self::assertSame('Ali Khan', $props['order']['customerName']);
     }
 
+    public function testStorefrontProductCardBuilderPreservesProductCardContract(): void
+    {
+        $product = new Product();
+        $product->setRawAttributes([
+            'id' => 42,
+            'name' => 'Hydraulic Pump',
+            'slug' => 'hydraulic-pump',
+            'auction_product' => 0,
+            'unit_price' => 100,
+            'discount_type' => 'percent',
+            'discount' => 10,
+            'discount_start_date' => null,
+            'discount_end_date' => null,
+            'rating' => 4.5,
+        ]);
+        $product->setRelation('product_translations', collect());
+        $product->setRelation('taxes', collect());
+        $product->setRelation('thumbnail', null);
+
+        $card = StorefrontProductCardBuilder::build($product);
+
+        self::assertSame([
+            'id' => 42,
+            'name' => 'Hydraulic Pump',
+            'href' => 'http://localhost/product/hydraulic-pump',
+            'imageUrl' => 'http://localhost/assets/img/placeholder.jpg',
+            'isAuction' => false,
+            'discountPercent' => 10,
+            'basePrice' => '$100.00',
+            'price' => '$90.00',
+            'rating' => 4.5,
+        ], $card);
+    }
+
+    public function testHomepageProductCardsPreserveWholesaleAndAuctionOfferContracts(): void
+    {
+        $wholesaleProduct = $this->productCardFixture([
+            'id' => 43,
+            'name' => 'Bulk Fasteners',
+            'slug' => 'bulk-fasteners',
+            'auction_product' => 0,
+            'wholesale_product' => 1,
+            'unit_price' => 100,
+            'discount_type' => 'amount',
+            'discount' => 0,
+            'discount_start_date' => null,
+            'discount_end_date' => null,
+            'rating' => 4.0,
+        ]);
+
+        self::assertSame([
+            'id' => 43,
+            'name' => 'Bulk Fasteners',
+            'href' => 'http://localhost/product/bulk-fasteners',
+            'imageUrl' => 'http://localhost/assets/img/placeholder.jpg',
+            'isAuction' => false,
+            'canCart' => true,
+            'isWholesale' => true,
+            'discountPercent' => 0,
+            'offerType' => 'b2b_inquiry',
+            'basePrice' => '$100.00',
+            'price' => '$100.00',
+        ], StorefrontProductCardBuilder::buildHomepage($wholesaleProduct));
+
+        $auctionProduct = $this->productCardFixture([
+            'id' => 44,
+            'name' => 'Vintage Lathe',
+            'slug' => 'vintage-lathe',
+            'auction_product' => 1,
+            'wholesale_product' => 0,
+            'unit_price' => 100,
+            'discount_type' => 'amount',
+            'discount' => 0,
+            'discount_start_date' => null,
+            'discount_end_date' => null,
+            'starting_bid' => 75,
+            'rating' => 4.5,
+        ]);
+
+        self::assertSame([
+            'id' => 44,
+            'name' => 'Vintage Lathe',
+            'href' => 'http://localhost/auction-product/vintage-lathe',
+            'imageUrl' => 'http://localhost/assets/img/placeholder.jpg',
+            'isAuction' => true,
+            'canCart' => true,
+            'isWholesale' => false,
+            'discountPercent' => 0,
+            'offerType' => 'auction',
+            'basePrice' => null,
+            'price' => '$75.00',
+        ], StorefrontProductCardBuilder::buildHomepage($auctionProduct));
+    }
+
+    private function productCardFixture(array $attributes): Product
+    {
+        $product = new Product();
+        $product->setRawAttributes($attributes);
+        $product->setRelation('product_translations', collect());
+        $product->setRelation('taxes', collect());
+        $product->setRelation('thumbnail', null);
+
+        return $product;
+    }
+
+    public function testNewestProductsSectionQueryPaginatesApprovedPublishedProductsOnly(): void
+    {
+        $products = [];
+        for ($id = 1; $id <= 13; $id++) {
+            $products[] = [
+                'id' => $id,
+                'name' => 'Published '.$id,
+                'slug' => 'published-'.$id,
+                'approved' => 1,
+                'published' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+        $products[] = [
+            'id' => 14,
+            'name' => 'Unpublished product',
+            'slug' => 'unpublished-product',
+            'approved' => 1,
+            'published' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+        $products[] = [
+            'id' => 15,
+            'name' => 'Unapproved product',
+            'slug' => 'unapproved-product',
+            'approved' => 0,
+            'published' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+        $this->db->getConnection()->table('products')->insert($products);
+
+        $query = new NewestProductsSectionQuery();
+        $firstPage = $query->paginate(1);
+        $secondPage = $query->paginate(2);
+
+        self::assertCount(12, $firstPage->items());
+        self::assertTrue($firstPage->hasMorePages());
+        self::assertSame(13, $firstPage->total());
+        self::assertCount(1, $secondPage->items());
+        self::assertFalse($secondPage->hasMorePages());
+        self::assertSame('Published 13', $secondPage->items()[0]->name);
+        self::assertSame(13, $secondPage->total());
+
+        $request = Request::create('/home/section/newest-products', 'POST', ['page' => 2]);
+        $this->app->instance('request', $request);
+        $response = $this->controller->load_newest_product_section($request);
+
+        self::assertSame(['html' => 'storefront-view', 'loadmore' => false, 'products' => 1], $response);
+        $lastView = end($this->views->calls);
+        self::assertSame('frontend.classic.partials.newest_products_ajax', $lastView['view']);
+        self::assertSame(2, $lastView['data']['newest_products']->currentPage());
+    }
+
     private function setupRouting(): void
     {
         $this->request = Request::create('/', 'GET');
@@ -327,6 +520,8 @@ class StorefrontCatalogTest extends TestCase
             'categories.all' => ['GET', 'categories'],
             'brands.all' => ['GET', 'brands'],
             'orders.track' => ['GET', 'track-your-order'],
+            'product' => ['GET', 'product/{slug}'],
+            'auction-product' => ['GET', 'auction-product/{slug}'],
         ] as $name => [$verb, $uri]) {
             $routes->add(new Route($verb, $uri, ['as' => $name, 'uses' => fn () => 'unused']));
         }

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0fac5b679068b0386d62b17e2582c945",
+    "content-hash": "bcde538c7ca7ce8de4e2dcf530591122",
     "packages": [
         {
             "name": "aiz-packages/color-code-converter",

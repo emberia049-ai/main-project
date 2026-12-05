@@ -754,6 +754,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     // Addon
     Route::get('/addons', [AddonsIndexController::class, 'index'])->name('addons.index');
     Route::get('/addons/create', [AddonsCreateController::class, 'create'])->name('addons.create');
+    Route::get('/addons/marketplace', [AddonsIndexController::class, 'marketplace'])->name('addons.marketplace');
     Route::resource('addons', AddonController::class)->except(['index', 'create']);
     Route::post('/addons/activation', [AddonController::class, 'activation'])->name('addons.activation');
 

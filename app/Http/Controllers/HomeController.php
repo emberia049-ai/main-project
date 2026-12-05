@@ -16,6 +16,8 @@ use App\Models\DeliveryHistory;
 use App\Models\Order;
 use App\Models\Coupon;
 use App\Models\Product;
+use App\Services\StorefrontProductCardBuilder;
+use App\Services\NewestProductsSectionQuery;
 use App\Models\Category;
 use App\Models\FlashDeal;
 use App\Models\OrderDetail;
@@ -57,37 +59,20 @@ class HomeController extends Controller
 
         $homepage = get_setting('homepage_select');
         // Legacy theme fallback reference: $homepage === 'classic' ? 'frontend.classic.index_v2' : 'frontend.' . $homepage . '.index';
-            $productCard = static function (Product $product): array {
-                return [
-                    'id' => $product->id,
-                    'name' => $product->getTranslation('name'),
-                    'href' => $product->auction_product == 1 ? route('auction-product', $product->slug) : route('product', $product->slug),
-                    'imageUrl' => get_image($product->thumbnail),
-                    'isAuction' => (bool) $product->auction_product,
-                    'canCart' => show_global_cart(),
-                    'isWholesale' => (bool) $product->wholesale_product,
-                    'discountPercent' => (int) discount_in_percentage($product),
-                    'offerType' => $product->auction_product == 1 ? 'auction' : ($product->wholesale_product ? 'b2b_inquiry' : 'b2c'),
-                    'basePrice' => $product->auction_product == 1 ? null : html_entity_decode(strip_tags((string) home_base_price($product)), ENT_QUOTES, 'UTF-8'),
-                    'price' => $product->auction_product == 1
-                        ? html_entity_decode(strip_tags((string) single_price($product->starting_bid)), ENT_QUOTES, 'UTF-8')
-                        : html_entity_decode(strip_tags((string) home_discounted_base_price($product)), ENT_QUOTES, 'UTF-8'),
-                ];
-            };
             $sliderImages = get_slider_images(json_decode(get_setting('home_slider_images', null, $lang), true) ?: []);
             $flashDeal = get_featured_flash_deal();
             $flashProducts = $flashDeal ? get_flash_deal_products($flashDeal->id)
                 ->filter(static fn ($entry) => $entry->product && $entry->product->published)
-                ->map(static fn ($entry) => $productCard($entry->product))->values() : collect();
+                ->map(static fn ($entry) => StorefrontProductCardBuilder::buildHomepage($entry->product))->values() : collect();
             $homeCategoryIds = json_decode((string) get_setting('home_categories'), true) ?: [];
             $homeCategories = collect($homeCategoryIds)->isNotEmpty() ? get_category($homeCategoryIds) : collect();
-            $categoryCollections = $homeCategories->map(static function (Category $category) use ($productCard): array {
+            $categoryCollections = $homeCategories->map(static function (Category $category): array {
                 return [
                     'id' => $category->id,
                     'name' => $category->getTranslation('name'),
                     'href' => route('products.category', $category->slug),
                     'imageUrl' => isset($category->coverImage->file_name) ? my_asset($category->coverImage->file_name) : static_asset('assets/img/placeholder.jpg'),
-                    'products' => get_cached_products($category->id)->take(10)->map($productCard)->values(),
+                    'products' => get_cached_products($category->id)->take(10)->map([StorefrontProductCardBuilder::class, 'buildHomepage'])->values(),
                 ];
             })->values();
             $brands = get_setting('top_brands') ? get_brands(json_decode(get_setting('top_brands'))) : collect();
@@ -118,7 +103,7 @@ class HomeController extends Controller
                 ])->values(),
             ])->values();
 
-        $featuredOffers = get_featured_products()->take(12)->map($productCard)->values();
+        $featuredOffers = get_featured_products()->take(12)->map([StorefrontProductCardBuilder::class, 'buildHomepage'])->values();
         $brandsMapped = $brands->map(static fn (Brand $brand): array => [
             'id' => $brand->id,
             'name' => $brand->getTranslation('name'),
@@ -189,8 +174,8 @@ class HomeController extends Controller
                 ])->values(),
                 'flashDeal' => $flashDeal ? ['href' => route('flash-deal-details', $flashDeal->slug), 'products' => $flashProducts] : null,
                 'featuredProducts' => $featuredOffers,
-                'todayProducts' => $todayProducts->take(12)->map($productCard)->values(),
-                'bestSellingProducts' => $bestSellingProducts->take(20)->map($productCard)->values(),
+                'todayProducts' => $todayProducts->take(12)->map([StorefrontProductCardBuilder::class, 'buildHomepage'])->values(),
+                'bestSellingProducts' => $bestSellingProducts->take(20)->map([StorefrontProductCardBuilder::class, 'buildHomepage'])->values(),
                 'categoryCollections' => $categoryCollections,
                 'brands' => $brandsMapped,
         ]);
@@ -216,12 +201,7 @@ class HomeController extends Controller
    public function load_newest_product_section(Request $request)
     {
         $page = $request->input('page', 1);
-        $perPage = 12;
-
-        // Paginate with scope and eager relationships applied
-        $products = Product::isApprovedPublished()
-            ->with(['stocks', 'taxes', 'categories', 'user', 'thumbnail'])
-            ->paginate($perPage, ['*'], 'page', $page);
+        $products = (new NewestProductsSectionQuery())->paginate($page);
 
 
         if ($products->count() > 0) {
@@ -675,7 +655,7 @@ class HomeController extends Controller
                         if (! $product || $product->published == 0) {
                             return null;
                         }
-                        return self::storefrontProductCard($product);
+                        return StorefrontProductCardBuilder::build($product);
                     })->filter()->values(),
                 ],
                 'labels' => [
@@ -2063,7 +2043,7 @@ class HomeController extends Controller
         $lang = get_system_language() ? get_system_language()->code : null;
         return Inertia::render('Storefront/TodaysDeal', [
             'pageTitle' => translate("Today's deal"),
-            'products' => $todays_deal_products->map(static fn ($p) => self::storefrontProductCard($p))->values(),
+            'products' => $todays_deal_products->map(static fn ($p) => StorefrontProductCardBuilder::build($p))->values(),
             'banners' => [
                 'desktop' => get_setting('todays_deal_banner', null, $lang) ? uploaded_asset(get_setting('todays_deal_banner', null, $lang)) : null,
                 'mobile' => get_setting('todays_deal_banner_small', null, $lang) ? uploaded_asset(get_setting('todays_deal_banner_small', null, $lang)) : (get_setting('todays_deal_banner', null, $lang) ? uploaded_asset(get_setting('todays_deal_banner', null, $lang)) : null),
@@ -2185,7 +2165,7 @@ class HomeController extends Controller
         }
         return Inertia::render('Storefront/InhouseProducts', [
             'pageTitle' => translate('Inhouse products'),
-            'products' => $products->getCollection()->map(static fn ($p) => self::storefrontProductCard($p))->values(),
+            'products' => $products->getCollection()->map(static fn ($p) => StorefrontProductCardBuilder::build($p))->values(),
             'pagination' => ['links' => $links],
             'labels' => ['viewProduct' => translate('View product'), 'pagination' => translate('Pagination')],
         ]);
@@ -2207,23 +2187,6 @@ class HomeController extends Controller
             'content' => $page->getTranslation('content'),
             'labels' => ['home' => translate('Home')],
         ]);
-    }
-
-    private static function storefrontProductCard(Product $product): array
-    {
-        return [
-            'id' => $product->id,
-            'name' => $product->getTranslation('name'),
-            'href' => $product->auction_product == 1 ? route('auction-product', $product->slug) : route('product', $product->slug),
-            'imageUrl' => get_image($product->thumbnail),
-            'isAuction' => (bool) $product->auction_product,
-            'discountPercent' => (int) discount_in_percentage($product),
-            'basePrice' => $product->auction_product == 1 ? null : html_entity_decode(strip_tags((string) home_base_price($product)), ENT_QUOTES, 'UTF-8'),
-            'price' => $product->auction_product == 1
-                ? html_entity_decode(strip_tags((string) single_price($product->starting_bid)), ENT_QUOTES, 'UTF-8')
-                : html_entity_decode(strip_tags((string) home_discounted_base_price($product)), ENT_QUOTES, 'UTF-8'),
-            'rating' => (float) $product->rating,
-        ];
     }
 
     public function import_data(Request $request)

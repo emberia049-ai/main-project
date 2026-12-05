@@ -70,24 +70,22 @@
                         </div>
                         <div class="col-md-6 px-2rem py-5 d-flex flex-column justify-content-center">
                             <div class="mb-4 text-center">
-                                <img class="h-40px" src="{{ my_asset('assets/img/demo/link/logo.svg') }}" alt="NSD SOFT eCommerce">
+                                <img class="h-40px" src="{{ my_asset('assets/img/demo/link/logo.svg') }}" alt="Bighouz">
                             </div>
-                            <a href="https://demo.activeitzone.com/ecommerce/users/login" class="btn btn-block btn-lg btn-soft-primary fs-14 fw-700 mb-3 rounded-2">Login as Customer</a>
-                            <a href="https://demo.activeitzone.com/ecommerce/login" class="btn btn-block btn-lg btn-soft-info fs-14 fw-700 mb-3 rounded-2">Login as Admin</a>
-                            <a href="https://demo.activeitzone.com/ecommerce/seller/login" class="btn btn-block btn-lg btn-soft-success fs-14 fw-700 mb-3 rounded-2">Login as Seller</a>
-                            <a href="https://demo.activeitzone.com/ecommerce/deliveryboy/login" class="btn btn-block btn-lg btn-soft-warning fs-14 fw-700 mb-3 rounded-2">Login as Delivery Boy</a>
-                            <small class="d-block fs-10 text-center" style="color: #78829d;">* The above links of Login will forward you to main demo.</small>
+                            <a href="{{ route('user.login') }}" class="btn btn-block btn-lg btn-soft-primary fs-14 fw-700 mb-3 rounded-2">Login as Customer</a>
+                            <a href="{{ route('admin.login') }}" class="btn btn-block btn-lg btn-soft-info fs-14 fw-700 mb-3 rounded-2">Login as Admin</a>
+                            <a href="{{ route('seller.login') }}" class="btn btn-block btn-lg btn-soft-success fs-14 fw-700 mb-3 rounded-2">Login as Seller</a>
+                            <a href="{{ route('deliveryboy.login') }}" class="btn btn-block btn-lg btn-soft-warning fs-14 fw-700 mb-3 rounded-2">Login as Delivery Boy</a>
+                            <small class="d-block fs-10 text-center" style="color: #78829d;">* Use the links above to access demo accounts.</small>
                         </div>
                     </div>
                     <div class="text-center" style="margin-top: 40px;">
-                        <small class="d-block fs-12 text-center mb-3" style="color: #78829d;">Mobile Apps for NSD SOFT eCommerce</small>
+                        <small class="d-block fs-12 text-center mb-3" style="color: #78829d;">Mobile Apps for Bighouz</small>
                         <div class="d-flex flex-wrap justify-content-center mb-3">
-                            <a href="https://codecanyon.net/item/active-ecommerce-flutter-app/31466365" target="_blank" class="fs-14 fw-700 text-primary mx-3 animate-underline-primary">Customer Mobile App</a>
-                            <a href="https://codecanyon.net/item/active-ecommerce-seller-app/38842276" target="_blank" class="fs-14 fw-700 text-primary mx-3 animate-underline-primary">Seller’s Mobile App</a>
-                            <a href="https://codecanyon.net/item/active-ecommerce-delivery-boy-flutter-app/32173746" target="_blank" class="fs-14 fw-700 text-primary mx-3 animate-underline-primary">Delivery Boy Mobile App</a>
+                            {{-- Mobile app links will be added here when available --}}
                         </div>
                         <div class="mb-5">
-                            <a href="https://codecanyon.net/user/activeitzone/portfolio" target="_blank" class="fs-12 fw-500 hov-text-primary" style="text-decoration: underline; text-transform: uppercase;color: #78829d;">View all Add-ons for NSD SOFT eCommerce</a>
+                            <a href="{{ route('addons.index') }}" class="fs-12 fw-500 hov-text-primary" style="text-decoration: underline; text-transform: uppercase;color: #78829d;">View all Add-ons for Bighouz</a>
                         </div>
                         <div class="d-flex flex-wrap justify-content-center mb-2">
                             <a href="#" target="_blank" class="fs-14 fw-700 text-primary mx-4 d-flex align-items-center">
