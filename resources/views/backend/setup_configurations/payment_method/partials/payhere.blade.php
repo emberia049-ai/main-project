@@ -18,9 +18,8 @@
             <label class="col-from-label">{{ translate('PAYHERE SECRET') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="PAYHERE_SECRET"
-                value="{{ env('PAYHERE_SECRET') }}"
-                placeholder="{{ translate('PAYHERE SECRET') }}" required>
+            <input type="password" class="form-control" name="PAYHERE_SECRET" value=""
+                placeholder="{{ configured_env_value('PAYHERE_SECRET') ? translate('Configured; leave blank to keep current secret') : translate('PAYHERE SECRET') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">

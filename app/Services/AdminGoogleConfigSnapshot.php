@@ -60,6 +60,6 @@ class AdminGoogleConfigSnapshot
 
     private function filled(string $key): bool
     {
-        return trim((string) env($key, '')) !== '';
+        return trim((string) configured_env_value($key, '')) !== '';
     }
 }

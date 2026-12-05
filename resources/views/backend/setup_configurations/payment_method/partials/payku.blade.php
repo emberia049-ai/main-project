@@ -29,9 +29,8 @@
             <label class="col-from-label">{{ translate('PAYKU_PRIVATE_TOKEN') }}</label>
         </div>
         <div class="col-lg-8">
-            <input type="text" class="form-control" name="PAYKU_PRIVATE_TOKEN"
-                value="{{ env('PAYKU_PRIVATE_TOKEN') }}"
-                placeholder="{{ translate('PAYKU_PRIVATE_TOKEN') }}" required>
+            <input type="password" class="form-control" name="PAYKU_PRIVATE_TOKEN" value=""
+                placeholder="{{ configured_env_value('PAYKU_PRIVATE_TOKEN') ? translate('Configured; leave blank to keep current secret') : translate('PAYKU_PRIVATE_TOKEN') }}" autocomplete="new-password">
         </div>
     </div>
 

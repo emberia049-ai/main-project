@@ -29,7 +29,7 @@
                                 <label class="control-label">{{translate('Site KEY')}}</label>
                             </div>
                             <div class="col-md-8">
-                                <input type="text" class="form-control" name="CAPTCHA_KEY" value="{{  env('CAPTCHA_KEY') }}" placeholder="{{ translate('Site KEY') }}" required>
+                                <input type="text" class="form-control" name="CAPTCHA_KEY" value="{{ configured_env_value('CAPTCHA_KEY') }}" placeholder="{{ translate('Site KEY') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -38,7 +38,7 @@
                                 <label class="control-label">{{translate('SECRET KEY')}}</label>
                             </div>
                             <div class="col-md-8">
-                                <input type="text" class="form-control" name="RECAPTCHA_SECRET_KEY" value="{{  env('RECAPTCHA_SECRET_KEY') }}" placeholder="{{ translate('SECRET KEY') }}" required>
+                                <input type="password" class="form-control" name="RECAPTCHA_SECRET_KEY" value="" placeholder="{{ configured_env_value('RECAPTCHA_SECRET_KEY') ? translate('Configured; leave blank to keep current secret') : translate('SECRET KEY') }}" autocomplete="new-password">
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">

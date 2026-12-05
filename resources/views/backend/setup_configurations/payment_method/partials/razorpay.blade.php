@@ -18,9 +18,8 @@
             <label class="col-from-label">{{ translate('RAZOR SECRET') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="RAZOR_SECRET"
-                value="{{ env('RAZOR_SECRET') }}"
-                placeholder="{{ translate('RAZOR SECRET') }}" required>
+            <input type="password" class="form-control" name="RAZOR_SECRET" value=""
+                placeholder="{{ configured_env_value('RAZOR_SECRET') ? translate('Configured; leave blank to keep current secret') : translate('RAZOR SECRET') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group mb-0 text-right">

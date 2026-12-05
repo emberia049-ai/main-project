@@ -18,9 +18,8 @@
             <label class="col-from-label">{{ translate('MERCHANT_TRANSACTION_KEY') }}</label>
         </div>
         <div class="col-lg-8">
-            <input type="text" class="form-control" name="MERCHANT_TRANSACTION_KEY"
-                value="{{ env('MERCHANT_TRANSACTION_KEY') }}"
-                placeholder="{{ translate('MERCHANT TRANSACTION KEY') }}" required>
+            <input type="password" class="form-control" name="MERCHANT_TRANSACTION_KEY" value=""
+                placeholder="{{ configured_env_value('MERCHANT_TRANSACTION_KEY') ? translate('Configured; leave blank to keep current secret') : translate('MERCHANT TRANSACTION KEY') }}" autocomplete="new-password">
         </div>
     </div>
 

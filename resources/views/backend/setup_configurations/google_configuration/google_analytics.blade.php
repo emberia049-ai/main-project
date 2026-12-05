@@ -29,7 +29,7 @@
                                 <label class="col-from-label">{{ translate('Facebook Pixel ID') }}</label>
                             </div>
                             <div class="col-md-7">
-                                <input type="text" class="form-control" name="FACEBOOK_PIXEL_ID" value="{{  env('FACEBOOK_PIXEL_ID') }}" placeholder="{{ translate('Facebook Pixel ID') }}" required>
+                                <input type="text" class="form-control" name="FACEBOOK_PIXEL_ID" value="{{ configured_env_value('FACEBOOK_PIXEL_ID') }}" placeholder="{{ translate('Facebook Pixel ID') }}" required>
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">
@@ -82,7 +82,7 @@
                                 <label class="col-from-label">{{translate('Tracking ID')}}</label>
                             </div>
                             <div class="col-md-7">
-                                <input type="text" class="form-control" name="TRACKING_ID" value="{{  env('TRACKING_ID') }}" placeholder="{{ translate('Tracking ID') }}" required>
+                                <input type="text" class="form-control" name="TRACKING_ID" value="{{ configured_env_value('TRACKING_ID') }}" placeholder="{{ translate('Tracking ID') }}" required>
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">

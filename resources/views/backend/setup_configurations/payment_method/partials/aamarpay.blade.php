@@ -18,9 +18,8 @@
             <label class="col-from-label">{{ translate('Aamarpay signature key') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="AAMARPAY_SIGNATURE_KEY"
-                value="{{ env('AAMARPAY_SIGNATURE_KEY') }}"
-                placeholder="{{ translate('Aamarpay signature key') }}" required>
+            <input type="password" class="form-control" name="AAMARPAY_SIGNATURE_KEY" value=""
+                placeholder="{{ configured_env_value('AAMARPAY_SIGNATURE_KEY') ? translate('Configured; leave blank to keep current secret') : translate('Aamarpay signature key') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">

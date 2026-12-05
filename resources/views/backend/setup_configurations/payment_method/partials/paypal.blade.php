@@ -18,9 +18,8 @@
             <label class="col-from-label">{{ translate('Paypal Client Secret') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="PAYPAL_CLIENT_SECRET"
-                value="{{ env('PAYPAL_CLIENT_SECRET') }}"
-                placeholder="{{ translate('Paypal Client Secret') }}" required>
+            <input type="password" class="form-control" name="PAYPAL_CLIENT_SECRET" value=""
+                placeholder="{{ configured_env_value('PAYPAL_CLIENT_SECRET') ? translate('Configured; leave blank to keep current secret') : translate('Paypal Client Secret') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">

@@ -51,9 +51,8 @@
             <label class="col-from-label">{{ translate('NAGAD MERCHANT PRIVATE KEY') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="NAGAD_MERCHANT_PRIVATE_KEY"
-                value="{{ env('NAGAD_MERCHANT_PRIVATE_KEY') }}"
-                placeholder="{{ translate('NAGAD MERCHANT PRIVATE KEY') }}" required>
+            <input type="password" class="form-control" name="NAGAD_MERCHANT_PRIVATE_KEY" value=""
+                placeholder="{{ configured_env_value('NAGAD_MERCHANT_PRIVATE_KEY') ? translate('Configured; leave blank to keep current secret') : translate('NAGAD MERCHANT PRIVATE KEY') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group mb-0 text-right">

@@ -18,9 +18,8 @@
             <label class="col-from-label">{{ translate('Sslcz store password') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="SSLCZ_STORE_PASSWD"
-                value="{{ env('SSLCZ_STORE_PASSWD') }}"
-                placeholder="{{ translate('Sslcz store password') }}" required>
+            <input type="password" class="form-control" name="SSLCZ_STORE_PASSWD" value=""
+                placeholder="{{ configured_env_value('SSLCZ_STORE_PASSWD') ? translate('Configured; leave blank to keep current secret') : translate('Sslcz store password') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">

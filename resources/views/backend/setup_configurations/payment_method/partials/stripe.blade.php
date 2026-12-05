@@ -18,9 +18,8 @@
             <label class="col-from-label">{{ translate('Stripe Secret') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="STRIPE_SECRET"
-                value="{{ env('STRIPE_SECRET') }}" placeholder="{{ translate('STRIPE SECRET') }}"
-                required>
+            <input type="password" class="form-control" name="STRIPE_SECRET" value=""
+                placeholder="{{ configured_env_value('STRIPE_SECRET') ? translate('Configured; leave blank to keep current secret') : translate('STRIPE SECRET') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group mb-0 text-right">

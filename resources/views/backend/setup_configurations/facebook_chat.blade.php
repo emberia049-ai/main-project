@@ -29,7 +29,7 @@
                                 <label class="col-from-label">{{translate('Facebook Page ID')}}</label>
                             </div>
                             <div class="col-md-7">
-                                <input type="text" class="form-control" name="FACEBOOK_PAGE_ID" value="{{  env('FACEBOOK_PAGE_ID') }}" placeholder="{{ translate('Facebook Page ID') }}" required>
+                                <input type="text" class="form-control" name="FACEBOOK_PAGE_ID" value="{{ configured_env_value('FACEBOOK_PAGE_ID') }}" placeholder="{{ translate('Facebook Page ID') }}" required>
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">

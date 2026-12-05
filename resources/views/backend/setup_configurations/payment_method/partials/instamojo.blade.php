@@ -7,9 +7,8 @@
             <label class="col-from-label">{{ translate('API KEY') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="IM_API_KEY"
-                value="{{ env('IM_API_KEY') }}" placeholder="{{ translate('IM API KEY') }}"
-                required>
+            <input type="password" class="form-control" name="IM_API_KEY" value=""
+                placeholder="{{ configured_env_value('IM_API_KEY') ? translate('Configured; leave blank to keep current secret') : translate('IM API KEY') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">
@@ -18,9 +17,8 @@
             <label class="col-from-label">{{ translate('AUTH TOKEN') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="IM_AUTH_TOKEN"
-                value="{{ env('IM_AUTH_TOKEN') }}"
-                placeholder="{{ translate('IM AUTH TOKEN') }}" required>
+            <input type="password" class="form-control" name="IM_AUTH_TOKEN" value=""
+                placeholder="{{ configured_env_value('IM_AUTH_TOKEN') ? translate('Configured; leave blank to keep current secret') : translate('IM AUTH TOKEN') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">

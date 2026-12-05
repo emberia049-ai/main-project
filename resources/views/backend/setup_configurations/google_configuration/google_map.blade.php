@@ -33,8 +33,8 @@
                                 <label class="control-label">{{ translate('Map API KEY') }}</label>
                             </div>
                             <div class="col-md-8">
-                                <input type="text" class="form-control" name="MAP_API_KEY"
-                                    value="{{ env('MAP_API_KEY') }}" placeholder="{{ translate('Map API KEY') }}">
+                                <input type="password" class="form-control" name="MAP_API_KEY" value=""
+                                    placeholder="{{ configured_env_value('MAP_API_KEY') ? translate('Configured; leave blank to keep current key') : translate('Map API KEY') }}" autocomplete="new-password">
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">

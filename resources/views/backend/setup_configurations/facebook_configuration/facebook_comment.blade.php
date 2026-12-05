@@ -30,7 +30,7 @@
                                 <label class="col-from-label">{{translate('Facebook App ID')}}</label>
                             </div>
                             <div class="col-md-7">
-                                <input type="text" class="form-control" name="FACEBOOK_APP_ID" value="{{  env('FACEBOOK_APP_ID') }}" placeholder="{{ translate('Facebook App ID') }}" required>
+                                <input type="text" class="form-control" name="FACEBOOK_APP_ID" value="{{ configured_env_value('FACEBOOK_APP_ID') }}" placeholder="{{ translate('Facebook App ID') }}" required>
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">

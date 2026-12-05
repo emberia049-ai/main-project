@@ -121,6 +121,7 @@ const logoSlots = () => ([
 .bh-admin-general-settings__logos { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }
 .bh-admin-general-settings__logos img { max-height: 72px; border: 1px solid #e2e8f0; border-radius: .5rem; padding: .25rem; }
 .bh-admin-general-settings__empty { margin: 0; color: #64748b; font-size: .95rem; }
+.bh-admin-general-settings .bh-btn { box-sizing: border-box; max-width: 100%; }
 .bh-admin-general-settings__uploads { display: grid; gap: .75rem; }
 .bh-admin-general-settings__upload-form { display: grid; gap: .5rem; padding-top: .25rem; border-top: 1px dashed #e2e8f0; }
 .bh-admin-general-settings__upload-row,

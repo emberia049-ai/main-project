@@ -7,9 +7,8 @@
             <label class="col-from-label">{{ translate('Mercadopago Key') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="MERCADOPAGO_KEY"
-                value="{{ env('MERCADOPAGO_KEY') }}"
-                placeholder="{{ translate('Mercadopago Key') }}" required>
+            <input type="password" class="form-control" name="MERCADOPAGO_KEY" value=""
+                placeholder="{{ configured_env_value('MERCADOPAGO_KEY') ? translate('Configured; leave blank to keep current secret') : translate('Mercadopago Key') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">
@@ -18,9 +17,8 @@
             <label class="col-from-label">{{ translate('Mercadopago Access') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="MERCADOPAGO_ACCESS"
-                value="{{ env('MERCADOPAGO_ACCESS') }}"
-                placeholder="{{ translate('Mercadopago Access') }}" required>
+            <input type="password" class="form-control" name="MERCADOPAGO_ACCESS" value=""
+                placeholder="{{ configured_env_value('MERCADOPAGO_ACCESS') ? translate('Configured; leave blank to keep current secret') : translate('Mercadopago Access') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">

@@ -7,9 +7,8 @@
             <label class="col-from-label">{{ translate('Paymob API Key') }}</label>
         </div>
         <div class="col-lg-8">
-            <input type="text" class="form-control" name="PAYMOB_API_KEY"
-                value="{{ env('PAYMOB_API_KEY') }}"
-                placeholder="{{ translate('Paymob API Key') }}" required>
+            <input type="password" class="form-control" name="PAYMOB_API_KEY" value=""
+                placeholder="{{ configured_env_value('PAYMOB_API_KEY') ? translate('Configured; leave blank to keep current secret') : translate('Paymob API Key') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">
@@ -40,9 +39,8 @@
             <label class="col-from-label">{{ translate('Paymob HMAC') }}</label>
         </div>
         <div class="col-lg-8">
-            <input type="text" class="form-control" name="PAYMOB_HMAC"
-                value="{{ env('PAYMOB_HMAC') }}"
-                placeholder="{{ translate('Paymob HMAC') }}" required>
+            <input type="password" class="form-control" name="PAYMOB_HMAC" value=""
+                placeholder="{{ configured_env_value('PAYMOB_HMAC') ? translate('Configured; leave blank to keep current secret') : translate('Paymob HMAC') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group mb-0 text-right">

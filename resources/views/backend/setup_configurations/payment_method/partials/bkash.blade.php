@@ -7,9 +7,8 @@
             <label class="col-from-label">{{ translate('BKASH CHECKOUT APP KEY') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="BKASH_CHECKOUT_APP_KEY"
-                value="{{ env('BKASH_CHECKOUT_APP_KEY') }}"
-                placeholder="{{ translate('BKASH CHECKOUT APP KEY') }}" required>
+            <input type="password" class="form-control" name="BKASH_CHECKOUT_APP_KEY" value=""
+                placeholder="{{ configured_env_value('BKASH_CHECKOUT_APP_KEY') ? translate('Configured; leave blank to keep current secret') : translate('BKASH CHECKOUT APP KEY') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">
@@ -18,9 +17,8 @@
             <label class="col-from-label">{{ translate('BKASH CHECKOUT APP SECRET') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="BKASH_CHECKOUT_APP_SECRET"
-                value="{{ env('BKASH_CHECKOUT_APP_SECRET') }}"
-                placeholder="{{ translate('BKASH CHECKOUT APP SECRET') }}" required>
+            <input type="password" class="form-control" name="BKASH_CHECKOUT_APP_SECRET" value=""
+                placeholder="{{ configured_env_value('BKASH_CHECKOUT_APP_SECRET') ? translate('Configured; leave blank to keep current secret') : translate('BKASH CHECKOUT APP SECRET') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">
@@ -40,9 +38,8 @@
             <label class="col-from-label">{{ translate('BKASH CHECKOUT PASSWORD') }}</label>
         </div>
         <div class="col-md-8">
-            <input type="text" class="form-control" name="BKASH_CHECKOUT_PASSWORD"
-                value="{{ env('BKASH_CHECKOUT_PASSWORD') }}"
-                placeholder="{{ translate('BKASH CHECKOUT PASSWORD') }}" required>
+            <input type="password" class="form-control" name="BKASH_CHECKOUT_PASSWORD" value=""
+                placeholder="{{ configured_env_value('BKASH_CHECKOUT_PASSWORD') ? translate('Configured; leave blank to keep current secret') : translate('BKASH CHECKOUT PASSWORD') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">

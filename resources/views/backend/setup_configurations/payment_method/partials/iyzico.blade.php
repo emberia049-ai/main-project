@@ -7,9 +7,8 @@
             <label class="col-from-label">{{ translate('IYZICO_API_KEY') }}</label>
         </div>
         <div class="col-lg-8">
-            <input type="text" class="form-control" name="IYZICO_API_KEY"
-                value="{{ env('IYZICO_API_KEY') }}"
-                placeholder="{{ translate('IYZICO API KEY') }}" required>
+            <input type="password" class="form-control" name="IYZICO_API_KEY" value=""
+                placeholder="{{ configured_env_value('IYZICO_API_KEY') ? translate('Configured; leave blank to keep current secret') : translate('IYZICO API KEY') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">
@@ -18,9 +17,8 @@
             <label class="col-from-label">{{ translate('IYZICO_SECRET_KEY') }}</label>
         </div>
         <div class="col-lg-8">
-            <input type="text" class="form-control" name="IYZICO_SECRET_KEY"
-                value="{{ env('IYZICO_SECRET_KEY') }}"
-                placeholder="{{ translate('IYZICO SECRET KEY') }}" required>
+            <input type="password" class="form-control" name="IYZICO_SECRET_KEY" value=""
+                placeholder="{{ configured_env_value('IYZICO_SECRET_KEY') ? translate('Configured; leave blank to keep current secret') : translate('IYZICO SECRET KEY') }}" autocomplete="new-password">
         </div>
     </div>
     <div class="form-group row">
