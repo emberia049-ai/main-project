@@ -103,13 +103,15 @@ class CommerceE2eFixtureService
         $code = $workerIndex === 0
             ? 'E2E-PAYOUT-'.date('Ymd')
             : 'E2E-PAYOUT-W'.$workerIndex.'-'.date('Ymd');
-        $orderId = (int) DB::table('orders')->where('code', $code)->value('id');
+        $fixtureOrder = DB::table('orders')->where('code', $code)
+            ->where('seller_id', $seller->id)->where('user_id', $customerId);
+        $orderId = (int) $fixtureOrder->value('id');
         if ($orderId === 0) {
             $orderId = DB::table('orders')->insertGetId([
                 'user_id' => $customerId,
                 'seller_id' => $seller->id,
                 'code' => $code,
-                'payment_status' => 'unpaid',
+                'payment_status' => 'paid',
                 'payment_type' => 'cash_on_delivery',
                 'delivery_status' => 'delivered',
                 'grand_total' => 40,
@@ -121,7 +123,7 @@ class CommerceE2eFixtureService
                 'seller_id' => $seller->id,
                 'quantity' => 1,
                 'price' => 40,
-                'payment_status' => 'unpaid',
+                'payment_status' => 'paid',
                 'delivery_status' => 'delivered',
                 'seller_profit_amount' => '40.00',
                 'source_seller_profit_amount' => '0.00',
@@ -129,6 +131,10 @@ class CommerceE2eFixtureService
                 'created_at' => $stamp,
                 'updated_at' => $stamp,
             ]);
+        } else {
+            $fixtureOrder->update(['payment_status' => 'paid']);
+            DB::table('order_details')->where('order_id', $orderId)
+                ->where('seller_id', $seller->id)->update(['payment_status' => 'paid']);
         }
 
         if (Schema::hasTable('seller_kyc_documents')) {
