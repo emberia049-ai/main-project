@@ -3,9 +3,12 @@
 namespace Tests\Isolated;
 
 use App\Http\Controllers\BusinessSettingsController;
+use App\Http\Controllers\Api\V2\PasswordResetController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\SellerController;
 use App\Models\BusinessSetting;
+use App\Notifications\ApiPasswordResetCodeNotification;
+use App\Services\SendSmsService;
 use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Config\Repository;
@@ -17,6 +20,7 @@ use Illuminate\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
+use Illuminate\Hashing\BcryptHasher;
 use Illuminate\Routing\Redirector;
 use Illuminate\Routing\ResponseFactory;
 use Illuminate\Routing\Route;
@@ -27,6 +31,7 @@ use Illuminate\Session\Store;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\Translator;
 use Illuminate\Validation\Factory as ValidationFactory;
@@ -46,11 +51,15 @@ class AdminOperationsTest extends TestCase
     protected function setUp(): void
     {
         $this->app = new Application(dirname(__DIR__, 2));
-        $this->app->instance('config', new Repository(['app' => ['locale' => 'en']]));
+        $this->app->instance('config', new Repository([
+            'app' => ['locale' => 'en'],
+            'auth' => ['passwords' => ['users' => ['expire' => 60]]],
+        ]));
         Facade::clearResolvedInstances();
         Facade::setFacadeApplication($this->app);
 
         $this->app->instance('encrypter', new Encrypter(str_repeat('a', 32), 'aes-256-cbc'));
+        $this->app->instance('hash', new BcryptHasher());
 
         Cache::swap(new \Illuminate\Cache\Repository(new \Illuminate\Cache\ArrayStore()));
         Cache::put('business_settings', collect([
@@ -108,6 +117,9 @@ class AdminOperationsTest extends TestCase
             $t->increments('id');
             $t->string('name')->default('Admin Staff');
             $t->string('email')->nullable();
+            $t->string('phone')->nullable();
+            $t->string('password')->nullable();
+            $t->string('verification_code')->nullable();
             $t->timestamp('email_verified_at')->nullable();
             $t->string('user_type')->default('admin');
             $t->string('seller_type')->nullable();
@@ -131,6 +143,15 @@ class AdminOperationsTest extends TestCase
             $t->longText('value')->nullable();
             $t->string('lang')->nullable();
             $t->timestamps();
+        });
+
+        $apiPasswordResetMigration = require dirname(__DIR__, 2).'/database/migrations/2026_12_06_100000_create_api_password_resets_table.php';
+        $apiPasswordResetMigration->up();
+
+        $schema->create('otp_configurations', function (Blueprint $t) {
+            $t->increments('id');
+            $t->string('type');
+            $t->integer('value')->default(0);
         });
 
         $schema->create('translations', function (Blueprint $t) {
@@ -291,6 +312,182 @@ class AdminOperationsTest extends TestCase
             self::assertSame('Choice fields need between 1 and 50 options.', $exception->validator->errors()->first('options'));
         }
         self::assertSame(0, $this->db->getConnection()->table('business_settings')->count());
+    }
+
+    public function testApiPasswordResetUsesSeparateExpiringOneTimeCodeAndPreservesVerificationCode(): void
+    {
+        $this->db->getConnection()->table('users')->insert([
+            'id' => 910,
+            'name' => 'Reset Customer',
+            'email' => 'reset@example.test',
+            'password' => password_hash('old-password', PASSWORD_BCRYPT),
+            'verification_code' => '246810',
+            'user_type' => 'customer',
+            'banned' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->db->getConnection()->table('api_password_resets')->insert([
+            'user_id' => 910,
+            'token_hash' => hash('sha256', '135790'),
+            'created_at' => now(),
+        ]);
+
+        $request = new Request([
+            'verification_code' => '135790',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ]);
+        app()->instance('request', $request);
+        $response = (new PasswordResetController())->confirmReset($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertTrue($response->getData(true)['result']);
+        $user = $this->db->getConnection()->table('users')->where('id', 910)->first();
+        self::assertTrue(password_verify('new-password', $user->password));
+        self::assertSame('246810', $user->verification_code);
+        self::assertSame(0, $this->db->getConnection()->table('api_password_resets')->count());
+    }
+
+    public function testApiPasswordResetRejectsExpiredCodeWithoutChangingPassword(): void
+    {
+        $oldHash = password_hash('old-password', PASSWORD_BCRYPT);
+        $this->db->getConnection()->table('users')->insert([
+            'id' => 911,
+            'name' => 'Expired Reset Customer',
+            'email' => 'expired-reset@example.test',
+            'password' => $oldHash,
+            'verification_code' => '135790',
+            'user_type' => 'customer',
+            'banned' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->db->getConnection()->table('api_password_resets')->insert([
+            'user_id' => 911,
+            'token_hash' => hash('sha256', '135791'),
+            'created_at' => now()->subHours(2),
+        ]);
+
+        $request = new Request([
+            'verification_code' => '135791',
+            'password' => 'attacker-password',
+            'password_confirmation' => 'attacker-password',
+        ]);
+        app()->instance('request', $request);
+        $response = (new PasswordResetController())->confirmReset($request);
+
+        self::assertSame(422, $response->getStatusCode());
+        self::assertSame($oldHash, $this->db->getConnection()->table('users')->where('id', 911)->value('password'));
+        self::assertSame('135790', $this->db->getConnection()->table('users')->where('id', 911)->value('verification_code'));
+    }
+
+    public function testApiPasswordResetSendsSmsCodeWithoutOverwritingAccountVerificationCode(): void
+    {
+        $this->db->getConnection()->table('users')->insert([
+            'id' => 912,
+            'name' => 'SMS Reset Customer',
+            'email' => 'sms-reset@example.test',
+            'phone' => '+923001234567',
+            'password' => password_hash('old-password', PASSWORD_BCRYPT),
+            'verification_code' => '314159',
+            'user_type' => 'customer',
+            'banned' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->db->getConnection()->table('otp_configurations')->insert(['type' => 'test', 'value' => 1]);
+
+        $sentCode = null;
+        $sms = \Mockery::mock(SendSmsService::class);
+        $sms->shouldReceive('sendSMS')
+            ->once()
+            ->with('+923001234567', '', \Mockery::on(function ($message) use (&$sentCode): bool {
+                preg_match('/\b(\d{6})\b/', $message, $matches);
+                $sentCode = $matches[1] ?? null;
+                return $sentCode !== null;
+            }), 'password_reset')
+            ->andReturn(true);
+        app()->instance(SendSmsService::class, $sms);
+
+        $request = new Request(['send_code_by' => 'phone', 'email_or_phone' => '+923001234567']);
+        app()->instance('request', $request);
+        $response = (new PasswordResetController())->forgetRequest($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('314159', $this->db->getConnection()->table('users')->where('id', 912)->value('verification_code'));
+        self::assertSame(1, $this->db->getConnection()->table('api_password_resets')->where('user_id', 912)->count());
+
+        $confirmRequest = new Request([
+            'verification_code' => $sentCode,
+            'password' => 'reset-password',
+            'password_confirmation' => 'reset-password',
+        ]);
+        app()->instance('request', $confirmRequest);
+        $confirmed = (new PasswordResetController())->confirmReset($confirmRequest);
+
+        self::assertSame(200, $confirmed->getStatusCode());
+        self::assertTrue(password_verify('reset-password', $this->db->getConnection()->table('users')->where('id', 912)->value('password')));
+        self::assertSame('314159', $this->db->getConnection()->table('users')->where('id', 912)->value('verification_code'));
+    }
+
+    public function testAccountVerificationCodeCannotResetPasswordWithoutRecoveryRecord(): void
+    {
+        $oldHash = password_hash('old-password', PASSWORD_BCRYPT);
+        $this->db->getConnection()->table('users')->insert([
+            'id' => 913,
+            'name' => 'Verification Only Customer',
+            'email' => 'verification-only@example.test',
+            'password' => $oldHash,
+            'verification_code' => '654321',
+            'user_type' => 'customer',
+            'banned' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $request = new Request([
+            'verification_code' => '654321',
+            'password' => 'attacker-password',
+            'password_confirmation' => 'attacker-password',
+        ]);
+        app()->instance('request', $request);
+
+        $response = (new PasswordResetController())->confirmReset($request);
+
+        self::assertSame(422, $response->getStatusCode());
+        self::assertSame($oldHash, $this->db->getConnection()->table('users')->where('id', 913)->value('password'));
+        self::assertSame('654321', $this->db->getConnection()->table('users')->where('id', 913)->value('verification_code'));
+    }
+
+    public function testApiPasswordResetEmailCarriesSeparateCodeWithoutChangingVerificationCode(): void
+    {
+        $this->db->getConnection()->table('users')->insert([
+            'id' => 914,
+            'name' => 'Email Reset Customer',
+            'email' => 'email-reset@example.test',
+            'password' => password_hash('old-password', PASSWORD_BCRYPT),
+            'verification_code' => '112233',
+            'user_type' => 'customer',
+            'banned' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $sender = new class {
+            public mixed $delivered = null;
+            public function send($notifiables, $notification): void { $this->delivered = $notification; }
+        };
+        Notification::swap($sender);
+
+        $request = new Request(['send_code_by' => 'email', 'email_or_phone' => 'email-reset@example.test']);
+        app()->instance('request', $request);
+        $response = (new PasswordResetController())->forgetRequest($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertInstanceOf(ApiPasswordResetCodeNotification::class, $sender->delivered);
+        $mail = $sender->delivered->toMail(new User());
+        self::assertMatchesRegularExpression('/\b\d{6}\b/', $mail->introLines[1]);
+        self::assertSame('112233', $this->db->getConnection()->table('users')->where('id', 914)->value('verification_code'));
     }
 
     private function actor(?int $id, string $userType = 'admin'): void
