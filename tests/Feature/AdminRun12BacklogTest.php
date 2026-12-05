@@ -8,8 +8,8 @@ class AdminRun12BacklogTest extends TestCase
 {
     public function test_run_12_backlog_disposition_doc_exists(): void
     {
-        $this->assertFileExists(base_path('docs/testing/BACKLOG_RUN_12.md'));
-        $contents = (string) file_get_contents(base_path('docs/testing/BACKLOG_RUN_12.md'));
+        $this->assertFileExists(base_path('docs/archive/backlog/BACKLOG_RUN_12.md'));
+        $contents = (string) file_get_contents(base_path('docs/archive/backlog/BACKLOG_RUN_12.md'));
         $this->assertStringContainsString('general_setting.logos.store', $contents);
         $this->assertStringContainsString('currency.legacy', $contents);
         $this->assertStringContainsString('KYC live S3', $contents);

@@ -1,6 +1,18 @@
 # Current project state
 
-**Current checkout observed:** 4 Dec 2026. **Repo:** `master`, HEAD `a66b78b7d4fdd0b4407b9368093c7071620ae053`; working tree is dirty. Sections below retain their own historical dates unless explicitly refreshed.
+**Current checkout observed:** 5 Dec 2026. **Repo:** `master`, HEAD `a66b78b7d4fdd0b4407b9368093c7071620ae053`; working tree is dirty. Sections below retain their own historical dates unless explicitly refreshed.
+
+## Working-tree recovery verification (5 Dec 2026)
+
+The COD and POS recovery passed on the disposable MySQL database `bighouz_cod_verify`. The original checkout regressions came from MyISAM tables retaining test SKIN records after PHPUnit rollback. After the checkout InnoDB migration, the checkout feature suite passed twice (6 tests and 63 assertions per run) and left zero test SKIN rows.
+
+Chrome used the built assets in `public/build`. With `CUSTOMER_CHECKOUT_COD_ONLY=true`, customer checkout created a PKR 99 unpaid COD order and stock moved from 50 to 49. With POS enabled, an admin cash sale created a PKR 99 paid order and stock moved from 10 to 9. The cashier fit a 360px viewport. Stripe sandbox is deferred by user direction. The deployment target and migration rehearsal against its database remain open.
+
+The checkout has substantial pre-existing uncommitted work. Preserve it: current changes touch auth, helper functions, middleware, payout/refund services, session/token configuration, backend/seller layouts, web routes, and payout conservation tests; three new migrations and `seed_cats.php` are untracked. These changes have not been committed or reviewed as one coherent release.
+
+Current local checks on that dirty tree: `php vendor/bin/phpunit -c phpunit.isolated.xml --display-phpunit-deprecations` passed **722 tests / 6,332 assertions** (3 deprecations); `php -l` passed for all 19 changed PHP files; `npm run build -- --outDir .runtime/recovery-build --emptyOutDir` succeeded with **444 modules**; `git diff --check` passed with only line-ending warnings. This is isolated local evidence, not routed MySQL, browser, production, payment-provider, or deployment verification.
+
+The current dirty edits address several earlier audit findings (guest-checkout null handling, demo-login path access, 403 authorization responses, removal of request-time migration execution, paid-order payout eligibility, and session/token defaults). Do not treat the untracked `SPINE_AUDIT_REPORT.md` findings as a current verified defect list until each is reconciled against this checkout. Phase 0 and Phase 9 release gates remain open; see their dated receipts below. The root `.gitignore` now excludes local `.runtime/` output and the known empty `save()` scratch file; SQL dumps, `.env`, dependencies, and local uploads were already excluded.
 
 ## Phase 0 execution refresh (4 Dec 2026)
 
@@ -72,7 +84,7 @@ Admin fulfillment and customer web/API cancellation use `OrderCancellationServic
 
 ## Nine-phase 60-minute sprint plan (3 Dec)
 
-The [time-boxed execution plan](../audit/NEXT_60_MIN_EXECUTION_PLAN_2026-12-03.md) records independent read-only reviews for phases 3–9 and one serial, evidence-gated code slice. It explicitly preserves Phase 0 and Phase 2 release gates and does not claim that the full nine-phase project can be safely completed in one hour. The current local implementation slice is limited to seller API POS order-placement role enforcement and truthful service-failure response. PHP lint, `route:list -vv`, the isolated SQLite suite, and routed SQLite feature tests passed; exact latest aggregate counts are recorded in the sprint receipt. Routed tests cover customer denial, seller invalid session, foreign seller temp-cart token and unchanged order/stock fixtures, but not successful checkout or MySQL/InnoDB behavior.
+The [time-boxed execution plan](../archive/sprints/NEXT_60_MIN_EXECUTION_PLAN_2026-12-03.md) records independent read-only reviews for phases 3–9 and one serial, evidence-gated code slice. It explicitly preserves Phase 0 and Phase 2 release gates and does not claim that the full nine-phase project can be safely completed in one hour. The current local implementation slice is limited to seller API POS order-placement role enforcement and truthful service-failure response. PHP lint, `route:list -vv`, the isolated SQLite suite, and routed SQLite feature tests passed; exact latest aggregate counts are recorded in the sprint receipt. Routed tests cover customer denial, seller invalid session, foreign seller temp-cart token and unchanged order/stock fixtures, but not successful checkout or MySQL/InnoDB behavior.
 
 ## Phase 3 checkout replay continuation (3 Dec)
 
