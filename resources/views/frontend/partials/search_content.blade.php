@@ -4,7 +4,7 @@
         <ul class="list-group list-group-raw d-flex align-items-center flex-row gap-2 mb-3" style="flex-wrap: wrap;">
             @foreach ($keywords as $key => $keyword)
                 <li class="list-group-item py-1 bg-light rounded-4" style=" width: fit-content !important;">
-                    <a class="text-reset hov-text-primary fs-15" href="{{ route('suggestion.search', $keyword) }}" style="text-decoration: none;">{{ $keyword }}</a>
+                    <a class="text-reset hov-text-primary fs-15" href="{{ route('search', ['keyword' => $keyword]) }}" style="text-decoration: none;">{{ $keyword }}</a>
                 </li>
             @endforeach
         </ul>
