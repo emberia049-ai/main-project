@@ -5,10 +5,9 @@ namespace App\Http\Controllers\Api\V2;
 use App\Notifications\AppEmailVerificationNotification;
 use Illuminate\Http\Request;
 use App\Models\User;
-use App\Models\PasswordReset;
-use App\Notifications\PasswordResetRequest;
-use Illuminate\Support\Str;
 use App\Http\Controllers\OTPVerificationController;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 use Hash;
 
@@ -16,7 +15,15 @@ class PasswordResetController extends Controller
 {
     public function forgetRequest(Request $request)
     {
-        if ($request->send_code_by == 'email') {
+        $validator = Validator::make($request->all(), [
+            'send_code_by' => ['required', Rule::in(['email', 'phone'])],
+            'email_or_phone' => ['required', 'string', 'max:255'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['result' => false, 'message' => $validator->errors()->all()], 422);
+        }
+
+        if ($request->send_code_by === 'email') {
             $user = User::where('email', $request->email_or_phone)->first();
         } else {
             $user = User::where('phone', $request->email_or_phone)->first();
@@ -31,7 +38,7 @@ class PasswordResetController extends Controller
         }
 
         if ($user) {
-            $user->verification_code = rand(100000, 999999);
+            $user->verification_code = random_int(100000, 999999);
             $user->save();
             if ($request->send_code_by == 'phone') {
 
@@ -54,6 +61,14 @@ class PasswordResetController extends Controller
 
     public function confirmReset(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'verification_code' => ['required', 'digits:6'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['result' => false, 'message' => $validator->errors()->all()], 422);
+        }
+
         $user = User::where('verification_code', $request->verification_code)->first();
 
         if ($user != null) {
@@ -74,8 +89,15 @@ class PasswordResetController extends Controller
 
     public function resendCode(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'verify_by' => ['required', Rule::in(['email', 'phone'])],
+            'email_or_phone' => ['required', 'string', 'max:255'],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['result' => false, 'message' => $validator->errors()->all()], 422);
+        }
 
-        if ($request->verify_by == 'email') {
+        if ($request->verify_by === 'email') {
             $user = User::where('email', $request->email_or_phone)->first();
         } else {
             $user = User::where('phone', $request->email_or_phone)->first();
@@ -89,7 +111,7 @@ class PasswordResetController extends Controller
             ], 404);
         }
 
-        $user->verification_code = rand(100000, 999999);
+        $user->verification_code = random_int(100000, 999999);
         $user->save();
 
         if ($request->verify_by == 'email') {

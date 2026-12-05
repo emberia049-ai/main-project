@@ -19,7 +19,7 @@ class BusinessSettingsController extends Controller
     public function __construct()
     {
         // Staff Permission Check
-        $this->middleware(['permission:seller_verification_form_configuration'])->only('seller_verification_form');
+        $this->middleware(['permission:seller_verification_form_configuration'])->only(['seller_verification_form', 'seller_verification_form_update']);
         $this->middleware(['permission:general_settings'])->only('general_setting');
         $this->middleware(['permission:features_activation'])->only('activation');
         $this->middleware(['permission:smtp_settings'])->only('smtp_settings');
@@ -403,26 +403,56 @@ class BusinessSettingsController extends Controller
      */
     public function seller_verification_form_update(Request $request)
     {
-        $form = array();
-        $select_types = ['select', 'multi_select', 'radio'];
-        $j = 0;
-        for ($i = 0; $i < count($request->type); $i++) {
-            $item['type'] = $request->type[$i];
-            $item['label'] = $request->label[$i];
-            if (in_array($request->type[$i], $select_types)) {
-                $item['options'] = json_encode($request['options_' . $request->option[$j]]);
-                $j++;
-            }
-            array_push($form, $item);
-        }
-        $business_settings = BusinessSetting::where('type', 'verification_form')->first();
-        $business_settings->value = json_encode($form);
-        if ($business_settings->save()) {
-            Artisan::call('cache:clear');
+        abort_unless($request->user()?->can('seller_verification_form_configuration'), 403);
 
-            flash(translate("Verification form updated successfully"))->success();
-            return back();
+        $data = $request->validate([
+            'type' => ['sometimes', 'array', 'max:30'],
+            'type.*' => ['required', 'in:text,file,select,multi_select,radio'],
+            'label' => ['required_with:type', 'array', 'max:30'],
+            'label.*' => ['required', 'string', 'max:120'],
+            'option' => ['sometimes', 'array', 'max:30'],
+            'option.*' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{1,32}$/'],
+        ]);
+
+        $types = $data['type'] ?? [];
+        $labels = $data['label'] ?? [];
+        if (count($types) !== count($labels)) {
+            throw ValidationException::withMessages(['label' => 'Each verification field must have a label.']);
         }
+
+        $choiceTypes = ['select', 'multi_select', 'radio'];
+        $form = [];
+        $choiceIndex = 0;
+        foreach ($types as $index => $type) {
+            $item = ['type' => $type, 'label' => trim($labels[$index])];
+            if (in_array($type, $choiceTypes, true)) {
+                $optionKey = $data['option'][$choiceIndex] ?? null;
+                $options = $optionKey === null ? null : $request->input('options_'.$optionKey);
+                if (!is_array($options) || count($options) < 1 || count($options) > 50) {
+                    throw ValidationException::withMessages(['options' => 'Choice fields need between 1 and 50 options.']);
+                }
+                foreach ($options as $option) {
+                    if (!is_string($option) || trim($option) === '' || mb_strlen($option) > 120) {
+                        throw ValidationException::withMessages(['options' => 'Options must be non-empty text of at most 120 characters.']);
+                    }
+                }
+                $item['options'] = json_encode(array_values(array_map('trim', $options)), JSON_THROW_ON_ERROR);
+                $choiceIndex++;
+            }
+            $form[] = $item;
+        }
+
+        if ($choiceIndex !== count($data['option'] ?? [])) {
+            throw ValidationException::withMessages(['option' => 'The verification form contains invalid choice groups.']);
+        }
+
+        $businessSetting = BusinessSetting::firstOrNew(['type' => 'verification_form']);
+        $businessSetting->value = json_encode($form, JSON_THROW_ON_ERROR);
+        $businessSetting->save();
+        Artisan::call('cache:clear');
+
+        flash(translate('Verification form updated successfully'))->success();
+        return back();
     }
 
     public function update(Request $request)
@@ -803,7 +833,15 @@ class BusinessSettingsController extends Controller
 
     public function import_data(Request $request)
     {
-        if (env("DEMO_MODE") == "On"){
+        abort_unless($request->user()?->user_type === 'admin', 403);
+        $data = $request->validate([
+            'main_url' => ['required', 'url', 'max:2048', 'regex:/^https?:\/\//i'],
+            'domain' => ['required', 'string', 'max:253', 'regex:/^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))*$/'],
+            'purchase_key' => ['required', 'string', 'max:200'],
+            'layout' => ['required', 'in:classic'],
+        ]);
+
+        if (config('app.demo_mode') === 'On' || env('DEMO_MODE') === 'On'){
             flash(translate('Demo data import will not work in demo site'))->error();
             return back();
         }
@@ -811,26 +849,34 @@ class BusinessSettingsController extends Controller
         $header = array(
             'Content-Type:application/json'
         );
-        $data['main_url'] = $request->main_url;
-        $data['domain'] = $request->domain;
-        $data['purchase_key'] = $request->purchase_key;
-        $data['layout'] = $request->layout;
-        $request_data_json = json_encode($data);
+        $requestDataJson = json_encode($data, JSON_THROW_ON_ERROR);
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_HTTPHEADER => $header,
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POSTFIELDS => $requestDataJson,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+        ]);
+        $rawFileData = curl_exec($ch);
+        $curlError = curl_error($ch);
+        $httpStatus = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $response = is_string($rawFileData) ? json_decode($rawFileData, true) : null;
 
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $request_data_json);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
-        curl_setopt($ch, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
-        $raw_file_data = curl_exec($ch);
-
-        if(json_decode($raw_file_data, true)['status']) {
+        if ($curlError === '' && $httpStatus >= 200 && $httpStatus < 300 && is_array($response) && !empty($response['status'])) {
             flash(translate('Demo data uploaded successfully'))->success();
         } else {
-            flash(translate(json_decode($raw_file_data, true)['message']))->error();
+            Log::warning('Demo data import vendor request failed.', [
+                'http_status' => $httpStatus,
+                'curl_error' => $curlError !== '' ? $curlError : null,
+                'response_shape_valid' => is_array($response),
+            ]);
+            flash(translate('Demo data import service is unavailable. Please try again later.'))->error();
         }
 
         return back();

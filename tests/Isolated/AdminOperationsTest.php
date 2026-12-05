@@ -76,6 +76,10 @@ class AdminOperationsTest extends TestCase
         $translator = new Translator(new ArrayLoader(), 'en');
         $this->app->instance('translator', $translator);
         $this->app->instance(\Illuminate\Contracts\Validation\Factory::class, new ValidationFactory($translator, $this->app));
+        $this->app->instance('validator', $this->app->make(\Illuminate\Contracts\Validation\Factory::class));
+        Request::macro('validate', function (array $rules) {
+            return app(\Illuminate\Contracts\Validation\Factory::class)->make($this->all(), $rules)->validate();
+        });
 
         $session = new Store('admin-ops-fixture', new ArraySessionHandler(120));
         $this->app->instance('session', $session);
@@ -210,22 +214,83 @@ class AdminOperationsTest extends TestCase
     {
         $this->db->getConnection()->table('business_settings')->insert([
             'id' => 1,
-            'type' => 'site_currency',
+            'type' => 'symbol_format',
             'value' => 'USD',
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
         $request = new Request([
-            'types' => ['site_currency'],
-            'site_currency' => 'PKR',
+            'types' => ['symbol_format'],
+            'symbol_format' => '2',
         ]);
+        $request->setUserResolver(fn () => new class {
+            public function can(string $permission): bool { return $permission === 'currency_setup'; }
+        });
+        app()->instance('request', $request);
 
         $controller = new BusinessSettingsController();
         $controller->update($request);
 
-        $row = $this->db->getConnection()->table('business_settings')->where('type', 'site_currency')->first();
-        self::assertSame('PKR', $row->value);
+        $row = $this->db->getConnection()->table('business_settings')->where('type', 'symbol_format')->first();
+        self::assertSame('2', $row->value);
+    }
+
+    public function testSellerVerificationFormRequiresPermissionAndPersistsValidatedFields(): void
+    {
+        $request = new Request();
+        $request->setUserResolver(fn () => null);
+        app()->instance('request', $request);
+        try {
+            (new BusinessSettingsController())->seller_verification_form_update($request);
+            self::fail('Anonymous actor should not update seller verification fields.');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+            self::assertSame(403, $exception->getStatusCode());
+        }
+
+        $this->actor(1, 'admin');
+        $this->db->getConnection()->table('business_settings')->insert([
+            'id' => 1,
+            'type' => 'verification_form',
+            'value' => '[]',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $request = new Request([
+            'type' => ['text', 'select'],
+            'label' => ['Business name', 'Business type'],
+            'option' => ['choice1'],
+            'options_choice1' => ['Retail', 'Wholesale'],
+        ]);
+        $request->setUserResolver(fn () => new class {
+            public function can(string $permission): bool { return $permission === 'seller_verification_form_configuration'; }
+        });
+        app()->instance('request', $request);
+
+        (new BusinessSettingsController())->seller_verification_form_update($request);
+
+        $saved = json_decode($this->db->getConnection()->table('business_settings')->where('type', 'verification_form')->value('value'), true);
+        self::assertSame([
+            ['type' => 'text', 'label' => 'Business name'],
+            ['type' => 'select', 'label' => 'Business type', 'options' => '["Retail","Wholesale"]'],
+        ], $saved);
+    }
+
+    public function testSellerVerificationFormRejectsUnmatchedOptions(): void
+    {
+        $request = new Request(['type' => ['select'], 'label' => ['Business type'], 'option' => ['missing']]);
+        $request->setUserResolver(fn () => new class {
+            public function can(string $permission): bool { return true; }
+        });
+        app()->instance('request', $request);
+
+        try {
+            (new BusinessSettingsController())->seller_verification_form_update($request);
+            self::fail('Missing choice options should be rejected.');
+        } catch (\Illuminate\Validation\ValidationException $exception) {
+            self::assertSame('Choice fields need between 1 and 50 options.', $exception->validator->errors()->first('options'));
+        }
+        self::assertSame(0, $this->db->getConnection()->table('business_settings')->count());
     }
 
     private function actor(?int $id, string $userType = 'admin'): void
@@ -262,6 +327,7 @@ class AdminOperationsTest extends TestCase
             public function check() { return $this->guard->check(); }
         };
         $this->app->instance('auth', $authManager);
+        $this->app->instance('validator', $this->app->make(\Illuminate\Contracts\Validation\Factory::class));
 
         $routes = new RouteCollection();
         foreach ([

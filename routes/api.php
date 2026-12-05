@@ -11,9 +11,9 @@ Route::group(['prefix' => 'v2/auth', 'middleware' => ['app_language']], function
 
     Route::post('info', [AuthController::class, 'getUserInfoByAccessToken']);
     Route::controller(AuthController::class)->group(function () {
-        Route::post('login', 'login');
-        Route::post('signup', 'signup');
-        Route::post('social-login', 'socialLogin');
+        Route::post('login', 'login')->middleware('throttle:api-auth');
+        Route::post('signup', 'signup')->middleware('throttle:api-auth');
+        Route::post('social-login', 'socialLogin')->middleware('throttle:api-auth');
     });
 
     Route::middleware('auth:sanctum')->group(function () {
@@ -22,14 +22,14 @@ Route::group(['prefix' => 'v2/auth', 'middleware' => ['app_language']], function
             Route::get('logout', 'logout');
             Route::get('user', 'user');
             Route::get('account-deletion', 'account_deletion');
-            Route::get('resend_code', 'resendCode');
-            Route::post('confirm_code', 'confirmCode');
+            Route::get('resend_code', 'resendCode')->middleware('throttle:api-recovery');
+            Route::post('confirm_code', 'confirmCode')->middleware('throttle:api-recovery');
         });
     });
     Route::controller(PasswordResetController::class)->group(function () {
-        Route::post('password/forget_request', 'forgetRequest');
-        Route::post('password/confirm_reset', 'confirmReset');
-        Route::post('password/resend_code', 'resendCode');
+        Route::post('password/forget_request', 'forgetRequest')->middleware('throttle:api-recovery');
+        Route::post('password/confirm_reset', 'confirmReset')->middleware('throttle:api-recovery');
+        Route::post('password/resend_code', 'resendCode')->middleware('throttle:api-recovery');
     });
 });
 
@@ -39,7 +39,7 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
 
 
     //auth controller
-    Route::post('guest-user-account-create', [AuthController::class, 'guestUserAccountCreate']);
+    Route::post('guest-user-account-create', [AuthController::class, 'guestUserAccountCreate'])->middleware('throttle:api-auth');
 
     // auction products routes
     Route::controller(AuctionProductController::class)->group(function () {
