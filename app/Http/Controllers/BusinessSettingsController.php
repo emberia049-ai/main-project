@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\BusinessSetting;
+use App\Models\Language;
 use App\Models\PaymentMethod;
 use Artisan;
 use CoreComponentRepository;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\ValidationException;
 use Str;
 
 class BusinessSettingsController extends Controller
@@ -44,21 +46,16 @@ class BusinessSettingsController extends Controller
     public function activation(Request $request)
     {
         CoreComponentRepository::instantiateShopRepository();
-        CoreComponentRepository::initializeCache();
         return view('backend.setup_configurations.activation');
     }
 
     public function social_login(Request $request)
     {
-        CoreComponentRepository::instantiateShopRepository();
-        CoreComponentRepository::initializeCache();
         return view('backend.setup_configurations.social_login');
     }
 
     public function smtp_settings(Request $request)
     {
-        CoreComponentRepository::instantiateShopRepository();
-        CoreComponentRepository::initializeCache();
         return view('backend.setup_configurations.smtp_settings');
     }
 
@@ -107,15 +104,12 @@ class BusinessSettingsController extends Controller
     public function payment_method(Request $request)
     {
         CoreComponentRepository::instantiateShopRepository();
-        CoreComponentRepository::initializeCache();
         $payment_methods = PaymentMethod::whereNull('addon_identifier')->get();
         return view('backend.setup_configurations.payment_method.index', compact('payment_methods'));
     }
 
     public function file_system(Request $request)
     {
-        CoreComponentRepository::instantiateShopRepository();
-        CoreComponentRepository::initializeCache();
         return view('backend.setup_configurations.file_system');
     }
 
@@ -322,8 +316,76 @@ class BusinessSettingsController extends Controller
      */
     public function env_key_update(Request $request)
     {
-        foreach ($request->types as $key => $type) {
-            $this->overWriteEnvFile($type, $request[$type]);
+        $request->validate([
+            'types' => ['required', 'array', 'min:1'],
+            'types.*' => ['required', 'string', 'distinct'],
+        ]);
+        $types = $request->input('types', []);
+        if (in_array('DEFAULT_LANGUAGE', $types, true)) {
+            abort_unless($request->user()?->can('language_setup'), 403);
+            $request->validate(['DEFAULT_LANGUAGE' => ['required', 'string']]);
+            if (!Language::where('code', $request->DEFAULT_LANGUAGE)->where('status', 1)->exists()) {
+                throw ValidationException::withMessages(['DEFAULT_LANGUAGE' => 'Choose an active language.']);
+            }
+        }
+        $smtpKeys = ['MAIL_DRIVER', 'MAIL_HOST', 'MAIL_PORT', 'MAIL_USERNAME', 'MAIL_PASSWORD', 'MAIL_ENCRYPTION', 'MAIL_FROM_ADDRESS', 'MAIL_FROM_NAME', 'MAILGUN_DOMAIN', 'MAILGUN_SECRET'];
+        $storageKeys = ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_DEFAULT_REGION', 'AWS_BUCKET', 'AWS_URL', 'BACKBLAZE_ACCESS_KEY_ID', 'BACKBLAZE_SECRET_ACCESS_KEY', 'BACKBLAZE_DEFAULT_REGION', 'BACKBLAZE_BUCKET', 'BACKBLAZE_ENDPOINT', 'BACKBLAZE_URL', 'CACHE_DRIVER', 'SESSION_DRIVER', 'REDIS_HOST', 'REDIS_PASSWORD', 'REDIS_PORT'];
+        $socialKeys = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'FACEBOOK_CLIENT_ID', 'FACEBOOK_CLIENT_SECRET', 'TWITTER_CLIENT_ID', 'TWITTER_CLIENT_SECRET', 'SIGN_IN_WITH_APPLE_LOGIN', 'SIGN_IN_WITH_APPLE_REDIRECT', 'SIGN_IN_WITH_APPLE_CLIENT_ID', 'SIGN_IN_WITH_APPLE_CLIENT_SECRET'];
+        $integrationPermissions = [
+            'social_media_logins' => $socialKeys,
+            'facebook_chat' => ['FACEBOOK_PAGE_ID'],
+            'facebook_comment' => ['FACEBOOK_APP_ID'],
+            'analytics_tools_configuration' => ['FACEBOOK_PIXEL_ID', 'TRACKING_ID'],
+            'google_recaptcha_configuration' => ['CAPTCHA_KEY', 'RECAPTCHA_SECRET_KEY'],
+            'google_map_setting' => ['MAP_API_KEY', 'google_map_longtitude', 'google_map_latitude'],
+            'google_firebase_setting' => ['FCM_SERVER_KEY'],
+        ];
+        $integrationKeys = array_merge(...array_values($integrationPermissions));
+        $envKeys = array_merge($smtpKeys, $storageKeys, $integrationKeys);
+        $allowedKeys = array_merge($envKeys, ['DEFAULT_LANGUAGE']);
+        abort_if($types === [] || array_diff($types, $allowedKeys) !== [], 403);
+        foreach ($integrationPermissions as $permission => $keys) {
+            if (array_intersect($types, $keys) !== []) {
+                abort_unless($request->user()?->can($permission), 403);
+            }
+        }
+        $integrationRules = array_fill_keys($integrationKeys, ['nullable', 'string', 'max:500', 'not_regex:/[\r\n]/']);
+        $request->validate(array_intersect_key($integrationRules, array_flip($types)));
+        if (array_intersect($types, $smtpKeys) !== []) {
+            abort_unless($request->user()?->can('smtp_settings'), 403);
+            $rules = [
+                'MAIL_DRIVER' => ['required', 'in:smtp,sendmail,mailgun'],
+                'MAIL_PORT' => ['nullable', 'integer', 'between:1,65535'],
+                'MAIL_FROM_ADDRESS' => ['nullable', 'email', 'max:255'],
+            ];
+            foreach (array_diff($smtpKeys, array_keys($rules)) as $key) {
+                $rules[$key] = ['nullable', 'string', 'max:500', 'not_regex:/[\r\n]/'];
+            }
+            $request->validate(array_intersect_key($rules, array_flip($types)));
+        }
+        if (array_intersect($types, $storageKeys) !== []) {
+            abort_unless($request->user()?->can('file_system_&_cache_configuration'), 403);
+            $rules = [
+                'CACHE_DRIVER' => ['required', 'in:file,redis'],
+                'SESSION_DRIVER' => ['required', 'in:file,redis'],
+                'REDIS_PORT' => ['nullable', 'integer', 'between:1,65535'],
+                'AWS_URL' => ['nullable', 'url', 'max:500'],
+                'BACKBLAZE_URL' => ['nullable', 'url', 'max:500'],
+            ];
+            foreach (array_diff($storageKeys, array_keys($rules)) as $key) {
+                $rules[$key] = ['nullable', 'string', 'max:500', 'not_regex:/[\r\n]/'];
+            }
+            $request->validate(array_intersect_key($rules, array_flip($types)));
+        }
+        foreach ($types as $type) {
+            if (in_array($type, ['MAIL_PASSWORD', 'MAILGUN_SECRET', 'AWS_SECRET_ACCESS_KEY', 'BACKBLAZE_SECRET_ACCESS_KEY', 'REDIS_PASSWORD', 'GOOGLE_CLIENT_SECRET', 'FACEBOOK_CLIENT_SECRET', 'TWITTER_CLIENT_SECRET', 'SIGN_IN_WITH_APPLE_CLIENT_SECRET', 'RECAPTCHA_SECRET_KEY', 'FCM_SERVER_KEY'], true) && !$request->filled($type)) {
+                continue;
+            }
+            if (in_array($type, $envKeys, true)) {
+                $this->writeGeneralSettingEnv($type, (string) $request[$type], $type);
+            } else {
+                $this->overWriteEnvFile($type, $request[$type]);
+            }
         }
 
         flash(translate("Settings updated successfully"))->success();
@@ -352,6 +414,35 @@ class BusinessSettingsController extends Controller
                     file_put_contents($path, file_get_contents($path) . "\r\n" . $type . '=' . $val);
                 }
             }
+        }
+    }
+
+    private function writeGeneralSettingEnv(string $key, string $value, string $field): void
+    {
+        if (env('DEMO_MODE') === 'On') {
+            throw ValidationException::withMessages([$field => 'This setting cannot be changed in demo mode.']);
+        }
+
+        $path = base_path('.env');
+        $contents = is_file($path) ? file_get_contents($path) : false;
+        $line = $key.'="'.addcslashes($value, "\\\"$").'"';
+        if ((\Dotenv\Dotenv::parse($line)[$key] ?? null) !== $value) {
+            throw ValidationException::withMessages([$field => 'This value cannot be stored in the environment file.']);
+        }
+        if ($contents === false) {
+            throw ValidationException::withMessages([$field => 'The environment file is unavailable.']);
+        }
+
+        $updated = preg_replace_callback('/^[ \t]*(?:export[ \t]+)?'.$key.'[ \t]*=[^\r\n]*/m', fn () => $line, $contents, -1, $count);
+        if ($count === 0) {
+            $updated = rtrim($contents, "\r\n").PHP_EOL.$line.PHP_EOL;
+        }
+        if ($key === 'APP_NAME' && !preg_match('/^[ \t]*(?:export[ \t]+)?SESSION_COOKIE[ \t]*=/m', $contents)) {
+            $updated = rtrim($updated, "\r\n").PHP_EOL.'SESSION_COOKIE="'.config('session.cookie').'"'.PHP_EOL;
+        }
+
+        if (file_put_contents($path, $updated, LOCK_EX) === false) {
+            throw ValidationException::withMessages([$field => 'The environment file could not be saved.']);
         }
     }
 
@@ -392,6 +483,24 @@ class BusinessSettingsController extends Controller
     public function update(Request $request)
     {
         $types = is_array($request->types) ? $request->types : [];
+        if (array_intersect($types, ['minimum_order_amount_check', 'minimum_order_amount']) !== []) {
+            abort_unless($request->user()?->can('order_configuration'), 403);
+            if (in_array('minimum_order_amount_check', $types, true)) {
+                $request->validate(['minimum_order_amount_check' => ['sometimes', 'boolean']]);
+                $request->merge(['minimum_order_amount_check' => $request->boolean('minimum_order_amount_check') ? '1' : '0']);
+            }
+            if (in_array('minimum_order_amount', $types, true)) {
+                $request->validate(['minimum_order_amount' => ['required', 'numeric', 'min:0']]);
+            }
+        }
+        if (in_array('site_name', $types, true) || in_array('timezone', $types, true)) {
+            abort_unless($request->user()?->can('general_settings'), 403);
+            foreach (['site_name' => ['required', 'string', 'max:255', 'not_regex:/[\r\n]/'], 'timezone' => ['required', 'timezone']] as $field => $rules) {
+                if (in_array($field, $types, true)) {
+                    $request->validate([$field => $rules]);
+                }
+            }
+        }
         $commissionKeys = array_intersect($types, ['seller_commission_type', 'vendor_commission']);
         if ($commissionKeys !== [] && !$this->canConfigureCommission()) {
             abort(403);
@@ -410,10 +519,10 @@ class BusinessSettingsController extends Controller
 
         foreach ($request->types as $key => $type) {
             if ($type == 'site_name') {
-                $this->overWriteEnvFile('APP_NAME', $request[$type]);
+                $this->writeGeneralSettingEnv('APP_NAME', $request[$type], $type);
             }
             if ($type == 'timezone') {
-                $this->overWriteEnvFile('APP_TIMEZONE', $request[$type]);
+                $this->writeGeneralSettingEnv('APP_TIMEZONE', $request[$type], $type);
             } else {
                 $lang = null;
                 if (gettype($type) == 'array') {
@@ -466,6 +575,22 @@ class BusinessSettingsController extends Controller
 
     public function updateActivationSettings(Request $request)
     {
+        if ($request->input('type') === 'disable_image_optimization') {
+            abort_unless($request->user()?->can('features_activation'), 403);
+            abort_if(env('DEMO_MODE') === 'On', 403);
+            $request->validate(['value' => ['required', 'boolean']]);
+        }
+        if ($request->input('type') === 'cash_payment') {
+            abort_unless($request->user()?->can('payment_methods_configurations'), 403);
+            abort_if(env('DEMO_MODE') === 'On', 403);
+            $request->validate(['value' => ['required', 'boolean']]);
+        }
+        if ($request->input('type') === 'FILESYSTEM_DRIVER') {
+            abort_unless($request->user()?->can('file_system_&_cache_configuration'), 403);
+            abort_if(env('DEMO_MODE') === 'On', 403);
+            $request->validate(['value' => ['required', 'in:local,aws,backblaze']]);
+        }
+
         $env_changes = ['FORCE_HTTPS', 'FILESYSTEM_DRIVER'];
         if (in_array($request->type, $env_changes)) {
 
@@ -569,7 +694,7 @@ class BusinessSettingsController extends Controller
                 $this->overWriteEnvFile('APP_URL', str_replace("https:", "http:", env('APP_URL')));
             }
         } elseif ($request->type == 'FILESYSTEM_DRIVER') {
-            $this->overWriteEnvFile($request->type, $request->value);
+            $this->writeGeneralSettingEnv('FILESYSTEM_DRIVER', (string) $request->value, 'value');
         }
 
         return 1;
@@ -582,8 +707,18 @@ class BusinessSettingsController extends Controller
 
     public function shipping_configuration_update(Request $request)
     {
-        $business_settings = BusinessSetting::where('type', $request->type)->first();
-        $business_settings->value = $request[$request->type];
+        abort_unless($request->user()?->can('shipping_configuration'), 403);
+        $type = $request->validate([
+            'type' => ['required', 'in:shipping_type,flat_rate_shipping_cost,shipping_cost_admin'],
+        ])['type'];
+        $rules = $type === 'shipping_type'
+            ? ['required', 'in:product_wise_shipping,flat_rate,seller_wise_shipping,area_wise_shipping,carrier_wise_shipping']
+            : ['required', 'numeric', 'min:0'];
+        $value = $request->validate([$type => $rules])[$type];
+
+        $business_settings = BusinessSetting::where('type', $type)->first() ?? new BusinessSetting;
+        $business_settings->type = $type;
+        $business_settings->value = $value;
         $business_settings->save();
 
         Artisan::call('cache:clear');

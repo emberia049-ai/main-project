@@ -9,7 +9,7 @@ class AdminPlatformConfigSnapshot
      */
     public function smtp(): array
     {
-        $driver = trim((string) env('MAIL_DRIVER', ''));
+        $driver = trim((string) configured_env_value('MAIL_DRIVER', ''));
 
         return [
             'driver' => $driver !== '' ? $driver : 'Not set',
@@ -59,12 +59,12 @@ class AdminPlatformConfigSnapshot
 
     private function filled(string $key): bool
     {
-        return trim((string) env($key, '')) !== '';
+        return trim((string) configured_env_value($key, '')) !== '';
     }
 
     private function label(string $key): string
     {
-        $value = trim((string) env($key, ''));
+        $value = trim((string) configured_env_value($key, ''));
 
         return $value !== '' ? $value : 'Not set';
     }

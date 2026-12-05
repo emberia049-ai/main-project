@@ -9,10 +9,13 @@ defineProps({
     pageTitle: { type: String, required: true },
     filters: { type: Object, required: true },
     rows: { type: Array, default: () => [] },
+    pending: { type: Array, default: () => [] },
+    notice: { type: String, default: '' },
     emptyLabel: { type: String, required: true },
     routes: { type: Object, required: true },
 })
 const page = usePage()
+const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
 const errorText = computed(() => Object.values(page.props.errors || {}).flat().filter(Boolean).join(' '))
 </script>
 
@@ -21,13 +24,27 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
     <main class="bh-admin-cod-remittances" data-testid="admin-cod-remittances">
         <header>
             <h1>{{ pageTitle }}</h1>
-            <p>Read-only ledger of courier cash remittances recorded by admins.</p>
+            <p>Record courier cash received and review the remittance ledger.</p>
         </header>
+        <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="errorText" class="bh-admin-cod-remittances__note" role="alert">{{ errorText }}</p>
         <form :action="routes.index" method="GET">
             <label>Search courier, order, or reference<input name="q" :value="filters.q"></label>
             <button class="bh-btn bh-btn--primary" type="submit">Filter remittances</button>
         </form>
+        <section v-if="pending.length" aria-labelledby="pending-remittances">
+            <h2 id="pending-remittances">Awaiting remittance</h2>
+            <ul>
+                <li v-for="collection in pending" :key="collection.id">
+                    <form :action="collection.confirmUrl" method="POST">
+                        <input type="hidden" name="_token" :value="csrf">
+                        <span>{{ collection.label }}</span>
+                        <button class="bh-btn bh-btn--primary" type="submit">Confirm remittance</button>
+                    </form>
+                </li>
+            </ul>
+        </section>
+        <h2>Remittance ledger</h2>
         <p v-if="!rows.length">{{ emptyLabel }}</p>
         <ul v-else>
             <li v-for="row in rows" :key="row.id">{{ row.label }}</li>

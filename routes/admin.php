@@ -299,6 +299,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
     Route::get('/cod-remittances', [AdminCodRemittanceController::class, 'index'])->name('admin.cod_remittances.index');
     Route::get('/cod-remittances/list', [AdminCodRemittanceController::class, 'list'])->name('admin.cod_remittances.list');
+    Route::post('/cod-remittances/{collection}/confirm', [AdminCodRemittanceController::class, 'confirm'])
+        ->whereNumber('collection')->middleware('permission:update_order_payment_status')->name('admin.cod_remittances.confirm');
 
     Route::get('/seller-payouts', [AdminSellerPayoutController::class, 'index'])->name('admin.seller_payouts.index');
     Route::get('/seller-payouts/{payout}', [AdminSellerPayoutController::class, 'show'])->name('admin.seller_payouts.show');
@@ -357,8 +359,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     // Newsletter
     Route::controller(NewsletterController::class)->group(function () {
         Route::get('/newsletter', 'index')->name('newsletters.index');
-        Route::post('/newsletter/send', 'send')->name('newsletters.send');
-        Route::post('/newsletter/test/smtp', 'testEmail')->name('test.smtp');
+        Route::post('/newsletter/send', 'send')->middleware('throttle:3,1')->name('newsletters.send');
+        Route::post('/newsletter/test/smtp', 'testEmail')->middleware('throttle:3,1')->name('test.smtp');
     });
 
     // Dynamic Popup

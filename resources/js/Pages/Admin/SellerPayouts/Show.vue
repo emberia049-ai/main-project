@@ -56,16 +56,16 @@ const state = computed(() => props.payout.state || 'pending')
             </ul>
         </section>
 
-        <section class="bh-payout-admin__actions">
-            <form :action="routes.approve" method="POST">
+        <section v-if="state === 'pending' || state === 'approved'" class="bh-payout-admin__actions">
+            <form v-if="state === 'pending'" :action="routes.approve" method="POST">
                 <input type="hidden" name="_token" :value="csrf">
                 <button class="bh-btn bh-btn--primary" type="submit">Approve payout</button>
             </form>
-            <form :action="routes.reject" method="POST">
+            <form v-if="state === 'pending'" :action="routes.reject" method="POST">
                 <input type="hidden" name="_token" :value="csrf">
                 <button class="bh-btn bh-btn--danger" type="submit">Reject payout</button>
             </form>
-            <form :action="routes.paid" method="POST">
+            <form v-if="state === 'approved'" :action="routes.paid" method="POST">
                 <input type="hidden" name="_token" :value="csrf">
                 <button class="bh-btn bh-btn--secondary" type="submit">Mark payout paid</button>
             </form>

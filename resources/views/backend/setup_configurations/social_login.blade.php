@@ -17,7 +17,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="GOOGLE_CLIENT_ID"
-                                    value="{{ env('GOOGLE_CLIENT_ID') }}" placeholder="{{ translate('Google Client ID') }}"
+                                    value="{{ configured_env_value('GOOGLE_CLIENT_ID') }}" placeholder="{{ translate('Google Client ID') }}"
                                     required>
                             </div>
                         </div>
@@ -27,9 +27,8 @@
                                 <label class="col-from-label">{{ translate('Client Secret') }}</label>
                             </div>
                             <div class="col-md-7">
-                                <input type="text" class="form-control" name="GOOGLE_CLIENT_SECRET"
-                                    value="{{ env('GOOGLE_CLIENT_SECRET') }}"
-                                    placeholder="{{ translate('Google Client Secret') }}" required>
+                                <input type="password" class="form-control" name="GOOGLE_CLIENT_SECRET" value=""
+                                    placeholder="{{ configured_env_value('GOOGLE_CLIENT_SECRET') ? translate('Configured; leave blank to keep current secret') : translate('Google Client Secret') }}" autocomplete="new-password">
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">
@@ -54,7 +53,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="FACEBOOK_CLIENT_ID"
-                                    value="{{ env('FACEBOOK_CLIENT_ID') }}"
+                                    value="{{ configured_env_value('FACEBOOK_CLIENT_ID') }}"
                                     placeholder="{{ translate('Facebook Client ID') }}" required>
                             </div>
                         </div>
@@ -65,9 +64,8 @@
                                 <label class="col-from-label">{{ translate('App Secret') }}</label>
                             </div>
                             <div class="col-md-7">
-                                <input type="text" class="form-control" name="FACEBOOK_CLIENT_SECRET"
-                                    value="{{ env('FACEBOOK_CLIENT_SECRET') }}"
-                                    placeholder="{{ translate('Facebook Client Secret') }}" required>
+                                <input type="password" class="form-control" name="FACEBOOK_CLIENT_SECRET" value=""
+                                    placeholder="{{ configured_env_value('FACEBOOK_CLIENT_SECRET') ? translate('Configured; leave blank to keep current secret') : translate('Facebook Client Secret') }}" autocomplete="new-password">
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">
@@ -95,7 +93,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="TWITTER_CLIENT_ID"
-                                    value="{{ env('TWITTER_CLIENT_ID') }}"
+                                    value="{{ configured_env_value('TWITTER_CLIENT_ID') }}"
                                     placeholder="{{ translate('Twitter Client ID') }}" required>
                             </div>
                         </div>
@@ -105,9 +103,8 @@
                                 <label class="col-from-label">{{ translate('Client Secret') }}</label>
                             </div>
                             <div class="col-md-7">
-                                <input type="text" class="form-control" name="TWITTER_CLIENT_SECRET"
-                                    value="{{ env('TWITTER_CLIENT_SECRET') }}"
-                                    placeholder="{{ translate('Twitter Client Secret') }}" required>
+                                <input type="password" class="form-control" name="TWITTER_CLIENT_SECRET" value=""
+                                    placeholder="{{ configured_env_value('TWITTER_CLIENT_SECRET') ? translate('Configured; leave blank to keep current secret') : translate('Twitter Client Secret') }}" autocomplete="new-password">
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">
@@ -145,7 +142,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="SIGN_IN_WITH_APPLE_CLIENT_ID"
-                                    value="{{ env('SIGN_IN_WITH_APPLE_CLIENT_ID') }}"
+                                    value="{{ configured_env_value('SIGN_IN_WITH_APPLE_CLIENT_ID') }}"
                                     placeholder="{{ translate('Apple Client ID') }}" required>
                             </div>
                         </div>
@@ -155,9 +152,8 @@
                                 <label class="col-from-label">{{ translate('Client Secret') }}</label>
                             </div>
                             <div class="col-md-7">
-                                <input type="text" class="form-control" name="SIGN_IN_WITH_APPLE_CLIENT_SECRET"
-                                    value="{{ env('SIGN_IN_WITH_APPLE_CLIENT_SECRET') }}"
-                                    placeholder="{{ translate('Apple Client Secret') }}" required>
+                                <input type="password" class="form-control" name="SIGN_IN_WITH_APPLE_CLIENT_SECRET" value=""
+                                    placeholder="{{ configured_env_value('SIGN_IN_WITH_APPLE_CLIENT_SECRET') ? translate('Configured; leave blank to keep current secret') : translate('Apple Client Secret') }}" autocomplete="new-password">
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">

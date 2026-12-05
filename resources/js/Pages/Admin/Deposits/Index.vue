@@ -9,6 +9,7 @@ defineProps({
     pageTitle: { type: String, required: true },
     rows: { type: Array, default: () => [] },
     emptyLabel: { type: String, required: true },
+    notice: { type: String, default: '' },
     pagination: { type: Object, required: true },
     routes: { type: Object, required: true },
 })
@@ -32,10 +33,11 @@ const review = (url, id, action) => {
             <h1>{{ pageTitle }}</h1>
             <p>Review customer wallet deposit requests. Approval credits the customer wallet once.</p>
         </header>
+        <p v-if="notice" role="status">{{ notice }}</p>
         <p v-if="!rows.length">{{ emptyLabel }}</p>
         <ul v-else>
             <li v-for="row in rows" :key="row.id" class="deposit-row">
-                <div><strong>#{{ row.id }} · {{ row.customer || 'Unknown customer' }}</strong><br><span>{{ row.email }} · {{ row.amount }} · {{ row.status }}</span><br><span v-if="row.paymentReference">Reference: {{ row.paymentReference }}</span><br><a :href="row.receiptUrl">View receipt</a><p v-if="!row.canReview" class="review-note">Legacy record needs balance reconciliation before it can be approved.</p></div>
+                <div><strong>#{{ row.id }} · {{ row.customer || 'Unknown customer' }}</strong><br><span>{{ row.email }} · {{ row.amount }} · {{ row.status }}</span><br><span v-if="row.paymentReference">Reference: {{ row.paymentReference }}</span><br><a :href="row.receiptUrl">View receipt</a><p v-if="row.status === 'needs_review'" class="review-note">Legacy record needs balance reconciliation before it can be approved.</p></div>
                 <div class="actions">
                     <template v-if="row.canReview">
                         <button type="button" :disabled="busyId !== null" @click="review(routes.approve, row.id, 'Approve')">Approve</button>

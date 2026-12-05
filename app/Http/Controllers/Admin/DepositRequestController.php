@@ -17,6 +17,7 @@ class DepositRequestController extends Controller
     public function index(Request $request)
     {
         $this->reviewer($request, false);
+        $mayApprove = $request->user()->can('approve_offline_wallet_recharges');
 
         $rows = CustomerWalletDepositRequest::query()
             ->with('user:id,name,email')
@@ -31,7 +32,7 @@ class DepositRequestController extends Controller
                 'email' => optional($row->user)->email,
                 'paymentReference' => $row->payment_reference,
                 'status' => $row->status,
-                'canReview' => $row->status === 'pending',
+                'canReview' => $mayApprove && $row->status === 'pending',
                 'receiptUrl' => route('admin.deposit_request.receipt', ['id' => $row->id]),
             ]);
 
@@ -39,6 +40,7 @@ class DepositRequestController extends Controller
             'pageTitle' => 'Wallet deposit requests',
             'rows' => $rows->items(),
             'emptyLabel' => 'No pending deposit requests.',
+            'notice' => session('success'),
             'pagination' => [
                 'current' => $rows->currentPage(),
                 'last' => $rows->lastPage(),

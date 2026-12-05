@@ -10,6 +10,7 @@ use App\Services\CatalogModeration;
 use App\Services\CommissionResolverService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class ModerationController extends Controller
 {
@@ -34,13 +35,21 @@ class ModerationController extends Controller
 
     public function decideSeller(Request $request, Shop $shop, CatalogModeration $moderation)
     {
-        $this->decide($request, function (string $action, ?string $reason) use ($request, $shop, $moderation) {
-            if ($action === 'approve') {
-                $moderation->approveSeller($shop, $request->user());
-                return;
+        try {
+            $this->decide($request, function (string $action, ?string $reason) use ($request, $shop, $moderation) {
+                if ($action === 'approve') {
+                    $moderation->approveSeller($shop, $request->user());
+                    return;
+                }
+                $moderation->rejectSeller($shop, $request->user(), (string) $reason);
+            });
+        } catch (HttpExceptionInterface $exception) {
+            if ($exception->getStatusCode() !== 422) {
+                throw $exception;
             }
-            $moderation->rejectSeller($shop, $request->user(), (string) $reason);
-        });
+
+            return back()->withErrors(['decision' => $exception->getMessage()]);
+        }
 
         return back();
     }

@@ -138,15 +138,18 @@
             
             <div class="row gutters-5">
                 <div class="col text-md-left text-center">
-                    @if(json_decode($order->shipping_address))
+                    @php
+                        $shippingAddress = json_decode($order->shipping_address);
+                    @endphp
+                    @if(is_object($shippingAddress))
                         <address>
                             <strong class="text-main">
-                                {{ json_decode($order->shipping_address)->name }}
+                                {{ $shippingAddress->name ?? '' }}
                             </strong><br>
-                            {{ json_decode($order->shipping_address)->email }}<br>
-                            {{ json_decode($order->shipping_address)->phone }}<br>
-                            {{ json_decode($order->shipping_address)->address }}, {{ json_decode($order->shipping_address)->city }}, @if(isset(json_decode($order->shipping_address)->state)) {{ json_decode($order->shipping_address)->state }} - @endif {{ json_decode($order->shipping_address)->postal_code }}<br>
-                            {{ json_decode($order->shipping_address)->country }}
+                            {{ $shippingAddress->email ?? '' }}<br>
+                            {{ $shippingAddress->phone ?? '' }}<br>
+                            {{ implode(', ', array_filter([$shippingAddress->address ?? null, $shippingAddress->city ?? null, $shippingAddress->state ?? null, $shippingAddress->postal_code ?? null], fn ($part) => filled($part))) }}<br>
+                            {{ $shippingAddress->country ?? '' }}
                         </address>
                     @else
                         <address>
@@ -187,6 +190,10 @@
                             <tr>
                                 <td class="text-main text-bold">{{ translate('Order #') }}</td>
                                 <td class="text-info text-bold text-right"> BH000{{ $combined_order->id }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-main text-bold">{{ translate('Order code') }}</td>
+                                <td class="text-right">{{ $order->code }}</td>
                             </tr>
                             <tr>
                                 <td class="text-main text-bold">{{ translate('Order Status') }}</td>

@@ -9,13 +9,17 @@ const props = defineProps({
     sellers: { type: Object, required: true },
     labels: { type: Object, required: true },
 })
-const csrf = usePage().props.csrf_token || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+const page = usePage()
+const csrf = page.props.csrf_token || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
 </script>
 
 <template>
     <Head :title="pageTitle" />
     <main class="bh-moderation bh-admin-moderation">
         <h1>{{ labels.sellers }}</h1>
+        <p v-if="page.props.errors?.decision || page.props.errors?.reason" role="alert">
+            {{ page.props.errors.decision || page.props.errors.reason }}
+        </p>
         <p v-if="!sellers.data?.length">{{ labels.empty }}</p>
         <table v-else>
             <thead>

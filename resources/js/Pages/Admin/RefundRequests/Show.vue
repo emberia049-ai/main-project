@@ -9,6 +9,8 @@ defineProps({
     pageTitle: { type: String, required: true },
     refund: { type: Object, required: true },
     notice: { type: String, default: '' },
+    canReview: { type: Boolean, default: false },
+    canProcess: { type: Boolean, default: false },
     routes: { type: Object, required: true },
 })
 const page = usePage()
@@ -36,9 +38,15 @@ const errorText = computed(() => Object.values(page.props.errors || {}).flat().f
             <ul>
                 <li v-for="line in refund.history" :key="line">{{ line }}</li>
             </ul>
-            <form :action="routes.approve" method="POST"><input type="hidden" name="_token" :value="csrf"><button class="bh-btn bh-btn--primary" type="submit">Approve refund</button></form>
-            <form :action="routes.reject" method="POST"><input type="hidden" name="_token" :value="csrf"><button type="submit">Reject refund</button></form>
-            <form :action="routes.processed" method="POST"><input type="hidden" name="_token" :value="csrf"><button type="submit">Mark refund processed</button></form>
+            <template v-if="refund.state === 'pending' && canReview">
+                <form :action="routes.approve" method="POST"><input type="hidden" name="_token" :value="csrf"><button class="bh-btn bh-btn--primary" type="submit">Approve refund</button></form>
+                <form :action="routes.reject" method="POST"><input type="hidden" name="_token" :value="csrf"><button type="submit">Reject refund</button></form>
+            </template>
+            <form v-if="refund.state === 'approved' && canProcess" :action="routes.processed" method="POST">
+                <input type="hidden" name="_token" :value="csrf">
+                <p>Use this after completing the refund separately. This action only updates the request status.</p>
+                <button type="submit">Mark refund processed</button>
+            </form>
         </section>
     </main>
 </template>

@@ -4,6 +4,8 @@ import { Head, usePage } from '@inertiajs/vue3'
 
 const page = usePage()
 const menuSearch = ref('')
+const mobileMenuOpen = ref(false)
+const logoFailed = ref(false)
 const admin = computed(() => page.props.adminContext || {})
 const navSections = computed(() => page.props.adminNav || [])
 const labels = computed(() => page.props.labels || {})
@@ -37,6 +39,9 @@ function isCurrent(href) {
         <a class="bh-admin-skip" href="#admin-main">{{ labels.skipToContent || 'Skip to main content' }}</a>
         <header class="bh-admin-topbar">
             <div class="bh-admin-topbar__left">
+                <button class="bh-admin-topbar__menu" type="button" aria-controls="admin-sidebar" :aria-expanded="mobileMenuOpen" :aria-label="mobileMenuOpen ? 'Close menu' : 'Open menu'" @click="mobileMenuOpen = !mobileMenuOpen">
+                    <span aria-hidden="true">☰</span>
+                </button>
                 <span class="bh-admin-topbar__site">{{ admin.siteName || 'Admin' }}</span>
                 <a class="bh-admin-topbar__pill" :href="routes.storefront">{{ labels.viewStorefront || 'View storefront' }}</a>
             </div>
@@ -49,11 +54,13 @@ function isCurrent(href) {
                 </form>
             </div>
         </header>
+        <button v-if="mobileMenuOpen" class="bh-admin-sidebar__backdrop" type="button" aria-label="Close menu" @click="mobileMenuOpen = false"></button>
         <div class="bh-admin-workspace__body">
-            <aside class="bh-admin-sidebar aiz-sidebar">
+            <aside id="admin-sidebar" class="bh-admin-sidebar aiz-sidebar" :class="{ 'bh-admin-sidebar--open': mobileMenuOpen }">
                 <div class="aiz-side-nav-logo-wrap">
                     <a href="/admin">
-                        <img class="bh-admin-sidebar__logo" :src="admin.logoUrl" :alt="admin.siteName || 'Logo'">
+                        <img v-if="admin.logoUrl && !logoFailed" class="bh-admin-sidebar__logo" :src="admin.logoUrl" :alt="admin.siteName || 'Logo'" @error="logoFailed = true">
+                        <span v-else class="bh-admin-sidebar__brand">{{ admin.siteName || 'Admin' }}</span>
                     </a>
                 </div>
                 <div class="bh-sidenav-search-wrap">
@@ -77,6 +84,7 @@ function isCurrent(href) {
                                     :class="{ 'mm-active': isCurrent(item.href) }"
                                     :href="item.href"
                                     :aria-current="isCurrent(item.href) ? 'page' : undefined"
+                                    @click="mobileMenuOpen = false"
                                 >{{ item.label }}</a>
                             </li>
                         </ul>
@@ -128,6 +136,7 @@ function isCurrent(href) {
     box-shadow: 0 1px 3px rgba(8, 27, 51, 0.04);
 }
 .bh-admin-topbar__left { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.bh-admin-topbar__menu { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--bh-admin-slate-200); border-radius: 8px; background: #fff; color: var(--bh-admin-navy); cursor: pointer; font-size: 18px; }
 .bh-admin-topbar__site { font-weight: 700; font-size: 0.95rem; color: var(--bh-admin-navy); }
 .bh-admin-topbar__pill {
     display: inline-flex;
@@ -175,6 +184,8 @@ function isCurrent(href) {
     background: var(--bh-admin-navy-dark);
 }
 .bh-admin-sidebar__logo { max-width: 140px; max-height: 40px; object-fit: contain; }
+.bh-admin-sidebar__brand { color: #fff; font-size: 1rem; font-weight: 700; }
+.bh-admin-sidebar__backdrop { display: none; }
 .bh-sidenav-search-wrap { position: relative; padding: 12px 16px 8px; }
 .bh-sidenav-search-input {
     width: 100%;
@@ -254,6 +265,18 @@ function isCurrent(href) {
 }
 @media (max-width: 900px) {
     .bh-admin-workspace__body { grid-template-columns: 1fr; }
-    .bh-admin-sidebar { max-height: 280px; }
+    .bh-admin-topbar { flex-wrap: nowrap; }
+    .bh-admin-topbar__left { flex-wrap: nowrap; min-width: 0; }
+    .bh-admin-topbar__menu { display: inline-flex; flex: 0 0 auto; }
+    .bh-admin-topbar__email { display: none; }
+    .bh-admin-sidebar { position: fixed; top: 64px; bottom: 0; left: 0; z-index: 31; width: min(300px, 86vw); max-height: none; transform: translateX(-100%); transition: transform .2s ease; box-shadow: 8px 0 24px rgba(8, 27, 51, .15); }
+    .bh-admin-sidebar--open { transform: translateX(0); }
+    .bh-admin-sidebar__backdrop { display: block; position: fixed; inset: 64px 0 0; z-index: 30; border: 0; background: rgba(8, 27, 51, .48); cursor: pointer; }
+}
+@media (max-width: 480px) {
+    .bh-admin-topbar__account { margin-left: auto; }
+    .bh-admin-topbar__user { display: none; }
+    .bh-admin-topbar__pill { padding: 6px 8px; }
+    .bh-admin-topbar__logout { padding: 6px 8px; }
 }
 </style>

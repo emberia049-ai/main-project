@@ -19,7 +19,7 @@ class AdminGeneralSettingsSnapshot
         }
 
         return [
-            'siteName' => (string) get_setting('site_name'),
+            'siteName' => (string) (get_setting('site_name') ?: config('app.name')),
             'timezone' => $currentTz,
             'timezoneOptions' => $options,
             'logos' => [

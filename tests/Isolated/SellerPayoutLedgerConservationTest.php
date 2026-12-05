@@ -99,6 +99,19 @@ class SellerPayoutLedgerConservationTest extends TestCase
         $this->assertSame('100.00', $view['eligibleAmount'], 'Rejected requests do not reduce eligible amount');
     }
 
+    public function test_earning_lines_exclude_unpaid_delivered_orders(): void
+    {
+        $ledger = app(SellerPayoutLedger::class);
+
+        // Seller 11: paid delivered orders 100.00 + 50.00 = 150.00 earned.
+        // Delivered but unpaid order 999.00 must be excluded.
+        // eligible = 150.00 - 30.00 (pending) - 20.00 (approved) = 100.00
+        $view = $ledger->present(11);
+
+        $this->assertSame('100.00', $view['eligibleAmount'], 'Unpaid delivered orders must not inflate eligible payout');
+        $this->assertSame(2, count($view['ledger']), 'Only paid delivered orders appear in ledger');
+    }
+
     public function test_request_creates_pending_payout_with_exact_amount(): void
     {
         // Seller 33: clean seller with earned orders, no existing requests
@@ -227,6 +240,7 @@ class SellerPayoutLedgerConservationTest extends TestCase
         Schema::create('orders', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('code');
+            $table->string('payment_status')->default('unpaid');
             $table->timestamps();
         });
         Schema::create('order_details', function (Blueprint $table): void {
@@ -297,9 +311,11 @@ class SellerPayoutLedgerConservationTest extends TestCase
         ]);
 
         $this->table('orders')->insert([
-            ['id' => 1001, 'code' => 'ORD-EARN-1', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 1002, 'code' => 'ORD-EARN-2', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 1003, 'code' => 'ORD-EARN-3', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 1001, 'code' => 'ORD-EARN-1', 'payment_status' => 'paid', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 1002, 'code' => 'ORD-EARN-2', 'payment_status' => 'paid', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 1003, 'code' => 'ORD-EARN-3', 'payment_status' => 'paid', 'created_at' => $now, 'updated_at' => $now],
+            // Unpaid delivered order must NOT count toward eligible earnings
+            ['id' => 1004, 'code' => 'ORD-UNPAID', 'payment_status' => 'unpaid', 'created_at' => $now, 'updated_at' => $now],
         ]);
 
         // Seller 11: 2 delivered orders = 150.00 earned
@@ -308,6 +324,8 @@ class SellerPayoutLedgerConservationTest extends TestCase
             ['id' => 2002, 'order_id' => 1002, 'seller_id' => 11, 'delivery_status' => 'delivered', 'seller_profit_amount' => '50.00', 'created_at' => $now, 'updated_at' => $now],
             // Non-delivered order should not count
             ['id' => 2003, 'order_id' => 1001, 'seller_id' => 11, 'delivery_status' => 'pending', 'seller_profit_amount' => '999.00', 'created_at' => $now, 'updated_at' => $now],
+            // Delivered but UNPAID order should not count toward eligible earnings
+            ['id' => 2005, 'order_id' => 1004, 'seller_id' => 11, 'delivery_status' => 'delivered', 'seller_profit_amount' => '999.00', 'created_at' => $now, 'updated_at' => $now],
         ]);
 
         // Seller 33: 1 delivered order = 100.00 earned

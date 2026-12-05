@@ -18,6 +18,7 @@
                         <div class="col-md-8">
                             <label class="aiz-switch aiz-switch-success mb-0">
                                 <input type="hidden" name="types[]" value="minimum_order_amount_check">
+                                <input type="hidden" name="minimum_order_amount_check" value="0">
                                 <input value="1" name="minimum_order_amount_check" type="checkbox" @if (get_setting('minimum_order_amount_check') == 1)
                                     checked
                                 @endif>

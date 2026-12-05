@@ -162,6 +162,30 @@ class PayoutSettlementMonetaryConservationTest extends TestCase
         $this->assertSame(1, $this->table('settlement_entries')->where('reference', 'courier_payout:301')->count());
     }
 
+    public function test_rapid_sequential_debits_never_overdraw_wallet(): void
+    {
+        $settlement = app(PayoutSettlement::class);
+
+        // Wallet 22 seeded with 100.00
+        $settlement->debitPaidPayout('seller_payout', 401, 22, '60.00', 11);
+
+        $wallet = $this->table('wallets')->where('user_id', 22)->first();
+        $this->assertSame('40.00', number_format((float) $wallet->amount, 2, '.', ''), 'Wallet debited by first payout');
+
+        // Second payout of 50.00 exceeds remaining 40.00 balance -> must be rejected atomically
+        try {
+            $settlement->debitPaidPayout('seller_payout', 402, 22, '50.00', 11);
+            self::fail('Overdraw debit was accepted.');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            self::assertSame(409, $e->getStatusCode());
+        }
+
+        $wallet = $this->table('wallets')->where('user_id', 22)->first();
+        $this->assertSame('40.00', number_format((float) $wallet->amount, 2, '.', ''), 'Wallet unchanged after rejected overdraw');
+        $this->assertSame(1, $this->table('wallet_transactions')->where('source', 'seller_payout:401')->count(), 'Only first payout recorded');
+        $this->assertSame(0, $this->table('wallet_transactions')->where('source', 'seller_payout:402')->count(), 'Rejected payout recorded nothing');
+    }
+
     private function schema(): void
     {
         Schema::create('users', function (Blueprint $table): void {
@@ -194,6 +218,21 @@ class PayoutSettlementMonetaryConservationTest extends TestCase
             $table->text('description')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
             $table->timestamps();
+        });
+        Schema::create('settlement_entries', function (Blueprint $table): void {
+            $table->bigIncrements('id');
+            $table->string('reference', 80)->unique();
+            $table->string('kind', 32);
+            $table->unsignedBigInteger('payout_request_id');
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('wallet_id');
+            $table->unsignedBigInteger('wallet_transaction_id')->nullable();
+            $table->decimal('amount', 12, 2);
+            $table->string('entry_type', 16);
+            $table->timestamps();
+            $table->index(['kind', 'payout_request_id']);
+            $table->index('user_id');
+            $table->index('wallet_id');
         });
     }
 

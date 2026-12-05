@@ -17,16 +17,24 @@ class LegacyReportsController extends Controller
 
     public function hub()
     {
+        $reports = [
+            ['Stock report', 'stock_report.index', 'products_stock_report'],
+            ['In-house sales', 'in_house_sale_report.index', 'in_house_product_sale_report'],
+            ['Seller sales', 'seller_sale_report.index', 'seller_products_sale_report'],
+            ['Commission log', 'commission-log.index', 'commission_history_report'],
+            ['Wallet history', 'wallet-history.index', 'wallet_transaction_report'],
+            ['Earning payout (MVP)', 'earning_payout_report.index', 'earning_report'],
+        ];
+        $links = [];
+        foreach ($reports as [$label, $routeName, $permission]) {
+            if (auth()->user()?->can($permission)) {
+                $links[] = ['label' => $label, 'href' => route($routeName)];
+            }
+        }
+
         return Inertia::render('Admin/Legacy/ReportsHub', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Reports',
-            'reports' => [
-                ['label' => 'Stock report', 'href' => route('stock_report.index')],
-                ['label' => 'In-house sales', 'href' => route('in_house_sale_report.index')],
-                ['label' => 'Seller sales', 'href' => route('seller_sale_report.index')],
-                ['label' => 'Commission log', 'href' => route('commission-log.index')],
-                ['label' => 'Wallet history', 'href' => route('wallet-history.index')],
-                ['label' => 'Earning payout (MVP)', 'href' => route('earning_payout_report.index')],
-            ],
+            'reports' => $links,
             'routes' => ['index' => route('admin.reports.index')],
         ]));
     }

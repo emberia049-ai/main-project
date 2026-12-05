@@ -25,15 +25,17 @@ class AdminLegacyOrderList
 
     public function mapPage(LengthAwarePaginator $page): array
     {
+        $canViewDetails = auth()->user()?->can('view_order_details');
+
         return [
-            'data' => collect($page->items())->map(function (CombinedOrder $combined): array {
+            'data' => collect($page->items())->map(function (CombinedOrder $combined) use ($canViewDetails): array {
                 $primary = Order::where('combined_order_id', $combined->id)->orderBy('id')->first();
 
                 return [
                     'id' => $combined->id,
                     'code' => $primary?->code ?: 'Combined #'.$combined->id,
                     'grandTotal' => $combined->grand_total,
-                    'showUrl' => route('all_orders.show', encrypt($combined->id)),
+                    'showUrl' => $canViewDetails ? route('all_orders.show', encrypt($combined->id)) : null,
                 ];
             })->all(),
             'current_page' => $page->currentPage(),

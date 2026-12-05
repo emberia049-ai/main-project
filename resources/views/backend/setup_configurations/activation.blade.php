@@ -1,6 +1,7 @@
 @extends('backend.layouts.app')
 
 @section('content')
+    <p id="activation-save-status" role="status" aria-live="polite"></p>
     <h4 class="text-center text-muted">{{ translate('System') }}</h4>
     <div class="row">
         <div class="col-lg-4">
@@ -430,34 +431,37 @@
             </div>
         </div>
     </div>
-@endsection
-
-@section('script')
     <script type="text/javascript">
-        function updateSettings(el, type) {
-
-            if('{{env('DEMO_MODE')}}' == 'On'){
-                AIZ.plugins.notify('info', '{{ translate('Data can not change in demo mode.') }}');
+        async function updateSettings(el, type) {
+            const status = document.getElementById('activation-save-status');
+            const checked = el.checked;
+            if (@json(env('DEMO_MODE') === 'On')) {
+                el.checked = !checked;
+                status.textContent = @json(translate('Data can not change in demo mode.'));
                 return;
             }
 
-            if ($(el).is(':checked')) {
-                var value = 1;
-            } else {
-                var value = 0;
-            }
-
-            $.post('{{ route('business_settings.update.activation') }}', {
-                _token: '{{ csrf_token() }}',
-                type: type,
-                value: value
-            }, function(data) {
-                if (data == 1) {
-                    AIZ.plugins.notify('success', '{{ translate('Settings updated successfully') }}');
-                } else {
-                    AIZ.plugins.notify('danger', 'Something went wrong');
+            el.disabled = true;
+            status.textContent = '';
+            try {
+                const response = await fetch(@json(route('business_settings.update.activation')), {
+                    method: 'POST',
+                    body: new URLSearchParams({
+                        _token: @json(csrf_token()),
+                        type,
+                        value: checked ? '1' : '0',
+                    }),
+                });
+                if (!response.ok || (await response.text()).trim() !== '1') {
+                    throw new Error('Activation update failed');
                 }
-            });
+                status.textContent = @json(translate('Settings updated successfully'));
+            } catch {
+                el.checked = !checked;
+                status.textContent = @json(translate('Something went wrong'));
+            } finally {
+                el.disabled = false;
+            }
         }
     </script>
 @endsection

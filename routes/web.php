@@ -154,13 +154,15 @@ Route::controller(HomeController::class)->group(function () {
     Route::get('/mian-navid/login', 'login')->name('admin.login')->middleware('handle-demo-login');
     Route::get('/seller/login', 'login')->name('seller.login')->middleware('handle-demo-login');
     Route::get('/deliveryboy/login', 'login')->name('deliveryboy.login')->middleware('handle-demo-login');
-    Route::get('/users/registration', 'registration')->name('user.registration')->middleware('handle-demo-login');
+    Route::get('/users/registration', [RegisterController::class, 'showRegistrationForm'])->name('user.registration')->middleware('handle-demo-login');
+    Route::post('/users/registration', [RegisterController::class, 'register'])->name('user.registration.store')->middleware('handle-demo-login');
     Route::post('/users/login/cart', 'cart_login')->name('cart.login.submit')->middleware('handle-demo-login');
 
     Route::post('/import-data', 'import_data');
 
     //Home Page
     Route::get('/', 'index')->name('home');
+    Route::redirect('/home', '/');
     Route::get('/how-skin-works', 'skinExplain')->name('skin.explain');
 
     Route::post('/home/section/featured', 'load_featured_section')->name('home.section.featured');

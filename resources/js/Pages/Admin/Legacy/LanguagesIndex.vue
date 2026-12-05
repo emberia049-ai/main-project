@@ -34,13 +34,13 @@ defineProps({
             </thead>
             <tbody>
                 <tr v-for="row in languages.data" :key="row.id">
-                    <td>{{ row.name }}</td>
-                    <td>{{ row.code }}</td>
-                    <td>{{ row.appLangCode }}</td>
-                    <td>{{ row.rtl ? 'Yes' : 'No' }}</td>
-                    <td>{{ row.status ? 'Yes' : 'No' }}</td>
-                    <td>{{ row.isDefault ? 'Yes' : 'No' }}</td>
-                    <td>
+                    <td data-label="Language">{{ row.name }}</td>
+                    <td data-label="Code">{{ row.code }}</td>
+                    <td data-label="App code">{{ row.appLangCode }}</td>
+                    <td data-label="RTL">{{ row.rtl ? 'Yes' : 'No' }}</td>
+                    <td data-label="Active">{{ row.status ? 'Yes' : 'No' }}</td>
+                    <td data-label="Default">{{ row.isDefault ? 'Yes' : 'No' }}</td>
+                    <td data-label="Actions">
                         <a :href="row.translationUrl">Translations</a>
                         ·
                         <a :href="row.editUrl">Edit</a>
@@ -57,7 +57,19 @@ defineProps({
 .bh-admin-legacy-languages { display: grid; gap: 1rem; padding: 0 0 1.5rem; }
 .bh-admin-legacy-languages__header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; align-items: center; }
 .bh-admin-legacy-languages form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.bh-admin-legacy-languages form label { display: grid; flex: 1 1 200px; gap: .35rem; font-weight: 600; }
+.bh-admin-legacy-languages form input { width: 100%; min-width: 0; box-sizing: border-box; }
 .bh-admin-legacy-languages table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; overflow: hidden; }
 .bh-admin-legacy-languages th, .bh-admin-legacy-languages td { padding: .65rem .85rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
 .bh-admin-legacy-languages__hint { margin: 0; color: #64748b; }
+@media (max-width: 700px) {
+    .bh-admin-legacy-languages { padding: 1rem; }
+    .bh-admin-legacy-languages form { display: grid; grid-template-columns: 1fr; }
+    .bh-admin-legacy-languages form label, .bh-admin-legacy-languages form input, .bh-admin-legacy-languages form button, .bh-admin-legacy-languages form a { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .bh-admin-legacy-languages table, .bh-admin-legacy-languages tbody { display: block; width: 100%; }
+    .bh-admin-legacy-languages thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    .bh-admin-legacy-languages tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; padding: 1rem; border-bottom: 1px solid #e2e8f0; }
+    .bh-admin-legacy-languages td { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+    .bh-admin-legacy-languages td::before { content: attr(data-label); display: block; margin-bottom: .2rem; color: #64748b; font-size: .75rem; font-weight: 600; }
+}
 </style>

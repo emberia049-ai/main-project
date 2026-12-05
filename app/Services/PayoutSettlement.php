@@ -12,9 +12,7 @@ class PayoutSettlement
 {
     public function ensureTable(): void
     {
-        if (!Schema::hasTable('settlement_entries')) {
-            (require base_path('database/migrations/2026_11_25_110000_create_settlement_entries.php'))->up();
-        }
+        Schema::hasTable('settlement_entries');
     }
 
     public function ensureWalletCanCoverPaidPayout(int $userId, string $amount): void

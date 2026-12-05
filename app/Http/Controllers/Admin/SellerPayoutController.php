@@ -8,6 +8,7 @@ use App\Services\SellerPayoutLedger;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class SellerPayoutController extends Controller
 {
@@ -73,6 +74,12 @@ class SellerPayoutController extends Controller
             $ledger->transition($payout, $status);
         } catch (ValidationException $exception) {
             return back()->withErrors($exception->errors());
+        } catch (HttpExceptionInterface $exception) {
+            if ($exception->getStatusCode() !== 409) {
+                throw $exception;
+            }
+
+            return back()->withErrors(['payout' => $exception->getMessage()]);
         }
 
         return back()->with('success', $notice);

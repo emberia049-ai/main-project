@@ -17,7 +17,9 @@ class CheckoutMiddleware
      */
     public function handle($request, Closure $next)
     {
-        if (BusinessSetting::where('type', 'guest_checkout_active')->first()->value != 1) {
+        $setting = BusinessSetting::where('type', 'guest_checkout_active')->first();
+        $guestCheckoutActive = $setting && (string) $setting->value === '1';
+        if (!$guestCheckoutActive) {
             if(Auth::check()){
                 return $next($request);
             }
@@ -26,8 +28,6 @@ class CheckoutMiddleware
                 return redirect()->route('user.login');
             }
         }
-        else{
-            return $next($request);
-        }
+        return $next($request);
     }
 }

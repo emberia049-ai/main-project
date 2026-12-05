@@ -19,6 +19,7 @@ class ProductService
     public function store(array $data)
     {
         $collection = collect($data);
+        $collection['external_link_btn'] = $data['external_link_btn'] ?? 'Buy Now';
 
         $approved = 1;
         $user_id = 0;
@@ -197,6 +198,7 @@ class ProductService
     {
        
         $collection = collect($data);
+        $collection['external_link_btn'] = $data['external_link_btn'] ?? $product->external_link_btn ?? 'Buy Now';
 
         // dd($collection);
         $commission = !empty($data['commission']) ? 1 : 0;
@@ -253,7 +255,7 @@ class ProductService
             $collection['meta_img'] = $collection['thumbnail_img'];
         }
 
-        if ($collection['lang'] != env("DEFAULT_LANGUAGE")) {
+        if (($collection['lang'] ?? null) !== (env('DEFAULT_LANGUAGE') ?: config('app.locale'))) {
             unset($collection['name']);
             unset($collection['unit']);
             unset($collection['description']);
@@ -331,7 +333,7 @@ class ProductService
         unset($collection['button']);
         $approved = 0;
        
-        $short_description = $collection['short_description'];
+        $short_description = $data['short_description'] ?? $product->short_description;
         $data = $collection->merge(compact(
             'discount_start_date',
             'discount_end_date',

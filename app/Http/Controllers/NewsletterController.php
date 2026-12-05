@@ -12,7 +12,8 @@ class NewsletterController extends Controller
 {
     public function __construct() {
         // Staff Permission Check
-        $this->middleware(['permission:send_newsletter'])->only('index');
+        $this->middleware(['permission:send_newsletter'])->only('index', 'send');
+        $this->middleware(['permission:smtp_settings'])->only('testEmail');
     }
 
     public function index(Request $request)
@@ -67,6 +68,7 @@ class NewsletterController extends Controller
     }
 
     public function testEmail(Request $request){
+        $request->validate(['email' => ['required', 'email', 'max:255']]);
         $array['view'] = 'emails.newsletter';
         $array['subject'] = "SMTP Test";
         $array['from'] = env('MAIL_FROM_ADDRESS');
@@ -74,8 +76,9 @@ class NewsletterController extends Controller
 
         try {
             Mail::to($request->email)->queue(new EmailManager($array));
-        } catch (\Exception $e) {
-            dd($e);
+        } catch (\Throwable $e) {
+            flash(translate('Test email could not be queued.'))->error();
+            return back();
         }
 
         flash(translate('An email has been sent.'))->success();

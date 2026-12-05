@@ -153,7 +153,8 @@ class RegisterController extends Controller
         $this->guard()->login($user);
 
         if($user->email != null){
-            if(BusinessSetting::where('type', 'email_verification')->first()->value != 1){
+            $emailVerificationSetting = BusinessSetting::where('type', 'email_verification')->first();
+            if (!$emailVerificationSetting || $emailVerificationSetting->value != 1){
                 $user->email_verified_at = date('Y-m-d H:m:s');
                 $user->save();
                 offerUserWelcomeCoupon();

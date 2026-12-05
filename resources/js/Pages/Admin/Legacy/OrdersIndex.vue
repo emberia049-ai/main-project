@@ -25,7 +25,10 @@ defineProps({
             <thead><tr><th>Order</th><th>Total</th></tr></thead>
             <tbody>
                 <tr v-for="row in orders.data" :key="row.id">
-                    <td><a :href="row.showUrl">{{ row.code }}</a></td>
+                    <td>
+                        <a v-if="row.showUrl" :href="row.showUrl">{{ row.code }}</a>
+                        <span v-else>{{ row.code }}</span>
+                    </td>
                     <td>{{ row.grandTotal }}</td>
                 </tr>
             </tbody>

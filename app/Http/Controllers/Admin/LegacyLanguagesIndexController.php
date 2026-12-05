@@ -18,7 +18,7 @@ class LegacyLanguagesIndexController extends Controller
     public function index(Request $request, AdminLegacyLanguageList $list)
     {
         $page = $list->paginate($request);
-        $defaultCode = trim((string) env('DEFAULT_LANGUAGE', ''));
+        $defaultCode = default_language();
 
         return Inertia::render('Admin/Legacy/LanguagesIndex', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Language setup',

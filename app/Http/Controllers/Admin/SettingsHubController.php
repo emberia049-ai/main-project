@@ -15,33 +15,44 @@ class SettingsHubController extends Controller
 
     public function index()
     {
+        $user = auth()->user();
+        $links = [];
+        foreach ([
+            ['General settings', 'general_setting.index', 'general_settings'],
+            ['Feature activation', 'activation.index', 'features_activation'],
+            ['Commission settings', 'business_settings.vendor_commission', 'seller_commission_configuration'],
+            ['Payment methods', 'payment_method.index', 'payment_methods_configurations'],
+            ['Shipping configuration', 'shipping_configuration.index', 'shipping_configuration'],
+            ['Order configuration', 'order_configuration.index', 'order_configuration'],
+            ['Currency setup', 'currency.index', 'currency_setup'],
+            ['VAT & tax setup', 'tax.index', 'vat_&_tax_setup'],
+            ['Language setup', 'languages.index', 'language_setup'],
+            ['SMTP settings', 'smtp_settings.index', 'smtp_settings'],
+            ['File system & cache', 'file_system.index', 'file_system_&_cache_configuration'],
+            ['Social login', 'social_login.index', 'social_media_logins'],
+            ['Facebook chat', 'facebook_chat.index', 'facebook_chat'],
+            ['Facebook comment', 'facebook-comment', 'facebook_comment'],
+            ['Analytics tools', 'google_analytics.index', 'analytics_tools_configuration'],
+            ['Google reCAPTCHA', 'google_recaptcha.index', 'google_recaptcha_configuration'],
+            ['Google Maps', 'google-map.index', 'google_map_setting'],
+            ['Google Firebase', 'google-firebase.index', 'google_firebase_setting'],
+            ['Addon manager', 'addons.index', 'manage_addons'],
+        ] as [$label, $name, $permission]) {
+            if ($user?->can($permission)) {
+                $links[] = ['label' => $label, 'href' => route($name)];
+            }
+        }
+        $legacyHub = $user?->user_type === 'admin' ? route('admin.legacy.hub') : null;
+        if ($legacyHub !== null) {
+            $links[] = ['label' => 'Legacy mega-menu index', 'href' => $legacyHub];
+        }
+
         return Inertia::render('Admin/Settings/Hub', array_merge(app(AdminInertiaChrome::class)->sharedProps(), [
             'pageTitle' => 'Setup & configurations',
-            'links' => [
-                ['label' => 'General settings', 'href' => route('general_setting.index')],
-                ['label' => 'Feature activation', 'href' => route('activation.index')],
-                ['label' => 'Commission settings', 'href' => route('business_settings.vendor_commission')],
-                ['label' => 'Payment methods', 'href' => route('payment_method.index')],
-                ['label' => 'Shipping configuration', 'href' => route('shipping_configuration.index')],
-                ['label' => 'Order configuration', 'href' => route('order_configuration.index')],
-                ['label' => 'Currency setup', 'href' => route('currency.index')],
-                ['label' => 'VAT & tax setup', 'href' => route('tax.index')],
-                ['label' => 'Language setup', 'href' => route('languages.index')],
-                ['label' => 'SMTP settings', 'href' => route('smtp_settings.index')],
-                ['label' => 'File system & cache', 'href' => route('file_system.index')],
-                ['label' => 'Social login', 'href' => route('social_login.index')],
-                ['label' => 'Facebook chat', 'href' => route('facebook_chat.index')],
-                ['label' => 'Facebook comment', 'href' => route('facebook-comment')],
-                ['label' => 'Analytics tools', 'href' => route('google_analytics.index')],
-                ['label' => 'Google reCAPTCHA', 'href' => route('google_recaptcha.index')],
-                ['label' => 'Google Maps', 'href' => route('google-map.index')],
-                ['label' => 'Google Firebase', 'href' => route('google-firebase.index')],
-                ['label' => 'Addon manager', 'href' => route('addons.index')],
-                ['label' => 'Legacy mega-menu index', 'href' => route('admin.legacy.hub')],
-            ],
+            'links' => $links,
             'routes' => [
                 'index' => route('admin.settings.index'),
-                'legacyHub' => route('admin.legacy.hub'),
+                'legacyHub' => $legacyHub,
             ],
         ]));
     }

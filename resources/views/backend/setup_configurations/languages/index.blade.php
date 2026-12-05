@@ -17,9 +17,9 @@
                         </div>
                         <input type="hidden" name="types[]" value="DEFAULT_LANGUAGE">
                         <div class="col-lg-6">
-                            <select class="form-control aiz-selectpicker" name="DEFAULT_LANGUAGE" data-selected="{{ env('DEFAULT_LANGUAGE') }}">
+                            <select class="form-control aiz-selectpicker" name="DEFAULT_LANGUAGE" data-selected="{{ default_language() }}">
                                 @foreach (\App\Models\Language::where('status', 1)->get() as $key => $language)
-                                    <option value="{{ $language->code }}" @if(env('DEFAULT_LANGUAGE') == $language->code) selected @endif>
+                                    <option value="{{ $language->code }}" @if(default_language() == $language->code) selected @endif>
                                         {{ $language->name }}
                                     </option>
                                 @endforeach
@@ -81,11 +81,11 @@
         <table class="table aiz-table mb-0">
             <thead>
                 <tr>
-                    <th data-breakpoints="lg">#</th>
+                    <th data-breakpoints="sm">#</th>
                     <th>{{translate('Name')}}</th>
-                    <th data-breakpoints="lg">{{translate('Code')}}</th>
-                    <th data-breakpoints="lg">{{translate('Flutter App Lang Code')}}</th>
-                    <th data-breakpoints="lg">{{translate('RTL')}}</th>
+                    <th data-breakpoints="sm">{{translate('Code')}}</th>
+                    <th data-breakpoints="sm">{{translate('Flutter App Lang Code')}}</th>
+                    <th data-breakpoints="sm">{{translate('RTL')}}</th>
                     <th>{{translate('Status')}}</th>
                     <th class="text-right" width="15%">{{translate('Options')}}</th>
                 </tr>

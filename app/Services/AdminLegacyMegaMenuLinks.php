@@ -11,6 +11,19 @@ class AdminLegacyMegaMenuLinks
      */
     public function sections(): array
     {
+        $catalog = [];
+        $user = auth()->user();
+        foreach ([
+            ['Categories', 'categories.index', ['view_product_categories']],
+            ['Brands', 'brands.index', ['view_all_brands']],
+            ['Customers', 'customers.index', ['view_all_customers']],
+            ['Sellers', 'sellers.index', ['view_all_seller', 'view_all_seller_rating_and_followers']],
+        ] as [$label, $name, $permissions]) {
+            if ($user?->canAny($permissions)) {
+                $catalog[] = ['label' => $label, 'href' => route($name)];
+            }
+        }
+
         return [
             [
                 'title' => 'Setup & configuration (Blade)',
@@ -33,12 +46,7 @@ class AdminLegacyMegaMenuLinks
             ],
             [
                 'title' => 'Catalog long-tail (Blade)',
-                'items' => [
-                    ['label' => 'Categories', 'href' => route('categories.index')],
-                    ['label' => 'Brands', 'href' => route('brands.index')],
-                    ['label' => 'Customers', 'href' => route('customers.index')],
-                    ['label' => 'Sellers', 'href' => route('sellers.index')],
-                ],
+                'items' => $catalog,
             ],
         ];
     }

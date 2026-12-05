@@ -58,7 +58,35 @@ class CourierCodRemittanceReport
                 'orderCode' => $row->order_code,
                 'courierName' => $row->courier_name,
                 'adminName' => $row->admin_name,
-                'remittedAt' => optional($row->created_at)->toDateTimeString(),
+                'remittedAt' => $row->created_at,
+            ])
+            ->all();
+    }
+
+    public function pendingRows(string $query): array
+    {
+        $this->ensureTables();
+
+        return DB::table('courier_cod_collections as collections')
+            ->join('orders', 'orders.id', '=', 'collections.order_id')
+            ->join('users as couriers', 'couriers.id', '=', 'collections.delivery_boy_id')
+            ->leftJoin('courier_cod_remittances as remittances', 'remittances.collection_id', '=', 'collections.id')
+            ->whereNull('remittances.id')
+            ->when($query !== '', function ($builder) use ($query) {
+                $like = '%'.$query.'%';
+                $builder->where(fn ($filter) => $filter->where('couriers.name', 'like', $like)
+                    ->orWhere('couriers.email', 'like', $like)
+                    ->orWhere('orders.code', 'like', $like)
+                    ->orWhere('collections.reference', 'like', $like));
+            })
+            ->orderByDesc('collections.id')
+            ->limit(50)
+            ->get(['collections.id', 'collections.amount', 'collections.reference', 'orders.code as order_code', 'couriers.name as courier_name'])
+            ->map(fn ($row) => [
+                'id' => (int) $row->id,
+                'label' => 'Order '.$row->order_code.' · '.$row->courier_name.' · '
+                    .number_format((float) $row->amount, 2, '.', '').' · '.$row->reference,
+                'confirmUrl' => route('admin.cod_remittances.confirm', $row->id),
             ])
             ->all();
     }

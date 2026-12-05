@@ -24,7 +24,7 @@ class AdminOperationalReport
         $status = (string) ($data['status'] ?? '');
         $allowed = [
             '' => [''],
-            'sellers' => ['', 'pending', 'approved', 'suspended', 'active'],
+            'sellers' => ['', 'pending', 'approved', 'rejected', 'suspended', 'active'],
             'products' => ['', 'pending', 'approved', 'rejected', 'published'],
             'orders' => ['', 'pending', 'confirmed', 'on_the_way', 'delivered', 'cancelled'],
             'payments' => ['', 'pending', 'paid', 'failed', 'cancelled'],
@@ -297,7 +297,7 @@ class AdminOperationalReport
 
     private function sellerRows(string $query, string $status): array
     {
-        $rows = DB::table('shops')
+        return DB::table('shops')
             ->join('users', 'users.id', '=', 'shops.user_id')
             ->where('users.user_type', 'seller')
             ->when($query !== '', function ($builder) use ($query) {
@@ -307,16 +307,22 @@ class AdminOperationalReport
                         ->orWhere('users.name', 'like', '%'.$query.'%');
                 });
             })
-            ->orderByDesc('shops.id')
-            ->limit(40)
-            ->get(['shops.name', 'shops.verification_status', 'shops.profile_rejection_reason', 'users.banned']);
+            ->when($status === 'suspended', fn ($builder) => $builder->where('users.banned', 1))
+            ->when(in_array($status, ['approved', 'active', 'pending', 'rejected'], true), function ($builder) use ($status) {
+                $approved = in_array($status, ['approved', 'active'], true);
+                $builder->where('users.banned', 0)->where('shops.verification_status', $approved ? 1 : 0);
 
-        return $rows->filter(function ($row) use ($status) {
-            $state = $this->sellerState($row);
-            return $status === '' || $state === $status || ($status === 'active' && $state === 'approved' && (int) $row->banned === 0);
-        })->take(15)->map(function ($row) {
-            return 'Report seller '.$row->name.' '.$this->sellerState($row);
-        })->values()->all();
+                if ($status === 'pending') {
+                    $builder->whereRaw("TRIM(COALESCE(shops.profile_rejection_reason, '')) = ''");
+                } elseif ($status === 'rejected') {
+                    $builder->whereRaw("TRIM(COALESCE(shops.profile_rejection_reason, '')) <> ''");
+                }
+            })
+            ->orderByDesc('shops.id')
+            ->limit(15)
+            ->get(['shops.name', 'shops.verification_status', 'shops.profile_rejection_reason', 'users.banned'])
+            ->map(fn ($row) => 'Report seller '.$row->name.' '.$this->sellerState($row))
+            ->all();
     }
 
     private function sellerState(object $row): string

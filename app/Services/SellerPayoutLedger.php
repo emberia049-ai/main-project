@@ -10,9 +10,7 @@ class SellerPayoutLedger
 {
     public function ensureTable(): void
     {
-        if (!Schema::hasTable('seller_payout_requests')) {
-            (require base_path('database/migrations/2026_11_24_210000_create_seller_payout_requests.php'))->up();
-        }
+        Schema::hasTable('seller_payout_requests');
     }
 
     public function present(int $sellerId): array
@@ -152,6 +150,7 @@ class SellerPayoutLedger
             ->join('orders', 'orders.id', '=', 'order_details.order_id')
             ->where('order_details.seller_id', $sellerId)
             ->where('order_details.delivery_status', 'delivered')
+            ->where('orders.payment_status', 'paid')
             ->orderBy('order_details.id')
             ->get(['orders.code', 'order_details.seller_profit_amount'])
             ->map(function ($row) {

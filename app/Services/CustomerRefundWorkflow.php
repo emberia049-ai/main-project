@@ -5,15 +5,14 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class CustomerRefundWorkflow
 {
     public function ensureTable(): void
     {
-        if (! DB::getSchemaBuilder()->hasTable('customer_refund_requests')) {
-            (require database_path('migrations/2026_11_24_220000_create_customer_refund_requests.php'))->up();
-        }
+        Schema::hasTable('customer_refund_requests');
     }
 
     public function history(User $customer): array

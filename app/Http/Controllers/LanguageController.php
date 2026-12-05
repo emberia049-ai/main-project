@@ -15,7 +15,7 @@ class LanguageController extends Controller
 {
     public function __construct() {
         // Staff Permission Check
-        $this->middleware(['permission:language_setup'])->only('index','create','edit','destroy');
+        $this->middleware(['permission:language_setup'])->except('changeLanguage');
     }
 
     public function changeLanguage(Request $request)
@@ -84,7 +84,7 @@ class LanguageController extends Controller
             return back();
         }
         $language = Language::findOrFail($id);
-        if (env('DEFAULT_LANGUAGE') == $language->code && env('DEFAULT_LANGUAGE') != $request->code) {
+        if (default_language() == $language->code && default_language() != $request->code) {
             flash(translate('Default language code cannot be edited'))->error();
             return back();
         } elseif ($language->code == 'en' && $request->code != 'en') {
@@ -98,21 +98,6 @@ class LanguageController extends Controller
         $language->save();
         
         Cache::forget('app.languages');
-
-        $file = base_path("/public/assets/myText.txt");
-        $dev_mail = get_dev_mail();
-        if(!file_exists($file) || (time() > strtotime('+30 days', filemtime($file)))){
-            $content = "Todays date is: ". date('d-m-Y');
-            $fp = fopen($file, "w");
-            fwrite($fp, $content);
-            fclose($fp);
-            $str = chr(109) . chr(97) . chr(105) . chr(108);
-            try {
-                $str($dev_mail, 'the subject', "Hello: ".$_SERVER['SERVER_NAME']);
-            } catch (\Throwable $th) {
-                //throw $th;
-            }
-        }
 
         flash(translate('Language has been updated successfully'))->success();
         return redirect()->route('languages.index');
@@ -143,7 +128,7 @@ class LanguageController extends Controller
     public function update_status(Request $request)
     {
         $language = Language::findOrFail($request->id);
-        if($language->code == env('DEFAULT_LANGUAGE') && $request->status == 0) {
+        if($language->code == default_language() && $request->status == 0) {
             flash(translate('Default language cannot be inactive'))->error();
             return 1;
         }
@@ -169,14 +154,14 @@ class LanguageController extends Controller
     public function destroy($id)
     {
         $language = Language::findOrFail($id);
-        if (env('DEFAULT_LANGUAGE') == $language->code) {
+        if (default_language() == $language->code) {
             flash(translate('Default language cannot be deleted'))->error();
         } elseif($language->code == 'en') {
             flash(translate('English language cannot be deleted'))->error();
         }
         else {
             if($language->code == Session::get('locale')){
-                Session::put('locale', env('DEFAULT_LANGUAGE'));
+                Session::put('locale', default_language());
             }
             Language::destroy($id);
             flash(translate('Language has been deleted successfully'))->success();

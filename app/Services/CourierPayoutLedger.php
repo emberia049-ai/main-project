@@ -10,9 +10,7 @@ class CourierPayoutLedger
 {
     public function ensureTable(): void
     {
-        if (!Schema::hasTable('courier_payout_requests')) {
-            (require base_path('database/migrations/2026_11_24_200000_create_courier_payout_requests.php'))->up();
-        }
+        Schema::hasTable('courier_payout_requests');
     }
 
     public function commissionAmount(): string

@@ -90,10 +90,35 @@ if (!function_exists('areActiveRoutesHome')) {
 }
 
 //highlights the selected navigation on frontend
+if (!function_exists('configured_env_value')) {
+    function configured_env_value(string $key, $default = null)
+    {
+        static $values;
+        if ($values === null) {
+            $values = [];
+            $path = base_path('.env');
+            if (is_file($path)) {
+                try {
+                    $values = \Dotenv\Dotenv::parse(file_get_contents($path));
+                } catch (\Throwable $e) {
+                    // Fall back to the process environment if the file cannot be parsed.
+                }
+            }
+        }
+
+        return $values[$key] ?? env($key, $default);
+    }
+}
+
 if (!function_exists('default_language')) {
     function default_language()
     {
-        return env("DEFAULT_LANGUAGE");
+        static $code;
+        if ($code !== null) {
+            return $code;
+        }
+
+        return $code = trim((string) configured_env_value('DEFAULT_LANGUAGE', config('app.locale') ?: 'en')) ?: 'en';
     }
 }
 
@@ -105,7 +130,11 @@ if (!function_exists('convert_to_usd')) {
     function convert_to_usd($amount)
     {
         $currency = Currency::find(get_setting('system_default_currency'));
-        return (floatval($amount) / floatval($currency->exchange_rate)) * Currency::where('code', 'USD')->first()->exchange_rate;
+        $usd = Currency::where('code', 'USD')->first();
+        if (!$currency || !$usd) {
+            return floatval($amount);
+        }
+        return (floatval($amount) / floatval($currency->exchange_rate)) * floatval($usd->exchange_rate);
     }
 }
 
@@ -113,7 +142,11 @@ if (!function_exists('convert_to_kes')) {
     function convert_to_kes($amount)
     {
         $currency = Currency::find(get_setting('system_default_currency'));
-        return (floatval($amount) / floatval($currency->exchange_rate)) * Currency::where('code', 'KES')->first()->exchange_rate;
+        $kes = Currency::where('code', 'KES')->first();
+        if (!$currency || !$kes) {
+            return floatval($amount);
+        }
+        return (floatval($amount) / floatval($currency->exchange_rate)) * floatval($kes->exchange_rate);
     }
 }
 
@@ -180,7 +213,7 @@ if (!function_exists('get_system_default_currency')) {
     function get_system_default_currency()
     {
         return Cache::remember('system_default_currency', 86400, function () {
-            return Currency::findOrFail(get_setting('system_default_currency'));
+            return Currency::find(get_setting('system_default_currency'));
         });
     }
 }
@@ -189,16 +222,21 @@ if (!function_exists('get_system_default_currency')) {
 if (!function_exists('convert_price')) {
     function convert_price($price)
     {
-        if (Session::has('currency_code') && (Session::get('currency_code') != get_system_default_currency()->code)) {
-            $price = floatval($price) / floatval(get_system_default_currency()->exchange_rate);
+        $defaultCurrency = get_system_default_currency();
+        if (!$defaultCurrency) {
+            return floatval($price);
+        }
+
+        if (Session::has('currency_code') && (Session::get('currency_code') != $defaultCurrency->code)) {
+            $price = floatval($price) / floatval($defaultCurrency->exchange_rate);
             $price = floatval($price) * floatval(Session::get('currency_exchange_rate'));
         }
 
         if (
             request()->header('Currency-Code') &&
-            request()->header('Currency-Code') != get_system_default_currency()->code
+            request()->header('Currency-Code') != $defaultCurrency->code
         ) {
-            $price = floatval($price) / floatval(get_system_default_currency()->exchange_rate);
+            $price = floatval($price) / floatval($defaultCurrency->exchange_rate);
             $price = floatval($price) * floatval(request()->header('Currency-Exchange-Rate'));
         }
         return $price;
@@ -215,7 +253,8 @@ if (!function_exists('currency_symbol')) {
         if (request()->header('Currency-Code')) {
             return request()->header('Currency-Code');
         }
-        return get_system_default_currency()->symbol;
+        $defaultCurrency = get_system_default_currency();
+        return $defaultCurrency ? $defaultCurrency->symbol : '$';
     }
 }
 
@@ -478,9 +517,13 @@ if (!function_exists('carts_coupon_discount')) {
         $coupon_discount = 0;
         if ($coupon != null) {
             if (strtotime(date('d-m-Y')) >= $coupon->start_date && strtotime(date('d-m-Y')) <= $coupon->end_date) {
-                if (CouponUsage::where('user_id', Auth::user()->id)->where('coupon_id', $coupon->id)->first() == null) {
+                if (!Auth::check()) {
+                    return $formatted ? format_price(convert_price(0)) : 0;
+                }
+                $userId = Auth::id();
+                if (CouponUsage::where('user_id', $userId)->where('coupon_id', $coupon->id)->first() == null) {
                     $coupon_details = json_decode($coupon->details);
-                    $carts = Cart::where('user_id', Auth::user()->id)
+                    $carts = Cart::where('user_id', $userId)
                         ->where('owner_id', $coupon->user_id)
                         ->get();
                     if ($coupon->type == 'cart_base') {
@@ -520,23 +563,15 @@ if (!function_exists('carts_coupon_discount')) {
                     }
                 }
             }
-            if ($coupon_discount > 0) {
-                Cart::where('user_id', Auth::user()->id)
+            $cartCount = $carts->count();
+            if ($cartCount > 0) {
+                $perCartDiscount = $coupon_discount > 0 ? $coupon_discount / $cartCount : 0;
+                Cart::where('user_id', $userId)
                     ->where('owner_id', $coupon->user_id)
-                    ->update(
-                        [
-                            'discount' => $coupon_discount / count($carts),
-                        ]
-                    );
-            } else {
-                Cart::where('user_id', Auth::user()->id)
-                    ->where('owner_id', $coupon->user_id)
-                    ->update(
-                        [
-                            'discount' => 0,
-                            'coupon_code' => null,
-                        ]
-                    );
+                    ->update([
+                        'discount' => $perCartDiscount,
+                        'coupon_code' => $coupon_discount > 0 ? $code : null,
+                    ]);
             }
         }
         if ($formatted) {
@@ -819,8 +854,8 @@ function translate($key, $lang = null, $addslashes = false)
     }
 
     // return default lang if session lang not found
-    $translations_default = Cache::rememberForever('translations-' . env('DEFAULT_LANGUAGE', 'en'), function () {
-        return Translation::where('lang', env('DEFAULT_LANGUAGE', 'en'))->pluck('lang_value', 'lang_key')->toArray();
+    $translations_default = Cache::rememberForever('translations-' . default_language(), function () {
+        return Translation::where('lang', default_language())->pluck('lang_value', 'lang_key')->toArray();
     });
     if (isset($translations_default[$lang_key])) {
         return $addslashes ? addslashes(trim($translations_default[$lang_key])) : trim($translations_default[$lang_key]);
@@ -1166,6 +1201,9 @@ if (!function_exists('app_timezone')) {
 if (!function_exists('uploaded_asset')) {
     function uploaded_asset($id)
     {
+        if (empty($id)) {
+            return static_asset('assets/img/placeholder.jpg');
+        }
         if (($asset = Upload::find($id)) != null) {
             return $asset->external_link == null ? my_asset($asset->file_name) : $asset->external_link;
         }
@@ -1201,7 +1239,7 @@ if (!function_exists('static_asset')) {
      */
     function static_asset($path, $secure = null)
     {
-        return app('url')->asset('public/' . $path, $secure);
+        return app('url')->asset($path, $secure);
     }
 }
 
@@ -1263,9 +1301,13 @@ if (!function_exists('isUnique')) {
 if (!function_exists('get_setting')) {
     function get_setting($key, $default = null, $lang = false)
     {
-        $settings = Cache::remember('business_settings', 86400, function () {
-            return BusinessSetting::all();
-        });
+        try {
+            $settings = Cache::remember('business_settings', 86400, function () {
+                return BusinessSetting::all();
+            });
+        } catch (\Illuminate\Database\QueryException $e) {
+            $settings = collect();
+        }
 
         if ($lang == false) {
             $setting = $settings->where('type', $key)->first();
@@ -1368,6 +1410,11 @@ if (!function_exists('checkout_done')) {
                 NotificationUtility::sendOrderPlacedNotification($order);
                 calculateCommissionAffilationClubPoint($order);
             } catch (\Exception $e) {
+                Log::error('checkout_done post-payment failed', [
+                    'combined_order_id' => $combined_order_id,
+                    'order_id' => $order->id,
+                    'error' => $e->getMessage(),
+                ]);
             }
         }
     }
@@ -1639,26 +1686,34 @@ if (!function_exists('get_active_taxes')) {
 if (!function_exists('get_system_language')) {
     function get_system_language()
     {
-        $language_query = Language::query();
+        try {
+            $language_query = Language::query();
 
-        $locale = 'en';
-        if (Session::has('locale')) {
-            $locale = Session::get('locale', Config::get('app.locale'));
+            $locale = 'en';
+            if (Session::has('locale')) {
+                $locale = Session::get('locale', Config::get('app.locale'));
+            }
+
+            $language_query->where('code',  $locale);
+
+            return $language_query->first() ?? (object) ['rtl' => false, 'code' => 'en', 'name' => 'English'];
+        } catch (\Illuminate\Database\QueryException $e) {
+            return (object) ['rtl' => false, 'code' => 'en', 'name' => 'English'];
         }
-
-        $language_query->where('code',  $locale);
-
-        return $language_query->first();
     }
 }
 
 if (!function_exists('get_all_active_language')) {
     function get_all_active_language()
     {
-        $language_query = Language::query();
-        $language_query->where('status', 1);
+        try {
+            $language_query = Language::query();
+            $language_query->where('status', 1);
 
-        return $language_query->get();
+            return $language_query->get();
+        } catch (\Illuminate\Database\QueryException $e) {
+            return collect();
+        }
     }
 }
 
@@ -1666,32 +1721,44 @@ if (!function_exists('get_all_active_language')) {
 if (!function_exists('get_session_language')) {
     function get_session_language()
     {
-        $language_query = Language::query();
-        return $language_query->where('code', Session::get('locale', Config::get('app.locale')))->first();
+        try {
+            $language_query = Language::query();
+            return $language_query->where('code', Session::get('locale', Config::get('app.locale')))->first() ?? (object) ['rtl' => false, 'code' => 'en', 'name' => 'English'];
+        } catch (\Illuminate\Database\QueryException $e) {
+            return (object) ['rtl' => false, 'code' => 'en', 'name' => 'English'];
+        }
     }
 }
 
 if (!function_exists('get_system_currency')) {
     function get_system_currency()
     {
-        $currency_query = Currency::query();
-        if (Session::has('currency_code')) {
-            $currency_query->where('code', Session::get('currency_code'));
-        } else {
-            $currency_query = $currency_query->where('id', get_setting('system_default_currency'));
-        }
+        try {
+            $currency_query = Currency::query();
+            if (Session::has('currency_code')) {
+                $currency_query->where('code', Session::get('currency_code'));
+            } else {
+                $currency_query = $currency_query->where('id', get_setting('system_default_currency'));
+            }
 
-        return $currency_query->first();
+            return $currency_query->first();
+        } catch (\Illuminate\Database\QueryException $e) {
+            return null;
+        }
     }
 }
 
 if (!function_exists('get_all_active_currency')) {
     function get_all_active_currency()
     {
-        $currency_query = Currency::query();
-        $currency_query->where('status', 1);
+        try {
+            $currency_query = Currency::query();
+            $currency_query->where('status', 1);
 
-        return $currency_query->get();
+            return $currency_query->get();
+        } catch (\Illuminate\Database\QueryException $e) {
+            return collect();
+        }
     }
 }
 
